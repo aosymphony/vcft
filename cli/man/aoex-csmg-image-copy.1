@@ -1,0 +1,32 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-image-copy 1  "aoex-csmg-image-copy " 
+.SH NAME
+aoex\-csmg\-image\-copy \- Copy an image from one registry to another
+.SH SYNOPSIS
+\fBaoex\-csmg\-image\-copy\fR [\fB\-\-source\fR] [\fB\-\-target\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Copy an image from one registry to another
+.SH OPTIONS
+.TP
+\fB\-\-source\fR \fI<SOURCE>\fR
+where it comes from — an image (oci://…, sif://…), a Containerfile directory, a compose file, a quadlet directory, a kube YAML, an archive
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the object acted on — its endpoint URI (an engine\*(Aqs network or volume, an image oci://registry/repo:tag, a registry oci://registry)
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

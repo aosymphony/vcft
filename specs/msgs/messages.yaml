@@ -1,0 +1,85 @@
+# CSMG message catalog — the single source for the family's numbered
+# messages (ao-msgh doctrine: the catalog IS the implementation; producers
+# emit by NUMBER, never by literal text, so the wording can change without
+# touching code and can be translated through ao-lang).
+#
+# Message id: CSMG<NNNN><severity>, e.g. CSMG1001E.
+#   severity: I info · W warning · E error · S success · T trace
+# Numbering blocks:
+#   1000-1009  the verbs every VMCS family has (the engine in csmg-lib-core)
+#   1010-1099  the family's own verbs
+#   8000-8099  the shared policy command (ao-clap policy-lib, every family)
+#   8110-8119  the user exits (ao-clap command-spec exits, every family)
+#   8120-8129  the dry run (ao-clap command-spec dry_run, every family)
+family: csmg
+
+# EVERY MESSAGE IS PREFIXED BY ITS COMMAND AND SUB-COMMAND (msgh renders
+# `<command> <sub>: ` in front of the text).
+messages:
+  # ── the verbs every VMCS family has ─────────────────────────────────
+  1001:
+    severity: E
+    text: "not built yet (phase {phase}, {phase_name}) — {about}; nothing was done"
+  1002:
+    severity: I
+    text: "{family} — {title}: {built} of {total} command(s) built; the others answer not built yet with their phase"
+  1003:
+    severity: I
+    text: "{count} document(s) in {dir}"
+  1004:
+    severity: E
+    text: "no document {name} in {dir} — `aoex csmg docs` lists them"
+  1005:
+    severity: E
+    text: "the documents of {family} are not found (looked in {dirs})"
+  1006:
+    severity: I
+    text: "{count} setting(s) of {family}"
+  1007:
+    severity: S
+    text: "{family}: {commands} command(s), {messages} message(s) and {settings} setting(s) agree"
+  1008:
+    severity: E
+    text: "check: {finding}"
+
+  # ── the shared policy command (ao-clap policy-lib; block 8000-8099 in
+  # every family) ─────────────────────────────────────────────────
+  8001:
+    severity: E
+    text: "no policy stored for {family} (in {dir}) — `aoex {family} policy set --name <policy> --command <command> …` stores one"
+  8002:
+    severity: E
+    text: "missing needed parameter(s): {flags} — {hint}"
+  8003:
+    severity: W
+    text: "--{flag}: the value {policy_value} of policy {policy} is overridden by {value} (given on the call)"
+  8004:
+    severity: E
+    text: "`policy define` is gone — `policy set` defines a policy: {usage}"
+
+  # ── the user exits (ao-clap command-spec exits; block 8110-8119 in
+  # every family) ──────────────────────────────────────────────────
+  8110:
+    severity: E
+    text: "exit {attachment} vetoed {command}: {message}"
+  8111:
+    severity: E
+    text: "{reason} — the call is refused"
+  8112:
+    severity: W
+    text: "exit {attachment} at {point} {reason} — the call's outcome is unchanged"
+  8113:
+    severity: W
+    text: "exit {attachment} at {point} not fired: {reason}"
+
+  # ── the dry run (ao-clap command-spec dry_run; block 8120-8129 in
+  # every family) ──────────────────────────────────────────────────
+  8120:
+    severity: I
+    text: "DRY RUN: nothing changed — {command}: {summary}"
+  8121:
+    severity: I
+    text: "DRY RUN: would run {what}"
+  8122:
+    severity: E
+    text: "DRY RUN: the run would be refused — {reason}"

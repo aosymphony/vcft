@@ -1,0 +1,65 @@
+# THE SETTINGS CATALOGUE of the family csmg — the format is the fleet's
+# (owned by ao-cfgs, `cfgs-lib`; described in ao-cfgs docs/md/
+# configuration.md). `aoex cfgs help csmg` shows it; `aoex cfgs set <key>
+# <value>` changes a setting in the file it lives in; the fgui Configuration
+# window lists it with every family's; `aoex csmg config` shows the value
+# each has here.
+#
+# The runs keys live in `$AO_HOME/config/csmg/runs.env` (store env-file; a
+# value in the process environment wins). The rule they feed is wfen's
+# (ao-wfen docs/md/architecture.md, "the control of a run").
+family: csmg
+settings:
+  - key: csmg.runs.wl-launch
+    group: runs
+    scope: estate
+    store: env-file
+    file: config/csmg/runs.env
+    env: AO_CSMG_WL_LAUNCH
+    label: wl-launch
+    type: enum
+    values:
+      - { value: default, meaning: "the fleet default — wfen's setting wfen.runs.wl-launch-default (daemon unless it says spawn)" }
+      - { value: daemon, meaning: "the resident wlen scheduler places the steps of csmg's runs; when none holds the plane's tick, wlen is spawned instead (said once, recorded as wl_fallback)" }
+      - { value: spawn, meaning: "wlen is spawned for every step (aoex-wlen run --spawn): it places and runs the job itself, under the plane's partitions" }
+    default: default
+    help: >-
+      How every run of the family csmg — a command typed at a shell, a card
+      run by `aoex wfen run --file`, a queued request, a schedule's, a stored
+      command's, a GUI's — reaches the workload engine wlen. Each top-level
+      step takes a slot; nested steps run in their parent's slot; standing
+      steps run on wlen's `standing` partition. wlen is the default workload
+      engine and part of every install. Read from the environment
+      (AO_CSMG_WL_LAUNCH), then from $AO_HOME/config/csmg/runs.env. The run
+      record says how (workload_launch daemon · spawn · in-slot, wl_fallback).
+    examples:
+      - { value: default, gives: "as the fleet default says (daemon, spawned where no daemon runs)" }
+      - { value: spawn, gives: "csmg's steps always spawn wlen, never wait for the resident scheduler" }
+    applies: [next-command, "restart:ao-wfen.service"]
+  - key: csmg.runs.wl-fast
+    group: runs
+    scope: estate
+    store: env-file
+    file: config/csmg/runs.env
+    env: AO_CSMG_WL_FAST
+    label: wl-fast
+    type: enum
+    values:
+      - { value: default, meaning: "the fleet default — wfen's setting wfen.runs.wl-fast-default (auto unless it says yes or no)" }
+      - { value: "yes", meaning: "every step of csmg's runs that wlen can run fast is a fast run (aoex-wlen run --fast): admission against the node's overload and soft limits, no job record, no slot" }
+      - { value: "no", meaning: "every step of csmg's runs is a full wlen job: a record, an id, a slot of a partition" }
+    default: default
+    help: >-
+      What wlen does for every run of the family csmg — orthogonal to
+      wl-launch, which says how wlen is reached. Automatic (the fleet
+      default auto): a step or a typed command is FAST — `aoex-wlen run
+      --fast` — unless it needs the scheduler (a named partition, a resource
+      request, a wlen policy, `standing: true`, a serve or watch command). A
+      fast step takes no slot; wlen admits it against the node's cpu, memory
+      and io pressure. Read from the environment (AO_CSMG_WL_FAST), then from
+      $AO_HOME/config/csmg/runs.env. The run record says it (wl_fast true ·
+      false).
+    examples:
+      - { value: default, gives: "automatic: fast unless a step needs the scheduler" }
+      - { value: "no", gives: "every step of csmg takes a slot and leaves a job record" }
+    applies: [next-command, "restart:ao-wfen.service"]

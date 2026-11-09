@@ -1,0 +1,29 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-runtime-list 1  "aoex-csmg-runtime-list " 
+.SH NAME
+aoex\-csmg\-runtime\-list \- List the runtime classes registered in an engine (crun, runc, kata, gvisor, wasm shims)
+.SH SYNOPSIS
+\fBaoex\-csmg\-runtime\-list\fR [\fB\-\-target\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+List the runtime classes registered in an engine (crun, runc, kata, gvisor, wasm shims)
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the engine — its endpoint URI (podman://h1, podman://h1?user=app, docker://h1, incus://h2); empty = every engine
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

@@ -1,0 +1,16 @@
+[package]
+name = "csmg-lib-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+description = "The command table of `aoex csmg` and the verbs every VMCS family shares — info, docs, config, check, and the catalogued answer of a command not built yet"
+publish = false
+
+[dependencies]
+msgh-lib.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true

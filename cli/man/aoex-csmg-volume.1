@@ -1,0 +1,35 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-volume 1  "aoex-csmg-volume " 
+.SH NAME
+aoex\-csmg\-volume \- An engine\*(Aqs volumes: list, show, create, delete, export, import
+.SH SYNOPSIS
+\fBaoex\-csmg\-volume\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+An engine\*(Aqs volumes: list, show, create, delete, export, import
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+aoex\-csmg\-volume\-list(1)
+List an engine\*(Aqs volumes
+.TP
+aoex\-csmg\-volume\-show(1)
+One volume: its driver, its size, the containers that mount it
+.TP
+aoex\-csmg\-volume\-create(1)
+Create a volume
+.TP
+aoex\-csmg\-volume\-delete(1)
+Delete a volume (with an approval: its data is lost)
+.TP
+aoex\-csmg\-volume\-export(1)
+Export a volume\*(Aqs content to an archive
+.TP
+aoex\-csmg\-volume\-import(1)
+Import an archive into a volume
+.TP
+aoex\-csmg\-volume\-help(1)
+Print this message or the help of the given subcommand(s)

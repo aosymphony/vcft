@@ -1,0 +1,29 @@
+ao-csmg — licence
+=================
+
+Copyright (c) AOmation GmbH. All rights reserved.
+
+This repository is proprietary: its crates carry `license = "Proprietary"`
+until their open part is published. Publication follows legal review.
+
+The editions
+------------
+
+Community edition (open source, to be published under the GNU Affero
+General Public License, version 3 only — SPDX: AGPL-3.0-only):
+
+  Podman, Docker, containerd, CRI-O (read), runc/crun/youki, LXC, Incus,
+  LXD, systemd-nspawn, Apptainer, wasmtime; images (build, pull, push,
+  copy), OCI registries, stacks (compose, quadlet, kube).
+
+Enterprise edition (`csmg.enterprise`, closed source — SPDX:
+LicenseRef-AO-Commercial; usable only under a signed AO licence that names
+`csmg.enterprise`):
+
+  sandbox-runtime governance (Kata, gVisor, firecracker-containerd),
+  signing enforcement and attestation, scanning gates and SBOM reporting,
+  vendor registry APIs (Harbor, Quay, Artifactory projects, robots,
+  replication), OpenVZ/Virtuozzo, Enroot, Sarus, Shifter.
+
+Until the open part is published, all of this repository is covered by the
+proprietary terms above.

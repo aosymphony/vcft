@@ -1,0 +1,16 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-container-exec 1  "aoex-csmg-container-exec " 
+.SH NAME
+aoex\-csmg\-container\-exec \- Run a command inside a container (an audited session)
+.SH SYNOPSIS
+\fBaoex\-csmg\-container\-exec\fR [\fB\-\-target\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Run a command inside a container (an audited session)
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the container — its endpoint URI (podman://h1/web, docker://h1/web, incus://h2/default/db1, nspawn://h1/build1)
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

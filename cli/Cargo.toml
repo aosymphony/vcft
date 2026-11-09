@@ -1,0 +1,26 @@
+[package]
+name = "aoex-csmg"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+description = "aoex csmg — container management: container, pod, stack, image, registry, network, volume, runtime, engine, snapshot, stats"
+publish = false
+
+[[bin]]
+name = "aoex-csmg"
+path = "src/main.rs"
+
+[dependencies]
+csmg-lib-core = { path = "../lib/core" }
+# THE FLEET POLICY (policy set | get, --policy P) and the REST API
+# (`aoex csmg serve`, the shared activity API of ao-clap)
+command-spec = { workspace = true, features = ["rest"] }
+clap.workspace = true
+clap_mangen.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+serde_json.workspace = true

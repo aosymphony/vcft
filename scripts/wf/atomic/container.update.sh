@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# container update.sh — standalone shell form of ../../../specs/run/wf/atomic/container.update.yaml.
+# Change a container's limits or labels
+# 1 step(s).
+# Optional (--flag, or environment variable): --workflow, --workload,
+# --cpus, --env, --image, --label, --memory, --network, --output,
+# --publish, --runtime, --target, --volume, --time-limit, --memory-
+# limit
+# Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
+
+set -euo pipefail
+
+WORKFLOW="${WORKFLOW:-wfen}"
+WORKLOAD="${WORKLOAD:-wlen}"
+CPUS="${CPUS:-}"
+ENV="${ENV:-}"
+IMAGE="${IMAGE:-}"
+LABEL="${LABEL:-}"
+MEMORY="${MEMORY:-}"
+NETWORK="${NETWORK:-}"
+OUTPUT="${OUTPUT:-text}"
+PUBLISH="${PUBLISH:-}"
+RUNTIME="${RUNTIME:-}"
+TARGET="${TARGET:-}"
+VOLUME="${VOLUME:-}"
+TIME_LIMIT="${TIME_LIMIT:-}"
+MEMORY_LIMIT="${MEMORY_LIMIT:-}"
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --workflow) WORKFLOW="$2"; shift 2 ;;
+    --workload) WORKLOAD="$2"; shift 2 ;;
+    --cpus) CPUS="$2"; shift 2 ;;
+    --env) ENV="$2"; shift 2 ;;
+    --image) IMAGE="$2"; shift 2 ;;
+    --label) LABEL="$2"; shift 2 ;;
+    --memory) MEMORY="$2"; shift 2 ;;
+    --network) NETWORK="$2"; shift 2 ;;
+    --output) OUTPUT="$2"; shift 2 ;;
+    --publish) PUBLISH="$2"; shift 2 ;;
+    --runtime) RUNTIME="$2"; shift 2 ;;
+    --target) TARGET="$2"; shift 2 ;;
+    --volume) VOLUME="$2"; shift 2 ;;
+    --time-limit) TIME_LIMIT="$2"; shift 2 ;;
+    --memory-limit) MEMORY_LIMIT="$2"; shift 2 ;;
+    -h | --help) grep "^# " "$0" | sed "s/^# //"; exit 0 ;;
+    *) echo "unknown flag: $1" >&2; exit 2 ;;
+  esac
+done
+
+log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
+
+log "Step 1/1: update"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg container update --cpus "${CPUS}" --env "${ENV}" --image "${IMAGE}" --label "${LABEL}" --memory "${MEMORY}" --network "${NETWORK}" --output "${OUTPUT}" --publish "${PUBLISH}" --runtime "${RUNTIME}" --target "${TARGET}" --volume "${VOLUME}"
+
+log "container update complete."

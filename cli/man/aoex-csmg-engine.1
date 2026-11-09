@@ -1,0 +1,29 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-engine 1  "aoex-csmg-engine " 
+.SH NAME
+aoex\-csmg\-engine \- The engines and runtimes and their providers: list, show, check, probe
+.SH SYNOPSIS
+\fBaoex\-csmg\-engine\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+The engines and runtimes and their providers: list, show, check, probe
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+aoex\-csmg\-engine\-list(1)
+List the engines and runtimes csmg manages and the state of each provider
+.TP
+aoex\-csmg\-engine\-show(1)
+One engine: its provider, its connection, its version, rootful or rootless
+.TP
+aoex\-csmg\-engine\-check(1)
+Check that csmg reaches an engine with its connection
+.TP
+aoex\-csmg\-engine\-probe(1)
+Ask an engine\*(Aqs provider whether it runs (running, stopped, not installed, unknown)
+.TP
+aoex\-csmg\-engine\-help(1)
+Print this message or the help of the given subcommand(s)

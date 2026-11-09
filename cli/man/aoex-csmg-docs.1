@@ -1,0 +1,29 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-docs 1  "aoex-csmg-docs " 
+.SH NAME
+aoex\-csmg\-docs \- The documents of csmg, or one of them
+.SH SYNOPSIS
+\fBaoex\-csmg\-docs\fR [\fB\-\-name\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+The documents of csmg, or one of them
+.SH OPTIONS
+.TP
+\fB\-\-name\fR \fI<NAME>\fR
+one document by its name (architecture, commands …); empty = the list
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

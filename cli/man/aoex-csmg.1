@@ -1,0 +1,75 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg 1  "aoex-csmg 1.0.0" 
+.SH NAME
+aoex\-csmg \- AO Platform — the csmg family CLI: container management — OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images and registries
+.SH SYNOPSIS
+\fBaoex csmg\fR [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+The family executor: every `aoex csmg <verb> …` resolves to this binary.
+.PP
+csmg manages the customer\*(Aqs containers: OCI containers and pods (Podman, Docker, containerd, CRI\-O), system containers (LXC, Incus, LXD, systemd\-nspawn, OpenVZ/Virtuozzo), sandboxed runtimes (Kata, gVisor, firecracker\-containerd), HPC container images and instances (Apptainer, Enroot, Charliecloud, Sarus, Shifter), Wasm modules (wasmtime, WasmEdge, Wasmer, runwasi), and the images and registries they come from. It is THE client per container engine: wlen and prot use its providers. A member of the suite vmcs, which holds the hosts under management and the combined estate view. Never the archive containers of a package — that is ctnr.
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Print version
+.SH SUBCOMMANDS
+.TP
+aoex\-csmg\-container(1)
+The containers, OCI and system ones: list, show, create, run, power, delete, logs, exec, stats, update, checkpoint, status
+.TP
+aoex\-csmg\-pod(1)
+Pods: list, show, create, start, stop, delete
+.TP
+aoex\-csmg\-stack(1)
+Stacks from a compose file, quadlet units or kube YAML: list, show, apply, down, delete
+.TP
+aoex\-csmg\-image(1)
+Images: list, show, pull, build, tag, push, copy, delete, prune, sign, verify, scan, sbom, convert
+.TP
+aoex\-csmg\-registry(1)
+Registries: list, show, add, update, remove, catalog, tags
+.TP
+aoex\-csmg\-network(1)
+An engine\*(Aqs networks: list, show, create, delete
+.TP
+aoex\-csmg\-volume(1)
+An engine\*(Aqs volumes: list, show, create, delete, export, import
+.TP
+aoex\-csmg\-runtime(1)
+The runtime classes of an engine — sandboxed and Wasm runtimes: list, show, register, unregister
+.TP
+aoex\-csmg\-engine(1)
+The engines and runtimes and their providers: list, show, check, probe
+.TP
+aoex\-csmg\-snapshot(1)
+A system container\*(Aqs snapshots: list, create, revert, delete
+.TP
+aoex\-csmg\-stats(1)
+The CPU, memory, I/O and network use of an engine\*(Aqs containers
+.TP
+aoex\-csmg\-info(1)
+What csmg is, and which of its commands are built
+.TP
+aoex\-csmg\-docs(1)
+The documents of csmg, or one of them
+.TP
+aoex\-csmg\-config(1)
+The settings of csmg and the value each has here
+.TP
+aoex\-csmg\-check(1)
+The self\-test: the message catalogue, the settings and the command table agree
+.TP
+aoex\-csmg\-policy(1)
+Set a parameter policy (one command\*(Aqs parameters with their values), or get the stored ones
+.TP
+aoex\-csmg\-help(1)
+Print this message or the help of the given subcommand(s)
+.SH EXTRA
+Also:
+  serve    The REST API of csmg (`aoex csmg serve \-\-help`)
+.SH VERSION
+v1.0.0
