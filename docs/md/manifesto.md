@@ -14,11 +14,6 @@ area: common
 - **One client per engine** over a client in every family
 - **The container recorded** over the container that was just started
 
-*Tools come as guests, and leave as friends.*  
-*The work stays: our promise.*
-
-**Substance decides; appearance serves.**
-
 ## Propositions
 
 - **1** A container is a workload like any other: started, stopped, inspected, restored and retired as an activity of AO.
