@@ -14,8 +14,8 @@ area: common
 - **One client per engine** over a client in every family
 - **The container recorded** over the container that was just started
 
-*Tools come as guests and leave as friends.*  
-*The work remains: a promise kept.*
+*Tools come as guests, and leave as friends.*  
+*The work stays: our promise.*
 
 **Substance decides; appearance serves.**
 
