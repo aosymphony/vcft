@@ -9,9 +9,7 @@ topic: policies
 
 ## The default policy of every command
 
-- Every command has its default policy, named like the command: its parameters that have a default, with their defaults.
-- `aoex csmg policy get --command <command>` shows a command's policies; `aoex csmg policy set --command <command> --name <name> --<param> <value> …` stores one.
-- `aoex csmg <command> --policy <name>` runs with it; a parameter given on the call overrides the policy's value (warned, `CSMG8003W`).
+- The model, precedence, entry policies, `policy set` and `policy get`, the store and the messages 8000–8099: [parameter policies in every family](../../../ao-ao/docs/md/policies.md#parameter-policies-in-every-family).
 
 ## Policies this family uses for (target)
 

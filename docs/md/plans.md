@@ -9,10 +9,7 @@ topic: plans
 
 ## The plan
 
-```sh
-aoex wfen plan --hours 24                  # what runs in the next 24 hours
-aoex wfen plan --project <project>         # one project's runs, to its end
-```
+- `aoex wfen plan`, what a planned run shows and the Plans windows: [the plan](../../../ao-ao/docs/md/plans.md#the-plan).
 
 ## Projects
 

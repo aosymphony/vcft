@@ -9,14 +9,11 @@ topic: scripts
 
 ## The entry point
 
-- `scripts/aoex.sh` — the family's one shell entry point over every developer verb: `run`, `install`, `uninstall`, `verify`, `generate`, `list`, `example`, `test`.
-- It delegates to the fleet driver in `ao-ao/scripts`; every argument passes through.
+- `scripts/aoex.sh` delegates every verb to the fleet driver: [the entry point](../../../ao-ao/docs/md/scripts.md#the-entry-point).
 
 ```sh
 scripts/aoex.sh csmg generate specs-cli        # specs/run/cli/cli.yaml from the clap tree
 scripts/aoex.sh csmg generate man              # cli/man from the clap tree
-scripts/aoex.sh csmg install host              # install the family on this host
-scripts/aoex.sh csmg test cli                  # the CLI scenarios (specs/test/cli)
 ```
 
 ## The workflow scripts
