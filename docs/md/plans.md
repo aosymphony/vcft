@@ -5,11 +5,11 @@ topic: plans
 
 # CSMG plans
 
-*What AO container management will run, and when — as the workflow engine plans it. CSMG ships no plan of its own; its scheduled commands stand in the engine's plan with every other family's ([`ao-wfen/docs/md/plans.md`](../../../ao-wfen/docs/md/plans.md)).*
+*What AO container management will run, and when — as the workflow engine plans it. CSMG ships no plan of its own; its scheduled commands stand in the engine's plan with every other family's ([`wfen/docs/md/plans.md`](../../../wfen/docs/md/plans.md)).*
 
 ## The plan
 
-- `aoex wfen plan`, what a planned run shows and the Plans windows: [the plan](../../../ao-ao/docs/md/plans.md#the-plan).
+- `aoex wfen plan`, what a planned run shows and the Plans windows: [the plan](../../../ao/docs/md/plans.md#the-plan).
 
 ## Projects
 

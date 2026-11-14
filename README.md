@@ -4,7 +4,7 @@
 
 > **product · application · member of vmcs · container** · surfaces: **CLI** (`aoex csmg`) · **REST** (`aoex csmg serve`, `/api/v1/csmg`) · **GUI** (group Estate operations)
 
-- A member of the suite [ao-vmcs](../ao-vmcs/README.md), which holds the hosts under management and the combined estate view.
+- A member of the suite [ao-vmcs](../vmcs/README.md), which holds the hosts under management and the combined estate view.
 
 ## Where it stands
 
@@ -49,7 +49,7 @@ scripts/aoex.sh csmg generate specs-cli     # specs/run/cli/cli.yaml from the co
 scripts/aoex.sh csmg generate man           # cli/man
 ```
 
-- The command table is `lib/core/src/surface.rs`; after a change regenerate the spec, the man pages and the atomic cards (`ao-ao/scripts/build/gen-atomic-cards.py`, `gen-wf-scripts.py`).
+- The command table is `lib/core/src/surface.rs`; after a change regenerate the spec, the man pages and the atomic cards (`ao/scripts/build/gen-atomic-cards.py`, `gen-wf-scripts.py`).
 - Local co-development builds against the sibling checkouts through a gitignored `.cargo/config.toml` `[patch]`.
 
 ## Documents

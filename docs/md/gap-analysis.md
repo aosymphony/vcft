@@ -54,7 +54,7 @@ kind: analysis
 
 ### 2.2 The standard row groups
 
-- The groups and their ids: [`ao-ao/docs/md/gap-analysis-standard-rows.md`](../../../ao-ao/docs/md/gap-analysis-standard-rows.md).
+- The groups and their ids: [`ao/docs/md/gap-analysis-standard-rows.md`](../../../ao/docs/md/gap-analysis-standard-rows.md).
 - Notification destinations (N1–N26): csmg raises no events of its own yet, so its only notice is a run's — partial where the notifier ntfr has the destination, missing where ntfr lacks it.
 - User exits (UX1–UX9): the shared parser's exit points; the commands not built yet do nothing for an exit to wrap.
 - Run constraints (RC1–RC6): every command runs under wlen like every family's; graded as the fleet's shared layer.
