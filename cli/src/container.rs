@@ -500,11 +500,37 @@ fn session_id() -> String {
     format!("{}-{}", ops::stamp(), std::process::id())
 }
 
+/// A session's message, said where its terminal is not: under the GUI's
+/// console (AO_CSMG_CONSOLE=1) stderr IS the terminal the person types in,
+/// so the message goes to the family's message file only.
+fn say_session(n: u16, params: &[(&str, &str)]) {
+    if std::env::var("AO_CSMG_CONSOLE").as_deref() != Ok("1") {
+        say(n, params);
+        return;
+    }
+    // SAFETY: stderr duplicated, pointed at /dev/null for the message, put back
+    unsafe {
+        let saved = libc::dup(2);
+        let null = libc::open(c"/dev/null".as_ptr(), libc::O_WRONLY);
+        if saved >= 0 && null >= 0 {
+            libc::dup2(null, 2);
+            say(n, params);
+            libc::dup2(saved, 2);
+        }
+        if null >= 0 {
+            libc::close(null);
+        }
+        if saved >= 0 {
+            libc::close(saved);
+        }
+    }
+}
+
 /// The session ran: its length, said and recorded with how it ended.
 fn closed(command: &str, uri: &str, session: &str, started: std::time::Instant, how: &str) {
     let secs = started.elapsed().as_secs();
     let dur = format!("{}m{:02}s", secs / 60, secs % 60);
-    say(msgs::SESSION_CLOSED, &[("session", session), ("target", uri), ("duration", &dur), ("how", how)]);
+    say_session(msgs::SESSION_CLOSED, &[("session", session), ("target", uri), ("duration", &dur), ("how", how)]);
     events::record_with(command, uri, "closed", how, json!({ "session": session, "seconds": secs }));
 }
 
@@ -530,7 +556,7 @@ pub fn exec(ctx: &Ctx, target: Option<&String>, command: Option<&String>, tty: O
     a.extend([on.name.clone(), "sh".into(), "-c".into(), line.clone()]);
     let session = session_id();
     let user = events::caller();
-    say(msgs::SESSION_OPENED, &[("session", &session), ("target", &on.uri), ("user", &user)]);
+    say_session(msgs::SESSION_OPENED, &[("session", &session), ("target", &on.uri), ("user", &user)]);
     events::record_with(&ctx.command, &on.uri, "opened", if interactive { "an interactive session" } else { "a command" }, json!({ "session": session, "interactive": interactive }));
     let started = std::time::Instant::now();
     // a closed terminal (the browser gone) hangs up: the session ends,
