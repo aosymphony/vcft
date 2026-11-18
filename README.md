@@ -8,28 +8,31 @@
 
 ## Where it stands
 
-- Phase P0, the skeleton: the command, its catalogues, its REST API and its GUI windows; it manages nothing yet.
-- 4 of 79 commands are built; every other one answers `CSMG1001E` "not built yet (phase Pn …)" and exits 2.
+- The first live slice is built on Podman (`lib/podman`): containers, images (pull verified by digest, build, commit, load, save, the base-image catalogue), volumes, networks, pods, snapshots (commit; CRIU checkpoint on a rootful engine), the engine registry and csmg's events.
+- 65 of 94 commands are built; every other one answers `CSMG1001E` "not built yet (phase Pn …)" and exits 2.
 - `aoex csmg info` lists every command with its phase; [`docs/md/commands.md`](docs/md/commands.md) is the same table.
+- The GUI has the Containers, Images, Volumes, Networks, Pods and Events views, the container console and the image wizard.
 
 ## The command
 
+- Verb first, the object after it; the other order (`aoex csmg container start`) is the same command.
+
 ```
-aoex csmg container list|show|create|run|start|stop|restart|kill|pause|unpause|delete|logs|exec|attach|stats|top|update|checkpoint|restore|status
-aoex csmg pod list|show|create|start|stop|delete
-aoex csmg stack list|show|apply|down|delete
-aoex csmg image list|show|pull|build|tag|push|copy|delete|prune|sign|verify|scan|sbom|convert
-aoex csmg registry list|show|add|update|remove|catalog|tags
-aoex csmg network list|show|create|delete
-aoex csmg volume list|show|create|delete|export|import
-aoex csmg runtime list|show|register|unregister
-aoex csmg engine list|show|check|probe
-aoex csmg snapshot list|create|revert|delete
-aoex csmg stats
-aoex csmg info
-aoex csmg docs
-aoex csmg config
-aoex csmg check
+aoex csmg list containers|pods|images|base-images|volumes|networks|engines|snapshots|events
+aoex csmg show container|pod|image|volume|network|engine|snapshot
+aoex csmg create container|pod|image|volume|network|snapshot
+aoex csmg run container
+aoex csmg start|stop|restart container|pod
+aoex csmg kill|pause|unpause|logs|exec|attach|top|status|update|commit container
+aoex csmg stats container|engine
+aoex csmg delete container|pod|image|volume|network|snapshot
+aoex csmg revert snapshot
+aoex csmg pull|build|tag|push|load|save image
+aoex csmg prune images
+aoex csmg export|import volume
+aoex csmg add|remove|verify|probe engine
+aoex csmg backup|restore container|volume|pod        # P4: cards calling prot
+aoex csmg info | docs | config | check
 aoex csmg policy set|get
 aoex csmg serve
 ```
@@ -45,11 +48,12 @@ aoex csmg serve
 ```sh
 cargo build
 cargo test
+AO_CSMG_LIVE=1 CONTAINERS_STORAGE_CONF=… CONTAINERS_CONF=… cargo test -p aoex-csmg --test podman_real   # the real podman, in a store of its own
 scripts/aoex.sh csmg generate specs-cli     # specs/run/cli/cli.yaml from the command table
 scripts/aoex.sh csmg generate man           # cli/man
 ```
 
-- The command table is `lib/core/src/surface.rs`; after a change regenerate the spec, the man pages and the atomic cards (`ao/scripts/build/gen-atomic-cards.py`, `gen-wf-scripts.py`).
+- The command table is `lib/core/src/surface.rs`, the Podman provider `lib/podman`, the operations `cli/src`; after a change regenerate the spec, the man pages and the atomic cards (`ao/scripts/build/gen-atomic-cards.py`, `gen-wf-scripts.py`).
 - Local co-development builds against the sibling checkouts through a gitignored `.cargo/config.toml` `[patch]`.
 
 ## Documents
@@ -62,6 +66,10 @@ scripts/aoex.sh csmg generate man           # cli/man
 - [`docs/md/configs.md`](docs/md/configs.md)
 - [`docs/md/policies.md`](docs/md/policies.md)
 - [`docs/md/providers.md`](docs/md/providers.md)
+- [`docs/md/images.md`](docs/md/images.md)
+- [`docs/md/snapshots.md`](docs/md/snapshots.md)
+- [`docs/md/console.md`](docs/md/console.md)
+- [`docs/md/backups.md`](docs/md/backups.md)
 - [`docs/md/plans.md`](docs/md/plans.md)
 - [`docs/md/schedules.md`](docs/md/schedules.md)
 - [`docs/md/results.md`](docs/md/results.md)

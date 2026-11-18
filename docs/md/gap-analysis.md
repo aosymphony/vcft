@@ -23,7 +23,7 @@ kind: analysis
 ### 1.2 How the cells are filled
 
 - Grades: full, full†, partial, missing, to verify.
-- The csmg column says what is built; a row that a later phase builds is graded missing and names its phase.
+- The csmg column says what is built; a row that a later phase builds is graded missing and names its phase; a row built for Podman only is partial.
 - The competitor cells are to verify: the research with sources per product is part of the documentation phase; a cell is filled only with a source.
 - The licence tier a cell depends on is named in the cell (a community or business edition).
 
@@ -33,24 +33,24 @@ kind: analysis
 
 | Row | Capability | csmg | Proxmox VE (LXC) | Cockpit (cockpit-podman) | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
 |---|---|---|---|---|---|---|---|---|---|
-| C1 | OCI container lifecycle: create, run, start, stop, restart, kill, pause, delete, update | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| C2 | Logs, stats, top, exec and attach (exec and attach audited) | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| C3 | Pods | **missing** — P1 | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
-| C4 | Engines: Podman (rootful and rootless), Docker, containerd, CRI-O (read) | **missing** — P1–P2 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| C1 | OCI container lifecycle: create, run, start, stop, restart, kill, pause, delete, update | **full** — Podman (rootless, rootful, remote); other engines P1–P2 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| C2 | Logs, stats, top, exec and attach (exec and attach audited) | **full** — Podman; exec and attach audited (events: opened, closed) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| C3 | Pods | **partial** — Podman pods: list, show, create, start, stop, restart, delete | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
+| C4 | Engines: Podman (rootful and rootless), Docker, containerd, CRI-O (read) | **partial** — Podman built; Docker P1, containerd and CRI-O P2 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C5 | System containers: LXC, Incus, LXD, systemd-nspawn, Proxmox LXC, OpenVZ | **missing** — P2–P3 | to verify | to verify | to verify | n/a — out of its scope | to verify | to verify | to verify |
 | C6 | Sandboxed runtimes: Kata, gVisor, firecracker-containerd as runtime classes | **missing** — P4 | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
 | C7 | HPC containers: Apptainer, Enroot, Charliecloud, Sarus, Shifter | **missing** — P2–P3 | n/a — out of its scope | to verify | n/a — out of its scope | n/a — out of its scope | to verify | to verify | to verify |
 | C8 | Wasm modules: wasmtime, WasmEdge, Wasmer, runwasi | **missing** — P2–P4 | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
-| C9 | Images: pull, build, tag, push, copy, prune | **missing** — P1 | n/a — out of its scope | to verify | to verify | to verify | to verify | to verify | to verify |
+| C9 | Images: pull, build, tag, push, copy, prune | **partial** — pull (verified by digest), build, tag, push, load, save, prune, the base-image catalogue; copy P1 | n/a — out of its scope | to verify | to verify | to verify | to verify | to verify | to verify |
 | C10 | Registries as connections: catalogue, tags | **missing** — P1 | n/a — out of its scope | to verify | to verify | to verify | to verify | to verify | to verify |
 | C11 | Image signing and verification as policy (cosign, Notation) | **missing** — P4 | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
 | C12 | Vulnerability scanning with a severity gate, SBOM | **missing** — P4 | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
 | C13 | Stacks: compose, quadlet, kube play | **missing** — P2 | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
-| C14 | Checkpoint and restore (CRIU); system container snapshots | **missing** — P2 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| C15 | Rights per operation and scope, the same on CLI, REST and GUI | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| C16 | AO's own containers marked read-only with their owner | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| C14 | Checkpoint and restore (CRIU); system container snapshots | **partial** — commit snapshots on any engine; CRIU checkpoints on a rootful engine; system containers P2 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| C15 | Rights per operation and scope, the same on CLI, REST and GUI | **full** — one permission per operation on CLI, REST and GUI (`rights.rs`) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| C16 | AO's own containers marked read-only with their owner | **full** — label ao.owner: listed with its owner, changed by its owner only | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C17 | REST API derived from the CLI | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| C18 | Live state and events from the engines | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| C18 | Live state and events from the engines | **partial** — live by polling the engine; Podman's event stream P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 
 ### 2.2 The standard row groups
 
@@ -112,8 +112,8 @@ kind: analysis
 | EC6 | Correlated events visible with their members: CLI and GUI view, drill-down to members | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | | **Learning and fulfilment** (values, not grades) | |  |  |  |  |  |  |  |
 | LF1 | Concepts before a first run | **2** (the activity, its parameters) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| LF2.1 | GUI: run one OCI container from an image, the first time | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| LF3.1 | CLI: run one OCI container from an image, the first time | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF2.1 | GUI: run one OCI container from an image, the first time | **3** (Images ▸ Create image, Containers ▸ create, Start) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF3.1 | CLI: run one OCI container from an image, the first time | **1** (`aoex csmg run container --target web --image docker.io/library/ubuntu:24.04`) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF4 | Time to learn: official training to operator (administrator) level | no course yet (acds) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF5 | Errors prevented before the run (E1–E8), checked after it (V) | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF6 | Same activity on every surface (CLI · GUI · workflow step · REST) | **4 of 4** for the built verbs — one table, one card | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -121,7 +121,7 @@ kind: analysis
 
 ## 3. Gaps — where csmg is behind
 
-- Every own row is a gap in phase P0: csmg manages nothing yet.
+- The first live slice is built on Podman (C1–C3, C9, C14–C16 full or partial); the rest of the own rows close with the later phases.
 - The order the gaps close in is the phase plan: P1 the first live slice, P2 the open breadth, P3 the commercial breadth, P4 the integration, P5 the GUI depth.
 
 ## 4. Outstanding features (target)

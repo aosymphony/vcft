@@ -1,0 +1,391 @@
+//! # aoex-csmg — container management (the open CLI, a library and its binary)
+//!
+//! The command of the family csmg, a member of the suite vmcs: OCI containers
+//! and pods, system containers, sandboxed and HPC containers, Wasm modules,
+//! images and registries.
+//! Its surface is the table in `csmg-lib-core` (`surface.rs`): every command
+//! with its help, flags and the phase that builds it — VERB FIRST (`aoex csmg
+//! start container`); the other order (`container start`) is the same
+//! command (the two syntax orders, normalized before the parser); a released
+//! form whose words changed (`engine check`) is read for one version, with
+//! CSMG1010W naming the new form.
+//!
+//! - built on the Podman provider (`csmg-podman`): the containers (list,
+//!   show, status, create, run, start, stop, restart, kill, pause, unpause,
+//!   delete, logs, exec, attach, top, stats, update, commit), the images
+//!   (list, show, the base-image catalogue, pull verified by its digest,
+//!   create from five sources, build, tag, push, delete, load, save, prune),
+//!   the snapshots (commit; checkpoint on a rootful engine), the volumes,
+//!   networks and pods, the engines (list, show, add, remove, verify,
+//!   probe, stats) and csmg's events; `info`, `docs`, `config`, `check`;
+//!   `policy set | get` (ao-clap) and `serve` (the family's REST API);
+//! - every other command answers "not built yet (phase Pn)" (CSMG1001E) and
+//!   exits 2 — nothing is done; an engine whose provider has no client yet
+//!   answers CSMG1015E, exit 2.
+//!
+//! Every operation needs its permission (`rights`); every change and every
+//! console session is recorded in csmg's events (`events`).
+//!
+//! THE OPEN CLI AND ITS SOCKET (open/closed split, ao-ao docs/md/
+//! open-closed-split-layout.md §3a): this library is the command; the open
+//! binary runs it with nothing registered ([`ext::Ext::default`]); the
+//! enterprise edition's superset binary (cl/csmg) registers the four eyes on
+//! prod.
+
+mod container;
+mod events;
+pub mod ext;
+mod image;
+mod msgs;
+mod ops;
+mod out;
+mod registry;
+pub mod rights;
+mod snapshot;
+
+use std::path::Path;
+use std::process::ExitCode;
+
+use clap::{Arg, ArgMatches, Command};
+use csmg_lib_core::{self as core, surface::FAMILY};
+
+/// THE PARSER over the table: the clap tree is built from the command
+/// table, so the shared parser (policy, empty values, the access gate)
+/// takes it like any derived one.
+struct Cli(ArgMatches);
+
+pub(crate) fn tree() -> Command {
+    core::command(&FAMILY)
+        .subcommand(Command::new("gen-man").hide(true).about("Write the man pages").arg(Arg::new("out").long("out").default_value("cli/man")))
+        .subcommand(Command::new("gen-specs-cli").hide(true).about("Write the CLI surface spec").arg(Arg::new("out").long("out").default_value("specs/run/cli/cli.yaml")))
+}
+
+impl clap::CommandFactory for Cli {
+    fn command() -> Command {
+        tree()
+    }
+    fn command_for_update() -> Command {
+        tree()
+    }
+}
+
+impl clap::FromArgMatches for Cli {
+    fn from_arg_matches(m: &ArgMatches) -> Result<Self, clap::Error> {
+        Ok(Cli(m.clone()))
+    }
+    fn update_from_arg_matches(&mut self, m: &ArgMatches) -> Result<(), clap::Error> {
+        self.0 = m.clone();
+        Ok(())
+    }
+}
+
+impl clap::Parser for Cli {}
+
+/// THE FAMILY'S REST API (`aoex csmg serve [--listen ADDR]`, ao-ao
+/// docs/md/rest-api.md): the activities of the command spec over HTTP.
+fn rest_family() -> command_spec::router::Family {
+    command_spec::router::Family {
+        name: "csmg",
+        env_prefix: "CSMG",
+        share_dir: "ao-csmg",
+        spec_path: "specs/run/cli/cli.yaml",
+        routable_verbs: &[],
+        workflow_verbs: &[],
+        mode_defaults: &[],
+        compiled_verbs: &[],
+        restart_verbs: &[],
+        idempotent_verbs: &[],
+        surface: &[],
+        source_wf_dir: Some(concat!(env!("CARGO_MANIFEST_DIR"), "/../specs/run/wf")),
+        inline_flag: None,
+    }
+}
+
+/// Is this process a wlen job running a call again (the hint was said once)?
+fn inside_wlen() -> bool {
+    ["WLEN_JOB_ID", "WLEN_FAST"].iter().any(|k| std::env::var(k).is_ok_and(|v| !v.trim().is_empty()))
+}
+
+/// A container's labels for the access check's four eyes (read from its engine).
+fn labels_of(target: &str) -> Option<std::collections::BTreeMap<String, String>> {
+    let reg = registry::load().ok()?;
+    let on = ops::resolve_quiet(&reg, target)?;
+    on.engine.container(&on.name).ok().map(|d| d.labels)
+}
+
+/// THE COMMAND, with what an edition registers (`ext`).
+pub fn main_with(ext: ext::Ext) -> ExitCode {
+    // a reader that went away (`| head`) ends the command quietly, as a
+    // shell tool does
+    // SAFETY: restoring a signal's default disposition
+    unsafe {
+        libc::signal(libc::SIGPIPE, libc::SIG_DFL);
+    }
+    let mut argv: Vec<String> = std::env::args().skip(1).collect();
+    if argv.first().map(String::as_str) == Some(command_spec::rest::SERVE_VERB) {
+        return match command_spec::rest::server::serve_main(&rest_family(), &argv[1..], command_spec::rest::server::Options::default()) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("{e}");
+                ExitCode::from(1)
+            }
+        };
+    }
+    // A RELEASED FORM RENAMED runs as its new form, said once
+    if let Some((new, old, now)) = core::surface::verb_first(&argv) {
+        if !inside_wlen() {
+            core::msg(&FAMILY, msgs::RENAMED, &[("old", &old), ("new", &now)]);
+        }
+        argv = new;
+    }
+    // TWO SYNTAX ORDERS (ao-clap command_spec::syntax_order): a call typed in
+    // the other order (`container start`, `image list`) is the command
+    // (`start container`, `list images`) — normalized with the process's own
+    // arguments before the access check reads them
+    {
+        let t = tree();
+        if let Ok(a) = command_spec::syntax_order::normalize_or_exit("csmg", &argv, &|p| command_spec::syntax_order::clap_node(&t, p)) {
+            argv = a;
+        }
+    }
+    // A COMMAND NOT BUILT YET says so before anything else (no workload
+    // hand-over for a call that does nothing); its --help still shows it
+    if !argv.iter().any(|a| a == "-h" || a == "--help") {
+        if let Some((path, c)) = core::unbuilt(&FAMILY, &argv) {
+            core::refuse_unbuilt(&FAMILY, &path, c);
+        }
+    }
+    // THE COMMAND LINE IS CHECKED with what each operation needs (its
+    // permission, four eyes for a destructive one on env=prod) — before the
+    // shared parser, whose own check then has nothing left to do
+    let card = |verbs: &[String], args: &[String]| rights::card_with(verbs, args, &labels_of, ext.four_eyes);
+    if command_spec::access::gate("csmg", &card) {
+        let keep = command_spec::access::strip_mask(&argv);
+        argv = argv.into_iter().zip(keep).filter(|(_, k)| *k).map(|(a, _)| a).collect();
+    }
+    let cli = command_spec::clap_bridge::parse_nested_help_from::<Cli, _, _>(argv);
+    match run(&cli.0) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(code) => ExitCode::from(code),
+    }
+}
+
+fn output(m: &ArgMatches) -> String {
+    m.try_get_one::<String>("output").ok().flatten().cloned().unwrap_or_else(|| "text".into())
+}
+
+/// The path of the subcommands a call chose (`start container`).
+fn chosen(m: &ArgMatches) -> (String, &ArgMatches) {
+    let mut path = Vec::new();
+    let mut cur = m;
+    while let Some((name, sub)) = cur.subcommand() {
+        path.push(name.to_string());
+        cur = sub;
+    }
+    (path.join(" "), cur)
+}
+
+fn one<'a>(m: &'a ArgMatches, k: &str) -> Option<&'a String> {
+    m.try_get_one::<String>(k).ok().flatten()
+}
+
+fn many(m: &ArgMatches, k: &str) -> Vec<String> {
+    m.try_get_many::<String>(k).ok().flatten().map(|v| v.cloned().collect()).unwrap_or_default()
+}
+
+fn switch(m: &ArgMatches, k: &str) -> bool {
+    m.try_get_one::<bool>(k).ok().flatten().copied().unwrap_or(false)
+}
+
+fn ok(b: bool) -> Result<(), u8> {
+    if b {
+        Ok(())
+    } else {
+        Err(1)
+    }
+}
+
+fn run(m: &ArgMatches) -> Result<(), u8> {
+    use container::Power;
+    let (path, sm) = chosen(m);
+    let ctx = ops::Ctx { output: output(sm), dry: switch(sm, "dry-run"), command: path.clone() };
+    let t = one(sm, "target");
+    let spec = || container::Spec {
+        image: one(sm, "image"),
+        command: one(sm, "command"),
+        tty: one(sm, "tty"),
+        runtime: one(sm, "runtime"),
+        cpus: one(sm, "cpus"),
+        memory: one(sm, "memory"),
+        volumes: many(sm, "volume"),
+        networks: many(sm, "network"),
+        publish: many(sm, "publish"),
+        env: many(sm, "env"),
+        labels: many(sm, "label"),
+        pod: one(sm, "pod"),
+    };
+    match path.as_str() {
+        "info" => {
+            core::info(&FAMILY, &ctx.output);
+            Ok(())
+        }
+        "docs" => ok(core::docs(&FAMILY, one(sm, "name").map(String::as_str), &ctx.output)),
+        "config" => ok(core::config(&FAMILY, &ctx.output)),
+        "check" => ok(core::check(&FAMILY, &tree(), &ctx.output)),
+        "gen-man" => ok(gen_man(Path::new(one(sm, "out").map(String::as_str).unwrap_or("cli/man")))),
+        "gen-specs-cli" => ok(gen_specs_cli(Path::new(one(sm, "out").map(String::as_str).unwrap_or("specs/run/cli/cli.yaml")))),
+        // the engines and csmg's events
+        "list engines" => ops::list_engines(&ctx),
+        "show engine" => ops::show_engine(&ctx, t),
+        "add engine" => ops::add_engine(&ctx, t, one(sm, "name"), &many(sm, "label")),
+        "remove engine" => ops::remove_engine(&ctx, t),
+        "verify engine" => ops::verify_engine(&ctx, t),
+        "probe engine" => ops::probe_engines(&ctx, t),
+        "stats engine" => ops::stats_engine(&ctx, t, switch(sm, "follow")),
+        "list events" => ops::list_events(&ctx, t, one(sm, "limit")),
+        // the containers
+        "list containers" => container::list_containers(&ctx, t, &many(sm, "label")),
+        "show container" => container::show_container(&ctx, t),
+        "status container" => container::status_container(&ctx, t),
+        "create container" => container::create(&ctx, t, &spec(), false),
+        "run container" => container::create(&ctx, t, &spec(), true),
+        "start container" => container::power(&ctx, t, Power::Start, None, None),
+        "stop container" => container::power(&ctx, t, Power::Stop, one(sm, "timeout"), None),
+        "restart container" => container::power(&ctx, t, Power::Restart, one(sm, "timeout"), None),
+        "kill container" => container::power(&ctx, t, Power::Kill, None, one(sm, "signal")),
+        "pause container" => container::power(&ctx, t, Power::Pause, None, None),
+        "unpause container" => container::power(&ctx, t, Power::Unpause, None, None),
+        "delete container" => container::delete(&ctx, t, switch(sm, "force")),
+        "update container" => container::update(&ctx, t, one(sm, "cpus"), one(sm, "memory")),
+        "commit container" => container::commit(&ctx, t, one(sm, "name")),
+        "logs container" => container::logs(&ctx, t, switch(sm, "follow"), one(sm, "tail")),
+        "top container" => container::top(&ctx, t),
+        "stats container" => container::stats(&ctx, t, switch(sm, "follow")),
+        "exec container" => container::exec(&ctx, t, one(sm, "command"), one(sm, "tty")),
+        "attach container" => container::attach(&ctx, t),
+        // the images
+        "list images" => image::list_images(&ctx, t),
+        "list base-images" => image::list_base_images(&ctx, t),
+        "show image" => image::show_image(&ctx, t),
+        "pull image" => image::pull_image(&ctx, one(sm, "source"), t, one(sm, "digest")),
+        "create image" => image::create_image(&ctx, one(sm, "source"), t, one(sm, "digest"), one(sm, "file"), &many(sm, "build-arg"), &many(sm, "label")),
+        "build image" => image::build(&ctx, one(sm, "source").map(String::as_str).unwrap_or(""), t, one(sm, "file"), &many(sm, "build-arg"), &many(sm, "label")),
+        "tag image" => image::tag(&ctx, t, one(sm, "name")),
+        "push image" => image::push(&ctx, t, one(sm, "name")),
+        "delete image" => image::delete(&ctx, t, switch(sm, "force")),
+        "load image" => image::load(&ctx, one(sm, "source"), t.map(String::as_str)),
+        "save image" => image::save(&ctx, t, one(sm, "archive")),
+        "prune images" => image::prune(&ctx, t, switch(sm, "all")),
+        // the snapshots
+        "list snapshots" => snapshot::list(&ctx, t),
+        "show snapshot" => snapshot::show(&ctx, t, one(sm, "name")),
+        "create snapshot" => snapshot::create(&ctx, t, one(sm, "name"), one(sm, "kind"), one(sm, "leave-running"), one(sm, "retention")),
+        "revert snapshot" => snapshot::act(&ctx, t, one(sm, "name"), true),
+        "delete snapshot" => snapshot::act(&ctx, t, one(sm, "name"), false),
+        // the volumes, networks and pods
+        "list volumes" => ops::list_volumes(&ctx, t),
+        "show volume" => ops::show_volume(&ctx, t),
+        "create volume" => ops::create_volume(&ctx, t, &many(sm, "label")),
+        "delete volume" => ops::delete_volume(&ctx, t, switch(sm, "force")),
+        "export volume" => ops::export_volume(&ctx, t, one(sm, "archive")),
+        "import volume" => ops::import_volume(&ctx, t, one(sm, "source")),
+        "list networks" => ops::list_networks(&ctx, t),
+        "show network" => ops::show_network(&ctx, t),
+        "create network" => ops::create_network(&ctx, t, one(sm, "subnet"), switch(sm, "internal"), &many(sm, "label")),
+        "delete network" => ops::delete_network(&ctx, t, switch(sm, "force")),
+        "list pods" => ops::list_pods(&ctx, t),
+        "show pod" => ops::show_pod(&ctx, t),
+        "create pod" => ops::create_pod(&ctx, t, &many(sm, "publish"), &many(sm, "label")),
+        "start pod" => ops::pod_act(&ctx, t, "start", false),
+        "stop pod" => ops::pod_act(&ctx, t, "stop", false),
+        "restart pod" => ops::pod_act(&ctx, t, "restart", false),
+        "delete pod" => ops::pod_act(&ctx, t, "rm", switch(sm, "force")),
+        other => match core::unbuilt(&FAMILY, &other.split(' ').collect::<Vec<_>>()) {
+            Some((p, c)) => core::refuse_unbuilt(&FAMILY, &p, c),
+            None => {
+                eprintln!("aoex csmg: {other}: no implementation");
+                Err(1)
+            }
+        },
+    }
+}
+
+// ── THE GENERATORS ─────────────────────────────────────────────────────
+
+fn gen_man(out: &Path) -> bool {
+    use clap::CommandFactory;
+    fn write(cmd: &Command, name: &str, out: &Path) -> Result<usize, String> {
+        let mut buf = Vec::new();
+        clap_mangen::Man::new(cmd.clone().name(name.to_string())).render(&mut buf).map_err(|e| e.to_string())?;
+        std::fs::write(out.join(format!("{name}.1")), buf).map_err(|e| e.to_string())?;
+        let mut n = 1;
+        for sub in cmd.get_subcommands().filter(|s| !s.is_hide_set() && s.get_name() != "help") {
+            n += write(sub, &format!("{name}-{}", sub.get_name()), out)?;
+        }
+        Ok(n)
+    }
+    let r = std::fs::create_dir_all(out).map_err(|e| e.to_string()).and_then(|_| write(&command_spec::clap_bridge::with_policy(Cli::command(), "csmg"), "aoex-csmg", out));
+    match r {
+        Ok(n) => {
+            println!("wrote {n} man page(s) to {}", out.display());
+            true
+        }
+        Err(e) => {
+            eprintln!("aoex csmg gen-man: {e}");
+            false
+        }
+    }
+}
+
+fn gen_specs_cli(out: &Path) -> bool {
+    use clap::CommandFactory;
+    let cmd = command_spec::clap_bridge::with_policy(Cli::command(), "csmg");
+    let spec = command_spec::clap_bridge::dump(&cmd, "csmg", "aoex-csmg", false);
+    let head = "\
+# `csmg` — CLI surface spec: the valid commands at every level (a
+# level's children live under its `commands:` wrapper) and every
+# parameter (help/type/default/env/possible values).
+# Generated by the binary's gen-specs-cli verb from the live clap tree —
+# the Rust source stays the single definition. Regenerate after any CLI
+# surface change (like gen-man).
+";
+    let r = spec.to_spec_yaml().map_err(|e| e.to_string()).and_then(|yaml| {
+        let yaml = command_spec::stamp_kind_markers(&yaml, &[], &[]);
+        if let Some(parent) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
+            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        std::fs::write(out, format!("{head}{yaml}")).map_err(|e| e.to_string())
+    });
+    match r {
+        Ok(()) => {
+            println!("wrote {}", out.display());
+            true
+        }
+        Err(e) => {
+            eprintln!("aoex csmg gen-specs-cli: {e}");
+            false
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_tree_with_the_generators_is_consistent() {
+        tree().debug_assert();
+    }
+
+    #[test]
+    fn every_built_leaf_has_its_implementation() {
+        // a built command that run() does not know would answer "no
+        // implementation": the dispatch names every built leaf
+        let src = include_str!("lib.rs");
+        for (p, c) in core::leaves(&FAMILY) {
+            if c.phase == 0 && !["info", "docs", "config", "check"].contains(&p.as_str()) {
+                assert!(src.contains(&format!("\"{p}\" =>")), "{p} is built but not dispatched");
+            }
+        }
+    }
+}

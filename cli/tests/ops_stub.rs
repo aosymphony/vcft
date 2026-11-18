@@ -1,0 +1,255 @@
+//! THE OPERATIONS AGAINST A STAND-IN podman (tests/fixtures/podman-stub.sh:
+//! the containers and images are files, every call is logged) — hermetic:
+//! AO_HOME, AO_DATA, HOME under a temporary directory, this package's
+//! binary only.
+//!
+//! * a container created from an image the engine does not hold: the image
+//!   pulled by the digest the registry's index names, checked, tagged; a
+//!   registry whose content differs refuses the pull and removes it;
+//! * the power acts with the calls Podman takes, a state an act cannot act
+//!   from refused, nothing to do said; the other syntax order is the command;
+//! * an AO workload (label ao.owner) is refused; a dry run changes nothing
+//!   and names the calls; every change is an event;
+//! * snapshots: a commit taken, reverted (clone, delete, rename, start);
+//!   a checkpoint on a rootless engine refused before the engine is asked;
+//! * an unreachable engine is named with its reason; a provider without a
+//!   client answers CSMG1015E, exit 2.
+
+use std::path::PathBuf;
+use std::process::{Command, Output};
+
+const BIN: &str = env!("CARGO_BIN_EXE_aoex-csmg");
+const STUB: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/podman-stub.sh");
+const DIGEST: &str = "sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec";
+
+struct Estate {
+    d: tempfile::TempDir,
+}
+
+impl Estate {
+    fn new() -> Self {
+        let d = tempfile::tempdir().unwrap();
+        for s in ["home", "data", "user", "stub"] {
+            std::fs::create_dir_all(d.path().join(s)).unwrap();
+        }
+        let e = Estate { d };
+        std::fs::write(e.stub().join("index-digest"), DIGEST).unwrap();
+        e
+    }
+    fn stub(&self) -> PathBuf {
+        self.d.path().join("stub")
+    }
+    fn cmd(&self, args: &[&str]) -> Command {
+        let mut c = Command::new(BIN);
+        c.args(args)
+            .env("AO_HOME", self.d.path().join("home"))
+            .env("AO_DATA", self.d.path().join("data"))
+            .env("HOME", self.d.path().join("user"))
+            .env("AO_USERS_FILE", self.d.path().join("no-accounts.toml"))
+            .env("PATH", "/usr/bin:/bin")
+            .env("AO_CSMG_PODMAN", STUB)
+            .env("AO_CSMG_PODMAN_TIMEOUT", "20")
+            .env("STUB_DIR", self.stub())
+            .env_remove("AO_SESSION")
+            .env_remove("AO_CSMG_ENGINE")
+            .env_remove("AO_CSMG_ENGINES")
+            .env_remove("AO_CSMG_EVENTS")
+            .env_remove("AO_CFGS_CATALOGUE_ROOT");
+        c
+    }
+    fn run(&self, args: &[&str]) -> Output {
+        self.cmd(args).output().unwrap()
+    }
+    fn json(&self, args: &[&str]) -> serde_json::Value {
+        let mut a = args.to_vec();
+        a.extend(["--output", "json"]);
+        let o = self.run(&a);
+        assert!(o.status.success(), "{args:?}: {}", text(&o));
+        serde_json::from_slice(&o.stdout).unwrap_or_else(|e| panic!("{args:?}: {e}: {}", text(&o)))
+    }
+    fn container(&self, name: &str, state: &str, labels: &[(&str, &str)]) {
+        std::fs::write(self.stub().join(format!("c.{name}")), format!("{state}\n")).unwrap();
+        std::fs::write(self.stub().join(format!("img.{name}")), "docker.io/library/ubuntu:24.04\n").unwrap();
+        let l: String = labels.iter().map(|(k, v)| format!("{k}={v}\n")).collect();
+        if !l.is_empty() {
+            std::fs::write(self.stub().join(format!("l.{name}")), l).unwrap();
+        }
+    }
+    fn state(&self, name: &str) -> String {
+        std::fs::read_to_string(self.stub().join(format!("c.{name}"))).unwrap_or_default().trim().to_string()
+    }
+    fn calls(&self) -> String {
+        std::fs::read_to_string(self.stub().join("calls")).unwrap_or_default()
+    }
+    fn forget_calls(&self) {
+        let _ = std::fs::remove_file(self.stub().join("calls"));
+    }
+    fn events(&self) -> Vec<serde_json::Value> {
+        std::fs::read_to_string(self.d.path().join("data/csmg/events.jsonl")).unwrap_or_default().lines().map(|l| serde_json::from_str(l).unwrap()).collect()
+    }
+}
+
+fn text(o: &Output) -> String {
+    String::from_utf8_lossy(&o.stdout).to_string() + &String::from_utf8_lossy(&o.stderr)
+}
+
+#[test]
+fn a_container_from_an_image_the_engine_lacks_pulls_it_verified() {
+    let e = Estate::new();
+    let v = e.json(&["create", "container", "--target", "podman:///user/ao-example-ctr", "--image", "docker.io/library/ubuntu:24.04"]);
+    assert_eq!(v["state"], "created");
+    assert_eq!(v["pulled"]["digest"], DIGEST, "{v}");
+    assert_eq!(v["pulled"]["verified"], "index");
+    assert_eq!(v["cpus"], "", "the stand-in has no cpu controller: the limit is said, not set");
+    assert!(v["notes"][0].as_str().unwrap().contains("no cpu controller"), "{v}");
+    assert_eq!(v["memory"], "1G");
+    let c = e.calls();
+    assert!(c.contains("manifest|inspect|docker.io/library/ubuntu:24.04"), "{c}");
+    assert!(c.contains(&format!("pull|--quiet|docker.io/library/ubuntu@{DIGEST}")), "pulled by its digest: {c}");
+    assert!(c.contains(&format!("tag|docker.io/library/ubuntu@{DIGEST}|docker.io/library/ubuntu:24.04")), "{c}");
+    assert!(c.contains("create|--name|ao-example-ctr|--interactive|--tty|--memory|1G|docker.io/library/ubuntu:24.04"), "a terminal by default: {c}");
+    assert!(!c.contains("|start|"), "create does not start: {c}");
+    // held now: not pulled again
+    e.forget_calls();
+    let v = e.json(&["pull", "image", "--source", "docker.io/library/ubuntu:24.04"]);
+    assert_eq!(v["pulled"], false);
+    assert!(!e.calls().contains("pull|"), "{}", e.calls());
+    let ev = e.events();
+    assert!(ev.iter().any(|x| x["command"] == "create container" && x["outcome"] == "ok"), "{ev:?}");
+}
+
+#[test]
+fn a_registry_whose_content_differs_is_refused() {
+    let e = Estate::new();
+    std::fs::write(e.stub().join("pull-digest"), format!("sha256:{:064}", 9)).unwrap();
+    let o = e.run(&["pull", "image", "--source", "docker.io/library/ubuntu:24.04"]);
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    assert!(text(&o).contains("CSMG1061E"), "{}", text(&o));
+    assert!(e.calls().contains("rmi|--force|"), "what was pulled is removed: {}", e.calls());
+    assert!(!e.calls().contains("tag|"), "never tagged: {}", e.calls());
+    // a pinned digest that is no digest
+    let o = e.run(&["pull", "image", "--source", "ubuntu:24.04", "--digest", "sha256:abc"]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(text(&o).contains("CSMG1034E"), "{}", text(&o));
+    // no index to read: refused with the reason
+    std::fs::remove_file(e.stub().join("index-digest")).unwrap();
+    let o = e.run(&["pull", "image", "--source", "docker.io/library/debian:12"]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(text(&o).contains("CSMG1062E") && text(&o).contains("manifest unknown"), "{}", text(&o));
+}
+
+#[test]
+fn the_power_acts_from_each_state() {
+    let e = Estate::new();
+    e.container("web", "created", &[]);
+    let v = e.json(&["start", "container", "--target", "web"]);
+    assert_eq!((v["state_before"].as_str(), v["state"].as_str()), (Some("created"), Some("running")));
+    assert!(e.calls().contains("start|web"));
+    // the other order is the same command
+    let v = e.json(&["container", "pause", "--target", "podman:///user/web"]);
+    assert_eq!(v["state"], "paused");
+    let o = e.run(&["start", "container", "--target", "web"]);
+    assert_eq!(o.status.code(), Some(1), "a paused one is not started: {}", text(&o));
+    assert!(text(&o).contains("CSMG1029E"), "{}", text(&o));
+    e.json(&["unpause", "container", "--target", "web"]);
+    let v = e.json(&["start", "container", "--target", "web"]);
+    assert_eq!(v["detail"], "nothing to do");
+    let v = e.json(&["stop", "container", "--target", "web", "--timeout", "3"]);
+    assert_eq!(v["state"], "exited");
+    assert!(e.calls().contains("stop|--time|3|web"), "{}", e.calls());
+    let o = e.run(&["kill", "container", "--target", "web"]);
+    assert_eq!(o.status.code(), Some(1), "an exited one is not signalled: {}", text(&o));
+    let o = e.run(&["delete", "container", "--target", "web"]);
+    assert!(o.status.success(), "an exited one is deleted without --force: {}", text(&o));
+    assert_eq!(e.state("web"), "");
+    let ev = e.events();
+    assert!(ev.iter().any(|x| x["command"] == "pause container"), "the other order is recorded by its command: {ev:?}");
+    assert!(ev.iter().any(|x| x["outcome"] == "refused"), "{ev:?}");
+}
+
+#[test]
+fn an_ao_workload_is_refused_and_a_dry_run_changes_nothing() {
+    let e = Estate::new();
+    e.container("drill1", "running", &[("ao.owner", "prot")]);
+    let o = e.run(&["stop", "container", "--target", "drill1"]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(text(&o).contains("CSMG1028E") && text(&o).contains("prot"), "{}", text(&o));
+    assert_eq!(e.state("drill1"), "running");
+    e.container("web", "running", &[]);
+    e.forget_calls();
+    let v = e.json(&["delete", "container", "--target", "web", "--force", "--dry-run"]);
+    assert_eq!(v["dry_run"], true);
+    assert!(v["would_run"][0].as_str().unwrap().ends_with("rm --force --time 0 web"), "{v}");
+    assert_eq!(e.state("web"), "running");
+    assert!(!e.calls().contains("rm|"), "{}", e.calls());
+    let o = e.run(&["delete", "container", "--target", "web"]);
+    assert_eq!(o.status.code(), Some(1), "a running one needs --force: {}", text(&o));
+}
+
+#[test]
+fn snapshots_commit_and_revert_and_a_rootless_checkpoint_is_refused() {
+    let e = Estate::new();
+    e.container("web", "running", &[]);
+    let v = e.json(&["create", "snapshot", "--target", "web", "--name", "before-patch"]);
+    assert_eq!((v["kind"].as_str(), v["image"].as_str()), (Some("commit"), Some("localhost/csmg-snapshot/web:before-patch")));
+    assert!(e.calls().contains("commit|--quiet|--change|LABEL ao.csmg.snapshot=before-patch|--change|LABEL ao.csmg.snapshot.of=podman:///user/web"), "{}", e.calls());
+    e.forget_calls();
+    let v = e.json(&["revert", "snapshot", "--target", "web", "--name", "before-patch"]);
+    assert_eq!(v["state"], "running", "{v}");
+    let c = e.calls();
+    let order: Vec<&str> = c.lines().filter(|l| ["tag|", "container|clone|", "rm|", "rename|", "start|"].iter().any(|p| l.starts_with(p))).collect();
+    assert_eq!(order, vec!["tag|localhost/csmg-snapshot/web:before-patch|localhost/csmg/web:reverted-before-patch", "container|clone|web|web-csmg-revert|localhost/csmg/web:reverted-before-patch", "rm|--force|--time|0|web", "rename|web-csmg-revert|web", "start|web"], "{c}");
+    e.forget_calls();
+    let o = e.run(&["create", "snapshot", "--target", "web", "--name", "cp1", "--kind", "checkpoint"]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(text(&o).contains("CSMG1052E"), "{}", text(&o));
+    assert!(!e.calls().contains("checkpoint"), "the engine is not asked: {}", e.calls());
+    // the released form of a checkpoint runs as its new form
+    let o = e.run(&["container", "checkpoint", "--target", "web", "--name", "cp2"]);
+    assert!(text(&o).contains("CSMG1010W") && text(&o).contains("create snapshot --kind checkpoint") && text(&o).contains("CSMG1052E"), "{}", text(&o));
+    // rootful: the checkpoint is taken
+    std::fs::write(e.stub().join("rootful"), "").unwrap();
+    let v = e.json(&["create", "snapshot", "--target", "web", "--name", "cp3", "--kind", "checkpoint"]);
+    assert_eq!(v["kind"], "checkpoint");
+    assert!(e.calls().contains("container|checkpoint|--export|"), "{}", e.calls());
+    let l = e.json(&["list", "snapshots", "--target", "web"]);
+    assert!(l["snapshots"].as_array().unwrap().iter().any(|s| s["name"] == "cp3" && s["kind"] == "checkpoint"), "{l}");
+}
+
+#[test]
+fn an_unreachable_engine_and_a_provider_not_built() {
+    let e = Estate::new();
+    std::fs::write(e.stub().join("unreachable"), "").unwrap();
+    let v = e.json(&["list", "containers"]);
+    assert_eq!(v["containers"].as_array().unwrap().len(), 0);
+    assert!(v["unreached"][0]["reason"].as_str().unwrap().contains("unable to connect to Podman"), "{v}");
+    let o = e.run(&["start", "container", "--target", "web"]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(text(&o).contains("CSMG1012E"), "{}", text(&o));
+    let o = e.run(&["start", "container", "--target", "docker://h1/web"]);
+    assert_eq!(o.status.code(), Some(2));
+    assert!(text(&o).contains("CSMG1015E"), "{}", text(&o));
+    let o = e.run(&["start", "container", "--target", "web; rm -rf /"]);
+    assert_eq!(o.status.code(), Some(1), "a name is a name: {}", text(&o));
+    assert!(text(&o).contains("CSMG1014E"), "{}", text(&o));
+}
+
+#[test]
+fn the_engine_registry() {
+    let e = Estate::new();
+    let v = e.json(&["list", "engines"]);
+    assert_eq!(v["engines"][0]["uri"], "podman:///user", "none registered: the default engine");
+    assert_eq!(v["engines"][0]["registered"], false);
+    e.json(&["add", "engine", "--target", "podman://h1", "--name", "h1"]);
+    let o = e.run(&["add", "engine", "--target", "podman://h1"]);
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    let v = e.json(&["list", "engines"]);
+    assert_eq!(v["engines"].as_array().unwrap().len(), 1, "{v}");
+    assert_eq!(v["engines"][0]["name"], "h1");
+    assert!(v["engines"][0]["connection"].as_str().unwrap().contains("ssh://h1/run/podman/podman.sock"), "{v}");
+    let v = e.json(&["add", "engine", "--target", "docker://h2"]);
+    assert_eq!(v["built"], false);
+    e.json(&["remove", "engine", "--target", "podman://h1"]);
+    let o = e.run(&["remove", "engine", "--target", "podman://h1"]);
+    assert_eq!(o.status.code(), Some(1));
+}

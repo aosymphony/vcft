@@ -1,0 +1,303 @@
+//! THE CALLS A CHANGE MAKES — podman's arguments after its connection
+//! arguments, built without running anything, so a dry run shows them and
+//! the run makes them.
+
+fn v(a: &[&str]) -> Vec<String> {
+    a.iter().map(|s| s.to_string()).collect()
+}
+
+/// A container to create.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NewContainer {
+    pub name: String,
+    pub image: String,
+    /// a shell line (`sh -c`); empty = the image's own command
+    pub command: String,
+    pub tty: bool,
+    pub runtime: String,
+    /// empty = no limit set (the engine has no cpu controller)
+    pub cpus: String,
+    pub memory: String,
+    pub volumes: Vec<String>,
+    pub networks: Vec<String>,
+    pub publish: Vec<String>,
+    pub env: Vec<String>,
+    pub labels: Vec<(String, String)>,
+    pub pod: String,
+}
+
+pub fn create(c: &NewContainer) -> Vec<String> {
+    let mut a = v(&["create", "--name", &c.name]);
+    if c.tty {
+        a.extend(v(&["--interactive", "--tty"]));
+    }
+    if !c.runtime.is_empty() {
+        a.extend(v(&["--runtime", &c.runtime]));
+    }
+    if !c.cpus.is_empty() {
+        a.extend(v(&["--cpus", &c.cpus]));
+    }
+    if !c.memory.is_empty() {
+        a.extend(v(&["--memory", &c.memory]));
+    }
+    for x in &c.volumes {
+        a.extend(v(&["--volume", x]));
+    }
+    for x in &c.networks {
+        a.extend(v(&["--network", x]));
+    }
+    for x in &c.publish {
+        a.extend(v(&["--publish", x]));
+    }
+    for x in &c.env {
+        a.extend(v(&["--env", x]));
+    }
+    for (k, x) in &c.labels {
+        a.extend(["--label".to_string(), format!("{k}={x}")]);
+    }
+    if !c.pod.is_empty() {
+        a.extend(v(&["--pod", &c.pod]));
+    }
+    a.push(c.image.clone());
+    if !c.command.is_empty() {
+        a.extend(v(&["sh", "-c", &c.command]));
+    }
+    a
+}
+
+pub fn start(name: &str) -> Vec<String> {
+    v(&["start", name])
+}
+pub fn stop(name: &str, timeout: u64) -> Vec<String> {
+    v(&["stop", "--time", &timeout.to_string(), name])
+}
+pub fn restart(name: &str, timeout: u64) -> Vec<String> {
+    v(&["restart", "--time", &timeout.to_string(), name])
+}
+pub fn kill(name: &str, signal: &str) -> Vec<String> {
+    v(&["kill", "--signal", signal, name])
+}
+pub fn pause(name: &str) -> Vec<String> {
+    v(&["pause", name])
+}
+pub fn unpause(name: &str) -> Vec<String> {
+    v(&["unpause", name])
+}
+/// delete (`force`: a running one, stopped at once)
+pub fn rm(name: &str, force: bool) -> Vec<String> {
+    let mut a = v(&["rm"]);
+    if force {
+        a.extend(v(&["--force", "--time", "0"]));
+    }
+    a.push(name.into());
+    a
+}
+pub fn update(name: &str, cpus: &str, memory: &str) -> Vec<String> {
+    let mut a = v(&["update"]);
+    if !cpus.is_empty() {
+        a.extend(v(&["--cpus", cpus]));
+    }
+    if !memory.is_empty() {
+        a.extend(v(&["--memory", memory]));
+    }
+    a.push(name.into());
+    a
+}
+/// the container's filesystem as an image, with labels
+pub fn commit(name: &str, image: &str, labels: &[(String, String)]) -> Vec<String> {
+    let mut a = v(&["commit", "--quiet"]);
+    for (k, x) in labels {
+        a.extend(["--change".to_string(), format!("LABEL {k}={x}")]);
+    }
+    a.extend(v(&[name, image]));
+    a
+}
+/// a new container like `name`, from `image`, named `new`
+pub fn clone(name: &str, new: &str, image: &str) -> Vec<String> {
+    v(&["container", "clone", name, new, image])
+}
+pub fn rename(name: &str, new: &str) -> Vec<String> {
+    v(&["rename", name, new])
+}
+/// CRIU: the running state exported to `archive`
+pub fn checkpoint(name: &str, archive: &str, leave_running: bool) -> Vec<String> {
+    let mut a = v(&["container", "checkpoint", "--export", archive, "--tcp-established", "--file-locks"]);
+    if leave_running {
+        a.push("--leave-running".into());
+    }
+    a.push(name.into());
+    a
+}
+/// CRIU: a container made from `archive`, named `name`
+pub fn restore(name: &str, archive: &str) -> Vec<String> {
+    v(&["container", "restore", "--import", archive, "--name", name, "--tcp-established", "--file-locks"])
+}
+
+// ── images ─────────────────────────────────────────────────────────────
+
+pub fn pull(reference: &str) -> Vec<String> {
+    v(&["pull", "--quiet", reference])
+}
+pub fn tag(image: &str, name: &str) -> Vec<String> {
+    v(&["tag", image, name])
+}
+pub fn untag(image: &str, name: &str) -> Vec<String> {
+    v(&["untag", image, name])
+}
+pub fn push(image: &str, to: &str) -> Vec<String> {
+    let mut a = v(&["push", "--quiet", image]);
+    if !to.is_empty() && to != image {
+        a.push(format!("docker://{to}"));
+    }
+    a
+}
+pub fn rmi(image: &str, force: bool) -> Vec<String> {
+    let mut a = v(&["rmi"]);
+    if force {
+        a.push("--force".into());
+    }
+    a.push(image.into());
+    a
+}
+pub fn build(context: &str, file: &str, tag: &str, args: &[String], labels: &[(String, String)]) -> Vec<String> {
+    let mut a = v(&["build", "--quiet", "--tag", tag]);
+    if !file.is_empty() {
+        a.extend(["--file".to_string(), file.to_string()]);
+    }
+    for x in args {
+        a.extend(v(&["--build-arg", x]));
+    }
+    for (k, x) in labels {
+        a.extend(["--label".to_string(), format!("{k}={x}")]);
+    }
+    a.push(context.into());
+    a
+}
+pub fn load(archive: &str) -> Vec<String> {
+    v(&["load", "--input", archive])
+}
+pub fn save(image: &str, archive: &str) -> Vec<String> {
+    v(&["save", "--format", "oci-archive", "--output", archive, image])
+}
+/// the unused images; a snapshot's never
+pub fn prune(all: bool) -> Vec<String> {
+    let mut a = v(&["image", "prune", "--force", "--filter", "label!=ao.csmg.snapshot"]);
+    if all {
+        a.push("--all".into());
+    }
+    a
+}
+
+// ── volumes, networks, pods ────────────────────────────────────────────
+
+pub fn volume_create(name: &str, labels: &[(String, String)]) -> Vec<String> {
+    let mut a = v(&["volume", "create"]);
+    for (k, x) in labels {
+        a.extend(["--label".to_string(), format!("{k}={x}")]);
+    }
+    a.push(name.into());
+    a
+}
+pub fn volume_rm(name: &str, force: bool) -> Vec<String> {
+    let mut a = v(&["volume", "rm"]);
+    if force {
+        a.push("--force".into());
+    }
+    a.push(name.into());
+    a
+}
+pub fn volume_export(name: &str, archive: &str) -> Vec<String> {
+    v(&["volume", "export", "--output", archive, name])
+}
+pub fn volume_import(name: &str, archive: &str) -> Vec<String> {
+    v(&["volume", "import", name, archive])
+}
+pub fn network_create(name: &str, subnet: &str, internal: bool, labels: &[(String, String)]) -> Vec<String> {
+    let mut a = v(&["network", "create"]);
+    if !subnet.is_empty() {
+        a.extend(v(&["--subnet", subnet]));
+    }
+    if internal {
+        a.push("--internal".into());
+    }
+    for (k, x) in labels {
+        a.extend(["--label".to_string(), format!("{k}={x}")]);
+    }
+    a.push(name.into());
+    a
+}
+pub fn network_rm(name: &str, force: bool) -> Vec<String> {
+    let mut a = v(&["network", "rm"]);
+    if force {
+        a.push("--force".into());
+    }
+    a.push(name.into());
+    a
+}
+pub fn pod_create(name: &str, publish: &[String], labels: &[(String, String)]) -> Vec<String> {
+    let mut a = v(&["pod", "create", "--name", name]);
+    for x in publish {
+        a.extend(v(&["--publish", x]));
+    }
+    for (k, x) in labels {
+        a.extend(["--label".to_string(), format!("{k}={x}")]);
+    }
+    a
+}
+pub fn pod_act(verb: &str, name: &str) -> Vec<String> {
+    v(&["pod", verb, name])
+}
+pub fn pod_rm(name: &str, force: bool) -> Vec<String> {
+    let mut a = v(&["pod", "rm"]);
+    if force {
+        a.extend(v(&["--force", "--time", "0"]));
+    }
+    a.push(name.into());
+    a
+}
+
+/// The calls that take long (a pull, a build, a push, a load, a save, a
+/// checkpoint): they get the long time limit.
+pub fn is_long(call: &[String]) -> bool {
+    matches!(call.first().map(String::as_str), Some("pull" | "build" | "push" | "load" | "save" | "commit"))
+        || (call.first().map(String::as_str) == Some("container") && matches!(call.get(1).map(String::as_str), Some("checkpoint" | "restore" | "clone")))
+        || (call.first().map(String::as_str) == Some("volume") && matches!(call.get(1).map(String::as_str), Some("export" | "import")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_container_to_create() {
+        let c = NewContainer {
+            name: "web".into(),
+            image: "docker.io/library/ubuntu:24.04".into(),
+            tty: true,
+            cpus: "1".into(),
+            memory: "1G".into(),
+            publish: vec!["8080:80".into()],
+            labels: vec![("env".into(), "test".into())],
+            ..NewContainer::default()
+        };
+        assert_eq!(
+            create(&c),
+            v(&["create", "--name", "web", "--interactive", "--tty", "--cpus", "1", "--memory", "1G", "--publish", "8080:80", "--label", "env=test", "docker.io/library/ubuntu:24.04"])
+        );
+        let c2 = NewContainer { name: "x".into(), image: "alpine".into(), command: "sleep 60".into(), ..NewContainer::default() };
+        assert_eq!(create(&c2), v(&["create", "--name", "x", "alpine", "sh", "-c", "sleep 60"]), "no limit where none is given; the command as a shell line");
+    }
+
+    #[test]
+    fn the_other_calls() {
+        assert_eq!(rm("web", true), v(&["rm", "--force", "--time", "0", "web"]));
+        assert_eq!(rm("web", false), v(&["rm", "web"]));
+        assert_eq!(update("web", "", "2G"), v(&["update", "--memory", "2G", "web"]));
+        assert_eq!(commit("web", "localhost/csmg-snapshot/web:s1", &[("ao.csmg.snapshot".into(), "s1".into())]), v(&["commit", "--quiet", "--change", "LABEL ao.csmg.snapshot=s1", "web", "localhost/csmg-snapshot/web:s1"]));
+        assert_eq!(checkpoint("web", "/a/c.tar.gz", true).last().unwrap(), "web");
+        assert!(checkpoint("web", "/a/c.tar.gz", true).contains(&"--leave-running".to_string()));
+        assert_eq!(prune(false), v(&["image", "prune", "--force", "--filter", "label!=ao.csmg.snapshot"]));
+        assert_eq!(push("localhost/web:1", "quay.io/t/web:1"), v(&["push", "--quiet", "localhost/web:1", "docker://quay.io/t/web:1"]));
+        assert!(is_long(&pull("alpine")) && is_long(&checkpoint("w", "a", true)) && !is_long(&start("w")));
+    }
+}

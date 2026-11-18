@@ -1,0 +1,32 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-verify-image 1  "aoex-csmg-verify-image " 
+.SH NAME
+aoex\-csmg\-verify\-image \- Verify an image\*(Aqs signature against the trust policy
+.SH SYNOPSIS
+\fBaoex\-csmg\-verify\-image\fR <\fB\-\-target\fR> [\fB\-\-key\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Verify an image\*(Aqs signature against the trust policy
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the image — <engine\-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine
+.TP
+\fB\-\-key\fR \fI<KEY_REF>\fR
+the signing or verification key (a key reference, never the key itself)
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

@@ -1,0 +1,32 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-unregister-runtime 1  "aoex-csmg-unregister-runtime " 
+.SH NAME
+aoex\-csmg\-unregister\-runtime \- Unregister a runtime class from an engine
+.SH SYNOPSIS
+\fBaoex\-csmg\-unregister\-runtime\fR [\fB\-\-target\fR] <\fB\-\-name\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Unregister a runtime class from an engine
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (csmg.engine.default)
+.TP
+\fB\-\-name\fR \fI<NAME>\fR
+the name of the runtime class
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

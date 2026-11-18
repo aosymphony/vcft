@@ -1,0 +1,111 @@
+//! csmg's OWN EVENTS — the append-only record of what it changed, refused or
+//! failed (a dry run records nothing): when, who asked, the command, the target, how it ended
+//! (the setting csmg.events.file, under $AO_DATA). A container's recent tasks; every console session opened and closed.
+//! Nothing here is ever changed or deleted; a line that does not parse is
+//! skipped when read.
+
+use std::io::Write;
+use std::path::PathBuf;
+
+use serde_json::{json, Value};
+use csmg_lib_core::{self as core, surface::FAMILY};
+
+/// The events file (a relative setting is under $AO_DATA).
+pub fn path() -> PathBuf {
+    let v = core::setting(&FAMILY, "csmg.events.file").filter(|v| !v.trim().is_empty()).unwrap_or_else(|| "csmg/events.jsonl".into());
+    let p = PathBuf::from(v.trim());
+    if p.is_absolute() {
+        p
+    } else {
+        command_spec::access_token::ao_data_here().join(p)
+    }
+}
+
+/// Who asked: the account the access check named, else the OS user.
+pub fn caller() -> String {
+    command_spec::access::checked_caller()
+        .map(|c| c.0)
+        .or_else(|| std::env::var("USER").ok())
+        .or_else(|| std::env::var("LOGNAME").ok())
+        .filter(|u| !u.is_empty())
+        .unwrap_or_else(|| "unknown".into())
+}
+
+/// Now, RFC 3339 in UTC (seconds).
+pub fn now() -> String {
+    let s = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+    rfc3339(s)
+}
+
+/// Seconds since the epoch as RFC 3339 in UTC.
+pub fn rfc3339(secs: i64) -> String {
+    let days = secs.div_euclid(86_400);
+    let rem = secs.rem_euclid(86_400);
+    // civil from days (Howard Hinnant's algorithm)
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = if m <= 2 { y + 1 } else { y };
+    format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60)
+}
+
+/// Record one event (a failure to write is said, never fatal).
+pub fn record(command: &str, target: &str, outcome: &str, detail: &str) {
+    record_with(command, target, outcome, detail, Value::Null);
+}
+
+/// Record one event with fields of its own (a console session's id and
+/// length, an image's digest).
+pub fn record_with(command: &str, target: &str, outcome: &str, detail: &str, extra: Value) {
+    let p = path();
+    let mut ev = json!({ "at": now(), "user": caller(), "command": command, "target": target, "outcome": outcome, "detail": detail });
+    if let (Some(o), Value::Object(x)) = (ev.as_object_mut(), extra) {
+        for (k, v) in x {
+            o.entry(k).or_insert(v);
+        }
+    }
+    let line = ev.to_string();
+    let r = (|| -> std::io::Result<()> {
+        if let Some(d) = p.parent() {
+            std::fs::create_dir_all(d)?;
+        }
+        use std::os::unix::fs::OpenOptionsExt;
+        let mut f = std::fs::OpenOptions::new().create(true).append(true).mode(0o640).open(&p)?;
+        writeln!(f, "{line}")
+    })();
+    if let Err(e) = r {
+        core::msg(&FAMILY, crate::msgs::EVENT_NOT_WRITTEN, &[("file", &p.display().to_string()), ("reason", &e.to_string())]);
+    }
+}
+
+/// The events about `target` (a container, or an engine and its objects; `None` =
+/// all), the newest first, at most `limit`.
+pub fn read(target: Option<&str>, limit: usize) -> Vec<Value> {
+    let text = std::fs::read_to_string(path()).unwrap_or_default();
+    let about = |v: &Value| match target {
+        None => true,
+        Some(t) => v.get("target").and_then(Value::as_str).is_some_and(|x| x == t || x.starts_with(&format!("{t}/"))),
+    };
+    let mut out: Vec<Value> = text.lines().filter_map(|l| serde_json::from_str::<Value>(l).ok()).filter(about).collect();
+    out.reverse();
+    out.truncate(limit);
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rfc3339_is_utc_calendar_time() {
+        assert_eq!(rfc3339(0), "1970-01-01T00:00:00Z");
+        assert_eq!(rfc3339(1_794_946_262), "2026-11-17T20:11:02Z");
+        assert_eq!(rfc3339(951_782_400), "2000-02-29T00:00:00Z");
+    }
+}

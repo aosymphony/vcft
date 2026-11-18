@@ -1,0 +1,50 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-add-engine 1  "aoex-csmg-add-engine " 
+.SH NAME
+aoex\-csmg\-add\-engine \- Register an engine csmg manages, by its endpoint URI
+.SH SYNOPSIS
+\fBaoex\-csmg\-add\-engine\fR <\fB\-\-target\fR> [\fB\-\-name\fR] [\fB\-\-label\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Register an engine csmg manages, by its endpoint URI.
+.PP
+The engine registry ($AO_HOME/config/csmg/engines.yaml; the setting csmg.engines.file). An engine whose provider has no client yet is registered and listed as not built, with no containers.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the engine — its endpoint URI (podman:///user, podman:///system, podman://h1, podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)
+.TP
+\fB\-\-name\fR \fI<NAME>\fR
+a short name for the engine (empty = its host, or user / system)
+.TP
+\fB\-\-label\fR \fI<LABEL>\fR
+a label k=v (env=prod, owner=team\-a); repeatable
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

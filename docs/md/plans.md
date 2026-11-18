@@ -13,5 +13,5 @@ topic: plans
 
 ## Projects
 
-- Moving a service from one engine to another, or rolling out signed images, is a project: its automated steps are csmg commands (`image copy`, `stack apply`), its manual steps are `work:` steps planned in ao-proj.
-- In phase P0 no command of the family changes anything; a plan can name them, and they answer "not built yet".
+- Moving a service from one engine to another, or rolling out signed images, is a project: its automated steps are csmg commands (`copy image`, `apply stack`), its manual steps are `work:` steps planned in ao-proj.
+- A planned command of a later phase can stand in a plan; it answers "not built yet" until its phase.

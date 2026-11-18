@@ -1,0 +1,32 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-scan-image 1  "aoex-csmg-scan-image " 
+.SH NAME
+aoex\-csmg\-scan\-image \- Scan an image for known vulnerabilities
+.SH SYNOPSIS
+\fBaoex\-csmg\-scan\-image\fR <\fB\-\-target\fR> [\fB\-\-scanner\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Scan an image for known vulnerabilities
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the image — <engine\-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine
+.TP
+\fB\-\-scanner\fR \fI<SCANNER>\fR
+the vulnerability scanner: trivy · grype; empty = the first installed
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

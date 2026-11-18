@@ -1,0 +1,28 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-list-engines 1  "aoex-csmg-list-engines " 
+.SH NAME
+aoex\-csmg\-list\-engines \- List the engines csmg manages and the state of each
+.SH SYNOPSIS
+\fBaoex\-csmg\-list\-engines\fR [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+List the engines csmg manages and the state of each.
+.PP
+The registered engines (`add engine`) — the caller\*(Aqs own Podman when none is registered — each with its provider and the state from a cheap probe: running, stopped, not installed, unknown, or not built for a provider whose client is a later phase.
+.SH OPTIONS
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

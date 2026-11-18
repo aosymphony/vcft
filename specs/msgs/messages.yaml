@@ -7,7 +7,7 @@
 #   severity: I info · W warning · E error · S success · T trace
 # Numbering blocks:
 #   1000-1009  the verbs every VMCS family has (the engine in csmg-lib-core)
-#   1010-1099  the family's own verbs
+#   1010-1099  the family's own verbs (cli/src/msgs.rs names each)
 #   8000-8099  the shared policy command (ao-clap policy-lib, every family)
 #   8110-8119  the user exits (ao-clap command-spec exits, every family)
 #   8120-8129  the dry run (ao-clap command-spec dry_run, every family)
@@ -41,6 +41,179 @@ messages:
   1008:
     severity: E
     text: "check: {finding}"
+
+  # ── the family's own verbs (block 1010-1099) ────────────────────────
+  1010:
+    severity: W
+    text: "`aoex csmg {old}` is now `aoex csmg {new}` — the old form is read for one version"
+  1011:
+    severity: I
+    text: "{count} container(s) on {reached} engine(s){unreached}"
+  1012:
+    severity: E
+    text: "the engine {engine} is not reached: {reason}"
+  1013:
+    severity: E
+    text: "no container {name} on {engine}"
+  1014:
+    severity: E
+    text: "{target}: not a {what} endpoint URI — {form}"
+  1015:
+    severity: E
+    text: "{engine}: the provider {provider} has no client yet (phase {phase}) — nothing was done"
+  1016:
+    severity: E
+    text: "{target}: no container engine has the scheme {scheme} — the schemes: {schemes}"
+  1017:
+    severity: S
+    text: "{target}: {before} → {after}{detail}"
+  1018:
+    severity: E
+    text: "{command} {target} failed: {reason}"
+  1019:
+    severity: E
+    text: "{what} is needed: {hint}"
+  1020:
+    severity: I
+    text: "{count} engine(s) in {file}{local}"
+  1021:
+    severity: S
+    text: "engine {engine} added as {name} ({provider})"
+  1022:
+    severity: W
+    text: "engine {engine} added as {name}; its provider {provider} has no client yet (phase {phase}) — it is listed, not managed"
+  1023:
+    severity: E
+    text: "engine {engine} is registered already, as {name}"
+  1024:
+    severity: S
+    text: "engine {engine} removed from the registry — its containers keep running"
+  1025:
+    severity: E
+    text: "no engine {engine} is registered — `aoex csmg list engines` lists them"
+  1026:
+    severity: S
+    text: "engine {engine} reached: Podman {version}, {mode}, store {store}"
+  1027:
+    severity: I
+    text: "engine {engine} ({provider}): {state}{reason}"
+  1028:
+    severity: E
+    text: "{target}: refused — it belongs to {owner} and is changed by its owner only"
+  1029:
+    severity: E
+    text: "{target}: refused — {reason}"
+  1030:
+    severity: S
+    text: "container {target} created from {image}: {cpus} CPU, {memory} memory{started}"
+  1031:
+    severity: S
+    text: "{kind} {target} deleted{detail}"
+  1032:
+    severity: S
+    text: "container {target} updated: {changes}"
+  1033:
+    severity: I
+    text: "container {target}: {state}{detail}"
+  1034:
+    severity: E
+    text: "--{flag} {value}: {reason}"
+  1035:
+    severity: I
+    text: "{count} pod(s) on {reached} engine(s){unreached}"
+  1036:
+    severity: I
+    text: "{count} image(s) on {reached} engine(s){unreached}"
+  1037:
+    severity: I
+    text: "{count} volume(s) on {reached} engine(s){unreached}"
+  1038:
+    severity: I
+    text: "{count} network(s) on {reached} engine(s){unreached}"
+  1039:
+    severity: I
+    text: "{count} snapshot(s){of}"
+  1040:
+    severity: S
+    text: "snapshot {name} of {target} {done}"
+  1041:
+    severity: E
+    text: "no snapshot {name} of {target}"
+  1042:
+    severity: I
+    text: "{count} event(s) in {file}"
+  1043:
+    severity: W
+    text: "the event could not be recorded in {file}: {reason}"
+  1044:
+    severity: E
+    text: "the engine registry {file}: {reason}"
+  1045:
+    severity: E
+    text: "no {kind} {name} on {engine}"
+  1046:
+    severity: S
+    text: "{kind} {target} created{detail}"
+  1047:
+    severity: W
+    text: "the engine {engine} is not reached: {reason}"
+  1048:
+    severity: I
+    text: "{count} base image(s) in the catalogue, {held} on {engine}"
+  1049:
+    severity: I
+    text: "{target}: {summary}"
+  1050:
+    severity: S
+    text: "image {image} pulled into {engine}: {digest} (verified: {how})"
+  1051:
+    severity: I
+    text: "image {image} is on {engine} already: {digest} — not pulled again"
+  1052:
+    severity: E
+    text: "{target}: a checkpoint needs a rootful engine — {engine} is rootless (Podman checkpoints only as root); a commit snapshot works here"
+  1053:
+    severity: S
+    text: "image {image} built on {engine} from {source}: {id}"
+  1054:
+    severity: S
+    text: "image {image} made from container {target}: {id}"
+  1055:
+    severity: S
+    text: "image {image} also named {name}"
+  1056:
+    severity: S
+    text: "image {image} pushed to {name}"
+  1057:
+    severity: S
+    text: "image(s) loaded from {source} into {engine}: {images}"
+  1058:
+    severity: S
+    text: "{kind} {target} saved to {archive} ({size})"
+  1059:
+    severity: S
+    text: "{count} image(s) pruned on {engine}"
+  1060:
+    severity: E
+    text: "{source}: not an image source — {form}"
+  1061:
+    severity: E
+    text: "image {image}: its digest is {got}, not {want} — refused; what was pulled is removed"
+  1062:
+    severity: E
+    text: "{source}: the registry's index is not read — {reason}"
+  1063:
+    severity: S
+    text: "volume {target} imported from {source}"
+  1064:
+    severity: I
+    text: "{count} process(es) in {target}"
+  1070:
+    severity: I
+    text: "session {session} to {target} opened by {user}"
+  1071:
+    severity: I
+    text: "session {session} to {target} closed after {duration}: {how}"
 
   # ── the shared policy command (ao-clap policy-lib; block 8000-8099 in
   # every family) ─────────────────────────────────────────────────
@@ -83,3 +256,9 @@ messages:
   8122:
     severity: E
     text: "DRY RUN: the run would be refused — {reason}"
+
+  # ── the two syntax orders (ao-clap command-spec syntax_order; block
+  # 8130-8139 in every family) ─────────────────────────────────────────
+  8130:
+    severity: E
+    text: "`{typed}` names more than one command in the other order: {candidates} — type the one you mean"

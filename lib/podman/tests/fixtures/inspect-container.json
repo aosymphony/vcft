@@ -1,0 +1,307 @@
+[
+     {
+          "Id": "4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b",
+          "Created": "2026-11-18T13:02:52.013919817+01:00",
+          "Path": "sh",
+          "Args": [
+               "sh"
+          ],
+          "State": {
+               "OciVersion": "1.2.1",
+               "Status": "running",
+               "Running": true,
+               "Paused": false,
+               "Restarting": false,
+               "OOMKilled": false,
+               "Dead": false,
+               "Pid": 2466509,
+               "ConmonPid": 2466496,
+               "ExitCode": 0,
+               "Error": "",
+               "StartedAt": "2026-11-18T13:02:53.464833829+01:00",
+               "FinishedAt": "0001-01-01T00:00:00Z",
+               "CgroupPath": "/user.slice/user-1000.slice/user@1000.service/user.slice/libpod-4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b.scope",
+               "CheckpointedAt": "0001-01-01T00:00:00Z",
+               "RestoredAt": "0001-01-01T00:00:00Z"
+          },
+          "Image": "3ea06e4cb95e726ea6c6cc4377570ac4c4050d78710004cbd631ca809daf7e8e",
+          "ImageDigest": "sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf",
+          "ImageName": "docker.io/library/alpine:latest",
+          "Rootfs": "",
+          "Pod": "",
+          "ResolvConfPath": "/run/user/1000/podman-run/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata/resolv.conf",
+          "HostnamePath": "/run/user/1000/podman-run/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata/hostname",
+          "HostsPath": "/run/user/1000/podman-run/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata/hosts",
+          "StaticDir": "/var/tmp/csmg-test/root/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata",
+          "OCIConfigPath": "/var/tmp/csmg-test/root/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata/config.json",
+          "OCIRuntime": "crun",
+          "ConmonPidFile": "/run/user/1000/podman-run/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata/conmon.pid",
+          "PidFile": "/run/user/1000/podman-run/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata/pidfile",
+          "Name": "csfx-web",
+          "RestartCount": 0,
+          "Driver": "overlay",
+          "MountLabel": "system_u:object_r:container_file_t:s0:c872,c910",
+          "ProcessLabel": "system_u:system_r:container_t:s0:c872,c910",
+          "AppArmorProfile": "",
+          "EffectiveCaps": [
+               "CAP_CHOWN",
+               "CAP_DAC_OVERRIDE",
+               "CAP_FOWNER",
+               "CAP_FSETID",
+               "CAP_KILL",
+               "CAP_NET_BIND_SERVICE",
+               "CAP_SETFCAP",
+               "CAP_SETGID",
+               "CAP_SETPCAP",
+               "CAP_SETUID",
+               "CAP_SYS_CHROOT"
+          ],
+          "BoundingCaps": [
+               "CAP_CHOWN",
+               "CAP_DAC_OVERRIDE",
+               "CAP_FOWNER",
+               "CAP_FSETID",
+               "CAP_KILL",
+               "CAP_NET_BIND_SERVICE",
+               "CAP_SETFCAP",
+               "CAP_SETGID",
+               "CAP_SETPCAP",
+               "CAP_SETUID",
+               "CAP_SYS_CHROOT"
+          ],
+          "ExecIDs": [],
+          "GraphDriver": {
+               "Name": "overlay",
+               "Data": {
+                    "LowerDir": "/var/tmp/csmg-test/root/overlay/75f1d9657d880da5f75298e8f40e9928bb6e260c50d26f97af196845307e3064/diff",
+                    "MergedDir": "/var/tmp/csmg-test/root/overlay/56baf276c79ba7687832e7066c97e0218c60e70fc569027334d5faf183d6fc92/merged",
+                    "UpperDir": "/var/tmp/csmg-test/root/overlay/56baf276c79ba7687832e7066c97e0218c60e70fc569027334d5faf183d6fc92/diff",
+                    "WorkDir": "/var/tmp/csmg-test/root/overlay/56baf276c79ba7687832e7066c97e0218c60e70fc569027334d5faf183d6fc92/work"
+               }
+          },
+          "Mounts": [
+               {
+                    "Type": "volume",
+                    "Name": "csfx-vol",
+                    "Source": "/var/tmp/csmg-test/root/volumes/csfx-vol/_data",
+                    "Destination": "/data",
+                    "Driver": "local",
+                    "Mode": "",
+                    "Options": [
+                         "nosuid",
+                         "nodev",
+                         "rbind"
+                    ],
+                    "RW": true,
+                    "Propagation": "rprivate"
+               }
+          ],
+          "Dependencies": [],
+          "NetworkSettings": {
+               "EndpointID": "",
+               "Gateway": "",
+               "IPAddress": "",
+               "IPPrefixLen": 0,
+               "IPv6Gateway": "",
+               "GlobalIPv6Address": "",
+               "GlobalIPv6PrefixLen": 0,
+               "MacAddress": "",
+               "Bridge": "",
+               "SandboxID": "",
+               "HairpinMode": false,
+               "LinkLocalIPv6Address": "",
+               "LinkLocalIPv6PrefixLen": 0,
+               "Ports": {
+                    "80/tcp": [
+                         {
+                              "HostIp": "0.0.0.0",
+                              "HostPort": "18081"
+                         }
+                    ]
+               },
+               "SandboxKey": "/run/user/1000/netns/netns-4e1e6889-78dc-6950-8874-d7322a97ede9"
+          },
+          "Namespace": "",
+          "IsInfra": false,
+          "IsService": false,
+          "KubeExitCodePropagation": "invalid",
+          "lockNumber": 11,
+          "Config": {
+               "Hostname": "4eccf6b58300",
+               "Domainname": "",
+               "User": "",
+               "AttachStdin": false,
+               "AttachStdout": false,
+               "AttachStderr": false,
+               "Tty": true,
+               "OpenStdin": true,
+               "StdinOnce": false,
+               "Env": [
+                    "FOO=bar",
+                    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                    "container=podman",
+                    "TERM=xterm",
+                    "HOME=/root",
+                    "HOSTNAME=4eccf6b58300"
+               ],
+               "Cmd": [
+                    "sh"
+               ],
+               "Image": "docker.io/library/alpine:latest",
+               "Volumes": null,
+               "WorkingDir": "/",
+               "Entrypoint": null,
+               "OnBuild": null,
+               "Labels": {
+                    "env": "test"
+               },
+               "Annotations": {
+                    "io.container.manager": "libpod",
+                    "org.opencontainers.image.stopSignal": "15",
+                    "org.systemd.property.KillSignal": "15",
+                    "org.systemd.property.TimeoutStopUSec": "uint64 10000000"
+               },
+               "StopSignal": "SIGTERM",
+               "HealthcheckOnFailureAction": "none",
+               "HealthLogDestination": "local",
+               "HealthcheckMaxLogCount": 5,
+               "HealthcheckMaxLogSize": 500,
+               "CreateCommand": [
+                    "podman",
+                    "create",
+                    "--name",
+                    "csfx-web",
+                    "-it",
+                    "--memory",
+                    "1g",
+                    "--label",
+                    "env=test",
+                    "-v",
+                    "csfx-vol:/data",
+                    "-p",
+                    "18081:80",
+                    "-e",
+                    "FOO=bar",
+                    "docker.io/library/alpine:latest",
+                    "sh"
+               ],
+               "Umask": "0022",
+               "Timeout": 0,
+               "StopTimeout": 10,
+               "Passwd": true,
+               "sdNotifyMode": "container",
+               "ExposedPorts": {
+                    "80/tcp": {}
+               }
+          },
+          "HostConfig": {
+               "Binds": [
+                    "csfx-vol:/data:rprivate,nosuid,nodev,rbind"
+               ],
+               "CgroupManager": "systemd",
+               "CgroupMode": "private",
+               "ContainerIDFile": "",
+               "LogConfig": {
+                    "Type": "journald",
+                    "Config": null,
+                    "Path": "",
+                    "Tag": "",
+                    "Size": "-1B"
+               },
+               "NetworkMode": "pasta",
+               "PortBindings": {
+                    "80/tcp": [
+                         {
+                              "HostIp": "0.0.0.0",
+                              "HostPort": "18081"
+                         }
+                    ]
+               },
+               "RestartPolicy": {
+                    "Name": "no",
+                    "MaximumRetryCount": 0
+               },
+               "AutoRemove": false,
+               "AutoRemoveImage": false,
+               "Annotations": {
+                    "io.container.manager": "libpod",
+                    "org.opencontainers.image.stopSignal": "15",
+                    "org.systemd.property.KillSignal": "15",
+                    "org.systemd.property.TimeoutStopUSec": "uint64 10000000"
+               },
+               "VolumeDriver": "",
+               "VolumesFrom": null,
+               "CapAdd": [],
+               "CapDrop": [],
+               "Dns": [],
+               "DnsOptions": [],
+               "DnsSearch": [],
+               "ExtraHosts": [],
+               "HostsFile": "",
+               "GroupAdd": [],
+               "IpcMode": "shareable",
+               "Cgroup": "",
+               "Cgroups": "default",
+               "Links": null,
+               "OomScoreAdj": 0,
+               "PidMode": "private",
+               "Privileged": false,
+               "PublishAllPorts": false,
+               "ReadonlyRootfs": false,
+               "SecurityOpt": [],
+               "Tmpfs": {},
+               "UTSMode": "private",
+               "UsernsMode": "",
+               "ShmSize": 65536000,
+               "Runtime": "oci",
+               "ConsoleSize": [
+                    0,
+                    0
+               ],
+               "Isolation": "",
+               "CpuShares": 0,
+               "Memory": 1073741824,
+               "NanoCpus": 0,
+               "CgroupParent": "user.slice",
+               "BlkioWeight": 0,
+               "BlkioWeightDevice": null,
+               "BlkioDeviceReadBps": null,
+               "BlkioDeviceWriteBps": null,
+               "BlkioDeviceReadIOps": null,
+               "BlkioDeviceWriteIOps": null,
+               "CpuPeriod": 0,
+               "CpuQuota": 0,
+               "CpuRealtimePeriod": 0,
+               "CpuRealtimeRuntime": 0,
+               "CpusetCpus": "",
+               "CpusetMems": "",
+               "Devices": [],
+               "DiskQuota": 0,
+               "KernelMemory": 0,
+               "MemoryReservation": 0,
+               "MemorySwap": 2147483648,
+               "MemorySwappiness": -1,
+               "OomKillDisable": false,
+               "PidsLimit": 2048,
+               "Ulimits": [
+                    {
+                         "Name": "RLIMIT_NOFILE",
+                         "Soft": 524288,
+                         "Hard": 524288
+                    },
+                    {
+                         "Name": "RLIMIT_NPROC",
+                         "Soft": 254756,
+                         "Hard": 254756
+                    }
+               ],
+               "CpuCount": 0,
+               "CpuPercent": 0,
+               "IOMaximumIOps": 0,
+               "IOMaximumBandwidth": 0,
+               "CgroupConf": null
+          },
+          "UseImageHosts": false,
+          "UseImageHostname": false
+     }
+]

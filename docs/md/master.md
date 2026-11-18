@@ -22,21 +22,23 @@ kind: overview
 | command | `aoex csmg` (binary `aoex-csmg`) |
 | messages | `CSMG<NNNN><severity>` (`specs/msgs/messages.yaml`) |
 | REST API | `aoex csmg serve` — `/api/v1/csmg` |
-| GUI | the family's windows in the group Estate operations |
+| GUI | the family's windows in the group Estate operations: Containers, Images, Volumes, Networks, Pods, Events, the console |
 | suite | vmcs (VM and container management) |
 
 ## Where it stands
 
-- csmg is in phase P0, the skeleton: the command, its catalogues, its REST API and its GUI exist; it manages nothing yet.
-- A command of a later phase answers `CSMG1001E` "not built yet (phase Pn …)" and exits 2; it never pretends to have done something.
+- csmg's first live slice is built on Podman: containers (the whole lifecycle, logs, exec, top, stats, update, commit), images (pull verified by digest, build, tag, push, load, save, prune, the base-image catalogue, `create image` from five sources), volumes, networks, pods, snapshots (commit; checkpoint on a rootful engine), the engine registry and csmg's events.
+- The GUI has csmg's Containers, Images, Volumes, Networks, Pods and Events views, the container console (a terminal, the log, the power acts, full screen) and the image wizard.
+- The commands are verb first (`aoex csmg start container`); the other order is the same command.
+- A command of a later phase answers `CSMG1001E` "not built yet (phase Pn …)" and exits 2; it never pretends to have done something; an engine whose provider is not built answers `CSMG1015E`.
 - `aoex csmg info` lists every command with its phase.
 
 | Phase | What it brings | Commands |
 |---|---|---|
-| P0 | the skeleton — built | 4 |
-| P1 | the first live slice | 55 |
-| P2 | the open breadth | 16 |
-| P4 | the integration | 4 |
+| P0 | the skeleton and the first live slice on Podman — built | 65 |
+| P1 | the rest of the first slice: registries, copy | 8 |
+| P2 | the open breadth: stacks, runtimes, convert | 10 |
+| P4 | the integration: backup and restore through prot, signing, scanning | 11 |
 
 ## The editions
 
@@ -51,7 +53,11 @@ kind: overview
 - [`commands.md`](commands.md) — every command with its phase.
 - [`configs.md`](configs.md) — the settings and the files.
 - [`policies.md`](policies.md) — the parameter policies — sizes, image trust.
-- [`providers.md`](providers.md) — the platforms and engines, their reach and phase.
+- [`providers.md`](providers.md) — the platforms and engines, their reach and phase; the base-image catalogue.
+- [`images.md`](images.md) — where an image comes from, the pull verified by digest, the image wizard.
+- [`snapshots.md`](snapshots.md) — a container's points in time: commit and checkpoint.
+- [`console.md`](console.md) — the container console in the GUI: terminal, log, power, full screen, the audit.
+- [`backups.md`](backups.md) — backup and restore of containers, volumes and pods: cards calling prot.
 - [`plans.md`](plans.md) — the plans and projects the commands stand in.
 - [`schedules.md`](schedules.md) — when the commands run.
 - [`results.md`](results.md) — what a run leaves behind.

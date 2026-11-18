@@ -11,8 +11,8 @@ about: |-
   OCI containers and pods, system containers, sandboxed and HPC
   containers, Wasm modules, images and registries
 about_long: |-
-  The family executor: every `aoex csmg <verb> …` resolves to
-  this binary.
+  The family executor: every `aoex csmg <verb> <object> …`
+  resolves to this binary.
 
   csmg manages the customer's containers: OCI containers and pods
   (Podman, Docker, containerd, CRI-O), system containers (LXC,
@@ -25,7 +25,326 @@ about_long: |-
   of the suite vmcs, which holds the hosts under management and
   the combined estate view. Never the archive containers of a
   package — that is ctnr.
+
+  Verb first (`aoex csmg start container`); the other order (`aoex
+  csmg container start`) is the same command.
 commands:
+  add:
+    about: 'Register: engine, registry'
+    compiled: true
+    commands:
+      engine:
+        about: Register an engine csmg manages, by its endpoint URI
+        about_long: |-
+          Register an engine csmg manages, by its endpoint URI.
+
+          The engine registry ($AO_HOME/config/csmg/engines.yaml; the
+          setting csmg.engines.file). An engine whose provider has no
+          client yet is registered and listed as not built, with no
+          containers.
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          name:
+            help: |-
+              a short name for the engine (empty = its host, or user /
+              system)
+            type: string
+            value: NAME
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1,
+              podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)
+            type: string
+            value: TARGET
+            required: true
+      registry:
+        about: Add a registry with its connection (credentials by reference)
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the registry — oci://<registry> (oci://quay.io), or a
+              repository oci://<registry>/<repository>
+            type: string
+            value: TARGET
+            required: true
+  apply:
+    about: Bring a stack up
+    compiled: true
+    commands:
+      stack:
+        about: |-
+          Bring a stack up from its compose file, quadlet directory or
+          kube YAML
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          source:
+            help: |-
+              the stack's definition — a compose file, a quadlet
+              directory or a kube YAML
+            type: string
+            value: SOURCE
+            required: true
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (csmg.engine.default)
+            type: string
+            value: TARGET
+  attach:
+    about: Attach to a container's console
+    compiled: true
+    commands:
+      container:
+        about: |-
+          Attach to a container's console — its main process (an audited
+          session; Ctrl-P Ctrl-Q detaches)
+        parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+  backup:
+    about: 'Back up through prot: container, volume, pod'
+    compiled: true
+    commands:
+      container:
+        about: |-
+          Back up a container into a chain — a card whose steps call
+          prot
+        about_long: |-
+          Back up a container into a chain — a card whose steps call
+          prot.
+
+          docs/md/backups.md: the card's one step is `aoex prot backup
+          --source-type container --source <container-uri> --target
+          <chain>`; prot's container kind takes a snapshot, saves its
+          image and exports its volumes through csmg, and packs them into
+          the chain.
+        parameters:
+          chain:
+            help: |-
+              the prot chain of the backups (a local directory); empty
+              = one chain per object under prot's chains,
+              $AO_DATA/prot/chains/container/<name>
+            type: string
+            value: CHAIN
+          consistency:
+            help: |-
+              auto (a checkpoint of the running state where the engine
+              is rootful, else its filesystem committed with the
+              container paused) · checkpoint (refused rootless) ·
+              commit
+            type: string
+            value: CONSISTENCY
+            default: auto
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+      pod:
+        about: |-
+          Back up a pod, its containers and their volumes into a chain —
+          a card whose steps call prot
+        parameters:
+          chain:
+            help: |-
+              the prot chain of the backups (a local directory); empty
+              = one chain per object under prot's chains,
+              $AO_DATA/prot/chains/container/<name>
+            type: string
+            value: CHAIN
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the pod — <engine-uri>/pod/<name>
+              (podman:///user/pod/web), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+      volume:
+        about: Back up a volume into a chain — a card whose steps call prot
+        parameters:
+          chain:
+            help: |-
+              the prot chain of the backups (a local directory); empty
+              = one chain per object under prot's chains,
+              $AO_DATA/prot/chains/container/<name>
+            type: string
+            value: CHAIN
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the volume — <engine-uri>/volume/<name>
+              (podman:///user/volume/data), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+  build:
+    about: Build an image
+    compiled: true
+    commands:
+      image:
+        about: Build an image from a Containerfile directory
+        parameters:
+          build-arg:
+            help: |-
+              a build argument K=V; repeatable
+            type: string
+            value: BUILD_ARG
+            repeatable: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          file:
+            help: |-
+              the Containerfile, relative to the context; empty =
+              Containerfile, else Dockerfile
+            type: string
+            value: FILE
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          source:
+            help: |-
+              the build context — a directory holding a
+              Containerfile or Dockerfile
+            type: string
+            value: SOURCE
+            required: true
+          target:
+            help: |-
+              the image built — <engine-uri>/image/<reference>, or a
+              reference on the default engine; empty =
+              localhost/<directory name>:latest
+            type: string
+            value: TARGET
   check:
     about: |-
       The self-test: the message catalogue, the settings and the
@@ -40,6 +359,46 @@ commands:
         possible_values:
         - text
         - json
+  commit:
+    about: Make an image of a container
+    compiled: true
+    commands:
+      container:
+        about: Make an image of a container's filesystem
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          name:
+            help: |-
+              the image made — a reference; empty =
+              localhost/csmg/<container>:<time>
+            type: string
+            value: NAME
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
   config:
     about: The settings of csmg and the value each has here
     parameters:
@@ -52,41 +411,20 @@ commands:
         possible_values:
         - text
         - json
-  container:
-    about: |-
-      The containers, OCI and system ones: list, show, create, run,
-      power, delete, logs, exec, stats, update, checkpoint, status
-    about_long: |-
-      The containers, OCI and system ones: list, show, create, run,
-      power, delete, logs, exec, stats, update, checkpoint, status.
-
-      A container is named by its endpoint URI; the scheme is its
-      engine (podman://, docker://, containerd://, crio:// read-only,
-      incus://, lxc://, nspawn://, openvz://, proxmox://…/lxc/).
-      Power operations need the permission operate, create and delete
-      the permission change, exec and attach the console permission
-      (an audited session). Containers AO runs itself (wlen's tasks,
-      prot's restore drills) are listed read-only with their owner.
+  convert:
+    about: Convert an image
     compiled: true
     commands:
-      attach:
-        about: Attach to a container's console (an audited session)
+      image:
+        about: |-
+          Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs,
+          to an Incus image
         parameters:
-          target:
+          format:
             help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
+              what it becomes: sif · enroot · incus; empty = sif
             type: string
-            value: TARGET
-      checkpoint:
-        about: Checkpoint a running OCI container to disk (CRIU)
-        parameters:
-          name:
-            help: |-
-              the name of the snapshot, checkpoint or runtime class
-            type: string
-            value: NAME
+            value: FORMAT
           output:
             help: |-
               text for a person, json for a program
@@ -98,19 +436,79 @@ commands:
             - json
           target:
             help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
             type: string
             value: TARGET
-      create:
-        about: Create a container from an image, without starting it
+            required: true
+  copy:
+    about: Copy an image between registries
+    compiled: true
+    commands:
+      image:
+        about: Copy an image from one registry to another
         parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          source:
+            help: |-
+              the image copied — oci://<registry>/<repository>:<tag>
+            type: string
+            value: SOURCE
+            required: true
+          target:
+            help: |-
+              the registry — oci://<registry> (oci://quay.io), or a
+              repository oci://<registry>/<repository>
+            type: string
+            value: TARGET
+            required: true
+  create:
+    about: 'Create: container, pod, image, volume, network, snapshot'
+    compiled: true
+    commands:
+      container:
+        about: Create a container from an image, without starting it
+        about_long: |-
+          Create a container from an image, without starting it.
+
+          The container is made on the engine its --target names
+          (<engine-uri>/<name>), stopped. --image is pulled first when the
+          engine does not hold it, verified by its digest. With --tty true
+          (the default) a terminal and stdin are kept open, so a shell
+          image (ubuntu) keeps running once started and the console has a
+          shell to join. --cpus 1 and --memory 1G unless given.
+        parameters:
+          command:
+            help: |-
+              the command the container runs, as a shell line; empty =
+              the image's own
+            type: string
+            value: COMMAND
           cpus:
             help: |-
-              the CPU limit (1.5 = one and a half CPUs)
+              the CPU limit (1.5 = one and a half CPUs; default 1)
             type: string
             value: CPUS
+            default: '1'
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           env:
             help: |-
               an environment variable K=V (a secret by reference,
@@ -120,10 +518,13 @@ commands:
             repeatable: true
           image:
             help: |-
-              the image to run (oci://registry/repo:tag@digest; a
-              system image images:debian/12 for a system container)
+              the image the container is made from — a reference
+              (docker.io/library/ubuntu:24.04) or an image id; a
+              reference the engine does not hold is pulled first,
+              verified by its digest
             type: string
             value: IMAGE
+            required: true
           label:
             help: |-
               a label k=v (env=prod, owner=team-a); repeatable
@@ -132,14 +533,206 @@ commands:
             repeatable: true
           memory:
             help: |-
-              the memory limit, with its unit (512M, 2G)
+              the memory limit, with its unit (512M, 2G; default 1G)
             type: string
             value: MEMORY
+            default: 1G
           network:
             help: |-
-              a network the container joins; repeatable
+              a network the container joins; repeatable; none = the
+              engine's default network
             type: string
             value: NETWORK
+            repeatable: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          pod:
+            help: |-
+              the pod the container joins — its name on the
+              container's engine; empty = none
+            type: string
+            value: POD
+          publish:
+            help: |-
+              a published port:
+              [<host-address>:]<host-port>:<container-port>[/tcp|udp];
+              repeatable
+            type: string
+            value: PUBLISH
+            repeatable: true
+          runtime:
+            help: |-
+              the runtime class: crun · runc · youki · kata ·
+              gvisor · wasm; empty = the engine's default
+            type: string
+            value: RUNTIME
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          tty:
+            help: |-
+              true = a terminal and stdin kept open (a shell image
+              such as ubuntu keeps running, ready for the console);
+              false = the image's command runs detached
+            type: string
+            value: TTY
+            default: 'true'
+          volume:
+            help: |-
+              a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
+            type: string
+            value: VOLUME
+            repeatable: true
+      image:
+        about: |-
+          Create an image: from the base-image catalogue, a registry, a
+          Containerfile, a container or an archive
+        about_long: |-
+          Create an image: from the base-image catalogue, a registry, a
+          Containerfile, a container or an archive.
+
+          --source says where from: base:<name> (`list base-images`), a
+          registry reference, dir:<path>, container:<container-uri>,
+          archive:<path>. A pull is verified by its digest (the registry's
+          index, or the one pinned). docs/md/images.md.
+        parameters:
+          build-arg:
+            help: |-
+              a build argument K=V; repeatable
+            type: string
+            value: BUILD_ARG
+            repeatable: true
+          digest:
+            help: |-
+              the digest the image must have (sha256:…); empty = the
+              one the registry's index names for this host's platform
+            type: string
+            value: DIGEST
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          file:
+            help: |-
+              the Containerfile, relative to the context; empty =
+              Containerfile, else Dockerfile
+            type: string
+            value: FILE
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          source:
+            help: |-
+              what the image is made from: base:<name> (the catalogue,
+              `list base-images`), a registry reference
+              (docker.io/library/ubuntu:24.04), dir:<path> (a
+              Containerfile directory), container:<container-uri>
+              (commit), archive:<path> (load)
+            type: string
+            value: SOURCE
+            required: true
+          target:
+            help: |-
+              the image made — <engine-uri>/image/<reference>, or a
+              reference on the default engine; empty = the source's
+              own name (base, registry), localhost/<directory>:latest
+              (build), localhost/csmg/<container>:<time> (commit), the
+              archive's name (load)
+            type: string
+            value: TARGET
+      network:
+        about: Create a network
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          internal:
+            help: |-
+              a network with no route out of the host
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          subnet:
+            help: |-
+              the network's subnet in CIDR (10.89.7.0/24); empty = the
+              engine's choice
+            type: string
+            value: SUBNET
+          target:
+            help: |-
+              the network — <engine-uri>/network/<name>
+              (podman:///user/network/backend), or its name on the
+              default engine
+            type: string
+            value: TARGET
+            required: true
+      pod:
+        about: Create a pod
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
             repeatable: true
           output:
             help: |-
@@ -158,32 +751,303 @@ commands:
             type: string
             value: PUBLISH
             repeatable: true
-          runtime:
-            help: |-
-              the runtime class: crun · runc · youki · kata ·
-              gvisor · wasm; empty = the engine's default
-            type: string
-            value: RUNTIME
           target:
             help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
+              the pod — <engine-uri>/pod/<name>
+              (podman:///user/pod/web), or its name on the default
+              engine
             type: string
             value: TARGET
-          volume:
+            required: true
+      snapshot:
+        about: |-
+          Take a snapshot of a container: its filesystem as an image
+          (commit) or its whole state (checkpoint, CRIU)
+        about_long: |-
+          Take a snapshot of a container: its filesystem as an image
+          (commit) or its whole state (checkpoint, CRIU).
+
+          commit (the default) keeps the container's own filesystem as the
+          image localhost/csmg-snapshot/<container>:<name> — any engine,
+          rootless too; its volumes are not part of it. checkpoint keeps
+          the running state through CRIU as an archive under
+          $AO_DATA/csmg/checkpoints — a rootful engine only (Podman
+          refuses it rootless). The snapshot is recorded as the
+          operator's, with its retention.
+        parameters:
+          dry-run:
             help: |-
-              a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          kind:
+            help: |-
+              commit = the container's filesystem as an image (any
+              engine); checkpoint = its whole running state through
+              CRIU (a rootful engine)
             type: string
-            value: VOLUME
+            value: SNAPSHOT_KIND
+            default: commit
+          leave-running:
+            help: |-
+              a checkpoint leaves the container running (true) or
+              stops it (false)
+            type: string
+            value: LEAVE_RUNNING
+            default: 'true'
+          name:
+            help: |-
+              the name of the snapshot (unique per container)
+            type: string
+            value: NAME
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          retention:
+            help: |-
+              how long the snapshot is kept (7d, 12h); empty = until
+              deleted
+            type: string
+            value: RETENTION
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+      volume:
+        about: Create a volume
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
             repeatable: true
-      delete:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the volume — <engine-uri>/volume/<name>
+              (podman:///user/volume/data), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+  delete:
+    about: 'Delete: container, pod, image, volume, network, snapshot, stack'
+    compiled: true
+    commands:
+      container:
         about: 'Delete a container (--force: a running one too)'
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          force:
+            help: |-
+              also a running one (stopped first; on env=prod with an
+              approval)
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+      image:
+        about: Delete an image from an engine
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          force:
+            help: |-
+              also an image containers are made from (they are deleted
+              with it)
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true
+      network:
+        about: Delete a network
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          force:
+            help: |-
+              also a running one (stopped first; on env=prod with an
+              approval)
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the network — <engine-uri>/network/<name>
+              (podman:///user/network/backend), or its name on the
+              default engine
+            type: string
+            value: TARGET
+            required: true
+      pod:
+        about: Delete a pod and its containers
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          force:
+            help: |-
+              also a running one (stopped first; on env=prod with an
+              approval)
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the pod — <engine-uri>/pod/<name>
+              (podman:///user/pod/web), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+      snapshot:
+        about: Delete a snapshot
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          name:
+            help: |-
+              the name of the snapshot (unique per container)
+            type: string
+            value: NAME
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+      stack:
+        about: Delete a stack with its volumes
         parameters:
           force:
             help: |-
-              also a running container (stopped first; on env=prod
-              with an approval)
+              also a running one (stopped first; on env=prod with an
+              approval)
           output:
             help: |-
               text for a person, json for a program
@@ -195,24 +1059,27 @@ commands:
             - json
           target:
             help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
+              the stack — <engine-uri>/stack/<name>
             type: string
             value: TARGET
-      exec:
-        about: Run a command inside a container (an audited session)
+            required: true
+      volume:
+        about: Delete a volume (its data is lost)
         parameters:
-          target:
+          dry-run:
             help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      kill:
-        about: Kill a container's processes at once
-        parameters:
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          force:
+            help: |-
+              also a running one (stopped first; on env=prod with an
+              approval)
           output:
             help: |-
               text for a person, json for a program
@@ -224,408 +1091,12 @@ commands:
             - json
           target:
             help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
+              the volume — <engine-uri>/volume/<name>
+              (podman:///user/volume/data), or its name on the default
+              engine
             type: string
             value: TARGET
-      list:
-        about: |-
-          List the containers of the registered engines, OCI and system
-          ones together
-        parameters:
-          label:
-            help: |-
-              a label k=v (env=prod, owner=team-a); repeatable
-            type: string
-            value: LABEL
-            repeatable: true
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
-            type: string
-            value: TARGET
-      logs:
-        about: A container's log
-        parameters:
-          follow:
-            help: |-
-              keep printing as it comes
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      pause:
-        about: Pause a container's processes
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      restart:
-        about: Restart a container
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      restore:
-        about: Restore an OCI container from its checkpoint
-        parameters:
-          name:
-            help: |-
-              the name of the snapshot, checkpoint or runtime class
-            type: string
-            value: NAME
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      run:
-        about: Create a container from an image and start it
-        parameters:
-          cpus:
-            help: |-
-              the CPU limit (1.5 = one and a half CPUs)
-            type: string
-            value: CPUS
-          env:
-            help: |-
-              an environment variable K=V (a secret by reference,
-              never its value); repeatable
-            type: string
-            value: ENV
-            repeatable: true
-          image:
-            help: |-
-              the image to run (oci://registry/repo:tag@digest; a
-              system image images:debian/12 for a system container)
-            type: string
-            value: IMAGE
-          label:
-            help: |-
-              a label k=v (env=prod, owner=team-a); repeatable
-            type: string
-            value: LABEL
-            repeatable: true
-          memory:
-            help: |-
-              the memory limit, with its unit (512M, 2G)
-            type: string
-            value: MEMORY
-          network:
-            help: |-
-              a network the container joins; repeatable
-            type: string
-            value: NETWORK
-            repeatable: true
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          publish:
-            help: |-
-              a published port:
-              [<host-address>:]<host-port>:<container-port>[/tcp|udp];
-              repeatable
-            type: string
-            value: PUBLISH
-            repeatable: true
-          runtime:
-            help: |-
-              the runtime class: crun · runc · youki · kata ·
-              gvisor · wasm; empty = the engine's default
-            type: string
-            value: RUNTIME
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-          volume:
-            help: |-
-              a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
-            type: string
-            value: VOLUME
-            repeatable: true
-      show:
-        about: |-
-          One container: its image, runtime, state, limits, mounts, ports,
-          labels and owner
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      start:
-        about: Start a container
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      stats:
-        about: A container's CPU, memory, I/O and network use
-        parameters:
-          follow:
-            help: |-
-              keep printing as it comes
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      status:
-        about: A container's state and its health check
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      stop:
-        about: Stop a container
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      top:
-        about: The processes inside a container
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      unpause:
-        about: Resume a paused container
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      update:
-        about: Change a container's limits or labels
-        parameters:
-          cpus:
-            help: |-
-              the CPU limit (1.5 = one and a half CPUs)
-            type: string
-            value: CPUS
-          env:
-            help: |-
-              an environment variable K=V (a secret by reference,
-              never its value); repeatable
-            type: string
-            value: ENV
-            repeatable: true
-          image:
-            help: |-
-              the image to run (oci://registry/repo:tag@digest; a
-              system image images:debian/12 for a system container)
-            type: string
-            value: IMAGE
-          label:
-            help: |-
-              a label k=v (env=prod, owner=team-a); repeatable
-            type: string
-            value: LABEL
-            repeatable: true
-          memory:
-            help: |-
-              the memory limit, with its unit (512M, 2G)
-            type: string
-            value: MEMORY
-          network:
-            help: |-
-              a network the container joins; repeatable
-            type: string
-            value: NETWORK
-            repeatable: true
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          publish:
-            help: |-
-              a published port:
-              [<host-address>:]<host-port>:<container-port>[/tcp|udp];
-              repeatable
-            type: string
-            value: PUBLISH
-            repeatable: true
-          runtime:
-            help: |-
-              the runtime class: crun · runc · youki · kata ·
-              gvisor · wasm; empty = the engine's default
-            type: string
-            value: RUNTIME
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-          volume:
-            help: |-
-              a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
-            type: string
-            value: VOLUME
-            repeatable: true
+            required: true
   docs:
     about: The documents of csmg, or one of them
     parameters:
@@ -644,14 +1115,14 @@ commands:
         possible_values:
         - text
         - json
-  engine:
-    about: |-
-      The engines and runtimes and their providers: list, show, check,
-      probe
+  down:
+    about: Take a stack down
     compiled: true
     commands:
-      check:
-        about: Check that csmg reaches an engine with its connection
+      stack:
+        about: |-
+          Take a stack down (its containers stopped and removed, its
+          volumes kept)
         parameters:
           output:
             help: |-
@@ -664,104 +1135,105 @@ commands:
             - json
           target:
             help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
+              the stack — <engine-uri>/stack/<name>
             type: string
             value: TARGET
-      list:
-        about: |-
-          List the engines and runtimes csmg manages and the state of each
-          provider
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-      probe:
-        about: |-
-          Ask an engine's provider whether it runs (running, stopped, not
-          installed, unknown)
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
-            type: string
-            value: TARGET
-      show:
-        about: |-
-          One engine: its provider, its connection, its version, rootful
-          or rootless
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
-            type: string
-            value: TARGET
-  image:
-    about: |-
-      Images: list, show, pull, build, tag, push, copy, delete, prune,
-      sign, verify, scan, sbom, convert
+            required: true
+  exec:
+    about: Run a command inside a container
     compiled: true
     commands:
-      build:
-        about: Build an image from a Containerfile directory
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          source:
-            help: |-
-              where it comes from — an image (oci://…, sif://…),
-              a Containerfile directory, a compose file, a quadlet
-              directory, a kube YAML, an archive
-            type: string
-            value: SOURCE
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      convert:
+      container:
         about: |-
-          Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs,
-          to an Incus image
+          Run a command inside a container — a shell by default (an
+          audited session)
+        about_long: |-
+          Run a command inside a container — a shell by default (an
+          audited session).
+
+          With --tty true (or a terminal on stdin and no --command) an
+          interactive session: the console of the GUI is one. Every
+          session is recorded in csmg's events when it opens and when it
+          closes (who, when, how it ended); what is typed is not recorded.
         parameters:
+          command:
+            help: |-
+              the command run inside, as a shell line; empty = a shell
+              (bash where the image has it, else sh)
+            type: string
+            value: COMMAND
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          tty:
+            help: |-
+              true = an interactive terminal (the console's session);
+              false = the command's output; empty = a terminal when
+              stdin is one
+            type: string
+            value: TTY
+  export:
+    about: Export a volume
+    compiled: true
+    commands:
+      volume:
+        about: Export a volume's content to an archive
+        parameters:
+          archive:
+            help: |-
+              the archive written (a .tar of this host); empty =
+              $AO_DATA/csmg/exports/<name>-<time>.tar
+            type: string
+            value: ARCHIVE
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the volume — <engine-uri>/volume/<name>
+              (podman:///user/volume/data), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+  import:
+    about: Import into a volume
+    compiled: true
+    commands:
+      volume:
+        about: Import an archive into a volume (made when it is not there)
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -773,295 +1245,19 @@ commands:
             - json
           source:
             help: |-
-              where it comes from — an image (oci://…, sif://…),
-              a Containerfile directory, a compose file, a quadlet
-              directory, a kube YAML, an archive
+              the archive read — an OCI or docker archive (.tar) of
+              this host
             type: string
             value: SOURCE
+            required: true
           target:
             help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
+              the volume — <engine-uri>/volume/<name>
+              (podman:///user/volume/data), or its name on the default
+              engine
             type: string
             value: TARGET
-      copy:
-        about: Copy an image from one registry to another
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          source:
-            help: |-
-              where it comes from — an image (oci://…, sif://…),
-              a Containerfile directory, a compose file, a quadlet
-              directory, a kube YAML, an archive
-            type: string
-            value: SOURCE
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      delete:
-        about: Delete an image from an engine
-        parameters:
-          force:
-            help: |-
-              also a running container (stopped first; on env=prod
-              with an approval)
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      list:
-        about: List the images of an engine
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
-            type: string
-            value: TARGET
-      prune:
-        about: Delete the images no container uses
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
-            type: string
-            value: TARGET
-      pull:
-        about: Pull an image into an engine
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          source:
-            help: |-
-              where it comes from — an image (oci://…, sif://…),
-              a Containerfile directory, a compose file, a quadlet
-              directory, a kube YAML, an archive
-            type: string
-            value: SOURCE
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      push:
-        about: Push an image to a registry
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          source:
-            help: |-
-              where it comes from — an image (oci://…, sif://…),
-              a Containerfile directory, a compose file, a quadlet
-              directory, a kube YAML, an archive
-            type: string
-            value: SOURCE
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      sbom:
-        about: The software bill of materials of an image
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      scan:
-        about: Scan an image for known vulnerabilities
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          scanner:
-            help: |-
-              the vulnerability scanner: trivy · grype
-            type: string
-            value: SCANNER
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      show:
-        about: 'One image: its digest, layers, labels, size, history'
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      sign:
-        about: Sign an image (cosign, Notation)
-        parameters:
-          key:
-            help: |-
-              the signing or verification key (a key reference, never
-              the key itself)
-            type: string
-            value: KEY_REF
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      tag:
-        about: Give an image another name
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          source:
-            help: |-
-              where it comes from — an image (oci://…, sif://…),
-              a Containerfile directory, a compose file, a quadlet
-              directory, a kube YAML, an archive
-            type: string
-            value: SOURCE
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      verify:
-        about: Verify an image's signature against the trust policy
-        parameters:
-          key:
-            help: |-
-              the signing or verification key (a key reference, never
-              the key itself)
-            type: string
-            value: KEY_REF
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
+            required: true
   info:
     about: What csmg is, and which of its commands are built
     parameters:
@@ -1074,12 +1270,121 @@ commands:
         possible_values:
         - text
         - json
-  network:
-    about: 'An engine''s networks: list, show, create, delete'
+  kill:
+    about: Send a signal to a container
     compiled: true
     commands:
-      create:
-        about: Create a network
+      container:
+        about: |-
+          Send a signal to a container's processes (KILL by default; on
+          env=prod with an approval)
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          signal:
+            help: |-
+              the signal sent (KILL, TERM, HUP, INT, USR1 …; default
+              KILL)
+            type: string
+            value: SIGNAL
+            default: KILL
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+  list:
+    about: |-
+      List: containers, pods, images, base-images, volumes, networks,
+      engines, snapshots, events, backups, stacks, registries,
+      repositories, tags, runtimes
+    compiled: true
+    commands:
+      backups:
+        about: List the backups prot holds of a container, a volume or a pod
+        about_long: |-
+          List the backups prot holds of a container, a volume or a pod.
+
+          A card whose step is `aoex prot recovery list`
+          (docs/md/backups.md).
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the container, volume or pod whose backups — its
+              endpoint URI; empty = every one's
+            type: string
+            value: TARGET
+      base-images:
+        about: |-
+          List the catalogue of official base images (ubuntu, debian,
+          alpine, fedora, rockylinux, almalinux, opensuse)
+        about_long: |-
+          List the catalogue of official base images (ubuntu, debian,
+          alpine, fedora, rockylinux, almalinux, opensuse).
+
+          Each with its registry reference and whether the engine holds
+          it. `create image --source base:<name>` pulls one, verified by
+          the digest its registry's index names.
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (csmg.engine.default)
+            type: string
+            value: TARGET
+      containers:
+        about: |-
+          List the containers of the registered engines, OCI and system
+          ones together: state, image, ports, labels, owner
+        about_long: |-
+          List the containers of the registered engines, OCI and system
+          ones together: state, image, ports, labels, owner.
+
+          Every container of every registered engine (or of the one
+          --target names), running or not, live from its engine; an engine
+          that is not reached is named with the reason, never left out
+          silently. --label k=v keeps the containers that carry the label.
+          A container labelled ao.owner belongs to an AO family and is
+          shown with its owner.
         parameters:
           label:
             help: |-
@@ -1098,13 +1403,65 @@ commands:
             - json
           target:
             help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = every registered
+              engine (the local Podman when none is registered)
             type: string
             value: TARGET
-      delete:
-        about: Delete a network (with an approval when containers are on it)
+      engines:
+        about: List the engines csmg manages and the state of each
+        about_long: |-
+          List the engines csmg manages and the state of each.
+
+          The registered engines (`add engine`) — the caller's own
+          Podman when none is registered — each with its provider and
+          the state from a cheap probe: running, stopped, not installed,
+          unknown, or not built for a provider whose client is a later
+          phase.
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      events:
+        about: |-
+          List csmg's own events: every change it made or refused, every
+          console session, who asked, how it ended
+        about_long: |-
+          List csmg's own events: every change it made or refused, every
+          console session, who asked, how it ended.
+
+          The append-only record of csmg's operations
+          ($AO_DATA/csmg/events.jsonl). No event is ever changed or
+          deleted.
+        parameters:
+          limit:
+            help: |-
+              at most this many events, the newest first; empty = 100
+            type: string
+            value: LIMIT
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              a container, an engine or another object — its
+              endpoint URI; empty = every event
+            type: string
+            value: TARGET
+      images:
+        about: List the images of the registered engines
         parameters:
           output:
             help: |-
@@ -1117,13 +1474,13 @@ commands:
             - json
           target:
             help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = every registered
+              engine (the local Podman when none is registered)
             type: string
             value: TARGET
-      list:
-        about: List an engine's networks
+      networks:
+        about: List the networks of the registered engines
         parameters:
           output:
             help: |-
@@ -1136,87 +1493,12 @@ commands:
             - json
           target:
             help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = every registered
+              engine (the local Podman when none is registered)
             type: string
             value: TARGET
-      show:
-        about: 'One network: its driver, subnet and the containers on it'
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-  pod:
-    about: 'Pods: list, show, create, start, stop, delete'
-    compiled: true
-    commands:
-      create:
-        about: Create a pod
-        parameters:
-          label:
-            help: |-
-              a label k=v (env=prod, owner=team-a); repeatable
-            type: string
-            value: LABEL
-            repeatable: true
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          publish:
-            help: |-
-              a published port:
-              [<host-address>:]<host-port>:<container-port>[/tcp|udp];
-              repeatable
-            type: string
-            value: PUBLISH
-            repeatable: true
-          target:
-            help: |-
-              the pod — its endpoint URI (podman://h1/pod/<name>)
-            type: string
-            value: TARGET
-      delete:
-        about: Delete a pod and its containers
-        parameters:
-          force:
-            help: |-
-              also a running container (stopped first; on env=prod
-              with an approval)
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the pod — its endpoint URI (podman://h1/pod/<name>)
-            type: string
-            value: TARGET
-      list:
+      pods:
         about: List the pods of the registered engines
         parameters:
           output:
@@ -1230,13 +1512,25 @@ commands:
             - json
           target:
             help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = every registered
+              engine (the local Podman when none is registered)
             type: string
             value: TARGET
-      show:
-        about: 'One pod: its containers, its network, its state'
+      registries:
+        about: List the registries csmg knows
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      repositories:
+        about: The repositories a registry holds
         parameters:
           output:
             help: |-
@@ -1249,11 +1543,15 @@ commands:
             - json
           target:
             help: |-
-              the pod — its endpoint URI (podman://h1/pod/<name>)
+              the registry — oci://<registry> (oci://quay.io), or a
+              repository oci://<registry>/<repository>
             type: string
             value: TARGET
-      start:
-        about: Start a pod's containers
+            required: true
+      runtimes:
+        about: |-
+          List the runtime classes registered in an engine (crun, runc,
+          kata, gvisor, wasm shims)
         parameters:
           output:
             help: |-
@@ -1266,11 +1564,15 @@ commands:
             - json
           target:
             help: |-
-              the pod — its endpoint URI (podman://h1/pod/<name>)
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = every registered
+              engine (the local Podman when none is registered)
             type: string
             value: TARGET
-      stop:
-        about: Stop a pod's containers
+      snapshots:
+        about: |-
+          List a container's snapshots (commit and checkpoint), with their
+          owner
         parameters:
           output:
             help: |-
@@ -1283,9 +1585,177 @@ commands:
             - json
           target:
             help: |-
-              the pod — its endpoint URI (podman://h1/pod/<name>)
+              the container whose snapshots — <engine-uri>/<name>;
+              empty = every container's on the registered engines
             type: string
             value: TARGET
+      stacks:
+        about: |-
+          List the stacks an engine runs (compose projects, quadlet units,
+          kube plays)
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = every registered
+              engine (the local Podman when none is registered)
+            type: string
+            value: TARGET
+      tags:
+        about: The tags of one repository
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the registry — oci://<registry> (oci://quay.io), or a
+              repository oci://<registry>/<repository>
+            type: string
+            value: TARGET
+            required: true
+      volumes:
+        about: List the volumes of the registered engines
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = every registered
+              engine (the local Podman when none is registered)
+            type: string
+            value: TARGET
+  load:
+    about: Load an image from an archive
+    compiled: true
+    commands:
+      image:
+        about: Load an image from an archive (OCI or docker archive)
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          source:
+            help: |-
+              the archive read — an OCI or docker archive (.tar) of
+              this host
+            type: string
+            value: SOURCE
+            required: true
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (csmg.engine.default)
+            type: string
+            value: TARGET
+  logs:
+    about: A container's log
+    compiled: true
+    commands:
+      container:
+        about: 'A container''s log (--follow: as it comes)'
+        parameters:
+          follow:
+            help: |-
+              keep printing as it comes, until stopped
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          tail:
+            help: |-
+              the last this many lines (0 = the whole log; default
+              200)
+            type: string
+            value: TAIL
+            default: '200'
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+  pause:
+    about: Pause a container
+    compiled: true
+    commands:
+      container:
+        about: Pause a container's processes (they stay in memory)
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
   policy:
     about: |-
       Set a parameter policy (one command's parameters with their
@@ -1343,17 +1813,49 @@ commands:
             value: COMMAND
             required: true
             possible_values:
-            - container
-            - pod
-            - stack
-            - image
-            - registry
-            - network
-            - volume
-            - runtime
-            - engine
-            - snapshot
+            - list
+            - show
+            - create
+            - run
+            - start
+            - stop
+            - restart
+            - kill
+            - pause
+            - unpause
+            - delete
+            - logs
+            - exec
+            - attach
+            - top
             - stats
+            - status
+            - update
+            - commit
+            - revert
+            - pull
+            - build
+            - tag
+            - push
+            - load
+            - save
+            - prune
+            - copy
+            - convert
+            - sign
+            - verify
+            - scan
+            - export
+            - import
+            - add
+            - remove
+            - probe
+            - apply
+            - down
+            - register
+            - unregister
+            - backup
+            - restore
             - info
             - docs
             - config
@@ -1389,68 +1891,124 @@ commands:
             value: NAME
             required: true
         by_command:
+          add:
+            about: 'Register: engine, registry'
+          apply:
+            about: Bring a stack up
+          attach:
+            about: Attach to a container's console
+          backup:
+            about: 'Back up through prot: container, volume, pod'
+          build:
+            about: Build an image
           check:
             about: |-
               The self-test: the message catalogue, the settings and the
               command table agree
             parameters:
             - output
+          commit:
+            about: Make an image of a container
           config:
             about: The settings of csmg and the value each has here
             parameters:
             - output
-          container:
+          convert:
+            about: Convert an image
+          copy:
+            about: Copy an image between registries
+          create:
+            about: 'Create: container, pod, image, volume, network, snapshot'
+          delete:
             about: |-
-              The containers, OCI and system ones: list, show, create, run,
-              power, delete, logs, exec, stats, update, checkpoint, status
+              Delete: container, pod, image, volume, network, snapshot, stack
           docs:
             about: The documents of csmg, or one of them
             parameters:
             - output
-          engine:
-            about: |-
-              The engines and runtimes and their providers: list, show, check,
-              probe
-          image:
-            about: |-
-              Images: list, show, pull, build, tag, push, copy, delete, prune,
-              sign, verify, scan, sbom, convert
+          down:
+            about: Take a stack down
+          exec:
+            about: Run a command inside a container
+          export:
+            about: Export a volume
+          import:
+            about: Import into a volume
           info:
             about: What csmg is, and which of its commands are built
             parameters:
             - output
-          network:
-            about: 'An engine''s networks: list, show, create, delete'
-          pod:
-            about: 'Pods: list, show, create, start, stop, delete'
-          registry:
-            about: 'Registries: list, show, add, update, remove, catalog, tags'
-          runtime:
+          kill:
+            about: Send a signal to a container
+          list:
             about: |-
-              The runtime classes of an engine — sandboxed and Wasm
-              runtimes: list, show, register, unregister
-          snapshot:
+              List: containers, pods, images, base-images, volumes, networks,
+              engines, snapshots, events, backups, stacks, registries,
+              repositories, tags, runtimes
+          load:
+            about: Load an image from an archive
+          logs:
+            about: A container's log
+          pause:
+            about: Pause a container
+          probe:
+            about: 'Ask whether it runs: engine'
+          prune:
+            about: Delete the images no container uses
+          pull:
+            about: Pull an image
+          push:
+            about: Push an image
+          register:
+            about: Register a runtime class
+          remove:
+            about: 'Take off: engine, registry'
+          restart:
+            about: 'Restart: container, pod'
+          restore:
+            about: 'Restore from a backup through prot: container, volume, pod'
+          revert:
+            about: Revert a container to a snapshot
+          run:
+            about: Create a container and start it
+          save:
+            about: Save an image to an archive
+          scan:
+            about: Scan an image
+          show:
             about: |-
-              A system container's snapshots: list, create, revert, delete
-          stack:
-            about: |-
-              Stacks from a compose file, quadlet units or kube YAML: list,
-              show, apply, down, delete
+              Show one: container, pod, image, volume, network, engine,
+              snapshot, stack, registry, runtime, sbom
+          sign:
+            about: Sign an image
+          start:
+            about: 'Start: container, pod'
           stats:
-            about: |-
-              The CPU, memory, I/O and network use of an engine's containers
-            parameters:
-            - follow
-            - output
-          volume:
-            about: |-
-              An engine's volumes: list, show, create, delete, export, import
-  registry:
-    about: 'Registries: list, show, add, update, remove, catalog, tags'
+            about: 'Statistics: container, engine'
+          status:
+            about: A container's state
+          stop:
+            about: 'Stop: container, pod'
+          tag:
+            about: Give an image another name
+          top:
+            about: The processes inside a container
+          unpause:
+            about: Resume a paused container
+          unregister:
+            about: Unregister a runtime class
+          update:
+            about: 'Change: container, registry'
+          verify:
+            about: 'Verify: engine, image'
+  probe:
+    about: 'Ask whether it runs: engine'
     compiled: true
     commands:
-      add:
-        about: Add a registry with its connection (credentials by reference)
+      engine:
+        about: |-
+          Ask an engine whether it runs (running, stopped, not installed,
+          unknown)
         parameters:
           output:
             help: |-
@@ -1463,14 +2021,34 @@ commands:
             - json
           target:
             help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = every registered
+              engine (the local Podman when none is registered)
             type: string
             value: TARGET
-      catalog:
-        about: The repositories a registry holds
+  prune:
+    about: Delete the images no container uses
+    compiled: true
+    commands:
+      images:
+        about: |-
+          Delete the images no container uses (the untagged ones; --all
+          every unused one; a snapshot's never)
         parameters:
+          all:
+            help: |-
+              every image no container uses, not only the untagged
+              ones (a snapshot's image never)
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -1482,14 +2060,42 @@ commands:
             - json
           target:
             help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (csmg.engine.default)
             type: string
             value: TARGET
-      list:
-        about: List the registries csmg knows
+  pull:
+    about: Pull an image
+    compiled: true
+    commands:
+      image:
+        about: Pull an image into an engine, verified by its digest
+        about_long: |-
+          Pull an image into an engine, verified by its digest.
+
+          The digest is the one --digest or the reference pins, else the
+          one the registry's index names for this host's platform; the
+          image is pulled by it and its digest in the store compared — a
+          difference refuses the pull and removes what was pulled. The tag
+          is then set on the verified image.
         parameters:
+          digest:
+            help: |-
+              the digest the image must have (sha256:…); empty = the
+              one the registry's index names for this host's platform
+            type: string
+            value: DIGEST
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -1499,7 +2105,125 @@ commands:
             possible_values:
             - text
             - json
-      remove:
+          source:
+            help: |-
+              the image's reference —
+              docker.io/library/ubuntu:24.04, oci://quay.io/…, with
+              @sha256:… to pin it
+            type: string
+            value: SOURCE
+            required: true
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (csmg.engine.default)
+            type: string
+            value: TARGET
+  push:
+    about: Push an image
+    compiled: true
+    commands:
+      image:
+        about: Push an image to a registry (its credentials are the engine's)
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          name:
+            help: |-
+              where it is pushed — a reference in a registry; empty
+              = the image's own name
+            type: string
+            value: NAME
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true
+  register:
+    about: Register a runtime class
+    compiled: true
+    commands:
+      runtime:
+        about: Register a runtime class in an engine
+        parameters:
+          name:
+            help: |-
+              the name of the runtime class
+            type: string
+            value: NAME
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (csmg.engine.default)
+            type: string
+            value: TARGET
+  remove:
+    about: 'Take off: engine, registry'
+    compiled: true
+    commands:
+      engine:
+        about: Take an engine off csmg's registry (its containers keep running)
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1,
+              podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)
+            type: string
+            value: TARGET
+            required: true
+      registry:
         about: Remove a registry
         parameters:
           output:
@@ -1513,12 +2237,572 @@ commands:
             - json
           target:
             help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
+              the registry — oci://<registry> (oci://quay.io), or a
+              repository oci://<registry>/<repository>
             type: string
             value: TARGET
-      show:
+            required: true
+  restart:
+    about: 'Restart: container, pod'
+    compiled: true
+    commands:
+      container:
+        about: Restart a container
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          timeout:
+            help: |-
+              seconds the container's processes have to end after
+              SIGTERM before they are killed (default 10)
+            type: string
+            value: TIMEOUT
+            default: '10'
+      pod:
+        about: Restart a pod's containers
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the pod — <engine-uri>/pod/<name>
+              (podman:///user/pod/web), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+  restore:
+    about: 'Restore from a backup through prot: container, volume, pod'
+    compiled: true
+    commands:
+      container:
+        about: |-
+          Restore a container from a backup — a card whose steps call
+          prot
+        about_long: |-
+          Restore a container from a backup — a card whose steps call
+          prot.
+
+          docs/md/backups.md: the card's one step is `aoex prot restore
+          --source <chain> --target <container-uri>`; prot unpacks the
+          package and makes the container again through csmg.
+        parameters:
+          chain:
+            help: |-
+              the prot chain of the backups (a local directory); empty
+              = one chain per object under prot's chains,
+              $AO_DATA/prot/chains/container/<name>
+            type: string
+            value: CHAIN
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          package-id:
+            help: |-
+              the recovery point — a package of the chain; empty =
+              the newest
+            type: string
+            value: PACKAGE_ID
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+      pod:
+        about: Restore a pod from a backup — a card whose steps call prot
+        parameters:
+          chain:
+            help: |-
+              the prot chain of the backups (a local directory); empty
+              = one chain per object under prot's chains,
+              $AO_DATA/prot/chains/container/<name>
+            type: string
+            value: CHAIN
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          package-id:
+            help: |-
+              the recovery point — a package of the chain; empty =
+              the newest
+            type: string
+            value: PACKAGE_ID
+          target:
+            help: |-
+              the pod — <engine-uri>/pod/<name>
+              (podman:///user/pod/web), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+      volume:
+        about: Restore a volume from a backup — a card whose steps call prot
+        parameters:
+          chain:
+            help: |-
+              the prot chain of the backups (a local directory); empty
+              = one chain per object under prot's chains,
+              $AO_DATA/prot/chains/container/<name>
+            type: string
+            value: CHAIN
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          package-id:
+            help: |-
+              the recovery point — a package of the chain; empty =
+              the newest
+            type: string
+            value: PACKAGE_ID
+          target:
+            help: |-
+              the volume — <engine-uri>/volume/<name>
+              (podman:///user/volume/data), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+  revert:
+    about: Revert a container to a snapshot
+    compiled: true
+    commands:
+      snapshot:
+        about: Revert a container to a snapshot (on env=prod with an approval)
+        about_long: |-
+          Revert a container to a snapshot (on env=prod with an approval).
+
+          commit: the container made again from the snapshot's image with
+          its own configuration, under its name, started when it was
+          running; checkpoint: restored from the archive, running where it
+          was (a rootful engine). Its volumes are not touched.
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          name:
+            help: |-
+              the name of the snapshot (unique per container)
+            type: string
+            value: NAME
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+  run:
+    about: Create a container and start it
+    compiled: true
+    commands:
+      container:
+        about: Create a container from an image and start it
+        about_long: |-
+          Create a container from an image and start it.
+
+          create container, then start container — the same flags.
+        parameters:
+          command:
+            help: |-
+              the command the container runs, as a shell line; empty =
+              the image's own
+            type: string
+            value: COMMAND
+          cpus:
+            help: |-
+              the CPU limit (1.5 = one and a half CPUs; default 1)
+            type: string
+            value: CPUS
+            default: '1'
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          env:
+            help: |-
+              an environment variable K=V (a secret by reference,
+              never its value); repeatable
+            type: string
+            value: ENV
+            repeatable: true
+          image:
+            help: |-
+              the image the container is made from — a reference
+              (docker.io/library/ubuntu:24.04) or an image id; a
+              reference the engine does not hold is pulled first,
+              verified by its digest
+            type: string
+            value: IMAGE
+            required: true
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          memory:
+            help: |-
+              the memory limit, with its unit (512M, 2G; default 1G)
+            type: string
+            value: MEMORY
+            default: 1G
+          network:
+            help: |-
+              a network the container joins; repeatable; none = the
+              engine's default network
+            type: string
+            value: NETWORK
+            repeatable: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          pod:
+            help: |-
+              the pod the container joins — its name on the
+              container's engine; empty = none
+            type: string
+            value: POD
+          publish:
+            help: |-
+              a published port:
+              [<host-address>:]<host-port>:<container-port>[/tcp|udp];
+              repeatable
+            type: string
+            value: PUBLISH
+            repeatable: true
+          runtime:
+            help: |-
+              the runtime class: crun · runc · youki · kata ·
+              gvisor · wasm; empty = the engine's default
+            type: string
+            value: RUNTIME
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          tty:
+            help: |-
+              true = a terminal and stdin kept open (a shell image
+              such as ubuntu keeps running, ready for the console);
+              false = the image's command runs detached
+            type: string
+            value: TTY
+            default: 'true'
+          volume:
+            help: |-
+              a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
+            type: string
+            value: VOLUME
+            repeatable: true
+  save:
+    about: Save an image to an archive
+    compiled: true
+    commands:
+      image:
+        about: Save an image to an archive (OCI archive)
+        parameters:
+          archive:
+            help: |-
+              the archive written (a .tar of this host); empty =
+              $AO_DATA/csmg/exports/<name>-<time>.tar
+            type: string
+            value: ARCHIVE
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true
+  scan:
+    about: Scan an image
+    compiled: true
+    commands:
+      image:
+        about: Scan an image for known vulnerabilities
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          scanner:
+            help: |-
+              the vulnerability scanner: trivy · grype; empty = the
+              first installed
+            type: string
+            value: SCANNER
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true
+  show:
+    about: |-
+      Show one: container, pod, image, volume, network, engine,
+      snapshot, stack, registry, runtime, sbom
+    compiled: true
+    commands:
+      container:
+        about: |-
+          One container: its image, state, command, limits, mounts, ports,
+          networks, labels and owner
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+      engine:
+        about: |-
+          One engine: its provider, its connection, its version, rootful
+          or rootless, its store
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (csmg.engine.default)
+            type: string
+            value: TARGET
+      image:
+        about: |-
+          One image: its digest, size, layers, labels, history, the
+          containers made from it
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true
+      network:
+        about: 'One network: its driver, subnet and the containers on it'
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the network — <engine-uri>/network/<name>
+              (podman:///user/network/backend), or its name on the
+              default engine
+            type: string
+            value: TARGET
+            required: true
+      pod:
+        about: 'One pod: its containers, its network, its state'
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the pod — <engine-uri>/pod/<name>
+              (podman:///user/pod/web), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+      registry:
         about: |-
           One registry: its address, its connection, its kind (Harbor,
           Quay, Zot, distribution …)
@@ -1534,108 +2818,20 @@ commands:
             - json
           target:
             help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
+              the registry — oci://<registry> (oci://quay.io), or a
+              repository oci://<registry>/<repository>
             type: string
             value: TARGET
-      tags:
-        about: The tags of one repository
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      update:
-        about: Change a registry's connection
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-  runtime:
-    about: |-
-      The runtime classes of an engine — sandboxed and Wasm
-      runtimes: list, show, register, unregister
-    compiled: true
-    commands:
-      list:
-        about: |-
-          List the runtime classes registered in an engine (crun, runc,
-          kata, gvisor, wasm shims)
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
-            type: string
-            value: TARGET
-      register:
-        about: Register a runtime class in an engine
-        parameters:
-          name:
-            help: |-
-              the name of the snapshot, checkpoint or runtime class
-            type: string
-            value: NAME
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
-            type: string
-            value: TARGET
-      show:
+            required: true
+      runtime:
         about: 'One runtime class: its binary, its isolation, its checks'
         parameters:
           name:
             help: |-
-              the name of the snapshot, checkpoint or runtime class
+              the name of the runtime class
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -1647,19 +2843,42 @@ commands:
             - json
           target:
             help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (csmg.engine.default)
             type: string
             value: TARGET
-      unregister:
-        about: Unregister a runtime class from an engine
+      sbom:
+        about: The software bill of materials of an image
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true
+      snapshot:
+        about: |-
+          One snapshot: its kind, when, what it holds, its owner and
+          retention
         parameters:
           name:
             help: |-
-              the name of the snapshot, checkpoint or runtime class
+              the name of the snapshot (unique per container)
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -1671,208 +2890,13 @@ commands:
             - json
           target:
             help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
             type: string
             value: TARGET
-  snapshot:
-    about: 'A system container''s snapshots: list, create, revert, delete'
-    compiled: true
-    commands:
-      create:
-        about: Take a snapshot of a system container
-        parameters:
-          name:
-            help: |-
-              the name of the snapshot, checkpoint or runtime class
-            type: string
-            value: NAME
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      delete:
-        about: Delete a snapshot
-        parameters:
-          name:
-            help: |-
-              the name of the snapshot, checkpoint or runtime class
-            type: string
-            value: NAME
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      list:
-        about: List a system container's snapshots
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-      revert:
-        about: |-
-          Revert a system container to a snapshot (on env=prod with an
-          approval)
-        parameters:
-          name:
-            help: |-
-              the name of the snapshot, checkpoint or runtime class
-            type: string
-            value: NAME
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — its endpoint URI (podman://h1/web,
-              docker://h1/web, incus://h2/default/db1,
-              nspawn://h1/build1)
-            type: string
-            value: TARGET
-  stack:
-    about: |-
-      Stacks from a compose file, quadlet units or kube YAML: list,
-      show, apply, down, delete
-    compiled: true
-    commands:
-      apply:
-        about: |-
-          Bring a stack up from its compose file, quadlet directory or
-          kube YAML
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          source:
-            help: |-
-              where it comes from — an image (oci://…, sif://…),
-              a Containerfile directory, a compose file, a quadlet
-              directory, a kube YAML, an archive
-            type: string
-            value: SOURCE
-          target:
-            help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
-            type: string
-            value: TARGET
-      delete:
-        about: Delete a stack with its volumes
-        parameters:
-          force:
-            help: |-
-              also a running container (stopped first; on env=prod
-              with an approval)
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      down:
-        about: |-
-          Take a stack down (its containers stopped and removed, its
-          volumes kept)
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      list:
-        about: |-
-          List the stacks an engine runs (compose projects, quadlet units,
-          kube plays)
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
-            type: string
-            value: TARGET
-      show:
+            required: true
+      stack:
         about: 'One stack: its file, its containers, their state'
         parameters:
           output:
@@ -1886,46 +2910,45 @@ commands:
             - json
           target:
             help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
+              the stack — <engine-uri>/stack/<name>
             type: string
             value: TARGET
-  stats:
-    about: The CPU, memory, I/O and network use of an engine's containers
-    parameters:
-      follow:
-        help: |-
-          keep printing as it comes
-      output:
-        help: |-
-          text for a person, json for a program
-        type: enum
-        value: OUTPUT
-        default: text
-        possible_values:
-        - text
-        - json
-      target:
-        help: |-
-          the engine — its endpoint URI (podman://h1,
-          podman://h1?user=app, docker://h1, incus://h2); empty =
-          every engine
-        type: string
-        value: TARGET
-  volume:
-    about: 'An engine''s volumes: list, show, create, delete, export, import'
+            required: true
+      volume:
+        about: |-
+          One volume: its driver, its mount point, the containers that
+          mount it
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the volume — <engine-uri>/volume/<name>
+              (podman:///user/volume/data), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+  sign:
+    about: Sign an image
     compiled: true
     commands:
-      create:
-        about: Create a volume
+      image:
+        about: Sign an image (cosign, Notation)
         parameters:
-          label:
+          key:
             help: |-
-              a label k=v (env=prod, owner=team-a); repeatable
+              the signing or verification key (a key reference, never
+              the key itself)
             type: string
-            value: LABEL
-            repeatable: true
+            value: KEY_REF
           output:
             help: |-
               text for a person, json for a program
@@ -1937,18 +2960,29 @@ commands:
             - json
           target:
             help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
             type: string
             value: TARGET
-      delete:
-        about: 'Delete a volume (with an approval: its data is lost)'
+            required: true
+  start:
+    about: 'Start: container, pod'
+    compiled: true
+    commands:
+      container:
+        about: Start a container
         parameters:
-          force:
+          dry-run:
             help: |-
-              also a running container (stopped first; on env=prod
-              with an approval)
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -1960,66 +2994,25 @@ commands:
             - json
           target:
             help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
             type: string
             value: TARGET
-      export:
-        about: Export a volume's content to an archive
+            required: true
+      pod:
+        about: Start a pod's containers
         parameters:
-          output:
+          dry-run:
             help: |-
-              text for a person, json for a program
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
             type: enum
-            value: OUTPUT
-            default: text
+            value: DRY_RUN
+            default: 'false'
             possible_values:
-            - text
-            - json
-          source:
-            help: |-
-              where it comes from — an image (oci://…, sif://…),
-              a Containerfile directory, a compose file, a quadlet
-              directory, a kube YAML, an archive
-            type: string
-            value: SOURCE
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      import:
-        about: Import an archive into a volume
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          source:
-            help: |-
-              where it comes from — an image (oci://…, sif://…),
-              a Containerfile directory, a compose file, a quadlet
-              directory, a kube YAML, an archive
-            type: string
-            value: SOURCE
-          target:
-            help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
-            type: string
-            value: TARGET
-      list:
-        about: List an engine's volumes
-        parameters:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -2031,13 +3024,69 @@ commands:
             - json
           target:
             help: |-
-              the engine — its endpoint URI (podman://h1,
-              podman://h1?user=app, docker://h1, incus://h2); empty =
-              every engine
+              the pod — <engine-uri>/pod/<name>
+              (podman:///user/pod/web), or its name on the default
+              engine
             type: string
             value: TARGET
-      show:
-        about: 'One volume: its driver, its size, the containers that mount it'
+            required: true
+  stats:
+    about: 'Statistics: container, engine'
+    compiled: true
+    commands:
+      container:
+        about: A container's CPU, memory, I/O and network use
+        parameters:
+          follow:
+            help: |-
+              keep printing as it comes, until stopped
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+      engine:
+        about: |-
+          The CPU, memory, I/O and network use of an engine's running
+          containers
+        parameters:
+          follow:
+            help: |-
+              keep printing as it comes, until stopped
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = every registered
+              engine (the local Podman when none is registered)
+            type: string
+            value: TARGET
+  status:
+    about: A container's state
+    compiled: true
+    commands:
+      container:
+        about: A container's state, its exit code and its health check
         parameters:
           output:
             help: |-
@@ -2050,8 +3099,329 @@ commands:
             - json
           target:
             help: |-
-              the object acted on — its endpoint URI (an engine's
-              network or volume, an image oci://registry/repo:tag, a
-              registry oci://registry)
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
             type: string
             value: TARGET
+            required: true
+  stop:
+    about: 'Stop: container, pod'
+    compiled: true
+    commands:
+      container:
+        about: Stop a container (SIGTERM, then SIGKILL after --timeout)
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          timeout:
+            help: |-
+              seconds the container's processes have to end after
+              SIGTERM before they are killed (default 10)
+            type: string
+            value: TIMEOUT
+            default: '10'
+      pod:
+        about: Stop a pod's containers
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the pod — <engine-uri>/pod/<name>
+              (podman:///user/pod/web), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+  tag:
+    about: Give an image another name
+    compiled: true
+    commands:
+      image:
+        about: Give an image another name
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          name:
+            help: |-
+              the image's other name — a reference
+              (localhost/web:1.2, quay.io/team/web:1.2)
+            type: string
+            value: NAME
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true
+  top:
+    about: The processes inside a container
+    compiled: true
+    commands:
+      container:
+        about: The processes inside a container
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+  unpause:
+    about: Resume a paused container
+    compiled: true
+    commands:
+      container:
+        about: Resume a paused container
+        parameters:
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+  unregister:
+    about: Unregister a runtime class
+    compiled: true
+    commands:
+      runtime:
+        about: Unregister a runtime class from an engine
+        parameters:
+          name:
+            help: |-
+              the name of the runtime class
+            type: string
+            value: NAME
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (csmg.engine.default)
+            type: string
+            value: TARGET
+  update:
+    about: 'Change: container, registry'
+    compiled: true
+    commands:
+      container:
+        about: |-
+          Change a container's CPU and memory limits (at once, a running
+          one too)
+        parameters:
+          cpus:
+            help: |-
+              the CPU limit (1.5 = one and a half CPUs); empty =
+              unchanged
+            type: string
+            value: CPUS
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          memory:
+            help: |-
+              the memory limit, with its unit (512M, 2G); empty =
+              unchanged
+            type: string
+            value: MEMORY
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+      registry:
+        about: Change a registry's connection
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the registry — oci://<registry> (oci://quay.io), or a
+              repository oci://<registry>/<repository>
+            type: string
+            value: TARGET
+            required: true
+  verify:
+    about: 'Verify: engine, image'
+    compiled: true
+    commands:
+      engine:
+        about: Check that csmg reaches an engine with its connection
+        about_long: |-
+          Check that csmg reaches an engine with its connection.
+
+          It asks the engine for its version and its store; exit 1 when
+          the engine is not reached, with the reason.
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (csmg.engine.default)
+            type: string
+            value: TARGET
+      image:
+        about: Verify an image's signature against the trust policy
+        parameters:
+          key:
+            help: |-
+              the signing or verification key (a key reference, never
+              the key itself)
+            type: string
+            value: KEY_REF
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true

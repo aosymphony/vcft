@@ -1,0 +1,29 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-show-volume 1  "aoex-csmg-show-volume " 
+.SH NAME
+aoex\-csmg\-show\-volume \- One volume: its driver, its mount point, the containers that mount it
+.SH SYNOPSIS
+\fBaoex\-csmg\-show\-volume\fR <\fB\-\-target\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+One volume: its driver, its mount point, the containers that mount it
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the volume — <engine\-uri>/volume/<name> (podman:///user/volume/data), or its name on the default engine
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
