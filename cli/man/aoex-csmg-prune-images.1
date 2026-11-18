@@ -1,0 +1,45 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-prune-images 1  "aoex-csmg-prune-images " 
+.SH NAME
+aoex\-csmg\-prune\-images \- Delete the images no container uses (the untagged ones; \-\-all every unused one; a snapshot\*(Aqs never)
+.SH SYNOPSIS
+\fBaoex\-csmg\-prune\-images\fR [\fB\-\-target\fR] [\fB\-\-all\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Delete the images no container uses (the untagged ones; \-\-all every unused one; a snapshot\*(Aqs never)
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (csmg.engine.default)
+.TP
+\fB\-\-all\fR
+every image no container uses, not only the untagged ones (a snapshot\*(Aqs image never)
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

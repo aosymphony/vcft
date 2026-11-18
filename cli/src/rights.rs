@@ -1,0 +1,89 @@
+//! WHAT A csmg COMMAND NEEDS — the access check's card (ao-clap
+//! `command_spec::access`): one permission per operation, the same on the
+//! CLI, REST and the GUI (architecture.md "Rights").
+//!
+//! | operations | permission |
+//! |---|---|
+//! | list, show, status, logs, top, stats, verify, probe, info, docs, config, check | read |
+//! | start, stop, restart, kill, pause, unpause, exec, attach (the console) | operate |
+//! | create, run, update, delete, commit, revert, pull, build, tag, push, load, save, prune, export, import, backup, restore | change |
+//! | add engine, remove engine | configure |
+//!
+//! FOUR EYES (an approval by a second person, `--approval <id>`) are the
+//! edition's: the enterprise edition registers its rule — the destructive
+//! operations on a container labelled env=prod ([`crate::ext::FourEyes`]);
+//! the community edition asks for none of its own.
+
+use std::collections::BTreeMap;
+
+use csmg_lib_core::surface;
+
+use crate::ext::FourEyes;
+
+/// The permission an operation (its verb-first path) needs.
+pub fn permission(path: &[String]) -> &'static str {
+    let verb = path.first().map(String::as_str).unwrap_or("");
+    let object = path.get(1).map(String::as_str).unwrap_or("");
+    match verb {
+        "list" | "show" | "status" | "logs" | "top" | "stats" | "verify" | "probe" | "info" | "docs" | "config" | "check" | "help" | "" => "read",
+        "start" | "stop" | "restart" | "kill" | "pause" | "unpause" | "exec" | "attach" => "operate",
+        "add" | "remove" if object == "engine" => "configure",
+        _ => "change",
+    }
+}
+
+/// `--target`'s value in a call.
+pub fn target_of(args: &[String]) -> Option<String> {
+    args.iter().enumerate().find_map(|(i, a)| if a == "--target" { args.get(i + 1).cloned() } else { a.strip_prefix("--target=").map(str::to_string) })
+}
+
+/// The card the access check reads for a call: `permission:` and
+/// `four-eyes:` (the edition's rule decides the latter; `labels` reads a
+/// container's labels from its engine).
+pub fn card_with(verbs: &[String], args: &[String], labels: &dyn Fn(&str) -> Option<BTreeMap<String, String>>, four_eyes: Option<FourEyes>) -> Option<String> {
+    // a released form, or the other syntax order: the rule sees the command
+    let path = surface::verb_first(verbs).map(|(p, _, _)| p).unwrap_or_else(|| {
+        let t = crate::tree();
+        command_spec::syntax_order::canonical("csmg", verbs, &|p| command_spec::syntax_order::clap_node(&t, p)).unwrap_or_else(|_| verbs.to_vec())
+    });
+    let path: Vec<String> = path.into_iter().take(2).collect();
+    let perm = permission(&path);
+    let four = four_eyes.is_some_and(|f| f(&path, args, labels));
+    Some(format!("permission: {perm}\nfour-eyes: {four}\n"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn v(a: &[&str]) -> Vec<String> {
+        a.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn each_operation_needs_its_permission() {
+        assert_eq!(permission(&v(&["list", "containers"])), "read");
+        assert_eq!(permission(&v(&["logs", "container"])), "read");
+        assert_eq!(permission(&v(&["start", "container"])), "operate");
+        assert_eq!(permission(&v(&["exec", "container"])), "operate", "the console");
+        assert_eq!(permission(&v(&["create", "container"])), "change");
+        assert_eq!(permission(&v(&["pull", "image"])), "change");
+        assert_eq!(permission(&v(&["revert", "snapshot"])), "change");
+        assert_eq!(permission(&v(&["add", "engine"])), "configure");
+        assert_eq!(permission(&v(&["remove", "engine"])), "configure");
+    }
+
+    #[test]
+    fn four_eyes_are_the_editions_rule_and_the_other_order_is_the_command() {
+        let none = |_: &str| None;
+        let t = v(&["--target", "podman:///user/web"]);
+        assert_eq!(card_with(&v(&["delete", "container"]), &t, &none, None).unwrap(), "permission: change\nfour-eyes: false\n");
+        fn kill_only(p: &[String], _: &[String], _: &dyn Fn(&str) -> Option<BTreeMap<String, String>>) -> bool {
+            p == ["kill", "container"]
+        }
+        assert_eq!(card_with(&v(&["container", "kill"]), &t, &none, Some(kill_only)).unwrap(), "permission: operate\nfour-eyes: true\n");
+        assert_eq!(card_with(&v(&["image", "list"]), &t, &none, None).unwrap(), "permission: read\nfour-eyes: false\n");
+        assert_eq!(card_with(&v(&["engine", "check"]), &t, &none, None).unwrap(), card_with(&v(&["verify", "engine"]), &t, &none, None).unwrap());
+        assert_eq!(target_of(&v(&["--target=x"])).as_deref(), Some("x"));
+    }
+}

@@ -1,0 +1,164 @@
+//! THE ENGINE REGISTRY — the container engines csmg manages, by their
+//! endpoint URI, with a short name and labels (`add engine`, `remove
+//! engine`; the setting csmg.engines.file, under $AO_HOME). A list with no
+//! --target is every registered engine — the caller's own Podman
+//! (`podman:///user`) when none is registered; a command given an engine's
+//! URI that is not registered still reaches it (ad hoc), named after its URI.
+
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+use csmg_lib_core::{self as core, providers, surface::FAMILY};
+use serde::{Deserialize, Serialize};
+
+/// One registered engine.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+pub struct Entry {
+    pub uri: String,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub labels: BTreeMap<String, String>,
+    #[serde(default)]
+    pub added: String,
+    #[serde(default)]
+    pub by: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct Registry {
+    #[serde(default)]
+    pub engines: Vec<Entry>,
+}
+
+/// The registry's file: the setting (a relative path is under $AO_HOME).
+pub fn path() -> PathBuf {
+    let v = core::setting(&FAMILY, "csmg.engines.file").filter(|v| !v.trim().is_empty()).unwrap_or_else(|| "config/csmg/engines.yaml".into());
+    let p = PathBuf::from(v.trim());
+    if p.is_absolute() {
+        p
+    } else {
+        core::ao_home_dir().join(p)
+    }
+}
+
+/// The default engine: the setting csmg.engine.default.
+pub fn default_engine() -> String {
+    core::setting(&FAMILY, "csmg.engine.default").map(|v| v.trim().trim_end_matches('/').to_string()).filter(|v| !v.is_empty()).unwrap_or_else(|| "podman:///user".into())
+}
+
+/// The registry (an absent file = none registered).
+pub fn load() -> Result<Registry, String> {
+    let p = path();
+    match std::fs::read_to_string(&p) {
+        Ok(t) if t.trim().is_empty() => Ok(Registry::default()),
+        Ok(t) => serde_yaml::from_str(&t).map_err(|e| format!("does not parse: {e}")),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Registry::default()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+/// Write the registry whole (a new file renamed over the old one).
+pub fn save(r: &Registry) -> Result<(), String> {
+    let p = path();
+    if let Some(d) = p.parent() {
+        std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
+    }
+    let head = "# THE CONTAINER ENGINES csmg manages — written by `aoex csmg add engine` and\n# `aoex csmg remove engine`; `aoex csmg list engines` reads it.\n";
+    let text = format!("{head}{}", serde_yaml::to_string(r).map_err(|e| e.to_string())?);
+    let tmp = p.with_extension(format!("yaml.{}.tmp", std::process::id()));
+    std::fs::write(&tmp, text).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    std::fs::rename(&tmp, &p).map_err(|e| format!("{}: {e}", p.display()))
+}
+
+/// The short name an engine is known by when none was given: its host, or
+/// `user` / `system`.
+pub fn default_name(uri: &str) -> String {
+    if let Some(e) = csmg_podman::uri::engine(uri) {
+        if !e.host.is_empty() {
+            return e.host;
+        }
+    }
+    uri.split_once("://").map(|(_, r)| r).unwrap_or(uri).trim_matches('/').split(['?', '/']).find(|s| !s.is_empty()).unwrap_or("").to_string()
+}
+
+impl Registry {
+    pub fn find(&self, uri: &str) -> Option<&Entry> {
+        self.engines.iter().find(|e| e.uri == uri)
+    }
+    /// The entry of an engine URI: its registration, else an ad hoc one.
+    pub fn entry(&self, uri: &str) -> Entry {
+        self.find(uri).cloned().unwrap_or_else(|| Entry { uri: uri.to_string(), name: default_name(uri), ..Entry::default() })
+    }
+    /// The engines a list reads: the registered ones, else the default engine.
+    pub fn listed(&self) -> Vec<Entry> {
+        if self.engines.is_empty() {
+            vec![self.entry(&default_engine())]
+        } else {
+            self.engines.clone()
+        }
+    }
+    /// An object URI split into its engine (the longest registered URI
+    /// that is its prefix, else the structural split) and the path after it.
+    pub fn split(&self, uri: &str) -> Option<(Entry, String)> {
+        let best = self.engines.iter().filter(|e| uri.len() > e.uri.len() + 1 && uri.starts_with(&e.uri) && uri.as_bytes()[e.uri.len()] == b'/').max_by_key(|e| e.uri.len());
+        if let Some(e) = best {
+            return Some((e.clone(), uri[e.uri.len() + 1..].trim_matches('/').to_string()));
+        }
+        if let Some(e) = self.find(uri.trim_end_matches('/')) {
+            return Some((e.clone(), String::new()));
+        }
+        // another provider's scheme: its engine is the scheme and authority
+        if csmg_podman::uri::split(uri).is_none() {
+            let (scheme, rest) = uri.split_once("://")?;
+            let (auth, path) = rest.split_once('/').unwrap_or((rest, ""));
+            let engine = format!("{scheme}://{auth}");
+            return Some((self.entry(&engine), path.to_string()));
+        }
+        let (e, p) = csmg_podman::uri::split(uri)?;
+        Some((self.entry(&e), p))
+    }
+}
+
+/// The provider of an engine, or the scheme no provider has.
+pub fn provider(uri: &str) -> Result<&'static providers::Provider, String> {
+    providers::of(uri).ok_or_else(|| uri.split_once("://").map(|(s, _)| s.to_string()).unwrap_or_default())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn reg() -> Registry {
+        Registry {
+            engines: vec![
+                Entry { uri: "podman:///user".into(), name: "user".into(), ..Entry::default() },
+                Entry { uri: "podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock".into(), name: "h1-app".into(), ..Entry::default() },
+            ],
+        }
+    }
+
+    #[test]
+    fn an_object_lies_on_its_registered_engine() {
+        let r = reg();
+        let (e, p) = r.split("podman:///user/web").unwrap();
+        assert_eq!((e.name.as_str(), p.as_str()), ("user", "web"));
+        let (e, p) = r.split("podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock/pod/p1").unwrap();
+        assert_eq!((e.name.as_str(), p.as_str()), ("h1-app", "pod/p1"), "the registered prefix decides");
+        let (e, p) = r.split("podman://h9/volume/v").unwrap();
+        assert_eq!((e.uri.as_str(), e.name.as_str(), p.as_str()), ("podman://h9", "h9", "volume/v"), "an unregistered engine is reached ad hoc");
+        let (e, p) = r.split("docker://h2/web").unwrap();
+        assert_eq!((e.uri.as_str(), p.as_str()), ("docker://h2", "web"));
+        let (e, p) = r.split("podman:///user").unwrap();
+        assert_eq!((e.name.as_str(), p.as_str()), ("user", ""));
+    }
+
+    #[test]
+    fn default_names_are_the_host_or_the_mode() {
+        assert_eq!(default_name("podman://h2"), "h2");
+        assert_eq!(default_name("podman:///user"), "user");
+        assert_eq!(default_name("podman:///system"), "system");
+        assert_eq!(default_name("docker://h3"), "h3");
+        assert_eq!(Registry::default().listed().len(), 1, "none registered: the default engine");
+    }
+}

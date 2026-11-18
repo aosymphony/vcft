@@ -1,0 +1,615 @@
+//! THE CONTAINERS — list, show, status, create, run, the power acts
+//! (start, stop, restart, kill, pause, unpause), delete, logs, exec, attach,
+//! top, stats, update, commit. Live from the engine every time; every change
+//! is recorded in csmg's events, refused when the container belongs to AO
+//! (label ao.owner), and previewed by `--dry-run` with the engine's calls
+//! it would make. exec and attach are audited sessions: opened and closed
+//! are events (who, when, how it ended), what is typed is not recorded.
+
+use std::process::Stdio;
+
+use csmg_podman::{self as pm, json::Detail, plan, uri, Engine};
+use serde_json::{json, Value};
+
+use crate::ops::{self, bad, done, engine_failed, engines_of, gather, labels, not_owned, owner, preview, refuse, registry, resolve, run_calls, say, unreached_note, Ctx, Done, On};
+use crate::{events, image, msgs, out};
+
+/// The container as its engine has it now.
+pub fn read(ctx: &Ctx, on: &On) -> Result<Detail, u8> {
+    on.engine.container(&on.name).map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "container", &on.name, &e))
+}
+
+/// A container's row (`list containers`).
+fn row(engine_uri: &str, c: &pm::json::Container) -> Value {
+    json!({
+        "uri": uri::object_uri(engine_uri, "container", &c.name), "engine": engine_uri, "name": c.name, "id": c.id,
+        "image": c.image, "state": c.state, "status": c.status, "created": c.created, "started": c.started,
+        "exit_code": c.exit_code, "ports": c.ports, "labels": c.labels, "owner": owner(&c.labels),
+        "pod": c.pod_name, "networks": c.networks, "command": c.command,
+    })
+}
+
+// ── list, show, status ─────────────────────────────────────────────────
+
+pub fn list_containers(ctx: &Ctx, target: Option<&String>, labels_: &[String]) -> Done {
+    let reg = registry()?;
+    let entries = engines_of(&reg, target)?;
+    let want = labels(labels_)?;
+    let (got, unreached) = gather(&entries, |x| x.containers())?;
+    let mut rows = Vec::new();
+    for (e, cs) in &got {
+        for c in cs.iter().filter(|c| !c.infra) {
+            if want.iter().all(|(k, v)| c.labels.get(k).is_some_and(|x| v.is_empty() || x == v)) {
+                rows.push(row(&e.uri, c));
+            }
+        }
+    }
+    say(msgs::CONTAINERS, &[("count", &rows.len().to_string()), ("reached", &got.len().to_string()), ("unreached", &unreached_note(&unreached))]);
+    let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+    let ports = |v: &Value| v.get("ports").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(",")).unwrap_or_default();
+    let text = if rows.is_empty() {
+        "no container".to_string()
+    } else {
+        out::table(&["NAME", "ENGINE", "STATE", "IMAGE", "PORTS", "OWNER"], &rows.iter().map(|r| vec![s(r, "name"), s(r, "engine"), s(r, "state"), s(r, "image"), ports(r), s(r, "owner")]).collect::<Vec<_>>())
+    };
+    ctx.report(&json!({ "containers": rows, "unreached": unreached }), &text);
+    Ok(())
+}
+
+fn detail_json(on: &On, d: &Detail) -> Value {
+    json!({
+        "uri": on.uri, "engine": on.entry.uri, "name": on.name, "id": d.id, "image": d.image, "image_id": d.image_id,
+        "image_digest": d.image_digest, "state": d.state, "running": d.running, "paused": d.paused, "exit_code": d.exit_code,
+        "error": d.error, "oom_killed": d.oom_killed, "health": d.health, "created": d.created, "started": d.started, "finished": d.finished,
+        "command": d.command, "entrypoint": d.entrypoint, "tty": d.tty, "env": d.env_names, "labels": d.labels, "owner": owner(&d.labels),
+        "cpus": d.cpus(), "memory_bytes": d.memory_bytes, "ports": d.ports, "mounts": d.mounts, "networks": d.networks,
+        "ip_addresses": d.ip_addresses, "pod": d.pod, "restart_count": d.restart_count, "runtime": d.runtime, "hostname": d.hostname,
+        "checkpointed": d.checkpointed,
+    })
+}
+
+pub fn show_container(ctx: &Ctx, target: Option<&String>) -> Done {
+    let reg = registry()?;
+    let on = resolve(&reg, target, "container")?;
+    let d = read(ctx, &on)?;
+    let mounts: Vec<String> = d.mounts.iter().map(|m| format!("{}:{}", m["name"].as_str().filter(|n| !n.is_empty()).or(m["source"].as_str()).unwrap_or(""), m["destination"].as_str().unwrap_or(""))).collect();
+    let text = format!(
+        "{} — {}\nstate: {}{}\nimage: {} ({})\ncommand: {}\nlimits: {} CPU, {} memory\nports: {}\nmounts: {}\nnetworks: {} {}\nenvironment: {}\nlabels: {}\nowner: {}\ncreated {}, started {}",
+        on.name,
+        on.uri,
+        d.state,
+        if d.state == "exited" { format!(" (exit {})", d.exit_code) } else { String::new() },
+        d.image,
+        d.image_digest,
+        if d.command.is_empty() { "the image's".into() } else { d.command.join(" ") },
+        if d.cpus() > 0.0 { d.cpus().to_string() } else { "no".into() },
+        if d.memory_bytes > 0 { out::bytes(d.memory_bytes) } else { "no".into() },
+        if d.ports.is_empty() { "none".into() } else { d.ports.join(", ") },
+        if mounts.is_empty() { "none".into() } else { mounts.join(", ") },
+        d.networks.join(", "),
+        d.ip_addresses.join(", "),
+        d.env_names.join(", "),
+        ops::fmt_labels(&d.labels),
+        owner(&d.labels).unwrap_or_else(|| "the customer".into()),
+        d.created,
+        if d.started.is_empty() { "never".into() } else { d.started.clone() }
+    );
+    ctx.report(&detail_json(&on, &d), &text);
+    Ok(())
+}
+
+pub fn status_container(ctx: &Ctx, target: Option<&String>) -> Done {
+    let reg = registry()?;
+    let on = resolve(&reg, target, "container")?;
+    let d = read(ctx, &on)?;
+    let mut detail = String::new();
+    if d.state == "exited" || d.state == "stopped" {
+        detail.push_str(&format!(", exit {}", d.exit_code));
+    }
+    if d.oom_killed {
+        detail.push_str(", killed: out of memory");
+    }
+    if !d.health.is_empty() {
+        detail.push_str(&format!(", health {}", d.health));
+    }
+    if !d.error.is_empty() {
+        detail.push_str(&format!(" — {}", d.error));
+    }
+    say(msgs::STATUS, &[("target", &on.uri), ("state", &d.state), ("detail", &detail)]);
+    ctx.report(
+        &json!({ "uri": on.uri, "state": d.state, "running": d.running, "paused": d.paused, "exit_code": d.exit_code, "health": d.health, "oom_killed": d.oom_killed, "error": d.error, "started": d.started, "finished": d.finished }),
+        &format!("{}: {}{detail}", on.uri, d.state),
+    );
+    Ok(())
+}
+
+// ── create, run ────────────────────────────────────────────────────────
+
+/// What a create is given.
+pub struct Spec<'a> {
+    pub image: Option<&'a String>,
+    pub command: Option<&'a String>,
+    pub tty: Option<&'a String>,
+    pub runtime: Option<&'a String>,
+    pub cpus: Option<&'a String>,
+    pub memory: Option<&'a String>,
+    pub volumes: Vec<String>,
+    pub networks: Vec<String>,
+    pub publish: Vec<String>,
+    pub env: Vec<String>,
+    pub labels: Vec<String>,
+    pub pod: Option<&'a String>,
+}
+
+fn text(o: Option<&String>) -> String {
+    o.map(|s| s.trim().to_string()).unwrap_or_default()
+}
+
+/// `true`/`false` of a flag that takes them.
+fn truth(flag: &str, o: Option<&String>, default: bool) -> Result<bool, u8> {
+    match text(o).to_ascii_lowercase().as_str() {
+        "" => Ok(default),
+        "true" | "yes" | "1" => Ok(true),
+        "false" | "no" | "0" => Ok(false),
+        v => Err(bad(flag, v, "true or false")),
+    }
+}
+
+/// A CPU limit (`1`, `1.5`) or a memory limit with its unit (`512M`, `1G`).
+fn check_limits(cpus: &str, memory: &str) -> Result<(), u8> {
+    if !cpus.is_empty() && !cpus.parse::<f64>().is_ok_and(|c| c > 0.0) {
+        return Err(bad("cpus", cpus, "a number of CPUs above zero (1, 1.5)"));
+    }
+    if !memory.is_empty() {
+        out::size_kib(memory).map_err(|r| bad("memory", memory, &r))?;
+    }
+    Ok(())
+}
+
+/// The limits the engine can set: a limit whose cgroup controller the
+/// engine lacks (a rootless engine without delegation) is left out and
+/// said. (cpus, memory, what was left out)
+fn applicable(engine: &Engine, cpus: &str, memory: &str) -> (String, String, Vec<String>) {
+    let ctl = engine.info().map(|i| i.cgroup_controllers).unwrap_or_default();
+    let mut notes = Vec::new();
+    let has = |c: &str| ctl.is_empty() || ctl.iter().any(|x| x == c);
+    let c = if !cpus.is_empty() && !has("cpu") {
+        notes.push(format!("the CPU limit {cpus} is not set: the engine's cgroup has no cpu controller (rootless without delegation)"));
+        String::new()
+    } else {
+        cpus.to_string()
+    };
+    let m = if !memory.is_empty() && !has("memory") {
+        notes.push(format!("the memory limit {memory} is not set: the engine's cgroup has no memory controller"));
+        String::new()
+    } else {
+        memory.to_string()
+    };
+    (c, m, notes)
+}
+
+pub fn create(ctx: &Ctx, target: Option<&String>, spec: &Spec, start: bool) -> Done {
+    let reg = registry()?;
+    let on = resolve(&reg, target, "container")?;
+    let img = ops::need(spec.image, "the image", "a reference — docker.io/library/ubuntu:24.04 — or an image id")?;
+    let img = img.trim().trim_start_matches("oci://").trim_start_matches("docker://").to_string();
+    // `--image` is not `--target`: name the flag on its own
+    if !uri::is_reference(&img) {
+        return Err(bad("image", &img, "an image reference (docker.io/library/ubuntu:24.04) or an image id"));
+    }
+    let tty = truth("tty", spec.tty, true)?;
+    let cpus = text(spec.cpus);
+    let memory = text(spec.memory);
+    check_limits(&cpus, &memory)?;
+    let lbl = labels(&spec.labels)?;
+    for (flag, vals) in [("volume", &spec.volumes), ("publish", &spec.publish), ("env", &spec.env), ("network", &spec.networks)] {
+        if let Some(v) = vals.iter().find(|v| v.trim().is_empty() || v.starts_with('-')) {
+            return Err(bad(flag, v, "a value, not empty and not a flag"));
+        }
+    }
+    if let Some(v) = spec.env.iter().find(|v| !v.contains('=')) {
+        return Err(bad("env", v, "K=V"));
+    }
+    if on.engine.container_exists(&on.name) {
+        return Err(refuse(ctx, &on.uri, "a container of this name exists already"));
+    }
+    let (c, m, notes) = applicable(&on.engine, &cpus, &memory);
+    let new = plan::NewContainer {
+        name: on.name.clone(),
+        image: img.clone(),
+        command: text(spec.command),
+        tty,
+        runtime: text(spec.runtime),
+        cpus: c.clone(),
+        memory: m.clone(),
+        volumes: spec.volumes.clone(),
+        networks: spec.networks.clone(),
+        publish: spec.publish.clone(),
+        env: spec.env.clone(),
+        labels: lbl,
+        pod: text(spec.pod),
+    };
+    let held = on.engine.image_exists(&img);
+    let mut calls = Vec::new();
+    if !held {
+        calls.push(plan::pull(&uri::full_reference(&img)));
+    }
+    calls.push(plan::create(&new));
+    if start {
+        calls.push(plan::start(&on.name));
+    }
+    if ctx.dry {
+        let mut summary = if held { format!("the image {img} is on the engine") } else { format!("the image {img} would be pulled first, verified by its digest") };
+        for n in &notes {
+            summary.push_str(&format!("; {n}"));
+        }
+        return preview(ctx, &on.engine, &on.uri, &calls, "absent", &summary);
+    }
+    let mut pulled = Value::Null;
+    if !held {
+        let p = image::pull_verified(ctx, &on.entry, &on.engine, &img, "")?;
+        pulled = p;
+    }
+    let calls: Vec<Vec<String>> = calls.into_iter().filter(|c| c.first().map(String::as_str) != Some("pull")).collect();
+    run_calls(ctx, &on.engine, &on.uri, &calls)?;
+    let state = on.engine.container(&on.name).map(|d| d.state).unwrap_or_else(|_| "unknown".into());
+    let started = if start { format!("; {state}") } else { "; not started".into() };
+    say(
+        msgs::CREATED_CONTAINER,
+        &[("target", &on.uri), ("image", &img), ("cpus", if c.is_empty() { "no limit of" } else { &c }), ("memory", if m.is_empty() { "no limit of".into() } else { m.clone() }.as_str()), ("started", &started)],
+    );
+    let detail = format!("from {img}{started}{}", if notes.is_empty() { String::new() } else { format!("; {}", notes.join("; ")) });
+    events::record_with(&ctx.command, &on.uri, "ok", &detail, json!({ "image": img }));
+    ctx.report(
+        &json!({ "ok": true, "command": ctx.command, "target": on.uri, "image": img, "state": state, "cpus": c, "memory": m, "tty": tty, "notes": notes, "pulled": pulled }),
+        &format!("{}: created from {img}{started}{}", on.uri, notes.iter().map(|n| format!("\n  note: {n}")).collect::<String>()),
+    );
+    Ok(())
+}
+
+// ── the power acts ─────────────────────────────────────────────────────
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Power {
+    Start,
+    Stop,
+    Restart,
+    Kill,
+    Pause,
+    Unpause,
+}
+
+/// What an act does from a state: the engine's call, nothing to do
+/// (`Ok(None)`), or a refusal.
+pub fn power_plan(op: Power, name: &str, state: &str, timeout: u64, signal: &str) -> Result<Option<Vec<String>>, String> {
+    let stopped = matches!(state, "created" | "exited" | "stopped" | "configured" | "initialized");
+    match op {
+        Power::Start if stopped => Ok(Some(plan::start(name))),
+        Power::Start if state == "running" => Ok(None),
+        Power::Stop if state == "running" || state == "paused" => Ok(Some(plan::stop(name, timeout))),
+        Power::Stop if stopped => Ok(None),
+        Power::Restart if state == "running" || stopped => Ok(Some(plan::restart(name, timeout))),
+        Power::Kill if state == "running" || state == "paused" => Ok(Some(plan::kill(name, signal))),
+        Power::Pause if state == "running" => Ok(Some(plan::pause(name))),
+        Power::Pause if state == "paused" => Ok(None),
+        Power::Unpause if state == "paused" => Ok(Some(plan::unpause(name))),
+        Power::Unpause if state == "running" => Ok(None),
+        _ => Err(format!(
+            "the container is {state}; {}",
+            match op {
+                Power::Start => "a paused one is unpaused, not started",
+                Power::Stop => "it cannot be stopped from that state",
+                Power::Restart => "a paused one is unpaused first",
+                Power::Kill => "only a running or paused container is signalled",
+                Power::Pause => "only a running container pauses",
+                Power::Unpause => "only a paused container resumes",
+            }
+        )),
+    }
+}
+
+/// A signal's name or number.
+fn signal_ok(s: &str) -> bool {
+    let t = s.trim_start_matches("SIG");
+    !t.is_empty() && (t.chars().all(|c| c.is_ascii_digit()) || t.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '+' || c == '-'))
+}
+
+pub fn power(ctx: &Ctx, target: Option<&String>, op: Power, timeout: Option<&String>, signal: Option<&String>) -> Done {
+    let reg = registry()?;
+    let on = resolve(&reg, target, "container")?;
+    let t = match text(timeout) {
+        s if s.is_empty() => 10,
+        s => s.parse::<u64>().map_err(|_| bad("timeout", &s, "seconds (10)"))?,
+    };
+    let sig = match text(signal).to_ascii_uppercase() {
+        s if s.is_empty() => "KILL".to_string(),
+        s if signal_ok(&s) => s,
+        s => return Err(bad("signal", &s, "a signal's name or number (KILL, TERM, HUP, 9)")),
+    };
+    let d = read(ctx, &on)?;
+    not_owned(ctx, &on.uri, &d.labels)?;
+    let call = power_plan(op, &on.name, &d.state, t, &sig).map_err(|r| refuse(ctx, &on.uri, &r))?;
+    let Some(call) = call else {
+        if ctx.dry {
+            return preview(ctx, &on.engine, &on.uri, &[], &d.state, "nothing to do — the container is already so");
+        }
+        return done(ctx, &on.uri, &d.state, &d.state, "nothing to do", Value::Null);
+    };
+    if ctx.dry {
+        return preview(ctx, &on.engine, &on.uri, &[call], &d.state, &format!("the container is {}", d.state));
+    }
+    run_calls(ctx, &on.engine, &on.uri, &[call])?;
+    let after = on.engine.container(&on.name).map(|x| x.state).unwrap_or_else(|_| "unknown".into());
+    let detail = match op {
+        Power::Start if after == "exited" => "it ended at once — the image's command ran and finished (a shell image needs --tty true)".to_string(),
+        Power::Kill => format!("SIG{}", sig.trim_start_matches("SIG")),
+        _ => String::new(),
+    };
+    done(ctx, &on.uri, &d.state, &after, &detail, Value::Null)
+}
+
+pub fn delete(ctx: &Ctx, target: Option<&String>, force: bool) -> Done {
+    let reg = registry()?;
+    let on = resolve(&reg, target, "container")?;
+    let d = read(ctx, &on)?;
+    not_owned(ctx, &on.uri, &d.labels)?;
+    if (d.state == "running" || d.state == "paused") && !force {
+        return Err(refuse(ctx, &on.uri, &format!("the container is {} — stop it first, or --force", d.state)));
+    }
+    let calls = vec![plan::rm(&on.name, force)];
+    if ctx.dry {
+        return preview(ctx, &on.engine, &on.uri, &calls, &d.state, "the container would be deleted (its volumes and snapshots stay)");
+    }
+    run_calls(ctx, &on.engine, &on.uri, &calls)?;
+    say(msgs::DELETED, &[("kind", "container"), ("target", &on.uri), ("detail", " — its volumes and snapshots stay")]);
+    events::record(&ctx.command, &on.uri, "ok", &format!("deleted ({})", d.state));
+    ctx.report(&json!({ "ok": true, "command": ctx.command, "target": on.uri, "state_before": d.state }), &format!("{}: deleted", on.uri));
+    Ok(())
+}
+
+pub fn update(ctx: &Ctx, target: Option<&String>, cpus: Option<&String>, memory: Option<&String>) -> Done {
+    let reg = registry()?;
+    let on = resolve(&reg, target, "container")?;
+    let (c, m) = (text(cpus), text(memory));
+    check_limits(&c, &m)?;
+    let d = read(ctx, &on)?;
+    not_owned(ctx, &on.uri, &d.labels)?;
+    if c.is_empty() && m.is_empty() {
+        if ctx.dry {
+            return preview(ctx, &on.engine, &on.uri, &[], &d.state, "nothing to change — no --cpus, no --memory");
+        }
+        return done(ctx, &on.uri, &d.state, &d.state, "nothing to change", Value::Null);
+    }
+    let (ca, ma, notes) = applicable(&on.engine, &c, &m);
+    if ca.is_empty() && ma.is_empty() {
+        return Err(refuse(ctx, &on.uri, &notes.join("; ")));
+    }
+    let calls = vec![plan::update(&on.name, &ca, &ma)];
+    if ctx.dry {
+        return preview(ctx, &on.engine, &on.uri, &calls, &d.state, &format!("the limits would change{}", notes.iter().map(|n| format!("; {n}")).collect::<String>()));
+    }
+    run_calls(ctx, &on.engine, &on.uri, &calls)?;
+    let mut changes = Vec::new();
+    if !ca.is_empty() {
+        changes.push(format!("{} → {ca} CPU", if d.cpus() > 0.0 { d.cpus().to_string() } else { "no limit".into() }));
+    }
+    if !ma.is_empty() {
+        changes.push(format!("{} → {ma} memory", if d.memory_bytes > 0 { out::bytes(d.memory_bytes) } else { "no limit".into() }));
+    }
+    changes.extend(notes.iter().cloned());
+    say(msgs::UPDATED, &[("target", &on.uri), ("changes", &changes.join(", "))]);
+    events::record(&ctx.command, &on.uri, "ok", &changes.join("; "));
+    ctx.report(&json!({ "ok": true, "target": on.uri, "changes": changes }), &format!("{}: {}", on.uri, changes.join(", ")));
+    Ok(())
+}
+
+pub fn commit(ctx: &Ctx, target: Option<&String>, name: Option<&String>) -> Done {
+    let reg = registry()?;
+    let on = resolve(&reg, target, "container")?;
+    let d = read(ctx, &on)?;
+    let image = match text(name) {
+        n if n.is_empty() => format!("localhost/csmg/{}:{}", on.name, ops::stamp().to_ascii_lowercase()),
+        n if uri::is_reference(&n) => uri::full_reference(&n),
+        n => return Err(bad("name", &n, "an image reference (localhost/web:1)")),
+    };
+    let labels = vec![("ao.csmg.committed-from".to_string(), on.uri.clone())];
+    let calls = vec![plan::commit(&on.name, &image, &labels)];
+    if ctx.dry {
+        return preview(ctx, &on.engine, &on.uri, &calls, &d.state, &format!("the container's filesystem would become the image {image}"));
+    }
+    let id = run_calls(ctx, &on.engine, &on.uri, &calls)?.trim().to_string();
+    say(msgs::COMMITTED, &[("image", &image), ("target", &on.uri), ("id", &id.chars().take(12).collect::<String>())]);
+    events::record_with(&ctx.command, &on.uri, "ok", &format!("committed as {image}"), json!({ "image": image, "image_id": id }));
+    ctx.report(&json!({ "ok": true, "target": on.uri, "image": image, "image_id": id }), &format!("{}: committed as {image} ({})", on.uri, id.chars().take(12).collect::<String>()));
+    Ok(())
+}
+
+// ── logs, top, stats ───────────────────────────────────────────────────
+
+pub fn logs(ctx: &Ctx, target: Option<&String>, follow: bool, tail: Option<&String>) -> Done {
+    let reg = registry()?;
+    let on = resolve(&reg, target, "container")?;
+    let n = match text(tail) {
+        s if s.is_empty() => 200,
+        s => s.parse::<u64>().map_err(|_| bad("tail", &s, "a number of lines (0 = the whole log)"))?,
+    };
+    if !follow {
+        let text = on.engine.logs(&on.name, n).map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "container", &on.name, &e))?;
+        if ctx.json() {
+            ctx.report(&json!({ "target": on.uri, "lines": text.lines().collect::<Vec<_>>() }), "");
+        } else {
+            print!("{text}");
+        }
+        return Ok(());
+    }
+    // following: the engine's own stream, as it comes, until stopped
+    let mut a = vec!["logs".to_string(), "--follow".into()];
+    if n > 0 {
+        a.extend(["--tail".to_string(), n.to_string()]);
+    }
+    a.push(on.name.clone());
+    let st = std::process::Command::new(&on.engine.tools.podman).args(on.engine.argv(&a)).env("LC_ALL", "C").stdin(Stdio::null()).status();
+    match st {
+        Ok(s) if s.success() => Ok(()),
+        Ok(s) => Err(s.code().map(|c| c.clamp(1, 255) as u8).unwrap_or(1)),
+        Err(e) => {
+            say(msgs::NOT_REACHED, &[("engine", &on.entry.uri), ("reason", &e.to_string())]);
+            Err(1)
+        }
+    }
+}
+
+pub fn top(ctx: &Ctx, target: Option<&String>) -> Done {
+    let reg = registry()?;
+    let on = resolve(&reg, target, "container")?;
+    let (heads, rows) = on.engine.top(&on.name).map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "container", &on.name, &e))?;
+    say(msgs::PROCESSES, &[("count", &rows.len().to_string()), ("target", &on.uri)]);
+    let objs: Vec<Value> = rows.iter().map(|r| Value::Object(heads.iter().cloned().zip(r.iter().map(|c| Value::String(c.clone()))).collect())).collect();
+    ctx.report(&json!({ "target": on.uri, "heads": heads, "processes": objs }), &out::table(&heads.iter().map(String::as_str).collect::<Vec<_>>(), &rows));
+    Ok(())
+}
+
+pub fn stats(ctx: &Ctx, target: Option<&String>, follow: bool) -> Done {
+    let reg = registry()?;
+    let on = resolve(&reg, target, "container")?;
+    loop {
+        let st = on.engine.stats(&[&on.name]).map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "container", &on.name, &e))?;
+        let s = st.into_iter().next().unwrap_or_default();
+        let text = format!("{}: CPU {}, memory {} ({}), net {}, block {}, {} process(es)", on.uri, s.cpu_percent, s.mem_usage, s.mem_percent, s.net_io, s.block_io, s.pids);
+        ctx.report(&json!({ "at": events::now(), "target": on.uri, "stats": s }), &text);
+        if !follow {
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_secs(5));
+    }
+}
+
+// ── exec, attach: the audited sessions ─────────────────────────────────
+
+/// The shell a session opens: bash where the image has it, else sh.
+const SHELL: &str = "if command -v bash >/dev/null 2>&1; then exec bash; else exec sh; fi";
+
+/// Is stdin a terminal?
+fn stdin_is_tty() -> bool {
+    // SAFETY: isatty only reads the descriptor's state
+    unsafe { libc::isatty(0) == 1 }
+}
+
+/// A session's id: the time and the process.
+fn session_id() -> String {
+    format!("{}-{}", ops::stamp(), std::process::id())
+}
+
+/// The session ran: its length, said and recorded with how it ended.
+fn closed(command: &str, uri: &str, session: &str, started: std::time::Instant, how: &str) {
+    let secs = started.elapsed().as_secs();
+    let dur = format!("{}m{:02}s", secs / 60, secs % 60);
+    say(msgs::SESSION_CLOSED, &[("session", session), ("target", uri), ("duration", &dur), ("how", how)]);
+    events::record_with(command, uri, "closed", how, json!({ "session": session, "seconds": secs }));
+}
+
+pub fn exec(ctx: &Ctx, target: Option<&String>, command: Option<&String>, tty: Option<&String>) -> Done {
+    let reg = registry()?;
+    let on = resolve(&reg, target, "container")?;
+    let cmd = text(command);
+    let interactive = match text(tty).to_ascii_lowercase().as_str() {
+        "" => cmd.is_empty() && stdin_is_tty(),
+        "true" | "yes" | "1" => true,
+        "false" | "no" | "0" => false,
+        v => return Err(bad("tty", v, "true, false or empty")),
+    };
+    let d = read(ctx, &on)?;
+    if d.state != "running" {
+        return Err(refuse(ctx, &on.uri, &format!("the container is {} — a session needs it running (start container)", d.state)));
+    }
+    let line = if cmd.is_empty() { SHELL.to_string() } else { cmd.clone() };
+    let mut a = vec!["exec".to_string()];
+    if interactive {
+        a.extend(["--interactive".to_string(), "--tty".into(), "--env".into(), "TERM=xterm-256color".into()]);
+    }
+    a.extend([on.name.clone(), "sh".into(), "-c".into(), line.clone()]);
+    let session = session_id();
+    let user = events::caller();
+    say(msgs::SESSION_OPENED, &[("session", &session), ("target", &on.uri), ("user", &user)]);
+    events::record_with(&ctx.command, &on.uri, "opened", if interactive { "an interactive session" } else { "a command" }, json!({ "session": session, "interactive": interactive }));
+    let started = std::time::Instant::now();
+    // a closed terminal (the browser gone) hangs up: the session ends,
+    // csmg stays to record it
+    // SAFETY: setting a signal's disposition to ignore
+    unsafe {
+        libc::signal(libc::SIGHUP, libc::SIG_IGN);
+    }
+    let mut c = std::process::Command::new(&on.engine.tools.podman);
+    c.args(on.engine.argv(&a));
+    if !interactive {
+        c.stdin(Stdio::null());
+    }
+    let st = c.status();
+    let (how, code) = match st {
+        Ok(s) => match s.code() {
+            Some(0) => ("exit 0".to_string(), 0u8),
+            Some(n) => (format!("exit {n}"), n.clamp(1, 255) as u8),
+            None => ("ended by a signal".to_string(), 1),
+        },
+        Err(e) => (format!("not started: {e}"), 1),
+    };
+    closed(&ctx.command, &on.uri, &session, started, &how);
+    if code == 0 {
+        Ok(())
+    } else {
+        Err(code)
+    }
+}
+
+pub fn attach(ctx: &Ctx, target: Option<&String>) -> Done {
+    let reg = registry()?;
+    let on = resolve(&reg, target, "container")?;
+    let d = read(ctx, &on)?;
+    if d.state != "running" {
+        return Err(refuse(ctx, &on.uri, &format!("the container is {} — attach needs it running", d.state)));
+    }
+    let session = session_id();
+    say(msgs::SESSION_OPENED, &[("session", &session), ("target", &on.uri), ("user", &events::caller())]);
+    events::record_with(&ctx.command, &on.uri, "opened", "attached to the main process", json!({ "session": session }));
+    let started = std::time::Instant::now();
+    // SAFETY: setting a signal's disposition to ignore
+    unsafe {
+        libc::signal(libc::SIGHUP, libc::SIG_IGN);
+    }
+    let st = std::process::Command::new(&on.engine.tools.podman).args(on.engine.argv(&["attach".to_string(), on.name.clone()])).status();
+    let how = match st {
+        Ok(s) => s.code().map(|n| format!("exit {n}")).unwrap_or_else(|| "ended by a signal".into()),
+        Err(e) => format!("not started: {e}"),
+    };
+    closed(&ctx.command, &on.uri, &session, started, &how);
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_act_from_each_state() {
+        assert_eq!(power_plan(Power::Start, "w", "created", 10, "KILL").unwrap(), Some(plan::start("w")));
+        assert_eq!(power_plan(Power::Start, "w", "exited", 10, "KILL").unwrap(), Some(plan::start("w")));
+        assert_eq!(power_plan(Power::Start, "w", "running", 10, "KILL").unwrap(), None);
+        assert!(power_plan(Power::Start, "w", "paused", 10, "KILL").is_err());
+        assert_eq!(power_plan(Power::Stop, "w", "running", 3, "KILL").unwrap(), Some(plan::stop("w", 3)));
+        assert_eq!(power_plan(Power::Stop, "w", "exited", 3, "KILL").unwrap(), None);
+        assert_eq!(power_plan(Power::Kill, "w", "running", 10, "TERM").unwrap(), Some(plan::kill("w", "TERM")));
+        assert!(power_plan(Power::Kill, "w", "exited", 10, "KILL").is_err());
+        assert_eq!(power_plan(Power::Pause, "w", "paused", 10, "KILL").unwrap(), None);
+        assert_eq!(power_plan(Power::Unpause, "w", "paused", 10, "KILL").unwrap(), Some(plan::unpause("w")));
+        assert!(power_plan(Power::Unpause, "w", "exited", 10, "KILL").is_err());
+        assert!(power_plan(Power::Restart, "w", "paused", 10, "KILL").is_err());
+        assert!(signal_ok("KILL") && signal_ok("SIGTERM") && signal_ok("9") && signal_ok("RTMIN+3") && !signal_ok("") && !signal_ok("kill;x"));
+    }
+
+    #[test]
+    fn limits_are_numbers_and_sizes() {
+        assert!(check_limits("1", "1G").is_ok());
+        assert!(check_limits("1.5", "512M").is_ok());
+        assert!(check_limits("", "").is_ok());
+    }
+}

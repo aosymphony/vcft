@@ -1,0 +1,329 @@
+//! # csmg's Podman provider
+//!
+//! The engine behind a Podman connection — the caller's own (`podman:///user`,
+//! rootless for a person's account), the host's rootful one through its
+//! socket (`podman:///system`), a remote one over ssh (`podman://<host>`) —
+//! reached through the `podman` command. Every call runs `podman [--remote
+//! --url …] …` with `LC_ALL=C`, stdin closed and a time limit; nothing is
+//! cached and nothing is invented: what podman does not answer is an
+//! [`Error`] that says why. The engine's store, configuration and
+//! credentials are the engine's (`CONTAINERS_CONF`, `CONTAINERS_STORAGE_CONF`,
+//! `REGISTRY_AUTH_FILE` pass on).
+//!
+//! * [`uri`] — csmg's endpoint URIs of engines and their objects;
+//! * [`json`] — what podman answers, read;
+//! * [`plan`] — the calls a change makes (what a dry run shows);
+//! * [`catalog`] — the base-image catalogue;
+//! * [`Engine`] — one engine: its reads and the changes it runs.
+
+pub mod catalog;
+pub mod json;
+pub mod plan;
+pub mod uri;
+
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+/// Why a call did not answer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ErrorKind {
+    /// podman is not installed here
+    NotInstalled,
+    /// the engine is not reached (no socket, no route, refused)
+    Unreachable,
+    /// the container, pod, image, volume or network does not exist
+    NotFound,
+    /// no answer within the time limit
+    Timeout,
+    /// the engine refuses it in this mode (a checkpoint rootless)
+    Refused,
+    /// the engine failed the call
+    Failed,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Error {
+    pub kind: ErrorKind,
+    pub message: String,
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for Error {}
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+pub fn failed(kind: ErrorKind, message: impl Into<String>) -> Error {
+    Error { kind, message: message.into() }
+}
+
+/// What podman said went wrong: its `Error:` lines, the kind read from them.
+pub fn classify(stderr: &str, code: Option<i32>) -> Error {
+    let lines: Vec<&str> = stderr.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with("time=")).collect();
+    let errs: Vec<&str> = lines.iter().filter_map(|l| l.strip_prefix("Error: ")).collect();
+    let message = if !errs.is_empty() {
+        errs.join("; ")
+    } else if !lines.is_empty() {
+        lines.join("; ")
+    } else {
+        format!("podman ended with exit {}", code.map(|c| c.to_string()).unwrap_or_else(|| "?".into()))
+    };
+    let l = message.to_ascii_lowercase();
+    let kind = if ["cannot connect to podman", "unable to connect to podman", "connection refused", "no route to host", "could not resolve hostname", "host key verification failed", "permission denied (publickey", "ssh: handshake failed"]
+        .iter()
+        .any(|p| l.contains(p))
+    {
+        ErrorKind::Unreachable
+    } else if ["no such container", "no such pod", "no such volume", "no such image", "image not known", "network not found", "unable to find network", "no container with name or id", "no pod with name or id", "no such object"]
+        .iter()
+        .any(|p| l.contains(p))
+    {
+        ErrorKind::NotFound
+    } else if l.contains("requires root") || l.contains("rootless") && l.contains("not supported") {
+        ErrorKind::Refused
+    } else {
+        ErrorKind::Failed
+    };
+    failed(kind, message)
+}
+
+/// The tools an engine runs and their time limits.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Tools {
+    pub podman: PathBuf,
+    /// a read, a power act
+    pub timeout: Duration,
+    /// a pull, a build, a push, a load, a save, a checkpoint
+    pub long_timeout: Duration,
+}
+
+impl Default for Tools {
+    fn default() -> Self {
+        Tools { podman: PathBuf::from("podman"), timeout: Duration::from_secs(60), long_timeout: Duration::from_secs(1800) }
+    }
+}
+
+/// Run `bin args…` with `LC_ALL=C`, stdin closed, within `timeout`:
+/// (exit code, stdout, stderr).
+pub fn exec(bin: &Path, args: &[String], timeout: Duration) -> Result<(Option<i32>, String, String)> {
+    let mut child = Command::new(bin)
+        .args(args)
+        .env("LC_ALL", "C")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| {
+            if e.kind() == std::io::ErrorKind::NotFound {
+                failed(ErrorKind::NotInstalled, format!("{} is not installed here", bin.display()))
+            } else {
+                failed(ErrorKind::Failed, format!("{}: {e}", bin.display()))
+            }
+        })?;
+    let mut so = child.stdout.take();
+    let mut se = child.stderr.take();
+    let t_out = std::thread::spawn(move || {
+        let mut s = String::new();
+        if let Some(o) = so.as_mut() {
+            let _ = o.read_to_string(&mut s);
+        }
+        s
+    });
+    let t_err = std::thread::spawn(move || {
+        let mut s = String::new();
+        if let Some(e) = se.as_mut() {
+            let _ = e.read_to_string(&mut s);
+        }
+        s
+    });
+    let deadline = Instant::now() + timeout;
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(st)) => break st,
+            Ok(None) if Instant::now() >= deadline => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(failed(ErrorKind::Timeout, format!("{} gave no answer within {} s", bin.display(), timeout.as_secs())));
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(10)),
+            Err(e) => return Err(failed(ErrorKind::Failed, format!("{}: {e}", bin.display()))),
+        }
+    };
+    let out = t_out.join().unwrap_or_default();
+    let err = t_err.join().unwrap_or_default();
+    Ok((status.code(), out, err))
+}
+
+/// One engine, reached through podman.
+#[derive(Debug, Clone)]
+pub struct Engine {
+    /// csmg's URI of it (`podman:///user`)
+    pub uri: String,
+    pub mode: uri::Mode,
+    /// podman's connection arguments
+    pub conn: Vec<String>,
+    pub tools: Tools,
+}
+
+impl Engine {
+    /// The engine of a URI (`None`: not a Podman engine's URI).
+    pub fn new(engine_uri: &str, tools: Tools) -> Option<Engine> {
+        let e = uri::engine(engine_uri)?;
+        Some(Engine { uri: e.uri, mode: e.mode, conn: e.conn, tools })
+    }
+
+    /// The whole podman argument vector of a call.
+    pub fn argv(&self, call: &[String]) -> Vec<String> {
+        let mut a = self.conn.clone();
+        a.extend(call.iter().cloned());
+        a
+    }
+
+    /// The command line of a call, as run (for a preview and a message).
+    pub fn line(&self, call: &[String]) -> Vec<String> {
+        let mut a = vec![self.tools.podman.display().to_string()];
+        a.extend(self.argv(call));
+        a
+    }
+
+    fn call_with(&self, call: &[String], timeout: Duration) -> Result<String> {
+        let (code, out, err) = exec(&self.tools.podman, &self.argv(call), timeout)?;
+        if code == Some(0) {
+            Ok(out)
+        } else {
+            Err(classify(&err, code))
+        }
+    }
+
+    /// A read or a change; its stdout.
+    pub fn call(&self, call: &[String]) -> Result<String> {
+        let t = if plan::is_long(call) { self.tools.long_timeout } else { self.tools.timeout };
+        self.call_with(call, t)
+    }
+
+    fn read(&self, a: &[&str]) -> Result<String> {
+        self.call(&a.iter().map(|s| s.to_string()).collect::<Vec<_>>())
+    }
+
+    fn parsed<T>(&self, a: &[&str], f: fn(&str) -> std::result::Result<T, String>) -> Result<T> {
+        f(&self.read(a)?).map_err(|m| failed(ErrorKind::Failed, m))
+    }
+
+    pub fn info(&self) -> Result<json::Info> {
+        self.parsed(&["info", "--format", "json"], json::info)
+    }
+    pub fn containers(&self) -> Result<Vec<json::Container>> {
+        self.parsed(&["ps", "--all", "--format", "json"], json::containers)
+    }
+    pub fn container(&self, name: &str) -> Result<json::Detail> {
+        self.parsed(&["container", "inspect", name], json::detail)
+    }
+    pub fn pods(&self) -> Result<Vec<json::Pod>> {
+        self.parsed(&["pod", "ps", "--format", "json"], json::pods)
+    }
+    pub fn pod(&self, name: &str) -> Result<json::Pod> {
+        self.parsed(&["pod", "inspect", name], json::pod_detail)
+    }
+    pub fn images(&self) -> Result<Vec<json::Image>> {
+        self.parsed(&["images", "--format", "json"], json::images)
+    }
+    pub fn image(&self, reference: &str) -> Result<json::ImageDetail> {
+        self.parsed(&["image", "inspect", reference], json::image_detail)
+    }
+    pub fn volumes(&self) -> Result<Vec<json::Volume>> {
+        self.parsed(&["volume", "ls", "--format", "json"], json::volumes)
+    }
+    pub fn volume(&self, name: &str) -> Result<json::Volume> {
+        let mut v = self.parsed(&["volume", "inspect", name], json::volumes)?;
+        if v.is_empty() {
+            return Err(failed(ErrorKind::NotFound, format!("no such volume {name}")));
+        }
+        Ok(v.remove(0))
+    }
+    pub fn networks(&self) -> Result<Vec<json::Network>> {
+        self.parsed(&["network", "ls", "--format", "json"], json::networks)
+    }
+    pub fn network(&self, name: &str) -> Result<json::Network> {
+        let mut v = self.parsed(&["network", "inspect", name], json::networks)?;
+        if v.is_empty() {
+            return Err(failed(ErrorKind::NotFound, format!("network not found: {name}")));
+        }
+        Ok(v.remove(0))
+    }
+    /// the statistics of `names` (none = every running container)
+    pub fn stats(&self, names: &[&str]) -> Result<Vec<json::Stats>> {
+        let mut a = vec!["stats", "--no-stream", "--format", "json"];
+        a.extend(names);
+        self.parsed(&a, json::stats)
+    }
+    pub fn top(&self, name: &str) -> Result<(Vec<String>, Vec<Vec<String>>)> {
+        Ok(json::top(&self.read(&["top", name])?))
+    }
+    /// the last `tail` lines of a container's log (0 = all), its stdout and stderr together
+    pub fn logs(&self, name: &str, tail: u64) -> Result<String> {
+        let mut a = vec!["logs".to_string()];
+        if tail > 0 {
+            a.extend(["--tail".to_string(), tail.to_string()]);
+        }
+        a.push(name.to_string());
+        let (code, out, err) = exec(&self.tools.podman, &self.argv(&a), self.tools.timeout)?;
+        if code == Some(0) {
+            Ok(format!("{out}{err}"))
+        } else {
+            Err(classify(&err, code))
+        }
+    }
+    /// a registry's index or manifest of a reference
+    pub fn manifest(&self, reference: &str) -> Result<String> {
+        self.read(&["manifest", "inspect", reference])
+    }
+    /// does the image exist in the store?
+    pub fn image_exists(&self, reference: &str) -> bool {
+        self.read(&["image", "exists", reference]).is_ok()
+    }
+    /// does the container exist?
+    pub fn container_exists(&self, name: &str) -> bool {
+        self.read(&["container", "exists", name]).is_ok()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn podmans_failures_are_named_by_their_kind() {
+        assert_eq!(classify("Error: no such container \"web\"\n", Some(125)).kind, ErrorKind::NotFound);
+        assert_eq!(classify("Error: checkpointing a container requires root\n", Some(125)).kind, ErrorKind::Refused);
+        assert_eq!(classify("Cannot connect to Podman. Please verify your connection\nError: unable to connect to Podman socket: dial unix /run/podman/podman.sock: connect: no such file or directory\n", Some(125)).kind, ErrorKind::Unreachable);
+        let e = classify("time=\"x\" level=warning msg=\"y\"\nError: something else\n", Some(125));
+        assert_eq!((e.kind, e.message.as_str()), (ErrorKind::Failed, "something else"));
+        assert_eq!(classify("", Some(3)).message, "podman ended with exit 3");
+    }
+
+    #[test]
+    fn a_missing_podman_is_named() {
+        let e = exec(Path::new("/nonexistent/podman"), &[], Duration::from_secs(1)).unwrap_err();
+        assert_eq!(e.kind, ErrorKind::NotInstalled);
+    }
+
+    #[test]
+    fn a_call_without_an_answer_is_given_up() {
+        let e = exec(Path::new("sleep"), &["5".to_string()], Duration::from_millis(200)).unwrap_err();
+        assert_eq!(e.kind, ErrorKind::Timeout);
+    }
+
+    #[test]
+    fn the_connection_arguments_come_first() {
+        let e = Engine::new("podman://h1", Tools::default()).unwrap();
+        assert_eq!(e.argv(&["ps".to_string()]), vec!["--remote", "--url", "ssh://h1/run/podman/podman.sock", "ps"]);
+        let u = Engine::new("podman:///user", Tools::default()).unwrap();
+        assert_eq!(u.line(&["ps".to_string()]), vec!["podman", "ps"]);
+    }
+}

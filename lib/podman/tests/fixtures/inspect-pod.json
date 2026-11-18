@@ -1,0 +1,65 @@
+[
+     {
+          "Id": "5d005d01ee5884ade44a2b1faf317e13a829bc81ed3ee7a3a96adfb47895a5c8",
+          "Name": "csfx-pod",
+          "Created": "2026-11-18T12:58:46.005540284+01:00",
+          "CreateCommand": [
+               "podman",
+               "pod",
+               "create",
+               "--name",
+               "csfx-pod",
+               "--label",
+               "env=test"
+          ],
+          "ExitPolicy": "continue",
+          "State": "Created",
+          "Hostname": "",
+          "Labels": {
+               "env": "test"
+          },
+          "CreateCgroup": true,
+          "CgroupParent": "user.slice",
+          "CgroupPath": "user.slice/user-1000.slice/user@1000.service/user.slice/user-libpod_pod_5d005d01ee5884ade44a2b1faf317e13a829bc81ed3ee7a3a96adfb47895a5c8.slice",
+          "CreateInfra": true,
+          "InfraContainerID": "a4989e2ac22302334a85a4c67a77341b0eaf1daecf8bc7c184b260a39f04c006",
+          "InfraConfig": {
+               "PortBindings": {},
+               "HostNetwork": false,
+               "StaticIP": "",
+               "StaticMAC": "",
+               "NoManageResolvConf": false,
+               "DNSServer": null,
+               "DNSSearch": null,
+               "DNSOption": null,
+               "NoManageHostname": false,
+               "NoManageHosts": false,
+               "HostAdd": null,
+               "HostsFile": "",
+               "Networks": null,
+               "NetworkOptions": null,
+               "pid_ns": "private",
+               "userns": "host",
+               "uts_ns": "private"
+          },
+          "SharedNamespaces": [
+               "ipc",
+               "net",
+               "uts"
+          ],
+          "NumContainers": 2,
+          "Containers": [
+               {
+                    "Id": "12e591dce39709b0df0e648f98d63a6c6c67d07f8bd6876a749a869e7181c5d2",
+                    "Name": "csfx-inpod",
+                    "State": "created"
+               },
+               {
+                    "Id": "a4989e2ac22302334a85a4c67a77341b0eaf1daecf8bc7c184b260a39f04c006",
+                    "Name": "5d005d01ee58-infra",
+                    "State": "created"
+               }
+          ],
+          "LockNumber": 5
+     }
+]

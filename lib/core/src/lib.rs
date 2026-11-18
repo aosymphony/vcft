@@ -19,6 +19,7 @@
 //! the members build with vmcs-lib-core once ao-vmcs is published (the
 //! suite's library, the `lib` plane).
 
+pub mod providers;
 pub mod surface;
 
 use std::path::{Path, PathBuf};
@@ -34,6 +35,12 @@ use serde_json::{json, Value};
 pub enum Takes {
     /// one value
     One,
+    /// one value the command refuses to run without — a must (the object
+    /// a command acts on); no default
+    Must,
+    /// one value with its default — what the command takes when the call
+    /// gives none (create: --cpus 1, --memory 1G)
+    Default(&'static str),
     /// the flag may be given more than once
     Many,
     /// a switch: present = true
@@ -99,6 +106,11 @@ pub const PHASES: &[(&str, &str)] = &[
 /// The flag every built verb takes.
 pub const OUTPUT: Flag = Flag { long: "output", value: "OUTPUT", takes: Takes::One, help: "text for a person, json for a program" };
 
+/// THE DRY RUN (ao-ao docs/md/dry-run.md): the fleet's switch form —
+/// `--dry-run`, `--dry-run true|false` — taken by every command that
+/// changes something and implements its own preview.
+pub const DRY_RUN: Flag = Flag { long: "dry-run", value: "DRY_RUN", takes: Takes::Switch, help: "true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it" };
+
 /// The message numbers this engine emits (each family's catalogue carries them).
 pub const MSG_NOT_BUILT: u16 = 1001;
 pub const MSG_INFO: u16 = 1002;
@@ -112,10 +124,19 @@ pub const MSG_CHECK_FINDING: u16 = 1008;
 fn arg_of(f: &Flag) -> Arg {
     let a = Arg::new(f.long).long(f.long).help(f.help);
     match f.takes {
+        Takes::Switch if f.long == "dry-run" => a
+            .value_name(f.value)
+            .num_args(0..=1)
+            .require_equals(false)
+            .default_missing_value("true")
+            .default_value("false")
+            .value_parser(clap::value_parser!(bool)),
         Takes::Switch => a.action(ArgAction::SetTrue),
         Takes::Many => a.value_name(f.value).action(ArgAction::Append),
         Takes::One if f.long == "output" => a.value_name(f.value).value_parser(["text", "json"]).default_value("text"),
         Takes::One => a.value_name(f.value),
+        Takes::Must => a.value_name(f.value).required(true),
+        Takes::Default(d) => a.value_name(f.value).default_value(d),
     }
 }
 
@@ -380,6 +401,20 @@ pub fn config(f: &Family, output: &str) -> bool {
     msg(f, MSG_CONFIG, &[("count", &rows.len().to_string()), ("family", f.code)]);
     report(output, &json!({ "family": f.code, "settings": rows }), text.trim_end());
     true
+}
+
+/// The value in force of the setting `key` of the family's catalogue: the
+/// process environment, else its environment file under $AO_HOME, else its
+/// default (`None`: no such setting).
+pub fn setting(f: &Family, key: &str) -> Option<String> {
+    let doc: serde_yaml::Value = serde_yaml::from_str(f.settings).ok()?;
+    let s = doc.get("settings")?.as_sequence()?.iter().find(|s| s.get("key").and_then(serde_yaml::Value::as_str) == Some(key))?.clone();
+    Some(value_in_force(&s).0)
+}
+
+/// $AO_HOME (default /appl/ao).
+pub fn ao_home_dir() -> PathBuf {
+    ao_home().unwrap_or_else(|| PathBuf::from("/appl/ao"))
 }
 
 // ── check ──────────────────────────────────────────────────────────────

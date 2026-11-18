@@ -1,0 +1,29 @@
+[
+  {
+    "Cgroup": "user.slice",
+    "Containers": [
+      {
+        "Id": "a4989e2ac22302334a85a4c67a77341b0eaf1daecf8bc7c184b260a39f04c006",
+        "Names": "5d005d01ee58-infra",
+        "Status": "created",
+        "RestartCount": 0
+      },
+      {
+        "Id": "12e591dce39709b0df0e648f98d63a6c6c67d07f8bd6876a749a869e7181c5d2",
+        "Names": "csfx-inpod",
+        "Status": "created",
+        "RestartCount": 0
+      }
+    ],
+    "Created": "2026-11-18T12:58:46.005540284+01:00",
+    "Id": "5d005d01ee5884ade44a2b1faf317e13a829bc81ed3ee7a3a96adfb47895a5c8",
+    "InfraId": "a4989e2ac22302334a85a4c67a77341b0eaf1daecf8bc7c184b260a39f04c006",
+    "Name": "csfx-pod",
+    "Namespace": "",
+    "Networks": [],
+    "Status": "Created",
+    "Labels": {
+      "env": "test"
+    }
+  }
+]

@@ -3,7 +3,8 @@
 //!
 //! * `--help` lists every command of the table, and `serve`;
 //! * a command not built yet is refused with its catalogued message
-//!   (CSMG1001E, its phase) and exit 2 — nothing is done;
+//!   (CSMG1001E, its phase) and exit 2 — nothing is done; in the other
+//!   syntax order too; a released form whose words changed says CSMG1010W;
 //! * the built verbs answer: info, docs, config, check;
 //! * the shared verbs work: `policy` (ao-clap) and `serve` (the REST API).
 
@@ -50,8 +51,8 @@ fn help_lists_every_command_and_serve() {
     let o = e.run(&["--help"]);
     assert!(o.status.success(), "{}", text(&o));
     let t = text(&o);
-    for verb in ["container", "pod", "stack", "image", "registry", "network", "volume", "runtime", "engine", "snapshot", "stats", "info", "docs", "config", "check"] {
-        assert!(t.lines().any(|l| l.trim_start().split_whitespace().next() == Some(verb)), "--help lacks {verb}:\n{t}");
+    for verb in ["list", "show", "create", "run", "start", "stop", "restart", "kill", "pause", "unpause", "delete", "logs", "exec", "attach", "top", "stats", "status", "update", "commit", "revert", "pull", "build", "tag", "push", "load", "save", "prune", "export", "import", "add", "remove", "verify", "probe", "backup", "restore", "info", "docs", "config", "check"] {
+        assert!(t.lines().any(|l| l.split_whitespace().next() == Some(verb)), "--help lacks {verb}:\n{t}");
     }
     assert!(t.contains("serve") && t.contains("policy"), "{t}");
 }
@@ -59,14 +60,30 @@ fn help_lists_every_command_and_serve() {
 #[test]
 fn a_command_not_built_yet_is_refused_with_its_message() {
     let e = Estate::new();
-    let o = e.run(&["container", "run"]);
+    let o = e.run(&["backup", "container", "--target", "web"]);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o));
     let t = text(&o);
-    assert!(t.contains("CSMG1001E") && t.contains("not built yet (phase P1"), "{t}");
+    assert!(t.contains("CSMG1001E") && t.contains("not built yet (phase P4"), "{t}");
     assert!(o.stdout.is_empty(), "nothing on stdout: {t}");
     // its help still shows the command
-    let h = e.run(&["container", "run",  "--help"]);
+    let h = e.run(&["backup", "container", "--help"]);
     assert!(h.status.success(), "{}", text(&h));
+    // in the other order it is the same command
+    let o = e.run(&["container", "backup", "--target", "web"]);
+    assert_eq!(o.status.code(), Some(2), "{}", text(&o));
+    assert!(text(&o).contains("CSMG1001E"), "{}", text(&o));
+}
+
+#[test]
+fn a_released_form_whose_words_changed_says_its_new_name() {
+    let e = Estate::new();
+    let o = e.run(&["registry", "catalog", "--target", "oci://quay.io"]);
+    let t = text(&o);
+    assert!(t.contains("CSMG1010W") && t.contains("list repositories"), "{t}");
+    assert_eq!(o.status.code(), Some(2), "and the new form is not built yet: {t}");
+    // the other order is no rename: no hint
+    let o = e.run(&["image", "list", "--help"]);
+    assert!(o.status.success() && !text(&o).contains("CSMG1010W"), "{}", text(&o));
 }
 
 #[test]

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "4eccf6b58300",
+  "name": "csfx-web",
+  "cpu_time": "41.448ms",
+  "cpu_percent": "2.62%",
+  "avg_cpu": "2.62%",
+  "mem_usage": "651.3kB / 1.074GB",
+  "mem_percent": "0.06%",
+  "net_io": "490B / 856B",
+  "block_io": "0B / 0B",
+  "pids": "1"
+ }
+]

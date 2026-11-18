@@ -3,14 +3,14 @@
 # modules, images and registries (never the archive containers of a package:
 # that is ctnr).
 # The family's library (lib/core, crate `csmg-lib-core`: the command table and
-# the verbs every VMCS family shares) and its command (cli/, binary
-# `aoex-csmg`). The suite vmcs (ao-vmcs) installs it.
+# the verbs every VMCS family shares), its Podman provider (lib/podman, crate
+# `csmg-podman`) and its command (cli/, binary `aoex-csmg`). The suite vmcs (ao-vmcs) installs it.
 #
 # Cross-repo deps resolve via git tags; local co-dev overrides live in the
 # gitignored .cargo/config.toml [patch] blocks.
 [workspace]
 resolver = "2"
-members = ["lib/core", "cli"]
+members = ["lib/core", "lib/podman", "cli"]
 
 [workspace.package]
 version      = "1.0.0"
@@ -25,6 +25,8 @@ command-spec = { git = "https://github.com/aosymphony/clap.git", tag = "v1.0.74"
 msgh-lib     = { git = "https://github.com/aosymphony/msgh.git", tag = "v1.0.74" }
 clap         = { version = "4", features = ["derive", "env", "string"] }
 clap_mangen  = "0.2"
+serde        = { version = "1", features = ["derive"] }
 serde_json   = "1"
+libc         = "0.2"
 serde_yaml   = "0.9"
 tempfile     = "3"

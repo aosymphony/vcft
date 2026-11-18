@@ -1,0 +1,43 @@
+[
+  {
+    "name": "csfx-net",
+    "id": "1cd8b836d2ff01670437c0e4cbd8c85c8719a48a0567865546a2cce615de5656",
+    "driver": "bridge",
+    "network_interface": "podman3",
+    "created": "2026-11-18T12:58:45.535006121+01:00",
+    "subnets": [
+      {
+        "subnet": "10.89.2.0/24",
+        "gateway": "10.89.2.1"
+      }
+    ],
+    "ipv6_enabled": false,
+    "internal": false,
+    "dns_enabled": true,
+    "labels": {
+      "env": "test"
+    },
+    "ipam_options": {
+      "driver": "host-local"
+    }
+  },
+  {
+    "name": "podman",
+    "id": "2f259bab93aaaaa2542ba43ef33eb990d0999ee1b9924b557b7be53c0b7a1bb9",
+    "driver": "bridge",
+    "network_interface": "podman0",
+    "created": "2026-11-18T13:02:20.16095887+01:00",
+    "subnets": [
+      {
+        "subnet": "10.88.0.0/16",
+        "gateway": "10.88.0.1"
+      }
+    ],
+    "ipv6_enabled": false,
+    "internal": false,
+    "dns_enabled": false,
+    "ipam_options": {
+      "driver": "host-local"
+    }
+  }
+]

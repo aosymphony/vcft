@@ -1,0 +1,39 @@
+[
+  {
+    "AutoRemove": false,
+    "Command": [
+      "sh"
+    ],
+    "CreatedAt": "About a minute ago",
+    "CIDFile": "",
+    "Exited": true,
+    "ExitedAt": 1795003380,
+    "ExitCode": 137,
+    "ExposedPorts": null,
+    "Id": "81a177bffc25ccd8ad87998ea2aa635a12033e16a904e6964db3e2e1d36a3b71",
+    "Image": "docker.io/library/alpine:latest",
+    "ImageID": "3ea06e4cb95e726ea6c6cc4377570ac4c4050d78710004cbd631ca809daf7e8e",
+    "IsInfra": false,
+    "Labels": null,
+    "Mounts": [],
+    "Names": [
+      "csfx-b"
+    ],
+    "Namespaces": {
+      
+    },
+    "Networks": [
+      "csfx-net"
+    ],
+    "Pid": 0,
+    "Pod": "",
+    "PodName": "",
+    "Ports": null,
+    "Restarts": 0,
+    "Size": null,
+    "StartedAt": 1795003314,
+    "State": "exited",
+    "Status": "Exited (137) 1 second ago",
+    "Created": 1795003310
+  }
+]

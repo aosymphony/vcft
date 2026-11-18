@@ -1,0 +1,35 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-logs-container 1  "aoex-csmg-logs-container " 
+.SH NAME
+aoex\-csmg\-logs\-container \- A container\*(Aqs log (\-\-follow: as it comes)
+.SH SYNOPSIS
+\fBaoex\-csmg\-logs\-container\fR <\fB\-\-target\fR> [\fB\-\-follow\fR] [\fB\-\-tail\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+A container\*(Aqs log (\-\-follow: as it comes)
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+.TP
+\fB\-\-follow\fR
+keep printing as it comes, until stopped
+.TP
+\fB\-\-tail\fR \fI<TAIL>\fR [default: 200]
+the last this many lines (0 = the whole log; default 200)
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

@@ -1,0 +1,26 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-restore 1  "aoex-csmg-restore " 
+.SH NAME
+aoex\-csmg\-restore \- Restore from a backup through prot: container, volume, pod
+.SH SYNOPSIS
+\fBaoex\-csmg\-restore\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Restore from a backup through prot: container, volume, pod
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+aoex\-csmg\-restore\-container(1)
+Restore a container from a backup — a card whose steps call prot
+.TP
+aoex\-csmg\-restore\-volume(1)
+Restore a volume from a backup — a card whose steps call prot
+.TP
+aoex\-csmg\-restore\-pod(1)
+Restore a pod from a backup — a card whose steps call prot
+.TP
+aoex\-csmg\-restore\-help(1)
+Print this message or the help of the given subcommand(s)

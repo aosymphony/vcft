@@ -1,0 +1,59 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-csmg-create-image 1  "aoex-csmg-create-image " 
+.SH NAME
+aoex\-csmg\-create\-image \- Create an image: from the base\-image catalogue, a registry, a Containerfile, a container or an archive
+.SH SYNOPSIS
+\fBaoex\-csmg\-create\-image\fR <\fB\-\-source\fR> [\fB\-\-target\fR] [\fB\-\-digest\fR] [\fB\-\-file\fR] [\fB\-\-build\-arg\fR] [\fB\-\-label\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Create an image: from the base\-image catalogue, a registry, a Containerfile, a container or an archive.
+.PP
+\-\-source says where from: base:<name> (`list base\-images`), a registry reference, dir:<path>, container:<container\-uri>, archive:<path>. A pull is verified by its digest (the registry\*(Aqs index, or the one pinned). docs/md/images.md.
+.SH OPTIONS
+.TP
+\fB\-\-source\fR \fI<SOURCE>\fR
+what the image is made from: base:<name> (the catalogue, `list base\-images`), a registry reference (docker.io/library/ubuntu:24.04), dir:<path> (a Containerfile directory), container:<container\-uri> (commit), archive:<path> (load)
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the image made — <engine\-uri>/image/<reference>, or a reference on the default engine; empty = the source\*(Aqs own name (base, registry), localhost/<directory>:latest (build), localhost/csmg/<container>:<time> (commit), the archive\*(Aqs name (load)
+.TP
+\fB\-\-digest\fR \fI<DIGEST>\fR
+the digest the image must have (sha256:…); empty = the one the registry\*(Aqs index names for this host\*(Aqs platform
+.TP
+\fB\-\-file\fR \fI<FILE>\fR
+the Containerfile, relative to the context; empty = Containerfile, else Dockerfile
+.TP
+\fB\-\-build\-arg\fR \fI<BUILD_ARG>\fR
+a build argument K=V; repeatable
+.TP
+\fB\-\-label\fR \fI<LABEL>\fR
+a label k=v (env=prod, owner=team\-a); repeatable
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

@@ -1,0 +1,45 @@
+# AO example workflow — the example IS this file.
+# Run it with: scripts/aoex.sh csmg example csmg-ubuntu-container
+#
+# The official Ubuntu 24.04 image pulled into the engine, verified by the
+# digest its registry's index names; a container `ao-example-ctr` created
+# from it (a terminal kept open, so the shell keeps running) and started; a
+# look inside. Idempotent: an image held already is not pulled again, a
+# container there already is not made again, a running one is not started
+# again. `csmg-ubuntu-container-cleanup` takes it away again (the image kept).
+
+name: csmg-ubuntu-container
+description: |-
+  Pull the official Ubuntu 24.04 image (verified by its digest), create the container ao-example-ctr from it, start it and look inside.
+runner: shell
+variables:
+  ENGINE: 'podman:///user'                        # --target of the pull: the engine (the caller's own Podman)
+  IMAGE: 'docker.io/library/ubuntu:24.04'         # --source / --image: Docker's official Ubuntu 24.04
+  CONTAINER: 'ao-example-ctr'                     # the container's name on the engine
+tasks:
+- name: pull-image
+  # verified by the digest the registry's index names for this platform; held = not pulled again
+  command: >-
+    aoex csmg pull image --source "${IMAGE}" --target "${ENGINE}"
+- name: create-container
+  # made once: a container of that name is kept as it is
+  command: >-
+    if aoex csmg show container --target "${ENGINE}/${CONTAINER}" >/dev/null 2>&1;
+    then echo "${ENGINE}/${CONTAINER} is there already";
+    else aoex csmg create container --target "${ENGINE}/${CONTAINER}" --image "${IMAGE}";
+    fi
+- name: start-container
+  # a running one: nothing to do
+  command: >-
+    aoex csmg start container --target "${ENGINE}/${CONTAINER}"
+- name: look-inside
+  # a command inside — an audited session, recorded in csmg's events
+  command: >-
+    aoex csmg exec container --target "${ENGINE}/${CONTAINER}" --command 'grep PRETTY_NAME /etc/os-release'
+edges:
+- from: pull-image
+  to: create-container
+- from: create-container
+  to: start-container
+- from: start-container
+  to: look-inside

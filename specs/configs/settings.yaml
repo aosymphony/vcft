@@ -63,3 +63,150 @@ settings:
       - { value: default, gives: "automatic: fast unless a step needs the scheduler" }
       - { value: "no", gives: "every step of csmg takes a slot and leaves a job record" }
     applies: [next-command, "restart:ao-wfen.service"]
+  - key: csmg.engine.default
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/csmg/csmg.env
+    env: AO_CSMG_ENGINE
+    label: default engine
+    type: string
+    default: podman:///user
+    help: >-
+      The container engine a bare name lies on (`--target web` is
+      `<default engine>/web`) and the engine a command given none acts on
+      (`pull image`, `create volume`): its endpoint URI — podman:///user
+      (the caller's own Podman), podman:///system (the host's rootful
+      Podman through its socket), podman://<host> (a remote one over ssh).
+      Read from the environment (AO_CSMG_ENGINE), then from
+      $AO_HOME/config/csmg/csmg.env.
+    examples:
+      - { value: podman:///user, gives: "the caller's own (rootless) Podman" }
+      - { value: podman:///system, gives: "the host's rootful Podman" }
+    applies: [next-command]
+  - key: csmg.engines.file
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/csmg/csmg.env
+    env: AO_CSMG_ENGINES
+    label: engines file
+    type: path
+    default: config/csmg/engines.yaml
+    help: >-
+      The registry of the container engines csmg manages: every engine
+      `aoex csmg add engine` registered, by its endpoint URI, with its short
+      name and its labels. A list with no --target reads every registered
+      engine (the caller's own Podman when none is). A relative path is under
+      $AO_HOME. Read from the environment (AO_CSMG_ENGINES), then from
+      $AO_HOME/config/csmg/csmg.env.
+    examples:
+      - { value: config/csmg/engines.yaml, gives: "$AO_HOME/config/csmg/engines.yaml" }
+    applies: [next-command]
+  - key: csmg.events.file
+    group: storage
+    scope: estate
+    store: env-file
+    file: config/csmg/csmg.env
+    env: AO_CSMG_EVENTS
+    label: events file
+    type: path
+    default: csmg/events.jsonl
+    help: >-
+      csmg's own events, append-only: every change it made, refused or
+      failed and every console session, who asked and how it ended (`aoex
+      csmg list events`). One JSON document per line; nothing is ever
+      changed or deleted. A relative path is under $AO_DATA. Read from the
+      environment (AO_CSMG_EVENTS), then from $AO_HOME/config/csmg/csmg.env.
+    examples:
+      - { value: csmg/events.jsonl, gives: "$AO_DATA/csmg/events.jsonl" }
+    applies: [next-command]
+  - key: csmg.checkpoints.dir
+    group: storage
+    scope: estate
+    store: env-file
+    file: config/csmg/csmg.env
+    env: AO_CSMG_CHECKPOINTS
+    label: checkpoints directory
+    type: path
+    default: csmg/checkpoints
+    help: >-
+      Where a checkpoint snapshot (CRIU, `create snapshot --kind
+      checkpoint`) is kept: <dir>/<engine>/<container>/<name>.tar.gz. A
+      relative path is under $AO_DATA. Read from the environment
+      (AO_CSMG_CHECKPOINTS), then from $AO_HOME/config/csmg/csmg.env.
+    examples:
+      - { value: csmg/checkpoints, gives: "$AO_DATA/csmg/checkpoints" }
+    applies: [next-command]
+  - key: csmg.exports.dir
+    group: storage
+    scope: estate
+    store: env-file
+    file: config/csmg/csmg.env
+    env: AO_CSMG_EXPORTS
+    label: exports directory
+    type: path
+    default: csmg/exports
+    help: >-
+      Where `save image` and `export volume` write their archive when the
+      call names none (<dir>/<name>-<time>.tar). A relative path is under
+      $AO_DATA. Read from the environment (AO_CSMG_EXPORTS), then from
+      $AO_HOME/config/csmg/csmg.env.
+    examples:
+      - { value: csmg/exports, gives: "$AO_DATA/csmg/exports" }
+    applies: [next-command]
+  - key: csmg.podman.binary
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/csmg/csmg.env
+    env: AO_CSMG_PODMAN
+    label: podman
+    type: path
+    default: podman
+    help: >-
+      The podman program the Podman provider reaches its engines with (a
+      name is looked up on PATH). Read from the environment
+      (AO_CSMG_PODMAN), then from $AO_HOME/config/csmg/csmg.env.
+    examples:
+      - { value: podman, gives: "the podman on PATH" }
+      - { value: /usr/bin/podman, gives: "this one" }
+    applies: [next-command]
+  - key: csmg.podman.timeout
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/csmg/csmg.env
+    env: AO_CSMG_PODMAN_TIMEOUT
+    label: timeout
+    type: int
+    min: 1
+    max: 3600
+    default: 60
+    help: >-
+      How long, in seconds, one podman call may take before csmg gives up
+      and says the engine did not answer (a pull, a build, a push, a load and
+      a save have their own limit, csmg.podman.pull-timeout). Read from the
+      environment (AO_CSMG_PODMAN_TIMEOUT), then from
+      $AO_HOME/config/csmg/csmg.env.
+    examples:
+      - { value: "60", gives: "a minute per call" }
+    applies: [next-command]
+  - key: csmg.podman.pull-timeout
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/csmg/csmg.env
+    env: AO_CSMG_PODMAN_PULL_TIMEOUT
+    label: pull timeout
+    type: int
+    min: 10
+    max: 86400
+    default: 1800
+    help: >-
+      How long, in seconds, a pull, a build, a push, a load or a save may
+      take. Read from the environment (AO_CSMG_PODMAN_PULL_TIMEOUT), then
+      from $AO_HOME/config/csmg/csmg.env.
+    examples:
+      - { value: "1800", gives: "half an hour" }
+    applies: [next-command]

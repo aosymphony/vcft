@@ -1,0 +1,38 @@
+# AO example workflow — the example IS this file.
+# Run it with: scripts/aoex.sh csmg example csmg-ubuntu-container-cleanup
+#
+# What `csmg-ubuntu-container` made, taken away: the container ao-example-ctr
+# stopped and deleted; the Ubuntu image kept (the next run does not pull it
+# again). Idempotent: a container that is gone is said so, nothing fails.
+
+name: csmg-ubuntu-container-cleanup
+description: |-
+  Stop and delete the container ao-example-ctr; the Ubuntu 24.04 image is kept.
+runner: shell
+variables:
+  ENGINE: 'podman:///user'                        # the engine the example used
+  IMAGE: 'docker.io/library/ubuntu:24.04'         # the image kept
+  CONTAINER: 'ao-example-ctr'                     # the container taken away
+tasks:
+- name: stop-container
+  # a stopped one: nothing to do; a gone one: said
+  command: >-
+    if aoex csmg show container --target "${ENGINE}/${CONTAINER}" >/dev/null 2>&1;
+    then aoex csmg stop container --target "${ENGINE}/${CONTAINER}";
+    else echo "${ENGINE}/${CONTAINER} is not there";
+    fi
+- name: delete-container
+  command: >-
+    if aoex csmg show container --target "${ENGINE}/${CONTAINER}" >/dev/null 2>&1;
+    then aoex csmg delete container --target "${ENGINE}/${CONTAINER}";
+    else echo "${ENGINE}/${CONTAINER} is gone already";
+    fi
+- name: image-kept
+  # the image stays on the engine
+  command: >-
+    aoex csmg show image --target "${ENGINE}/image/${IMAGE}"
+edges:
+- from: stop-container
+  to: delete-container
+- from: delete-container
+  to: image-kept

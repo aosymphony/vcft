@@ -1,0 +1,235 @@
+[
+  {
+    "AutoRemove": false,
+    "Command": null,
+    "CreatedAt": "4 minutes ago",
+    "CIDFile": "",
+    "Exited": false,
+    "ExitedAt": -62135596800,
+    "ExitCode": 0,
+    "ExposedPorts": null,
+    "Id": "a4989e2ac22302334a85a4c67a77341b0eaf1daecf8bc7c184b260a39f04c006",
+    "Image": "",
+    "ImageID": "",
+    "IsInfra": true,
+    "Labels": {
+      "env": "test"
+    },
+    "Mounts": [],
+    "Names": [
+      "5d005d01ee58-infra"
+    ],
+    "Namespaces": {
+      
+    },
+    "Networks": [],
+    "Pid": 0,
+    "Pod": "5d005d01ee5884ade44a2b1faf317e13a829bc81ed3ee7a3a96adfb47895a5c8",
+    "PodName": "",
+    "Ports": null,
+    "Restarts": 0,
+    "Size": null,
+    "StartedAt": -62135596800,
+    "State": "created",
+    "Status": "Created",
+    "Created": 1795003126
+  },
+  {
+    "AutoRemove": false,
+    "Command": [
+      "sleep",
+      "300"
+    ],
+    "CreatedAt": "4 minutes ago",
+    "CIDFile": "",
+    "Exited": false,
+    "ExitedAt": -62135596800,
+    "ExitCode": 0,
+    "ExposedPorts": null,
+    "Id": "12e591dce39709b0df0e648f98d63a6c6c67d07f8bd6876a749a869e7181c5d2",
+    "Image": "docker.io/library/alpine:latest",
+    "ImageID": "3ea06e4cb95e726ea6c6cc4377570ac4c4050d78710004cbd631ca809daf7e8e",
+    "IsInfra": false,
+    "Labels": null,
+    "Mounts": [],
+    "Names": [
+      "csfx-inpod"
+    ],
+    "Namespaces": {
+      
+    },
+    "Networks": [],
+    "Pid": 0,
+    "Pod": "5d005d01ee5884ade44a2b1faf317e13a829bc81ed3ee7a3a96adfb47895a5c8",
+    "PodName": "",
+    "Ports": null,
+    "Restarts": 0,
+    "Size": null,
+    "StartedAt": -62135596800,
+    "State": "created",
+    "Status": "Created",
+    "Created": 1795003128
+  },
+  {
+    "AutoRemove": false,
+    "Command": [
+      "sh"
+    ],
+    "CreatedAt": "About a minute ago",
+    "CIDFile": "",
+    "Exited": false,
+    "ExitedAt": -62135596800,
+    "ExitCode": 0,
+    "ExposedPorts": null,
+    "Id": "0fb613a5d329b58f36198350eb893ac06ea393d4727db4c0d931fcc7ca8b538b",
+    "Image": "docker.io/library/alpine:latest",
+    "ImageID": "3ea06e4cb95e726ea6c6cc4377570ac4c4050d78710004cbd631ca809daf7e8e",
+    "IsInfra": false,
+    "Labels": null,
+    "Mounts": [],
+    "Names": [
+      "csfx-a"
+    ],
+    "Namespaces": {
+      
+    },
+    "Networks": [],
+    "Pid": 2463740,
+    "Pod": "",
+    "PodName": "",
+    "Ports": null,
+    "Restarts": 0,
+    "Size": null,
+    "StartedAt": 1795003303,
+    "State": "running",
+    "Status": "Up About a minute",
+    "Created": 1795003299
+  },
+  {
+    "AutoRemove": false,
+    "Command": [
+      "sh"
+    ],
+    "CreatedAt": "About a minute ago",
+    "CIDFile": "",
+    "Exited": false,
+    "ExitedAt": -62135596800,
+    "ExitCode": 0,
+    "ExposedPorts": null,
+    "Id": "81a177bffc25ccd8ad87998ea2aa635a12033e16a904e6964db3e2e1d36a3b71",
+    "Image": "docker.io/library/alpine:latest",
+    "ImageID": "3ea06e4cb95e726ea6c6cc4377570ac4c4050d78710004cbd631ca809daf7e8e",
+    "IsInfra": false,
+    "Labels": null,
+    "Mounts": [],
+    "Names": [
+      "csfx-b"
+    ],
+    "Namespaces": {
+      
+    },
+    "Networks": [
+      "csfx-net"
+    ],
+    "Pid": 2464161,
+    "Pod": "",
+    "PodName": "",
+    "Ports": null,
+    "Restarts": 0,
+    "Size": null,
+    "StartedAt": 1795003314,
+    "State": "running",
+    "Status": "Up 59 seconds",
+    "Created": 1795003310
+  },
+  {
+    "AutoRemove": false,
+    "Command": [
+      "sh"
+    ],
+    "CreatedAt": "58 seconds ago",
+    "CIDFile": "",
+    "Exited": false,
+    "ExitedAt": -62135596800,
+    "ExitCode": 0,
+    "ExposedPorts": null,
+    "Id": "b7e88f1d453cc61533897d80124c44b009716e5a09e337990c7e52850c3d122e",
+    "Image": "docker.io/library/alpine:latest",
+    "ImageID": "3ea06e4cb95e726ea6c6cc4377570ac4c4050d78710004cbd631ca809daf7e8e",
+    "IsInfra": false,
+    "Labels": null,
+    "Mounts": [],
+    "Names": [
+      "csfx-c"
+    ],
+    "Namespaces": {
+      
+    },
+    "Networks": [],
+    "Pid": 2464362,
+    "Pod": "",
+    "PodName": "",
+    "Ports": [
+      {
+        "host_ip": "",
+        "container_port": 80,
+        "host_port": 18080,
+        "range": 1,
+        "protocol": "tcp"
+      }
+    ],
+    "Restarts": 0,
+    "Size": null,
+    "StartedAt": 1795003322,
+    "State": "running",
+    "Status": "Up 51 seconds",
+    "Created": 1795003315
+  },
+  {
+    "AutoRemove": false,
+    "Command": [
+      "sh"
+    ],
+    "CreatedAt": "1 second ago",
+    "CIDFile": "",
+    "Exited": false,
+    "ExitedAt": -62135596800,
+    "ExitCode": 0,
+    "ExposedPorts": null,
+    "Id": "4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b",
+    "Image": "docker.io/library/alpine:latest",
+    "ImageID": "3ea06e4cb95e726ea6c6cc4377570ac4c4050d78710004cbd631ca809daf7e8e",
+    "IsInfra": false,
+    "Labels": {
+      "env": "test"
+    },
+    "Mounts": [
+      "/data"
+    ],
+    "Names": [
+      "csfx-web"
+    ],
+    "Namespaces": {
+      
+    },
+    "Networks": [],
+    "Pid": 2466509,
+    "Pod": "",
+    "PodName": "",
+    "Ports": [
+      {
+        "host_ip": "",
+        "container_port": 80,
+        "host_port": 18081,
+        "range": 1,
+        "protocol": "tcp"
+      }
+    ],
+    "Restarts": 0,
+    "Size": null,
+    "StartedAt": 1795003373,
+    "State": "running",
+    "Status": "Up Less than a second",
+    "Created": 1795003372
+  }
+]
