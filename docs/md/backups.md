@@ -12,41 +12,56 @@ topic: backups
 ## The rule
 
 - Backup and restore are prot's: csmg holds no backup logic of its own.
-- csmg's `backup container|volume|pod`, `restore container|volume|pod` and `list backups` are CARDS (`specs/run/wf/base/`): their steps call prot.
+- csmg's `backup container|volume|pod`, `restore container|volume|pod` and `list backups` are CARDS (`specs/run/wf/base/`): each card's one step calls prot.
 - prot reaches the container through csmg's commands (csmg is the client per container engine): prot's container kind is the only place that knows how a container becomes a backup.
-- The same pattern as vmmg's `backup vm` and `restore vm`.
+- The same pattern as vmmg's `backup vm`, `restore vm` and `list backups` (prot `docs/md/vm-backup.md`): the family's card is the front, prot's `backup` and `restore` cards pick their path by the source's or the target's kind.
 - Phase P4: the cards come with prot's container kind; until then the commands answer "not built yet" (`CSMG1001E`, exit 2).
 
-## The cards (target)
+## csmg's cards (target)
 
-| Card | Its step | Musts | Defaults |
+| Card | Its one step | Musts | Defaults |
 |---|---|---|---|
-| `backup container` | `aoex prot backup asset --source <container-uri> --target <chain>` | `--target` (the container) | `--chain` empty = `$AO_DATA/prot/chains/csmg/<engine>/<container>/chain`, `--kind commit` (checkpoint on a rootful engine), `--with-volumes true` |
-| `backup volume` | `aoex prot backup asset --source <engine-uri>/volume/<name> --target <chain>` | `--target` (the volume) | `--chain` empty = `…/csmg/<engine>/volume/<name>/chain` |
-| `backup pod` | `aoex prot backup asset --source <engine-uri>/pod/<name> --target <chain>` | `--target` (the pod) | `--chain` empty = `…/csmg/<engine>/pod/<name>/chain`, every container of the pod, their volumes |
-| `restore container` | `aoex prot restore --source <chain> --target <container-uri> --package-id <id>` | `--target`, `--chain` | `--package-id` empty = the newest, `--identity new`, `--start false` |
-| `restore volume` | the same, `--target <engine-uri>/volume/<name>` | `--target`, `--chain` | `--package-id` empty = the newest |
-| `restore pod` | the same, `--target <engine-uri>/pod/<name>` | `--target`, `--chain` | `--package-id` empty = the newest |
-| `list backups` | `aoex prot recovery list --source <chain>` | — | `--target` empty = every chain under `$AO_DATA/prot/chains/csmg` |
+| `backup container` | `aoex prot backup --source-type container --source <container-uri> --target-type fs --target <chain> --consistency <c>` | `--target` (the container) | `--chain` empty = `$AO_DATA/prot/chains/container/<name>`, `--consistency auto` |
+| `backup volume` | the same, `--source <engine-uri>/volume/<name>` | `--target` (the volume) | `--chain` empty = `$AO_DATA/prot/chains/container/volume-<name>` |
+| `backup pod` | the same, `--source <engine-uri>/pod/<name>` | `--target` (the pod) | `--chain` empty = `$AO_DATA/prot/chains/container/pod-<name>`; every container of the pod and their volumes |
+| `restore container` | `aoex prot restore --source <chain> --target <container-uri> --package-id <id> --identity auto` | `--target` | `--chain` as the backup's, `--package-id` empty = the newest |
+| `restore volume` | the same, `--target <engine-uri>/volume/<name>` | `--target` | as above |
+| `restore pod` | the same, `--target <engine-uri>/pod/<name>` | `--target` | as above |
+| `list backups` | `aoex prot recovery list --source <chain>` | — | `--target` empty = every chain under `$AO_DATA/prot/chains/container` |
 
-- The chain of a backup is a prot chain (pkmg's packages), the same as every prot backup: `aoex prot recovery list`, `restore`, `restore drill`, `archive` work on it.
-- `--dry-run` passes to the prot step: the calls it would make, nothing changed.
+- One chain per container, by its name; its packages are its backups: `aoex prot recovery list`, `restore`, `restore drill`, `archive` work on it as on every prot chain.
+- `--consistency`: `auto` = a checkpoint of the running state where the engine is rootful (CRIU), else the container's filesystem committed with the container paused for that instant; `checkpoint` = refused on a rootless engine; `commit` = never a checkpoint.
+- `--dry-run` passes to the prot step: the calls it would make, nothing written.
 
 ## prot's container kind (target, in prot)
 
-| Step | What it does | csmg's command it calls |
-|---|---|---|
-| hold | a point in time: a commit snapshot (rootless) or a checkpoint (rootful, `--kind checkpoint`) | `aoex csmg create snapshot` |
-| extract | into the run's staging directory: the configuration (`show container --output json`), the snapshot's image as an OCI archive, each named volume as a tar | `show container`, `save image`, `export volume` |
-| emit | the staging directory packed into the chain | `aoex pkmg pack` (prot's `backup`) |
-| release | the hold's snapshot deleted | `aoex csmg delete snapshot` |
+| prot | Card | Steps | Chosen when |
+|---|---|---|---|
+| `backup` | `backup.yaml` | alternative `container`: `aoex prot backup container …` | the source is a container, a volume or a pod (`podman://…`) |
+| `backup container` (internal) | `backup.container.yaml` | `aoex prot backup container execute … \| aoex pkmg pack --source stream:- --target <chain>` | — |
+| `restore` | `restore.yaml` | alternative `container`: `aoex prot restore container …` | the target is a container, a volume or a pod |
+| `restore container` (internal) | `restore.container.yaml` | `aoex pkmg unpack` of the package into `<work>/view` → `aoex prot restore container execute --view` | — |
 
-- The endpoint table of the fleet names the kind by the scheme: `podman://…` = `ctr-podman`, a container, its `pod/` or its `volume/`.
-- Restore runs the steps backwards: unpack into staging (`aoex pkmg unpack`), `load image`, `create volume` + `import volume`, `create container` from the saved configuration with `--image` the loaded one; a checkpoint is restored with `revert snapshot` on a rootful engine.
-- A restored container is labelled `ao.restored-from=<chain>#<package-id>`; `--identity new` gives it a new name (`<name>-restored`), `preserve` its own (the old one must be gone).
-- prot's restore drill boots the restored container without network (`--network none`) and runs the drill's check inside it.
+### What `backup container execute` does
+
+| Step | What | csmg's command it calls |
+|---|---|---|
+| read | the container: its configuration, image, mounts, state | `aoex csmg show container --output json` |
+| hold | a point in time: a checkpoint (rootful) or a commit snapshot `prot-<tag>-<point>` | `aoex csmg create snapshot` |
+| image | the snapshot's image as an OCI archive (a checkpoint's archive as it is) | `aoex csmg save image` |
+| volumes | each named volume the container mounts, as a tar | `aoex csmg export volume` |
+| stream | `container.json` (the record), `image.oci.tar`, `volumes/<name>.tar` — the extract stream into `pkmg pack` | — |
+| release | the hold's snapshot deleted, also after a failure | `aoex csmg delete snapshot` |
+
+### What `restore container execute --view` does
+
+- `load image` of `image.oci.tar`, `create volume` + `import volume` of each `volumes/<name>.tar`, `create container` from `container.json` with `--image` the loaded one; a checkpoint's archive is restored running (`revert snapshot`, a rootful engine).
+- `--identity auto`: the backed-up name where `--target` names it and it is gone, else `<name>-restored`; a container that is there under the name is refused unless `--force-overwrite true`.
+- The restored container is labelled `ao.restored-from=<chain>#<package-id>`.
+- prot's restore drill makes the restored container without network (`--network none`) and runs the drill's check inside it.
 
 ## Where it stands
 
-- Designed here; the cards and prot's container kind are built after vmmg's `backup vm` (agent vm-backup) has landed its prot changes, on top of them.
+- Designed here, on the pattern vmmg's `backup vm` follows (agent vm-backup: prot's `backup vm`, `restore vm`, the extract stream into `pkmg pack --source stream:-`).
+- Built when vm-backup's prot changes are on main: prot's container kind beside its VM kind, then csmg's cards in place of the planned commands.
 - The commands are in csmg's table at phase P4, so `aoex csmg backup container --help` shows them and a call answers "not built yet".

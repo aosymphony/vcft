@@ -11,15 +11,15 @@ topic: console
 
 ## What it is
 
-- The container counterpart of vmmg's VM console: a window of csmg's Containers view, opened by a container's **Console** button or its row's ⋯ menu.
-- Three parts: the toolbar, the tabs **Terminal** and **Logs**, the status line.
-- The window frame and the full-screen bar are vmmg's console's (one component, two consoles).
+- The container counterpart of vmmg's VM console: a window of csmg's Containers view, opened by a running container's ⧉ console button (its row in the Containers list, or the container's own window); ☰ logs opens it on its Logs tab.
+- Three parts: the toolbar (the power acts, the tabs **Terminal** and **Logs**, full screen, the session's state), the console itself, a hint line.
+- The window frame (the roaming window, its toolbar, the veil over a screen with no session) and the full-screen slim bar are vmmg's console's, the same markup and look; one shared component for both is the step after both are merged.
 
 ## The terminal
 
 - An interactive shell inside the container: `aoex csmg exec container --target <uri> --tty true` (bash where the image has it, else sh), run by the fgui daemon's csmg worker in a pseudo-terminal of its own.
 - The browser draws it with xterm.js (npm `@xterm/xterm`, an exact pinned version, bundled with the GUI — no CDN); the fit add-on (`@xterm/addon-fit`) keeps its size to the window, and a resize reaches the shell.
-- The bytes go over one websocket, `GET /api/v1/csmg/console?target=<uri>&session=<token>` on the csmg worker: binary frames are the terminal's bytes both ways, a text frame `{"resize":[cols,rows]}` sets the size.
+- The bytes go over one websocket, `GET /api/v1/csmg/console` on the csmg worker: the browser's first message names the container and carries the GUI session's token and the terminal's size (`{"target", "token", "cols", "rows"}` — the token in the message, never in a URL); the daemon's first answer is `{"ok": true, …}` or why not; then binary frames are the terminal's bytes both ways, a text frame `{"resize":[cols,rows]}` sets the size.
 - The websocket is opened only for a valid GUI session with the `operate` permission (the console permission until it exists); without accounts on the estate the gate is open, as every gate is.
 - A container that is not running has no terminal: the tab says so and offers Start.
 - Closing the window, the tab or the browser closes the session: the shell gets SIGHUP and the session ends.

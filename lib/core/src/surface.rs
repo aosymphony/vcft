@@ -81,8 +81,8 @@ const LIMIT: Flag = Flag { long: "limit", value: "LIMIT", takes: Takes::One, hel
 const RT_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help: "the name of the runtime class" };
 const KEY: Flag = Flag { long: "key", value: "KEY_REF", takes: Takes::One, help: "the signing or verification key (a key reference, never the key itself)" };
 const SCANNER: Flag = Flag { long: "scanner", value: "SCANNER", takes: Takes::One, help: "the vulnerability scanner: trivy · grype; empty = the first installed" };
-const CHAIN: Flag = Flag { long: "chain", value: "CHAIN", takes: Takes::One, help: "the prot chain the backup goes to; empty = $AO_DATA/prot/chains/csmg/<engine>/<object>/chain" };
-const CHAIN_MUST: Flag = Flag { long: "chain", value: "CHAIN", takes: Takes::Must, help: "the prot chain the backup is in" };
+const CHAIN: Flag = Flag { long: "chain", value: "CHAIN", takes: Takes::One, help: "the prot chain of the backups (a local directory); empty = one chain per object under prot's chains, $AO_DATA/prot/chains/container/<name>" };
+const CONSISTENCY: Flag = Flag { long: "consistency", value: "CONSISTENCY", takes: Takes::Default("auto"), help: "auto (a checkpoint of the running state where the engine is rootful, else its filesystem committed with the container paused) · checkpoint (refused rootless) · commit" };
 const PACKAGE_ID: Flag = Flag { long: "package-id", value: "PACKAGE_ID", takes: Takes::One, help: "the recovery point — a package of the chain; empty = the newest" };
 
 const CT_CREATE: &[Flag] = &[CONTAINER, IMAGE, COMMAND, TTY, RUNTIME, CPUS_CREATE, MEMORY_CREATE, VOLUME, NETWORK, PUBLISH, ENV, LABEL, IN_POD, DRY_RUN, OUTPUT];
@@ -200,14 +200,14 @@ const COMMANDS: &[Cmd] = &[
     Cmd { name: "register", about: "Register a runtime class", long: "", phase: 0, flags: &[], subs: &[of("runtime", "Register a runtime class in an engine", "", 2, &[ENGINE, RT_NAME, OUTPUT])] },
     Cmd { name: "unregister", about: "Unregister a runtime class", long: "", phase: 0, flags: &[], subs: &[of("runtime", "Unregister a runtime class from an engine", "", 2, &[ENGINE, RT_NAME, OUTPUT])] },
     Cmd { name: "backup", about: "Back up through prot: container, volume, pod", long: "", phase: 0, flags: &[], subs: &[
-        of("container", "Back up a container into a chain — a card whose steps call prot", "docs/md/backups.md: the step is `aoex prot backup asset --source <container-uri>`; prot's container kind takes a snapshot, saves its image and exports its volumes through csmg, and packs them.", 4, &[CONTAINER, CHAIN, SNAPSHOT_KIND, DRY_RUN, OUTPUT]),
+        of("container", "Back up a container into a chain — a card whose steps call prot", "docs/md/backups.md: the card's one step is `aoex prot backup --source-type container --source <container-uri> --target <chain>`; prot's container kind takes a snapshot, saves its image and exports its volumes through csmg, and packs them into the chain.", 4, &[CONTAINER, CHAIN, CONSISTENCY, DRY_RUN, OUTPUT]),
         of("volume", "Back up a volume into a chain — a card whose steps call prot", "", 4, &[VOLUME_OBJ, CHAIN, DRY_RUN, OUTPUT]),
         of("pod", "Back up a pod, its containers and their volumes into a chain — a card whose steps call prot", "", 4, &[POD, CHAIN, DRY_RUN, OUTPUT]),
     ] },
     Cmd { name: "restore", about: "Restore from a backup through prot: container, volume, pod", long: "", phase: 0, flags: &[], subs: &[
-        of("container", "Restore a container from a backup — a card whose steps call prot", "docs/md/backups.md: the step is `aoex prot restore --source <chain> --target <container-uri>`.", 4, &[CONTAINER, CHAIN_MUST, PACKAGE_ID, DRY_RUN, OUTPUT]),
-        of("volume", "Restore a volume from a backup — a card whose steps call prot", "", 4, &[VOLUME_OBJ, CHAIN_MUST, PACKAGE_ID, DRY_RUN, OUTPUT]),
-        of("pod", "Restore a pod from a backup — a card whose steps call prot", "", 4, &[POD, CHAIN_MUST, PACKAGE_ID, DRY_RUN, OUTPUT]),
+        of("container", "Restore a container from a backup — a card whose steps call prot", "docs/md/backups.md: the card's one step is `aoex prot restore --source <chain> --target <container-uri>`; prot unpacks the package and makes the container again through csmg.", 4, &[CONTAINER, CHAIN, PACKAGE_ID, DRY_RUN, OUTPUT]),
+        of("volume", "Restore a volume from a backup — a card whose steps call prot", "", 4, &[VOLUME_OBJ, CHAIN, PACKAGE_ID, DRY_RUN, OUTPUT]),
+        of("pod", "Restore a pod from a backup — a card whose steps call prot", "", 4, &[POD, CHAIN, PACKAGE_ID, DRY_RUN, OUTPUT]),
     ] },
     Cmd { name: "info", about: "What csmg is, and which of its commands are built", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "docs", about: "The documents of csmg, or one of them", long: "", phase: 0, flags: &[Flag { long: "name", value: "NAME", takes: Takes::One, help: "one document by its name (architecture, commands …); empty = the list" }, OUTPUT], subs: &[] },

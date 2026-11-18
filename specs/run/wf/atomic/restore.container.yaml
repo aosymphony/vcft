@@ -9,12 +9,11 @@ description: |-
   Restore a container from a backup — a card whose steps call prot
 runner: shell
 parameters:
-  CHAIN: {required: true}
   TARGET: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  CHAIN: ''  # the prot chain the backup is in
+  CHAIN: ''  # the prot chain of the backups (a local directory); empty = one chain per object under prot's chains, $AO_DATA/prot/chains/container/<name>
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   PACKAGE_ID: ''  # the recovery point — a package of the chain; empty = the newest

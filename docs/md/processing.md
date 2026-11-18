@@ -24,7 +24,7 @@ kind: architecture
 
 ## A console session (built)
 
-1. The GUI's csmg worker opens a websocket for a session with the `operate` permission.
+1. The GUI's csmg worker takes a websocket whose first message names the container and carries the session's token; the session must hold `operate` (where the estate has accounts) and the container must run.
 2. It runs `aoex csmg exec container --target <uri> --tty true` in a pseudo-terminal, with the session's token (`AO_SESSION`): the access check sees the account.
 3. csmg records the session opened (`CSMG1070I`, an event), runs `podman exec -it <container> <shell>`, and records it closed with its exit and its length (`CSMG1071I`) — also when the browser closed it (SIGHUP).
 4. The worker writes its own audit line of the family's messages (who, when, the container, closed).
@@ -39,8 +39,8 @@ kind: architecture
 
 | Card | Steps | Phase |
 |---|---|---|
-| `backup container`, `backup volume`, `backup pod` | `aoex prot backup asset` (prot's container kind: snapshot → save image, export volumes → pack) | P4 |
-| `restore container`, `restore volume`, `restore pod` | `aoex prot restore` (unpack → load image, import volumes → create container) | P4 |
+| `backup container`, `backup volume`, `backup pod` | `aoex prot backup --source-type container` (prot's container kind: snapshot → save image, export volumes → `pkmg pack --source stream:-`) | P4 |
+| `restore container`, `restore volume`, `restore pod` | `aoex prot restore` (`pkmg unpack` → load image, import volumes → create container) | P4 |
 | `list backups` | `aoex prot recovery list` | P4 |
 | `container-deploy` | pull image → verify image (signature policy) → scan image (severity gate) → create container → start container → moni bind | P4 |
 | `image-promote` | copy image from registry A to B after verify, scan and approve | P4 |

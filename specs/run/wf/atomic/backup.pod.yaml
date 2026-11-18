@@ -13,7 +13,7 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  CHAIN: ''  # the prot chain the backup goes to; empty = $AO_DATA/prot/chains/csmg/<engine>/<object>/chain
+  CHAIN: ''  # the prot chain of the backups (a local directory); empty = one chain per object under prot's chains, $AO_DATA/prot/chains/container/<name>
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TARGET: ''  # the pod — <engine-uri>/pod/<name> (podman:///user/pod/web), or its name on the default engine

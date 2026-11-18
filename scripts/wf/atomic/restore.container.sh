@@ -2,18 +2,19 @@
 # restore container.sh — standalone shell form of ../../../specs/run/wf/atomic/restore.container.yaml.
 # Restore a container from a backup — a card whose steps call prot
 # 1 step(s).
-# Required (export as environment variables): CHAIN, TARGET
+# Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --dry-run, --output, --package-id, --time-limit, --memory-limit
+# --chain, --dry-run, --output, --package-id, --time-limit, --memory-
+# limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${CHAIN:?required — set the CHAIN environment variable}"
 : "${TARGET:?required — set the TARGET environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
+CHAIN="${CHAIN:-}"
 DRY_RUN="${DRY_RUN:-false}"
 OUTPUT="${OUTPUT:-text}"
 PACKAGE_ID="${PACKAGE_ID:-}"
@@ -24,6 +25,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
+    --chain) CHAIN="$2"; shift 2 ;;
     --dry-run) DRY_RUN="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
     --package-id) PACKAGE_ID="$2"; shift 2 ;;

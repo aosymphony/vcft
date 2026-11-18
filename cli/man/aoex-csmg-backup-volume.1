@@ -13,7 +13,7 @@ Back up a volume into a chain — a card whose steps call prot
 the volume — <engine\-uri>/volume/<name> (podman:///user/volume/data), or its name on the default engine
 .TP
 \fB\-\-chain\fR \fI<CHAIN>\fR
-the prot chain the backup goes to; empty = $AO_DATA/prot/chains/csmg/<engine>/<object>/chain
+the prot chain of the backups (a local directory); empty = one chain per object under prot\*(Aqs chains, $AO_DATA/prot/chains/container/<name>
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
 true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it

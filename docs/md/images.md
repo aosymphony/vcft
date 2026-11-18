@@ -48,7 +48,7 @@ topic: images
 
 - A window of csmg's Images view: **Create image**; the wizard frame vmmg's image wizard uses (three steps, a step bar, Back · Next · Create).
 - Step 1 — Source: one of the five sources; the catalogue shows its rows with a tick where the engine holds the image; a reference, a directory, a container (picked from the list) or an archive path is typed.
-- Step 2 — Build options: the image's name (`--target`, prefilled with the default the command would take), the engine, for a build the Containerfile name and its build arguments, for a pull the digest to pin (empty = the index's).
+- Step 2 — Build options: the image's name (`--target`, prefilled with the default the command would take; `<engine-uri>/image/<reference>` puts it on another engine than the default), for a pull the digest to pin (empty = the index's), for a build the Containerfile's name.
 - Step 3 — Review: the command line the wizard runs (`aoex csmg create image …`), its dry run's calls (`--dry-run`), Create.
 - Create runs the command under the caller's session (the `change` permission); the answer — the image, its digest, how it was verified — is shown, and the Images list shows the new row.
 
