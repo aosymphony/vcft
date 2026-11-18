@@ -2,13 +2,15 @@
 # container update.sh — standalone shell form of ../../../specs/run/wf/atomic/container.update.yaml.
 # Change a container's limits or labels
 # 1 step(s).
+# Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --cpus, --env, --image, --label, --memory, --network, --output,
-# --publish, --runtime, --target, --volume, --time-limit, --memory-
-# limit
+# --publish, --runtime, --volume, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
+
+: "${TARGET:?required — set the TARGET environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -21,7 +23,6 @@ NETWORK="${NETWORK:-}"
 OUTPUT="${OUTPUT:-text}"
 PUBLISH="${PUBLISH:-}"
 RUNTIME="${RUNTIME:-}"
-TARGET="${TARGET:-}"
 VOLUME="${VOLUME:-}"
 TIME_LIMIT="${TIME_LIMIT:-}"
 MEMORY_LIMIT="${MEMORY_LIMIT:-}"
@@ -39,7 +40,6 @@ while [ $# -gt 0 ]; do
     --output) OUTPUT="$2"; shift 2 ;;
     --publish) PUBLISH="$2"; shift 2 ;;
     --runtime) RUNTIME="$2"; shift 2 ;;
-    --target) TARGET="$2"; shift 2 ;;
     --volume) VOLUME="$2"; shift 2 ;;
     --time-limit) TIME_LIMIT="$2"; shift 2 ;;
     --memory-limit) MEMORY_LIMIT="$2"; shift 2 ;;

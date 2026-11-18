@@ -34,6 +34,9 @@ use serde_json::{json, Value};
 pub enum Takes {
     /// one value
     One,
+    /// one value the command refuses to run without — a must (the object
+    /// a command acts on); no default
+    Must,
     /// the flag may be given more than once
     Many,
     /// a switch: present = true
@@ -116,6 +119,7 @@ fn arg_of(f: &Flag) -> Arg {
         Takes::Many => a.value_name(f.value).action(ArgAction::Append),
         Takes::One if f.long == "output" => a.value_name(f.value).value_parser(["text", "json"]).default_value("text"),
         Takes::One => a.value_name(f.value),
+        Takes::Must => a.value_name(f.value).required(true),
     }
 }
 

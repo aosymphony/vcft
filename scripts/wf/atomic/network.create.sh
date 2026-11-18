@@ -2,17 +2,19 @@
 # network create.sh — standalone shell form of ../../../specs/run/wf/atomic/network.create.yaml.
 # Create a network
 # 1 step(s).
+# Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --label, --output, --target, --time-limit, --memory-limit
+# --label, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
+
+: "${TARGET:?required — set the TARGET environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
 LABEL="${LABEL:-}"
 OUTPUT="${OUTPUT:-text}"
-TARGET="${TARGET:-}"
 TIME_LIMIT="${TIME_LIMIT:-}"
 MEMORY_LIMIT="${MEMORY_LIMIT:-}"
 
@@ -22,7 +24,6 @@ while [ $# -gt 0 ]; do
     --workload) WORKLOAD="$2"; shift 2 ;;
     --label) LABEL="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
-    --target) TARGET="$2"; shift 2 ;;
     --time-limit) TIME_LIMIT="$2"; shift 2 ;;
     --memory-limit) MEMORY_LIMIT="$2"; shift 2 ;;
     -h | --help) grep "^# " "$0" | sed "s/^# //"; exit 0 ;;

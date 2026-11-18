@@ -13,10 +13,10 @@
 
 use crate::{Cmd, Family, Flag, Takes, OUTPUT};
 
-const CONTAINER: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the container — its endpoint URI (podman://h1/web, docker://h1/web, incus://h2/default/db1, nspawn://h1/build1)" };
+const CONTAINER: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the container — its endpoint URI (podman://h1/web, docker://h1/web, incus://h2/default/db1, nspawn://h1/build1)" };
 const ENGINE: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the engine — its endpoint URI (podman://h1, podman://h1?user=app, docker://h1, incus://h2); empty = every engine" };
-const POD: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the pod — its endpoint URI (podman://h1/pod/<name>)" };
-const OBJECT: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the object acted on — its endpoint URI (an engine's network or volume, an image oci://registry/repo:tag, a registry oci://registry)" };
+const POD: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the pod — its endpoint URI (podman://h1/pod/<name>)" };
+const OBJECT: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the object acted on — its endpoint URI (an engine's network or volume, an image oci://registry/repo:tag, a registry oci://registry)" };
 const SOURCE: Flag = Flag { long: "source", value: "SOURCE", takes: Takes::One, help: "where it comes from — an image (oci://…, sif://…), a Containerfile directory, a compose file, a quadlet directory, a kube YAML, an archive" };
 const IMAGE: Flag = Flag { long: "image", value: "IMAGE", takes: Takes::One, help: "the image to run (oci://registry/repo:tag@digest; a system image images:debian/12 for a system container)" };
 const RUNTIME: Flag = Flag { long: "runtime", value: "RUNTIME", takes: Takes::One, help: "the runtime class: crun · runc · youki · kata · gvisor · wasm; empty = the engine's default" };

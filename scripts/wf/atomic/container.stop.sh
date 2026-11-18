@@ -2,16 +2,18 @@
 # container stop.sh — standalone shell form of ../../../specs/run/wf/atomic/container.stop.yaml.
 # Stop a container
 # 1 step(s).
+# Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --output, --target, --time-limit, --memory-limit
+# --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
+: "${TARGET:?required — set the TARGET environment variable}"
+
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
 OUTPUT="${OUTPUT:-text}"
-TARGET="${TARGET:-}"
 TIME_LIMIT="${TIME_LIMIT:-}"
 MEMORY_LIMIT="${MEMORY_LIMIT:-}"
 
@@ -20,7 +22,6 @@ while [ $# -gt 0 ]; do
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
-    --target) TARGET="$2"; shift 2 ;;
     --time-limit) TIME_LIMIT="$2"; shift 2 ;;
     --memory-limit) MEMORY_LIMIT="$2"; shift 2 ;;
     -h | --help) grep "^# " "$0" | sed "s/^# //"; exit 0 ;;

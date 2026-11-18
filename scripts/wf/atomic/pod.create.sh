@@ -2,18 +2,20 @@
 # pod create.sh — standalone shell form of ../../../specs/run/wf/atomic/pod.create.yaml.
 # Create a pod
 # 1 step(s).
+# Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --label, --output, --publish, --target, --time-limit, --memory-limit
+# --label, --output, --publish, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
+
+: "${TARGET:?required — set the TARGET environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
 LABEL="${LABEL:-}"
 OUTPUT="${OUTPUT:-text}"
 PUBLISH="${PUBLISH:-}"
-TARGET="${TARGET:-}"
 TIME_LIMIT="${TIME_LIMIT:-}"
 MEMORY_LIMIT="${MEMORY_LIMIT:-}"
 
@@ -24,7 +26,6 @@ while [ $# -gt 0 ]; do
     --label) LABEL="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
     --publish) PUBLISH="$2"; shift 2 ;;
-    --target) TARGET="$2"; shift 2 ;;
     --time-limit) TIME_LIMIT="$2"; shift 2 ;;
     --memory-limit) MEMORY_LIMIT="$2"; shift 2 ;;
     -h | --help) grep "^# " "$0" | sed "s/^# //"; exit 0 ;;

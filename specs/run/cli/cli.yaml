@@ -79,6 +79,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       checkpoint:
         about: Checkpoint a running OCI container to disk (CRIU)
         parameters:
@@ -103,6 +104,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       create:
         about: Create a container from an image, without starting it
         parameters:
@@ -171,6 +173,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
           volume:
             help: |-
               a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
@@ -200,6 +203,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       exec:
         about: Run a command inside a container (an audited session)
         parameters:
@@ -210,6 +214,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       kill:
         about: Kill a container's processes at once
         parameters:
@@ -229,6 +234,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       list:
         about: |-
           List the containers of the registered engines, OCI and system
@@ -278,6 +284,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       pause:
         about: Pause a container's processes
         parameters:
@@ -297,6 +304,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       restart:
         about: Restart a container
         parameters:
@@ -316,6 +324,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       restore:
         about: Restore an OCI container from its checkpoint
         parameters:
@@ -340,6 +349,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       run:
         about: Create a container from an image and start it
         parameters:
@@ -408,6 +418,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
           volume:
             help: |-
               a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
@@ -435,6 +446,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       start:
         about: Start a container
         parameters:
@@ -454,6 +466,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       stats:
         about: A container's CPU, memory, I/O and network use
         parameters:
@@ -476,6 +489,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       status:
         about: A container's state and its health check
         parameters:
@@ -495,6 +509,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       stop:
         about: Stop a container
         parameters:
@@ -514,6 +529,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       top:
         about: The processes inside a container
         parameters:
@@ -533,6 +549,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       unpause:
         about: Resume a paused container
         parameters:
@@ -552,6 +569,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       update:
         about: Change a container's limits or labels
         parameters:
@@ -620,6 +638,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
           volume:
             help: |-
               a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
@@ -757,6 +776,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       convert:
         about: |-
           Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs,
@@ -785,6 +805,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       copy:
         about: Copy an image from one registry to another
         parameters:
@@ -811,6 +832,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       delete:
         about: Delete an image from an engine
         parameters:
@@ -834,6 +856,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       list:
         about: List the images of an engine
         parameters:
@@ -898,6 +921,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       push:
         about: Push an image to a registry
         parameters:
@@ -924,6 +948,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       sbom:
         about: The software bill of materials of an image
         parameters:
@@ -943,6 +968,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       scan:
         about: Scan an image for known vulnerabilities
         parameters:
@@ -967,6 +993,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       show:
         about: 'One image: its digest, layers, labels, size, history'
         parameters:
@@ -986,6 +1013,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       sign:
         about: Sign an image (cosign, Notation)
         parameters:
@@ -1011,6 +1039,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       tag:
         about: Give an image another name
         parameters:
@@ -1037,6 +1066,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       verify:
         about: Verify an image's signature against the trust policy
         parameters:
@@ -1062,6 +1092,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
   info:
     about: What csmg is, and which of its commands are built
     parameters:
@@ -1103,6 +1134,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       delete:
         about: Delete a network (with an approval when containers are on it)
         parameters:
@@ -1122,6 +1154,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       list:
         about: List an engine's networks
         parameters:
@@ -1160,6 +1193,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
   pod:
     about: 'Pods: list, show, create, start, stop, delete'
     compiled: true
@@ -1195,6 +1229,7 @@ commands:
               the pod — its endpoint URI (podman://h1/pod/<name>)
             type: string
             value: TARGET
+            required: true
       delete:
         about: Delete a pod and its containers
         parameters:
@@ -1216,6 +1251,7 @@ commands:
               the pod — its endpoint URI (podman://h1/pod/<name>)
             type: string
             value: TARGET
+            required: true
       list:
         about: List the pods of the registered engines
         parameters:
@@ -1252,6 +1288,7 @@ commands:
               the pod — its endpoint URI (podman://h1/pod/<name>)
             type: string
             value: TARGET
+            required: true
       start:
         about: Start a pod's containers
         parameters:
@@ -1269,6 +1306,7 @@ commands:
               the pod — its endpoint URI (podman://h1/pod/<name>)
             type: string
             value: TARGET
+            required: true
       stop:
         about: Stop a pod's containers
         parameters:
@@ -1286,6 +1324,7 @@ commands:
               the pod — its endpoint URI (podman://h1/pod/<name>)
             type: string
             value: TARGET
+            required: true
   policy:
     about: |-
       Set a parameter policy (one command's parameters with their
@@ -1468,6 +1507,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       catalog:
         about: The repositories a registry holds
         parameters:
@@ -1487,6 +1527,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       list:
         about: List the registries csmg knows
         parameters:
@@ -1518,6 +1559,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       show:
         about: |-
           One registry: its address, its connection, its kind (Harbor,
@@ -1539,6 +1581,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       tags:
         about: The tags of one repository
         parameters:
@@ -1558,6 +1601,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       update:
         about: Change a registry's connection
         parameters:
@@ -1577,6 +1621,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
   runtime:
     about: |-
       The runtime classes of an engine — sandboxed and Wasm
@@ -1704,6 +1749,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       delete:
         about: Delete a snapshot
         parameters:
@@ -1728,6 +1774,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       list:
         about: List a system container's snapshots
         parameters:
@@ -1747,6 +1794,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
       revert:
         about: |-
           Revert a system container to a snapshot (on env=prod with an
@@ -1773,6 +1821,7 @@ commands:
               nspawn://h1/build1)
             type: string
             value: TARGET
+            required: true
   stack:
     about: |-
       Stacks from a compose file, quadlet units or kube YAML: list,
@@ -1830,6 +1879,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       down:
         about: |-
           Take a stack down (its containers stopped and removed, its
@@ -1851,6 +1901,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       list:
         about: |-
           List the stacks an engine runs (compose projects, quadlet units,
@@ -1891,6 +1942,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
   stats:
     about: The CPU, memory, I/O and network use of an engine's containers
     parameters:
@@ -1942,6 +1994,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       delete:
         about: 'Delete a volume (with an approval: its data is lost)'
         parameters:
@@ -1965,6 +2018,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       export:
         about: Export a volume's content to an archive
         parameters:
@@ -1991,6 +2045,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       import:
         about: Import an archive into a volume
         parameters:
@@ -2017,6 +2072,7 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
       list:
         about: List an engine's volumes
         parameters:
@@ -2055,3 +2111,4 @@ commands:
               registry oci://registry)
             type: string
             value: TARGET
+            required: true
