@@ -548,42 +548,87 @@ pub fn exec(ctx: &Ctx, target: Option<&String>, command: Option<&String>, tty: O
     if d.state != "running" {
         return Err(refuse(ctx, &on.uri, &format!("the container is {} — a session needs it running (start container)", d.state)));
     }
-    let line = if cmd.is_empty() { SHELL.to_string() } else { cmd.clone() };
+    let session = session_id();
+    // THE SESSION'S SHELL NOTES ITS PID in the container (exec keeps it): a
+    // hung-up terminal does not end an exec session inside the container
+    // (conmon holds it), so csmg ends it by that pid
+    let pidfile = format!("/tmp/.csmg-session-{session}");
+    let line = if cmd.is_empty() { format!("echo $$ > {pidfile} 2>/dev/null; {SHELL}") } else { cmd.clone() };
     let mut a = vec!["exec".to_string()];
     if interactive {
         a.extend(["--interactive".to_string(), "--tty".into(), "--env".into(), "TERM=xterm-256color".into()]);
     }
     a.extend([on.name.clone(), "sh".into(), "-c".into(), line.clone()]);
-    let session = session_id();
     let user = events::caller();
     say_session(msgs::SESSION_OPENED, &[("session", &session), ("target", &on.uri), ("user", &user)]);
     events::record_with(&ctx.command, &on.uri, "opened", if interactive { "an interactive session" } else { "a command" }, json!({ "session": session, "interactive": interactive }));
     let started = std::time::Instant::now();
-    // a closed terminal (the browser gone) hangs up: the session ends,
-    // csmg stays to record it
-    // SAFETY: setting a signal's disposition to ignore
-    unsafe {
-        libc::signal(libc::SIGHUP, libc::SIG_IGN);
-    }
+    // a closed terminal (the browser gone, ssh dropped) hangs up: csmg ends
+    // the session inside the container and stays to record it
+    hangup::watch();
     let mut c = std::process::Command::new(&on.engine.tools.podman);
     c.args(on.engine.argv(&a));
     if !interactive {
         c.stdin(Stdio::null());
     }
-    let st = c.status();
-    let (how, code) = match st {
-        Ok(s) => match s.code() {
-            Some(0) => ("exit 0".to_string(), 0u8),
-            Some(n) => (format!("exit {n}"), n.clamp(1, 255) as u8),
-            None => ("ended by a signal".to_string(), 1),
+    let (how, code) = match c.spawn() {
+        Err(e) => (format!("not started: {e}"), 1u8),
+        Ok(mut child) => loop {
+            match child.try_wait() {
+                // the client went with the hangup: the session is ended below
+                Ok(Some(_)) if hangup::seen() => break ("the terminal hung up".to_string(), 0u8),
+                Ok(Some(s)) => {
+                    break match s.code() {
+                        Some(0) => ("exit 0".to_string(), 0u8),
+                        Some(n) => (format!("exit {n}"), n.clamp(1, 255) as u8),
+                        None => ("ended by a signal".to_string(), 1),
+                    };
+                }
+                Ok(None) if hangup::seen() => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    break ("the terminal hung up".to_string(), 0u8);
+                }
+                Ok(None) => std::thread::sleep(std::time::Duration::from_millis(100)),
+                Err(e) => break (format!("lost: {e}"), 1u8),
+            }
         },
-        Err(e) => (format!("not started: {e}"), 1),
     };
+    if cmd.is_empty() {
+        // hung up: the shell ends inside the container (HUP, then KILL);
+        // either way its pid file goes
+        let end = if hangup::seen() { format!("kill -HUP $(cat {pidfile} 2>/dev/null) 2>/dev/null; sleep 1; kill -KILL $(cat {pidfile} 2>/dev/null) 2>/dev/null; rm -f {pidfile}") } else { format!("rm -f {pidfile}") };
+        let _ = on.engine.call(&["exec".to_string(), on.name.clone(), "sh".into(), "-c".into(), end]);
+    }
     closed(&ctx.command, &on.uri, &session, started, &how);
     if code == 0 {
         Ok(())
     } else {
         Err(code)
+    }
+}
+
+/// A HANGUP (SIGHUP, or SIGTERM from a closing console) noted, not obeyed:
+/// the session is ended and recorded first.
+mod hangup {
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    static SEEN: AtomicBool = AtomicBool::new(false);
+
+    extern "C" fn note(_: libc::c_int) {
+        SEEN.store(true, Ordering::SeqCst);
+    }
+
+    pub fn watch() {
+        // SAFETY: the handler only stores an atomic
+        unsafe {
+            libc::signal(libc::SIGHUP, note as *const () as libc::sighandler_t);
+            libc::signal(libc::SIGTERM, note as *const () as libc::sighandler_t);
+        }
+    }
+
+    pub fn seen() -> bool {
+        SEEN.load(Ordering::SeqCst)
     }
 }
 
