@@ -9,6 +9,7 @@ description: |-
   Revert a system container to a snapshot (on env=prod with an approval)
 runner: shell
 parameters:
+  NAME: {required: true}
   TARGET: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card

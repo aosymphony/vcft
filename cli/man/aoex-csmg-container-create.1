@@ -4,7 +4,7 @@
 .SH NAME
 aoex\-csmg\-container\-create \- Create a container from an image, without starting it
 .SH SYNOPSIS
-\fBaoex\-csmg\-container\-create\fR <\fB\-\-target\fR> [\fB\-\-image\fR] [\fB\-\-runtime\fR] [\fB\-\-cpus\fR] [\fB\-\-memory\fR] [\fB\-\-volume\fR] [\fB\-\-network\fR] [\fB\-\-publish\fR] [\fB\-\-env\fR] [\fB\-\-label\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-csmg\-container\-create\fR <\fB\-\-target\fR> <\fB\-\-image\fR> [\fB\-\-runtime\fR] [\fB\-\-cpus\fR] [\fB\-\-memory\fR] [\fB\-\-volume\fR] [\fB\-\-network\fR] [\fB\-\-publish\fR] [\fB\-\-env\fR] [\fB\-\-label\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Create a container from an image, without starting it
 .SH OPTIONS
@@ -18,11 +18,11 @@ the image to run (oci://registry/repo:tag@digest; a system image images:debian/1
 \fB\-\-runtime\fR \fI<RUNTIME>\fR
 the runtime class: crun · runc · youki · kata · gvisor · wasm; empty = the engine\*(Aqs default
 .TP
-\fB\-\-cpus\fR \fI<CPUS>\fR
-the CPU limit (1.5 = one and a half CPUs)
+\fB\-\-cpus\fR \fI<CPUS>\fR [default: 1]
+the CPU limit (1.5 = one and a half CPUs; default 1)
 .TP
-\fB\-\-memory\fR \fI<MEMORY>\fR
-the memory limit, with its unit (512M, 2G)
+\fB\-\-memory\fR \fI<MEMORY>\fR [default: 1G]
+the memory limit, with its unit (512M, 2G; default 1G)
 .TP
 \fB\-\-volume\fR \fI<VOLUME>\fR
 a mount: <volume\-or\-path>:<path\-inside>[:ro]; repeatable

@@ -9,6 +9,7 @@ description: |-
   Give an image another name
 runner: shell
 parameters:
+  SOURCE: {required: true}
   TARGET: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card

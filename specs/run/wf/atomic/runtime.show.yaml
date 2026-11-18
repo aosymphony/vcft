@@ -8,6 +8,8 @@ group: execute
 description: |-
   One runtime class: its binary, its isolation, its checks
 runner: shell
+parameters:
+  NAME: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work

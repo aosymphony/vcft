@@ -9,6 +9,7 @@ description: |-
   Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs, to an Incus image
 runner: shell
 parameters:
+  SOURCE: {required: true}
   TARGET: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card

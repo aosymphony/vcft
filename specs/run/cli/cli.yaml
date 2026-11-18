@@ -88,6 +88,7 @@ commands:
               the name of the snapshot, checkpoint or runtime class
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -110,9 +111,10 @@ commands:
         parameters:
           cpus:
             help: |-
-              the CPU limit (1.5 = one and a half CPUs)
+              the CPU limit (1.5 = one and a half CPUs; default 1)
             type: string
             value: CPUS
+            default: '1'
           env:
             help: |-
               an environment variable K=V (a secret by reference,
@@ -126,6 +128,7 @@ commands:
               system image images:debian/12 for a system container)
             type: string
             value: IMAGE
+            required: true
           label:
             help: |-
               a label k=v (env=prod, owner=team-a); repeatable
@@ -134,9 +137,10 @@ commands:
             repeatable: true
           memory:
             help: |-
-              the memory limit, with its unit (512M, 2G)
+              the memory limit, with its unit (512M, 2G; default 1G)
             type: string
             value: MEMORY
+            default: 1G
           network:
             help: |-
               a network the container joins; repeatable
@@ -333,6 +337,7 @@ commands:
               the name of the snapshot, checkpoint or runtime class
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -355,9 +360,10 @@ commands:
         parameters:
           cpus:
             help: |-
-              the CPU limit (1.5 = one and a half CPUs)
+              the CPU limit (1.5 = one and a half CPUs; default 1)
             type: string
             value: CPUS
+            default: '1'
           env:
             help: |-
               an environment variable K=V (a secret by reference,
@@ -371,6 +377,7 @@ commands:
               system image images:debian/12 for a system container)
             type: string
             value: IMAGE
+            required: true
           label:
             help: |-
               a label k=v (env=prod, owner=team-a); repeatable
@@ -379,9 +386,10 @@ commands:
             repeatable: true
           memory:
             help: |-
-              the memory limit, with its unit (512M, 2G)
+              the memory limit, with its unit (512M, 2G; default 1G)
             type: string
             value: MEMORY
+            default: 1G
           network:
             help: |-
               a network the container joins; repeatable
@@ -575,7 +583,8 @@ commands:
         parameters:
           cpus:
             help: |-
-              the CPU limit (1.5 = one and a half CPUs)
+              the CPU limit (1.5 = one and a half CPUs); empty =
+              unchanged
             type: string
             value: CPUS
           env:
@@ -588,7 +597,8 @@ commands:
           image:
             help: |-
               the image to run (oci://registry/repo:tag@digest; a
-              system image images:debian/12 for a system container)
+              system image images:debian/12 for a system container);
+              empty = unchanged
             type: string
             value: IMAGE
           label:
@@ -599,7 +609,8 @@ commands:
             repeatable: true
           memory:
             help: |-
-              the memory limit, with its unit (512M, 2G)
+              the memory limit, with its unit (512M, 2G); empty =
+              unchanged
             type: string
             value: MEMORY
           network:
@@ -769,6 +780,7 @@ commands:
               directory, a kube YAML, an archive
             type: string
             value: SOURCE
+            required: true
           target:
             help: |-
               the object acted on — its endpoint URI (an engine's
@@ -798,6 +810,7 @@ commands:
               directory, a kube YAML, an archive
             type: string
             value: SOURCE
+            required: true
           target:
             help: |-
               the object acted on — its endpoint URI (an engine's
@@ -825,6 +838,7 @@ commands:
               directory, a kube YAML, an archive
             type: string
             value: SOURCE
+            required: true
           target:
             help: |-
               the object acted on — its endpoint URI (an engine's
@@ -914,6 +928,7 @@ commands:
               directory, a kube YAML, an archive
             type: string
             value: SOURCE
+            required: true
           target:
             help: |-
               the object acted on — its endpoint URI (an engine's
@@ -941,6 +956,7 @@ commands:
               directory, a kube YAML, an archive
             type: string
             value: SOURCE
+            required: true
           target:
             help: |-
               the object acted on — its endpoint URI (an engine's
@@ -1059,6 +1075,7 @@ commands:
               directory, a kube YAML, an archive
             type: string
             value: SOURCE
+            required: true
           target:
             help: |-
               the object acted on — its endpoint URI (an engine's
@@ -1657,6 +1674,7 @@ commands:
               the name of the snapshot, checkpoint or runtime class
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -1681,6 +1699,7 @@ commands:
               the name of the snapshot, checkpoint or runtime class
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -1705,6 +1724,7 @@ commands:
               the name of the snapshot, checkpoint or runtime class
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -1733,6 +1753,7 @@ commands:
               the name of the snapshot, checkpoint or runtime class
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -1758,6 +1779,7 @@ commands:
               the name of the snapshot, checkpoint or runtime class
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -1805,6 +1827,7 @@ commands:
               the name of the snapshot, checkpoint or runtime class
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -1849,6 +1872,7 @@ commands:
               directory, a kube YAML, an archive
             type: string
             value: SOURCE
+            required: true
           target:
             help: |-
               the engine — its endpoint URI (podman://h1,
@@ -2065,6 +2089,7 @@ commands:
               directory, a kube YAML, an archive
             type: string
             value: SOURCE
+            required: true
           target:
             help: |-
               the object acted on — its endpoint URI (an engine's

@@ -13,16 +13,16 @@ Change a container\*(Aqs limits or labels
 the container — its endpoint URI (podman://h1/web, docker://h1/web, incus://h2/default/db1, nspawn://h1/build1)
 .TP
 \fB\-\-image\fR \fI<IMAGE>\fR
-the image to run (oci://registry/repo:tag@digest; a system image images:debian/12 for a system container)
+the image to run (oci://registry/repo:tag@digest; a system image images:debian/12 for a system container); empty = unchanged
 .TP
 \fB\-\-runtime\fR \fI<RUNTIME>\fR
 the runtime class: crun · runc · youki · kata · gvisor · wasm; empty = the engine\*(Aqs default
 .TP
 \fB\-\-cpus\fR \fI<CPUS>\fR
-the CPU limit (1.5 = one and a half CPUs)
+the CPU limit (1.5 = one and a half CPUs); empty = unchanged
 .TP
 \fB\-\-memory\fR \fI<MEMORY>\fR
-the memory limit, with its unit (512M, 2G)
+the memory limit, with its unit (512M, 2G); empty = unchanged
 .TP
 \fB\-\-volume\fR \fI<VOLUME>\fR
 a mount: <volume\-or\-path>:<path\-inside>[:ro]; repeatable

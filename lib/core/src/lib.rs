@@ -37,6 +37,9 @@ pub enum Takes {
     /// one value the command refuses to run without — a must (the object
     /// a command acts on); no default
     Must,
+    /// one value with its default — what the command takes when the call
+    /// gives none (create: --cpus 1, --memory 1G)
+    Default(&'static str),
     /// the flag may be given more than once
     Many,
     /// a switch: present = true
@@ -120,6 +123,7 @@ fn arg_of(f: &Flag) -> Arg {
         Takes::One if f.long == "output" => a.value_name(f.value).value_parser(["text", "json"]).default_value("text"),
         Takes::One => a.value_name(f.value),
         Takes::Must => a.value_name(f.value).required(true),
+        Takes::Default(d) => a.value_name(f.value).default_value(d),
     }
 }
 

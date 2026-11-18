@@ -8,6 +8,8 @@ group: execute
 description: |-
   Bring a stack up from its compose file, quadlet directory or kube YAML
 runner: shell
+parameters:
+  SOURCE: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work

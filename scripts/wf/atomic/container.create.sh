@@ -2,23 +2,23 @@
 # container create.sh — standalone shell form of ../../../specs/run/wf/atomic/container.create.yaml.
 # Create a container from an image, without starting it
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): IMAGE, TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --cpus, --env, --image, --label, --memory, --network, --output,
-# --publish, --runtime, --volume, --time-limit, --memory-limit
+# --cpus, --env, --label, --memory, --network, --output, --publish,
+# --runtime, --volume, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
+: "${IMAGE:?required — set the IMAGE environment variable}"
 : "${TARGET:?required — set the TARGET environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
-CPUS="${CPUS:-}"
+CPUS="${CPUS:-1}"
 ENV="${ENV:-}"
-IMAGE="${IMAGE:-}"
 LABEL="${LABEL:-}"
-MEMORY="${MEMORY:-}"
+MEMORY="${MEMORY:-1G}"
 NETWORK="${NETWORK:-}"
 OUTPUT="${OUTPUT:-text}"
 PUBLISH="${PUBLISH:-}"
@@ -33,7 +33,6 @@ while [ $# -gt 0 ]; do
     --workload) WORKLOAD="$2"; shift 2 ;;
     --cpus) CPUS="$2"; shift 2 ;;
     --env) ENV="$2"; shift 2 ;;
-    --image) IMAGE="$2"; shift 2 ;;
     --label) LABEL="$2"; shift 2 ;;
     --memory) MEMORY="$2"; shift 2 ;;
     --network) NETWORK="$2"; shift 2 ;;

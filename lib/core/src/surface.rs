@@ -17,11 +17,18 @@ const CONTAINER: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Mu
 const ENGINE: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the engine — its endpoint URI (podman://h1, podman://h1?user=app, docker://h1, incus://h2); empty = every engine" };
 const POD: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the pod — its endpoint URI (podman://h1/pod/<name>)" };
 const OBJECT: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the object acted on — its endpoint URI (an engine's network or volume, an image oci://registry/repo:tag, a registry oci://registry)" };
-const SOURCE: Flag = Flag { long: "source", value: "SOURCE", takes: Takes::One, help: "where it comes from — an image (oci://…, sif://…), a Containerfile directory, a compose file, a quadlet directory, a kube YAML, an archive" };
-const IMAGE: Flag = Flag { long: "image", value: "IMAGE", takes: Takes::One, help: "the image to run (oci://registry/repo:tag@digest; a system image images:debian/12 for a system container)" };
+const SOURCE: Flag = Flag { long: "source", value: "SOURCE", takes: Takes::Must, help: "where it comes from — an image (oci://…, sif://…), a Containerfile directory, a compose file, a quadlet directory, a kube YAML, an archive" };
+/// volume export: the archive written (no must yet — phase 2)
+const SOURCE_EXPORT: Flag = Flag { long: "source", value: "SOURCE", takes: Takes::One, help: "where it comes from — an image (oci://…, sif://…), a Containerfile directory, a compose file, a quadlet directory, a kube YAML, an archive" };
+const IMAGE: Flag = Flag { long: "image", value: "IMAGE", takes: Takes::One, help: "the image to run (oci://registry/repo:tag@digest; a system image images:debian/12 for a system container); empty = unchanged" };
+/// create, run: the image is a must
+const IMAGE_CREATE: Flag = Flag { long: "image", value: "IMAGE", takes: Takes::Must, help: "the image to run (oci://registry/repo:tag@digest; a system image images:debian/12 for a system container)" };
 const RUNTIME: Flag = Flag { long: "runtime", value: "RUNTIME", takes: Takes::One, help: "the runtime class: crun · runc · youki · kata · gvisor · wasm; empty = the engine's default" };
-const CPUS: Flag = Flag { long: "cpus", value: "CPUS", takes: Takes::One, help: "the CPU limit (1.5 = one and a half CPUs)" };
-const MEMORY: Flag = Flag { long: "memory", value: "MEMORY", takes: Takes::One, help: "the memory limit, with its unit (512M, 2G)" };
+const CPUS: Flag = Flag { long: "cpus", value: "CPUS", takes: Takes::One, help: "the CPU limit (1.5 = one and a half CPUs); empty = unchanged" };
+const MEMORY: Flag = Flag { long: "memory", value: "MEMORY", takes: Takes::One, help: "the memory limit, with its unit (512M, 2G); empty = unchanged" };
+/// create, run: the limits a container gets when the call names none
+const CPUS_CREATE: Flag = Flag { long: "cpus", value: "CPUS", takes: Takes::Default("1"), help: "the CPU limit (1.5 = one and a half CPUs; default 1)" };
+const MEMORY_CREATE: Flag = Flag { long: "memory", value: "MEMORY", takes: Takes::Default("1G"), help: "the memory limit, with its unit (512M, 2G; default 1G)" };
 const VOLUME: Flag = Flag { long: "volume", value: "VOLUME", takes: Takes::Many, help: "a mount: <volume-or-path>:<path-inside>[:ro]; repeatable" };
 const NETWORK: Flag = Flag { long: "network", value: "NETWORK", takes: Takes::Many, help: "a network the container joins; repeatable" };
 const PUBLISH: Flag = Flag { long: "publish", value: "PUBLISH", takes: Takes::Many, help: "a published port: [<host-address>:]<host-port>:<container-port>[/tcp|udp]; repeatable" };
@@ -29,11 +36,12 @@ const ENV: Flag = Flag { long: "env", value: "ENV", takes: Takes::Many, help: "a
 const LABEL: Flag = Flag { long: "label", value: "LABEL", takes: Takes::Many, help: "a label k=v (env=prod, owner=team-a); repeatable" };
 const FORCE: Flag = Flag { long: "force", value: "FORCE", takes: Takes::Switch, help: "also a running container (stopped first; on env=prod with an approval)" };
 const FOLLOW: Flag = Flag { long: "follow", value: "FOLLOW", takes: Takes::Switch, help: "keep printing as it comes" };
-const NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::One, help: "the name of the snapshot, checkpoint or runtime class" };
+const NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help: "the name of the snapshot, checkpoint or runtime class" };
 const KEY: Flag = Flag { long: "key", value: "KEY_REF", takes: Takes::One, help: "the signing or verification key (a key reference, never the key itself)" };
 const SCANNER: Flag = Flag { long: "scanner", value: "SCANNER", takes: Takes::One, help: "the vulnerability scanner: trivy · grype" };
 
 const CT_SPEC: &[Flag] = &[CONTAINER, IMAGE, RUNTIME, CPUS, MEMORY, VOLUME, NETWORK, PUBLISH, ENV, LABEL, OUTPUT];
+const CT_CREATE: &[Flag] = &[CONTAINER, IMAGE_CREATE, RUNTIME, CPUS_CREATE, MEMORY_CREATE, VOLUME, NETWORK, PUBLISH, ENV, LABEL, OUTPUT];
 const CT_ONE: &[Flag] = &[CONTAINER, OUTPUT];
 const CT_FORCE: &[Flag] = &[CONTAINER, FORCE, OUTPUT];
 const CT_FOLLOW: &[Flag] = &[CONTAINER, FOLLOW, OUTPUT];
@@ -41,8 +49,8 @@ const CT_FOLLOW: &[Flag] = &[CONTAINER, FOLLOW, OUTPUT];
 const CONTAINER_SUBS: &[Cmd] = &[
     Cmd { name: "list", about: "List the containers of the registered engines, OCI and system ones together", long: "", phase: 1, flags: &[ENGINE, LABEL, OUTPUT], subs: &[] },
     Cmd { name: "show", about: "One container: its image, runtime, state, limits, mounts, ports, labels and owner", long: "", phase: 1, flags: CT_ONE, subs: &[] },
-    Cmd { name: "create", about: "Create a container from an image, without starting it", long: "", phase: 1, flags: CT_SPEC, subs: &[] },
-    Cmd { name: "run", about: "Create a container from an image and start it", long: "", phase: 1, flags: CT_SPEC, subs: &[] },
+    Cmd { name: "create", about: "Create a container from an image, without starting it", long: "", phase: 1, flags: CT_CREATE, subs: &[] },
+    Cmd { name: "run", about: "Create a container from an image and start it", long: "", phase: 1, flags: CT_CREATE, subs: &[] },
     Cmd { name: "start", about: "Start a container", long: "", phase: 1, flags: CT_ONE, subs: &[] },
     Cmd { name: "stop", about: "Stop a container", long: "", phase: 1, flags: CT_ONE, subs: &[] },
     Cmd { name: "restart", about: "Restart a container", long: "", phase: 1, flags: CT_ONE, subs: &[] },
@@ -118,7 +126,7 @@ const VOLUME_SUBS: &[Cmd] = &[
     Cmd { name: "show", about: "One volume: its driver, its size, the containers that mount it", long: "", phase: 1, flags: &[OBJECT, OUTPUT], subs: &[] },
     Cmd { name: "create", about: "Create a volume", long: "", phase: 1, flags: &[OBJECT, LABEL, OUTPUT], subs: &[] },
     Cmd { name: "delete", about: "Delete a volume (with an approval: its data is lost)", long: "", phase: 1, flags: &[OBJECT, FORCE, OUTPUT], subs: &[] },
-    Cmd { name: "export", about: "Export a volume's content to an archive", long: "", phase: 1, flags: &[OBJECT, SOURCE, OUTPUT], subs: &[] },
+    Cmd { name: "export", about: "Export a volume's content to an archive", long: "", phase: 1, flags: &[OBJECT, SOURCE_EXPORT, OUTPUT], subs: &[] },
     Cmd { name: "import", about: "Import an archive into a volume", long: "", phase: 1, flags: &[OBJECT, SOURCE, OUTPUT], subs: &[] },
 ];
 

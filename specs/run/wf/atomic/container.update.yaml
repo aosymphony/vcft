@@ -13,11 +13,11 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  CPUS: ''  # the CPU limit (1.5 = one and a half CPUs)
+  CPUS: ''  # the CPU limit (1.5 = one and a half CPUs); empty = unchanged
   ENV: ''  # an environment variable K=V (a secret by reference, never its value); repeatable
-  IMAGE: ''  # the image to run (oci://registry/repo:tag@digest; a system image images:debian/12 for a system container)
+  IMAGE: ''  # the image to run (oci://registry/repo:tag@digest; a system image images:debian/12 for a system container); empty = unchanged
   LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
-  MEMORY: ''  # the memory limit, with its unit (512M, 2G)
+  MEMORY: ''  # the memory limit, with its unit (512M, 2G); empty = unchanged
   NETWORK: ''  # a network the container joins; repeatable
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   PUBLISH: ''  # a published port: [<host-address>:]<host-port>:<container-port>[/tcp|udp]; repeatable
