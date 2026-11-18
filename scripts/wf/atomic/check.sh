@@ -30,6 +30,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: check"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg check --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft check --output "${OUTPUT}"
 
 log "check complete."

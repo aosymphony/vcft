@@ -1,4 +1,4 @@
-//! THE REAL PODMAN — with AO_CSMG_LIVE=1 and a store of the test's own
+//! THE REAL PODMAN — with AO_VCFT_LIVE=1 and a store of the test's own
 //! (CONTAINERS_STORAGE_CONF and CONTAINERS_CONF set: the operator's images,
 //! containers and volumes are never touched; without them the test says so
 //! and does nothing): a tiny alpine container through its whole life —
@@ -8,12 +8,12 @@
 
 use std::process::{Command, Output};
 
-const BIN: &str = env!("CARGO_BIN_EXE_aoex-csmg");
+const BIN: &str = env!("CARGO_BIN_EXE_aoex-vcft");
 const IMAGE: &str = "docker.io/library/alpine:latest";
 
 fn live() -> bool {
-    if std::env::var("AO_CSMG_LIVE").as_deref() != Ok("1") {
-        eprintln!("AO_CSMG_LIVE is not 1: the real podman is not used");
+    if std::env::var("AO_VCFT_LIVE").as_deref() != Ok("1") {
+        eprintln!("AO_VCFT_LIVE is not 1: the real podman is not used");
         return false;
     }
     if std::env::var("CONTAINERS_STORAGE_CONF").is_err() || std::env::var("CONTAINERS_CONF").is_err() {
@@ -33,8 +33,8 @@ impl Estate {
             .env("AO_DATA", self.0.path().join("data"))
             .env("AO_USERS_FILE", self.0.path().join("no-accounts.toml"))
             .env_remove("AO_SESSION")
-            .env_remove("AO_CSMG_ENGINE")
-            .env_remove("AO_CSMG_ENGINES")
+            .env_remove("AO_VCFT_ENGINE")
+            .env_remove("AO_VCFT_ENGINES")
             .output()
             .unwrap()
     }
@@ -53,7 +53,7 @@ fn a_container_through_its_whole_life() {
         return;
     }
     let e = Estate(tempfile::tempdir().unwrap());
-    let ctr = format!("csmg-live-{}", std::process::id());
+    let ctr = format!("vcft-live-{}", std::process::id());
     let t = format!("podman:///user/{ctr}");
     let vol = format!("{ctr}-vol");
     let net = format!("{ctr}-net");
@@ -86,7 +86,7 @@ fn a_container_through_its_whole_life() {
     let _ = e.run(&["delete", "container", "--target", &t, "--force"]);
     let _ = e.run(&["delete", "network", "--target", &net, "--force"]);
     let _ = e.run(&["delete", "volume", "--target", &vol, "--force"]);
-    let _ = Command::new("podman").args(["rmi", "--force", &format!("localhost/csmg-snapshot/{ctr}:s1"), &format!("localhost/csmg/{ctr}:reverted-s1")]).output();
+    let _ = Command::new("podman").args(["rmi", "--force", &format!("localhost/csmg-snapshot/{ctr}:s1"), &format!("localhost/vcft/{ctr}:reverted-s1")]).output();
     if let Err(p) = result {
         std::panic::resume_unwind(p);
     }

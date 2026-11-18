@@ -35,6 +35,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: stack"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg apply stack --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft apply stack --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
 
 log "apply stack complete."

@@ -1,22 +1,22 @@
-# CSMG message catalog — the single source for the family's numbered
+# VCFT message catalog — the single source for the family's numbered
 # messages (ao-msgh doctrine: the catalog IS the implementation; producers
 # emit by NUMBER, never by literal text, so the wording can change without
 # touching code and can be translated through ao-lang).
 #
-# Message id: CSMG<NNNN><severity>, e.g. CSMG1001E.
+# Message id: VCFT<NNNN><severity>, e.g. VCFT1001E.
 #   severity: I info · W warning · E error · S success · T trace
 # Numbering blocks:
-#   1000-1009  the verbs every VMCS family has (the engine in csmg-lib-core)
+#   1000-1009  the verbs every VIFT family has (the engine in vcft-lib-core)
 #   1010-1099  the family's own verbs (cli/src/msgs.rs names each)
 #   8000-8099  the shared policy command (ao-clap policy-lib, every family)
 #   8110-8119  the user exits (ao-clap command-spec exits, every family)
 #   8120-8129  the dry run (ao-clap command-spec dry_run, every family)
-family: csmg
+family: vcft
 
 # EVERY MESSAGE IS PREFIXED BY ITS COMMAND AND SUB-COMMAND (msgh renders
 # `<command> <sub>: ` in front of the text).
 messages:
-  # ── the verbs every VMCS family has ─────────────────────────────────
+  # ── the verbs every VIFT family has ─────────────────────────────────
   1001:
     severity: E
     text: "not built yet (phase {phase}, {phase_name}) — {about}; nothing was done"
@@ -28,7 +28,7 @@ messages:
     text: "{count} document(s) in {dir}"
   1004:
     severity: E
-    text: "no document {name} in {dir} — `aoex csmg docs` lists them"
+    text: "no document {name} in {dir} — `aoex vcft docs` lists them"
   1005:
     severity: E
     text: "the documents of {family} are not found (looked in {dirs})"
@@ -45,7 +45,7 @@ messages:
   # ── the family's own verbs (block 1010-1099) ────────────────────────
   1010:
     severity: W
-    text: "`aoex csmg {old}` is now `aoex csmg {new}` — the old form is read for one version"
+    text: "`aoex vcft {old}` is now `aoex vcft {new}` — the old form is read for one version"
   1011:
     severity: I
     text: "{count} container(s) on {reached} engine(s){unreached}"
@@ -90,7 +90,7 @@ messages:
     text: "engine {engine} removed from the registry — its containers keep running"
   1025:
     severity: E
-    text: "no engine {engine} is registered — `aoex csmg list engines` lists them"
+    text: "no engine {engine} is registered — `aoex vcft list engines` lists them"
   1026:
     severity: S
     text: "engine {engine} reached: Podman {version}, {mode}, store {store}"

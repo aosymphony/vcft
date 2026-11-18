@@ -1,7 +1,7 @@
 //! THE SOCKET an edition registers into (open/closed split, ao-ao
 //! docs/md/open-closed-split-layout.md §3a). The open binary registers
-//! nothing; the enterprise edition's superset binary (cl/csmg) registers
-//! the four-eyes flows on prod (the open-closed map: csmg.enterprise).
+//! nothing; the enterprise edition's superset binary (cl/vcft) registers
+//! the four-eyes flows on prod (the open-closed map: vcft.enterprise).
 
 use std::collections::BTreeMap;
 
@@ -14,6 +14,6 @@ pub type FourEyes = fn(path: &[String], args: &[String], labels: &dyn Fn(&str) -
 #[derive(Clone, Copy, Default)]
 pub struct Ext {
     /// the four-eyes rule (none in the community edition: no call needs
-    /// an approval of csmg's own)
+    /// an approval of vcft's own)
     pub four_eyes: Option<FourEyes>,
 }

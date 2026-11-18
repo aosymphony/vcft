@@ -1,5 +1,5 @@
 #!/bin/bash
-# A STAND-IN FOR podman (csmg's CLI tests): every call is appended to
+# A STAND-IN FOR podman (vcft's CLI tests): every call is appended to
 # $STUB_DIR/calls (one line, the words joined by |); a container is
 # $STUB_DIR/c.<name> holding its state word, its labels in
 # $STUB_DIR/l.<name> (k=v lines); an image is $STUB_DIR/i.<n> holding its

@@ -32,6 +32,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: registry"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg remove registry --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft remove registry --output "${OUTPUT}" --target "${TARGET}"
 
 log "remove registry complete."

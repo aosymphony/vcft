@@ -6,7 +6,7 @@ name: list events
 kind: atomic
 group: execute
 description: |-
-  List csmg's own events: every change it made or refused, every console session, who asked, how it ended
+  List vcft's own events: every change it made or refused, every console session, who asked, how it ended
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
@@ -19,5 +19,5 @@ variables:
 tasks:
 - name: events
   command: >-
-    aoex csmg list events --limit "${LIMIT}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft list events --limit "${LIMIT}" --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

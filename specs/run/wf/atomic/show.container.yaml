@@ -20,5 +20,5 @@ variables:
 tasks:
 - name: container
   command: >-
-    aoex csmg show container --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft show container --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

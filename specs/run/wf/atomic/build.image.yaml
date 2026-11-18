@@ -25,5 +25,5 @@ variables:
 tasks:
 - name: image
   command: >-
-    aoex csmg build image --build-arg "${BUILD_ARG}" --dry-run "${DRY_RUN}" --file "${FILE}" --label "${LABEL}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
+    aoex vcft build image --build-arg "${BUILD_ARG}" --dry-run "${DRY_RUN}" --file "${FILE}" --label "${LABEL}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

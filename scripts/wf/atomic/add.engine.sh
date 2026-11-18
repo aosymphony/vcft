@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # add engine.sh — standalone shell form of ../../../specs/run/wf/atomic/add.engine.yaml.
-# Register an engine csmg manages, by its endpoint URI
+# Register an engine vcft manages, by its endpoint URI
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
@@ -38,6 +38,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: engine"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg add engine --dry-run "${DRY_RUN}" --label "${LABEL}" --name "${NAME}" --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft add engine --dry-run "${DRY_RUN}" --label "${LABEL}" --name "${NAME}" --output "${OUTPUT}" --target "${TARGET}"
 
 log "add engine complete."

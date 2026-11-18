@@ -35,6 +35,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: set"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg policy set --command "${COMMAND}" --description "${DESCRIPTION}" --dry-run "${DRY_RUN}" --name "${NAME}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft policy set --command "${COMMAND}" --description "${DESCRIPTION}" --dry-run "${DRY_RUN}" --name "${NAME}"
 
 log "policy set complete."

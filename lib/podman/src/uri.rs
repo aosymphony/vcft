@@ -1,4 +1,4 @@
-//! csmg's endpoint URIs of Podman engines and of the objects on them.
+//! vcft's endpoint URIs of Podman engines and of the objects on them.
 //!
 //! | URI | the engine |
 //! |---|---|

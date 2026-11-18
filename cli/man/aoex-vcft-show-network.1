@@ -1,0 +1,29 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-show-network 1  "aoex-vcft-show-network " 
+.SH NAME
+aoex\-vcft\-show\-network \- One network: its driver, subnet and the containers on it
+.SH SYNOPSIS
+\fBaoex\-vcft\-show\-network\fR <\fB\-\-target\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+One network: its driver, subnet and the containers on it
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the network — <engine\-uri>/network/<name> (podman:///user/network/backend), or its name on the default engine
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

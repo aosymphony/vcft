@@ -36,6 +36,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: image"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg load image --dry-run "${DRY_RUN}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft load image --dry-run "${DRY_RUN}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
 
 log "load image complete."

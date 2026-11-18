@@ -26,5 +26,5 @@ variables:
 tasks:
 - name: snapshot
   command: >-
-    aoex csmg create snapshot --dry-run "${DRY_RUN}" --kind "${SNAPSHOT_KIND}" --leave-running "${LEAVE_RUNNING}" --name "${NAME}" --output "${OUTPUT}" --retention "${RETENTION}" --target "${TARGET}"
+    aoex vcft create snapshot --dry-run "${DRY_RUN}" --kind "${SNAPSHOT_KIND}" --leave-running "${LEAVE_RUNNING}" --name "${NAME}" --output "${OUTPUT}" --retention "${RETENTION}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

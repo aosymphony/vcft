@@ -36,6 +36,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: container"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg restart container --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}" --timeout "${TIMEOUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft restart container --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}" --timeout "${TIMEOUT}"
 
 log "restart container complete."

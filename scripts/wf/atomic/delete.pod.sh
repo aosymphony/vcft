@@ -36,6 +36,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: pod"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg delete pod --dry-run "${DRY_RUN}" --force "${FORCE}" --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft delete pod --dry-run "${DRY_RUN}" --force "${FORCE}" --output "${OUTPUT}" --target "${TARGET}"
 
 log "delete pod complete."

@@ -20,5 +20,5 @@ variables:
 tasks:
 - name: repositories
   command: >-
-    aoex csmg list repositories --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft list repositories --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

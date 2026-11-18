@@ -2,17 +2,17 @@
 kind: architecture
 ---
 
-# ao-csmg architecture
+# ao-vcft architecture
 
-## AO container management — the place in the suite, the crates, the objects, the boundaries
+## AO fault-tolerant virtualisation of containers — the place in the suite, the crates, the objects, the boundaries
 
 *Consumers: engineers, architects, technical reviewers*
 
 ## The place in the suite
 
-- The suite vmcs holds what its members share: the hosts under management, the model and the endpoint URIs, the clients of platforms that serve both members (Incus, Proxmox VE, OCI distribution), the combined estate view, the cross-member commands.
-- vmmg holds the VM platform clients, VM templates, VM disk images, VM snapshots and standalone microVMs.
-- csmg holds the OCI, system container, HPC and Wasm engine clients, the runtime classes, images, registries, signing, scanning and stacks.
+- The suite vift holds what its members share: the hosts under management, the model and the endpoint URIs, the clients of platforms that serve both members (Incus, Proxmox VE, OCI distribution), the combined estate view, the cross-member commands.
+- vvft holds the VM platform clients, VM templates, VM disk images, VM snapshots and standalone microVMs.
+- vcft holds the OCI, system container, HPC and Wasm engine clients, the runtime classes, images, registries, signing, scanning and stacks.
 - The members build with the suite's library crates (the `lib` plane); the suite installs its members (`DEP_FAMILIES`).
 - A platform that serves both members (Incus, Proxmox VE) has its client in the suite, so that no member depends on a sibling.
 
@@ -20,21 +20,21 @@ kind: architecture
 
 | Crate | Path | What |
 |---|---|---|
-| `csmg-lib-core` | `lib/core` | the command table (`surface.rs`: every command, verb first, its help, flags and phase; the released forms renamed), the providers (`providers.rs`) and the verbs every VMCS family shares — `info`, `docs`, `config`, `check` and the catalogued answer of a command not built yet |
-| `csmg-podman` | `lib/podman` | the Podman provider: the engine reached through `podman` (rootless, rootful, remote), its containers, pods, images, volumes, networks, statistics and checkpoints read from its JSON answers; the calls a change makes, built apart so a dry run shows them; the base-image catalogue |
-| `aoex-csmg` | `cli` | the command, a library and its binary: the clap tree built from the table, the two syntax orders (ao-clap `command_spec::syntax_order`), the access check (`rights.rs`), the engine registry, csmg's events, the operations; `serve` through ao-clap `command_spec::rest` |
+| `vcft-lib-core` | `lib/core` | the command table (`surface.rs`: every command, verb first, its help, flags and phase; the released forms renamed), the providers (`providers.rs`) and the verbs every VIFT family shares — `info`, `docs`, `config`, `check` and the catalogued answer of a command not built yet |
+| `vcft-podman` | `lib/podman` | the Podman provider: the engine reached through `podman` (rootless, rootful, remote), its containers, pods, images, volumes, networks, statistics and checkpoints read from its JSON answers; the calls a change makes, built apart so a dry run shows them; the base-image catalogue |
+| `aoex-vcft` | `cli` | the command, a library and its binary: the clap tree built from the table, the two syntax orders (ao-clap `command_spec::syntax_order`), the access check (`rights.rs`), the engine registry, vcft's events, the operations; `serve` through ao-clap `command_spec::rest` |
 
 - The table is the one definition: the man pages (`cli/man`), the CLI spec (`specs/run/cli/cli.yaml`) and the atomic cards (`specs/run/wf/atomic`) are generated from it.
-- The library is the command with its socket (`ext`): the open binary runs it with nothing registered; the enterprise edition's superset binary (cl/csmg) registers the four eyes on prod.
-- `csmg-lib-core` carries the same engine as `vmcs-lib-core`; csmg builds with `vmcs-lib-core` (a git dependency on ao-vmcs) once ao-vmcs is published, and its own copy of the engine goes.
+- The library is the command with its socket (`ext`): the open binary runs it with nothing registered; the enterprise edition's superset binary (cl/vcft) registers the four eyes on prod.
+- `vcft-lib-core` carries the same engine as `vift-lib-core`; vcft builds with `vift-lib-core` (a git dependency on ao-vift) once ao-vift is published, and its own copy of the engine goes.
 
 ## The engine registry and the events
 
-- The engines csmg manages are registered by their endpoint URI (`add engine`, `remove engine`) in `$AO_HOME/config/csmg/engines.yaml` (`csmg.engines.file`), each with a short name and labels.
+- The engines vcft manages are registered by their endpoint URI (`add engine`, `remove engine`) in `$AO_HOME/config/vcft/engines.yaml` (`vcft.engines.file`), each with a short name and labels.
 - A list with no `--target` reads every registered engine; with none registered, the caller's own Podman (`podman:///user`).
 - An engine not registered is still reached when a command names it (ad hoc), named after its URI.
-- csmg's events are the append-only record of what it changed, refused or failed, and of every console session: `$AO_DATA/csmg/events.jsonl` (`csmg.events.file`), read by `list events`; a dry run records nothing.
-- A container labelled `ao.owner` belongs to an AO family (wlen's tasks, prot's drills): it is listed with its owner and changed by its owner only (`CSMG1028E`).
+- vcft's events are the append-only record of what it changed, refused or failed, and of every console session: `$AO_DATA/vcft/events.jsonl` (`vcft.events.file`), read by `list events`; a dry run records nothing.
+- A container labelled `ao.owner` belongs to an AO family (wlen's tasks, prot's drills): it is listed with its owner and changed by its owner only (`VCFT1028E`).
 
 ## The objects
 
@@ -53,7 +53,7 @@ kind: architecture
 | network, volume | `<engine-uri>/network/<name>`, `<engine-uri>/volume/<name>` | engine networks and volumes |
 
 - An object command takes `--target <uri>`; the URI's scheme is the platform's or engine's kind, so no command has a `--kind`.
-- A bare name (`web`) is the object on the default engine (`csmg.engine.default`).
+- A bare name (`web`) is the object on the default engine (`vcft.engine.default`).
 - The commands are verb first (`start container`); the other order (`container start`) is the same command, normalized before the access check reads it.
 - `--source` appears only where a command has a direction (a template from a VM, an image copy).
 
@@ -74,21 +74,21 @@ kind: architecture
 | create, run, update, delete, commit, revert, pull, build, tag, push, load, save, prune, export, import (containers, pods, images, volumes, networks, snapshots) | change |
 | add engine, remove engine | configure |
 
-- The scope of a grant is `ao:csmg:<object-kind>:<uri>`, so a grant can be narrowed to a host, an engine or a label.
+- The scope of a grant is `ao:vcft:<object-kind>:<uri>`, so a grant can be narrowed to a host, an engine or a label.
 - Destructive operations on workloads labelled env=prod need an approval by a second person (the enterprise edition's rule, registered in the socket `ext`).
 - Append-only records (events, console sessions, runs) have no update and no delete.
 
 ## The boundaries
 
-| Not in VMCS | Owner |
+| Not in VIFT | Owner |
 |---|---|
-| VM and container backup, restore, recovery, archive, restore drills (csmg's backup and restore commands are cards calling prot, `backups.md`) | prot |
+| VM and container backup, restore, recovery, archive, restore drills (vcft's backup and restore commands are cards calling prot, `backups.md`) | prot |
 | storage-consistency snapshots held during a pack | snap |
 | discovery sweeps of unknown estates | disc |
-| the asset register (hosts, VMs, system containers, registries as assets) | uasm, written through iasm |
+| the asset register (hosts, VMs, system containers, registries as assets) | uasm, written through icas |
 | cross-platform migration (V2V), container re-platforming | migr |
 | running AO's own workloads, batch HPC jobs | wlen |
-| guest patching and configuration | ilcm |
+| guest patching and configuration | iclc |
 | health checks, triggers, SLA | moni |
 | metrics, logs, dashboards | obsv |
 | delivery of notices | ntfr |

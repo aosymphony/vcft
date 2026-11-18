@@ -39,6 +39,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: pod"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg restore pod --chain "${CHAIN}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --package-id "${PACKAGE_ID}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft restore pod --chain "${CHAIN}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --package-id "${PACKAGE_ID}" --target "${TARGET}"
 
 log "restore pod complete."

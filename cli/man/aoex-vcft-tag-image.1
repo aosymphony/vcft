@@ -1,0 +1,45 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-tag-image 1  "aoex-vcft-tag-image " 
+.SH NAME
+aoex\-vcft\-tag\-image \- Give an image another name
+.SH SYNOPSIS
+\fBaoex\-vcft\-tag\-image\fR <\fB\-\-target\fR> <\fB\-\-name\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Give an image another name
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the image — <engine\-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine
+.TP
+\fB\-\-name\fR \fI<NAME>\fR
+the image\*(Aqs other name — a reference (localhost/web:1.2, quay.io/team/web:1.2)
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

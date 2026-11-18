@@ -22,5 +22,5 @@ variables:
 tasks:
 - name: volume
   command: >-
-    aoex csmg backup volume --chain "${CHAIN}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft backup volume --chain "${CHAIN}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

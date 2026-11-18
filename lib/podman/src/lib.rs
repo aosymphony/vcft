@@ -1,4 +1,4 @@
-//! # csmg's Podman provider
+//! # vcft's Podman provider
 //!
 //! The engine behind a Podman connection — the caller's own (`podman:///user`,
 //! rootless for a person's account), the host's rootful one through its
@@ -10,7 +10,7 @@
 //! credentials are the engine's (`CONTAINERS_CONF`, `CONTAINERS_STORAGE_CONF`,
 //! `REGISTRY_AUTH_FILE` pass on).
 //!
-//! * [`uri`] — csmg's endpoint URIs of engines and their objects;
+//! * [`uri`] — vcft's endpoint URIs of engines and their objects;
 //! * [`json`] — what podman answers, read;
 //! * [`plan`] — the calls a change makes (what a dry run shows);
 //! * [`catalog`] — the base-image catalogue;
@@ -163,7 +163,7 @@ pub fn exec(bin: &Path, args: &[String], timeout: Duration) -> Result<(Option<i3
 /// One engine, reached through podman.
 #[derive(Debug, Clone)]
 pub struct Engine {
-    /// csmg's URI of it (`podman:///user`)
+    /// vcft's URI of it (`podman:///user`)
     pub uri: String,
     pub mode: uri::Mode,
     /// podman's connection arguments

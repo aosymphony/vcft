@@ -32,6 +32,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: repositories"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg list repositories --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft list repositories --output "${OUTPUT}" --target "${TARGET}"
 
 log "list repositories complete."

@@ -14,11 +14,11 @@ variables:
   ALL: 'false'  # every image no container uses, not only the untagged ones (a snapshot's image never) — true | false
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
-  TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (csmg.engine.default)
+  TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: images
   command: >-
-    aoex csmg prune images --all "${ALL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft prune images --all "${ALL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

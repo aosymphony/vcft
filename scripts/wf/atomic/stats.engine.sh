@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: engine"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg stats engine --follow "${FOLLOW}" --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft stats engine --follow "${FOLLOW}" --output "${OUTPUT}" --target "${TARGET}"
 
 log "stats engine complete."

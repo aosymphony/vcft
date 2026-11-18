@@ -1,4 +1,4 @@
-//! The numbers of csmg's own messages (specs/msgs/messages.yaml, block
+//! The numbers of vcft's own messages (specs/msgs/messages.yaml, block
 //! 1010-1099) — emitted by number, the catalogue holds the words.
 
 pub const RENAMED: u16 = 1010;
@@ -74,7 +74,7 @@ mod tests {
 
     #[test]
     fn every_number_is_catalogued_and_every_catalogued_one_is_used() {
-        let cat = msgh_lib::Catalog::from_yaml(csmg_lib_core::surface::FAMILY.catalog).expect("the catalogue parses");
+        let cat = msgh_lib::Catalog::from_yaml(vcft_lib_core::surface::FAMILY.catalog).expect("the catalogue parses");
         for n in ALL {
             assert!(cat.messages.contains_key(n), "{n} is not catalogued");
         }

@@ -1,12 +1,12 @@
 [package]
-name = "csmg-podman"
+name = "vcft-podman"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 readme.workspace = true
-description = "csmg's Podman provider: the engine reached through podman (rootless, rootful, remote), its containers, pods, images, volumes, networks, statistics and checkpoints; the calls a change makes; the base-image catalogue"
+description = "vcft's Podman provider: the engine reached through podman (rootless, rootful, remote), its containers, pods, images, volumes, networks, statistics and checkpoints; the calls a change makes; the base-image catalogue"
 publish = false
 
 [dependencies]

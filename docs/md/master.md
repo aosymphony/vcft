@@ -2,36 +2,36 @@
 kind: overview
 ---
 
-# CSMG master
+# VCFT master
 
-## AO container management — Container management: OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images and registries.
+## AO fault-tolerant virtualisation of containers — Container management: OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images and registries.
 
-*Consumers: product management, sales engineering, operators, engineers new to csmg*
+*Consumers: product management, sales engineering, operators, engineers new to vcft*
 
 ## What it is
 
-- csmg manages the customer's containers: OCI containers and pods (Podman, Docker, containerd, CRI-O), system containers (LXC, Incus, LXD, systemd-nspawn, OpenVZ/Virtuozzo), sandboxed runtimes (Kata, gVisor, firecracker-containerd), HPC container images and instances (Apptainer, Enroot, Charliecloud, Sarus, Shifter) and Wasm modules (wasmtime, WasmEdge, Wasmer, runwasi).
+- vcft manages the customer's containers: OCI containers and pods (Podman, Docker, containerd, CRI-O), system containers (LXC, Incus, LXD, systemd-nspawn, OpenVZ/Virtuozzo), sandboxed runtimes (Kata, gVisor, firecracker-containerd), HPC container images and instances (Apptainer, Enroot, Charliecloud, Sarus, Shifter) and Wasm modules (wasmtime, WasmEdge, Wasmer, runwasi).
 - It manages the images and registries they come from: build, pull, push, copy, sign, verify, scan, SBOM.
 - It is THE client per container engine: wlen (AO's own task isolation) and prot (restore drills) use its providers instead of a client of their own.
-- It is a member of the suite vmcs, which holds the hosts under management and the combined estate view.
+- It is a member of the suite vift, which holds the hosts under management and the combined estate view.
 - A container here is always an OCI, system, sandboxed or HPC container; the archive containers inside a package are ctnr's.
 - AO's own workloads (wlen's tasks, prot's drills) are listed read-only with their owner; batch HPC jobs are wlen's.
 
-| classification | product · application · member of vmcs · container |
+| classification | product · application · member of vift · container |
 |---|---|
-| command | `aoex csmg` (binary `aoex-csmg`) |
-| messages | `CSMG<NNNN><severity>` (`specs/msgs/messages.yaml`) |
-| REST API | `aoex csmg serve` — `/api/v1/csmg` |
+| command | `aoex vcft` (binary `aoex-vcft`) |
+| messages | `VCFT<NNNN><severity>` (`specs/msgs/messages.yaml`) |
+| REST API | `aoex vcft serve` — `/api/v1/vcft` |
 | GUI | the family's windows in the group Estate operations: Containers, Images, Volumes, Networks, Pods, Events, the console |
-| suite | vmcs (VM and container management) |
+| suite | vift (VM and container management) |
 
 ## Where it stands
 
-- csmg's first live slice is built on Podman: containers (the whole lifecycle, logs, exec, top, stats, update, commit), images (pull verified by digest, build, tag, push, load, save, prune, the base-image catalogue, `create image` from five sources), volumes, networks, pods, snapshots (commit; checkpoint on a rootful engine), the engine registry and csmg's events.
-- The GUI has csmg's Containers, Images, Volumes, Networks, Pods and Events views, the container console (a terminal, the log, the power acts, full screen) and the image wizard.
-- The commands are verb first (`aoex csmg start container`); the other order is the same command.
-- A command of a later phase answers `CSMG1001E` "not built yet (phase Pn …)" and exits 2; it never pretends to have done something; an engine whose provider is not built answers `CSMG1015E`.
-- `aoex csmg info` lists every command with its phase.
+- vcft's first live slice is built on Podman: containers (the whole lifecycle, logs, exec, top, stats, update, commit), images (pull verified by digest, build, tag, push, load, save, prune, the base-image catalogue, `create image` from five sources), volumes, networks, pods, snapshots (commit; checkpoint on a rootful engine), the engine registry and vcft's events.
+- The GUI has vcft's Containers, Images, Volumes, Networks, Pods and Events views, the container console (a terminal, the log, the power acts, full screen) and the image wizard.
+- The commands are verb first (`aoex vcft start container`); the other order is the same command.
+- A command of a later phase answers `VCFT1001E` "not built yet (phase Pn …)" and exits 2; it never pretends to have done something; an engine whose provider is not built answers `VCFT1015E`.
+- `aoex vcft info` lists every command with its phase.
 
 | Phase | What it brings | Commands |
 |---|---|---|
@@ -43,7 +43,7 @@ kind: overview
 ## The editions
 
 - Community: Podman, Docker, containerd, CRI-O (read), runc/crun/youki, LXC, Incus, LXD, systemd-nspawn, Apptainer, wasmtime; images (build, pull, push, copy), OCI registries, stacks (compose, quadlet, kube).
-- Enterprise (`csmg.enterprise`): sandbox-runtime governance (Kata, gVisor, firecracker-containerd), signing enforcement and attestation, scanning gates and SBOM reporting, vendor registry APIs (Harbor, Quay, Artifactory projects, robots, replication), OpenVZ/Virtuozzo, Enroot, Sarus, Shifter.
+- Enterprise (`vcft.enterprise`): sandbox-runtime governance (Kata, gVisor, firecracker-containerd), signing enforcement and attestation, scanning gates and SBOM reporting, vendor registry APIs (Harbor, Quay, Artifactory projects, robots, replication), OpenVZ/Virtuozzo, Enroot, Sarus, Shifter.
 
 ## The documents
 

@@ -20,11 +20,11 @@ variables:
   LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   SOURCE: ''  # what the image is made from: base:<name> (the catalogue, `list base-images`), a registry reference (docker.io/library/ubuntu:24.04), dir:<path> (a Containerfile directory), container:<container-uri> (commit), archive:<path> (load)
-  TARGET: ''  # the image made — <engine-uri>/image/<reference>, or a reference on the default engine; empty = the source's own name (base, registry), localhost/<directory>:latest (build), localhost/csmg/<container>:<time> (commit), the archive's name (load)
+  TARGET: ''  # the image made — <engine-uri>/image/<reference>, or a reference on the default engine; empty = the source's own name (base, registry), localhost/<directory>:latest (build), localhost/vcft/<container>:<time> (commit), the archive's name (load)
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: image
   command: >-
-    aoex csmg create image --build-arg "${BUILD_ARG}" --digest "${DIGEST}" --dry-run "${DRY_RUN}" --file "${FILE}" --label "${LABEL}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
+    aoex vcft create image --build-arg "${BUILD_ARG}" --digest "${DIGEST}" --dry-run "${DRY_RUN}" --file "${FILE}" --label "${LABEL}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

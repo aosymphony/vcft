@@ -32,6 +32,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: registry"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg update registry --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft update registry --output "${OUTPUT}" --target "${TARGET}"
 
 log "update registry complete."

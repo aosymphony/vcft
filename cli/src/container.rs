@@ -1,14 +1,14 @@
 //! THE CONTAINERS — list, show, status, create, run, the power acts
 //! (start, stop, restart, kill, pause, unpause), delete, logs, exec, attach,
 //! top, stats, update, commit. Live from the engine every time; every change
-//! is recorded in csmg's events, refused when the container belongs to AO
+//! is recorded in vcft's events, refused when the container belongs to AO
 //! (label ao.owner), and previewed by `--dry-run` with the engine's calls
 //! it would make. exec and attach are audited sessions: opened and closed
 //! are events (who, when, how it ended), what is typed is not recorded.
 
 use std::process::Stdio;
 
-use csmg_podman::{self as pm, json::Detail, plan, uri, Engine};
+use vcft_podman::{self as pm, json::Detail, plan, uri, Engine};
 use serde_json::{json, Value};
 
 use crate::ops::{self, bad, done, engine_failed, engines_of, gather, labels, not_owned, owner, preview, refuse, registry, resolve, run_calls, say, unreached_note, Ctx, Done, On};
@@ -408,7 +408,7 @@ pub fn commit(ctx: &Ctx, target: Option<&String>, name: Option<&String>) -> Done
     let on = resolve(&reg, target, "container")?;
     let d = read(ctx, &on)?;
     let image = match text(name) {
-        n if n.is_empty() => format!("localhost/csmg/{}:{}", on.name, ops::stamp().to_ascii_lowercase()),
+        n if n.is_empty() => format!("localhost/vcft/{}:{}", on.name, ops::stamp().to_ascii_lowercase()),
         n if uri::is_reference(&n) => uri::full_reference(&n),
         n => return Err(bad("name", &n, "an image reference (localhost/web:1)")),
     };
@@ -501,10 +501,10 @@ fn session_id() -> String {
 }
 
 /// A session's message, said where its terminal is not: under the GUI's
-/// console (AO_CSMG_CONSOLE=1) stderr IS the terminal the person types in,
+/// console (AO_VCFT_CONSOLE=1) stderr IS the terminal the person types in,
 /// so the message goes to the family's message file only.
 fn say_session(n: u16, params: &[(&str, &str)]) {
-    if std::env::var("AO_CSMG_CONSOLE").as_deref() != Ok("1") {
+    if std::env::var("AO_VCFT_CONSOLE").as_deref() != Ok("1") {
         say(n, params);
         return;
     }
@@ -551,8 +551,8 @@ pub fn exec(ctx: &Ctx, target: Option<&String>, command: Option<&String>, tty: O
     let session = session_id();
     // THE SESSION'S SHELL NOTES ITS PID in the container (exec keeps it): a
     // hung-up terminal does not end an exec session inside the container
-    // (conmon holds it), so csmg ends it by that pid
-    let pidfile = format!("/tmp/.csmg-session-{session}");
+    // (conmon holds it), so vcft ends it by that pid
+    let pidfile = format!("/tmp/.vcft-session-{session}");
     let line = if cmd.is_empty() { format!("echo $$ > {pidfile} 2>/dev/null; {SHELL}") } else { cmd.clone() };
     let mut a = vec!["exec".to_string()];
     if interactive {
@@ -563,7 +563,7 @@ pub fn exec(ctx: &Ctx, target: Option<&String>, command: Option<&String>, tty: O
     say_session(msgs::SESSION_OPENED, &[("session", &session), ("target", &on.uri), ("user", &user)]);
     events::record_with(&ctx.command, &on.uri, "opened", if interactive { "an interactive session" } else { "a command" }, json!({ "session": session, "interactive": interactive }));
     let started = std::time::Instant::now();
-    // a closed terminal (the browser gone, ssh dropped) hangs up: csmg ends
+    // a closed terminal (the browser gone, ssh dropped) hangs up: vcft ends
     // the session inside the container and stays to record it
     hangup::watch();
     let mut c = std::process::Command::new(&on.engine.tools.podman);

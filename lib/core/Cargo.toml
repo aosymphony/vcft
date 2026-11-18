@@ -1,12 +1,12 @@
 [package]
-name = "csmg-lib-core"
+name = "vcft-lib-core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 readme.workspace = true
-description = "The command table of `aoex csmg` and the verbs every VMCS family shares — info, docs, config, check, and the catalogued answer of a command not built yet"
+description = "The command table of `aoex vcft` and the verbs every VIFT family shares — info, docs, config, check, and the catalogued answer of a command not built yet"
 publish = false
 
 [dependencies]

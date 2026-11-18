@@ -1,32 +1,32 @@
 [package]
-name = "aoex-csmg"
+name = "aoex-vcft"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 readme.workspace = true
-description = "aoex csmg — container management, verb first: list | show | create | run | start | stop | … container, pods, images, volumes, networks, snapshots, engines, events"
+description = "aoex vcft — container management, verb first: list | show | create | run | start | stop | … container, pods, images, volumes, networks, snapshots, engines, events"
 publish = false
 
 # THE OPEN CLI (open/closed split §3a): the library is the command with its
 # socket (`ext`), the binary runs it with nothing registered; the enterprise
-# edition's superset binary (cl/csmg) links the library under the same
+# edition's superset binary (cl/vcft) links the library under the same
 # binary name.
 [lib]
-name = "aoex_csmg"
+name = "aoex_vcft"
 path = "src/lib.rs"
 
 [[bin]]
-name = "aoex-csmg"
+name = "aoex-vcft"
 path = "src/main.rs"
 
 [dependencies]
-csmg-lib-core = { path = "../lib/core" }
+vcft-lib-core = { path = "../lib/core" }
 # the Podman provider (podman)
-csmg-podman   = { path = "../lib/podman" }
+vcft-podman   = { path = "../lib/podman" }
 # THE FLEET POLICY (policy set | get, --policy P) and the REST API
-# (`aoex csmg serve`, the shared activity API of ao-clap)
+# (`aoex vcft serve`, the shared activity API of ao-clap)
 command-spec = { workspace = true, features = ["rest"] }
 clap.workspace = true
 clap_mangen.workspace = true

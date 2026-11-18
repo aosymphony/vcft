@@ -1,4 +1,4 @@
-//! WHAT A csmg COMMAND NEEDS — the access check's card (ao-clap
+//! WHAT A vcft COMMAND NEEDS — the access check's card (ao-clap
 //! `command_spec::access`): one permission per operation, the same on the
 //! CLI, REST and the GUI (architecture.md "Rights").
 //!
@@ -16,7 +16,7 @@
 
 use std::collections::BTreeMap;
 
-use csmg_lib_core::surface;
+use vcft_lib_core::surface;
 
 use crate::ext::FourEyes;
 
@@ -44,7 +44,7 @@ pub fn card_with(verbs: &[String], args: &[String], labels: &dyn Fn(&str) -> Opt
     // a released form, or the other syntax order: the rule sees the command
     let path = surface::verb_first(verbs).map(|(p, _, _)| p).unwrap_or_else(|| {
         let t = crate::tree();
-        command_spec::syntax_order::canonical("csmg", verbs, &|p| command_spec::syntax_order::clap_node(&t, p)).unwrap_or_else(|_| verbs.to_vec())
+        command_spec::syntax_order::canonical("vcft", verbs, &|p| command_spec::syntax_order::clap_node(&t, p)).unwrap_or_else(|_| verbs.to_vec())
     });
     let path: Vec<String> = path.into_iter().take(2).collect();
     let perm = permission(&path);

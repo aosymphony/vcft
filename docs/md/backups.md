@@ -3,21 +3,21 @@ kind: reference
 topic: backups
 ---
 
-# CSMG backups
+# VCFT backups
 
-## A container, a volume or a pod backed up and restored — by prot, through csmg's cards
+## A container, a volume or a pod backed up and restored — by prot, through vcft's cards
 
 *Consumers: operators, engineers, workflow authors*
 
 ## The rule
 
-- Backup and restore are prot's: csmg holds no backup logic of its own.
-- csmg's `backup container|volume|pod`, `restore container|volume|pod` and `list backups` are CARDS (`specs/run/wf/base/`): each card's one step calls prot.
-- prot reaches the container through csmg's commands (csmg is the client per container engine): prot's container kind is the only place that knows how a container becomes a backup.
-- The same pattern as vmmg's `backup vm`, `restore vm` and `list backups` (prot `docs/md/vm-backup.md`): the family's card is the front, prot's `backup` and `restore` cards pick their path by the source's or the target's kind.
-- Phase P4: the cards come with prot's container kind; until then the commands answer "not built yet" (`CSMG1001E`, exit 2).
+- Backup and restore are prot's: vcft holds no backup logic of its own.
+- vcft's `backup container|volume|pod`, `restore container|volume|pod` and `list backups` are CARDS (`specs/run/wf/base/`): each card's one step calls prot.
+- prot reaches the container through vcft's commands (vcft is the client per container engine): prot's container kind is the only place that knows how a container becomes a backup.
+- The same pattern as vvft's `backup vm`, `restore vm` and `list backups` (prot `docs/md/vm-backup.md`): the family's card is the front, prot's `backup` and `restore` cards pick their path by the source's or the target's kind.
+- Phase P4: the cards come with prot's container kind; until then the commands answer "not built yet" (`VCFT1001E`, exit 2).
 
-## csmg's cards (target)
+## vcft's cards (target)
 
 | Card | Its one step | Musts | Defaults |
 |---|---|---|---|
@@ -44,14 +44,14 @@ topic: backups
 
 ### What `backup container execute` does
 
-| Step | What | csmg's command it calls |
+| Step | What | vcft's command it calls |
 |---|---|---|
-| read | the container: its configuration, image, mounts, state | `aoex csmg show container --output json` |
-| hold | a point in time: a checkpoint (rootful) or a commit snapshot `prot-<tag>-<point>` | `aoex csmg create snapshot` |
-| image | the snapshot's image as an OCI archive (a checkpoint's archive as it is) | `aoex csmg save image` |
-| volumes | each named volume the container mounts, as a tar | `aoex csmg export volume` |
+| read | the container: its configuration, image, mounts, state | `aoex vcft show container --output json` |
+| hold | a point in time: a checkpoint (rootful) or a commit snapshot `prot-<tag>-<point>` | `aoex vcft create snapshot` |
+| image | the snapshot's image as an OCI archive (a checkpoint's archive as it is) | `aoex vcft save image` |
+| volumes | each named volume the container mounts, as a tar | `aoex vcft export volume` |
 | stream | `container.json` (the record), `image.oci.tar`, `volumes/<name>.tar` — the extract stream into `pkmg pack` | — |
-| release | the hold's snapshot deleted, also after a failure | `aoex csmg delete snapshot` |
+| release | the hold's snapshot deleted, also after a failure | `aoex vcft delete snapshot` |
 
 ### What `restore container execute --view` does
 
@@ -62,6 +62,6 @@ topic: backups
 
 ## Where it stands
 
-- Designed here, on the pattern vmmg's `backup vm` follows (agent vm-backup: prot's `backup vm`, `restore vm`, the extract stream into `pkmg pack --source stream:-`).
-- Built when vm-backup's prot changes are on main: prot's container kind beside its VM kind, then csmg's cards in place of the planned commands.
-- The commands are in csmg's table at phase P4, so `aoex csmg backup container --help` shows them and a call answers "not built yet".
+- Designed here, on the pattern vvft's `backup vm` follows (agent vm-backup: prot's `backup vm`, `restore vm`, the extract stream into `pkmg pack --source stream:-`).
+- Built when vm-backup's prot changes are on main: prot's container kind beside its VM kind, then vcft's cards in place of the planned commands.
+- The commands are in vcft's table at phase P4, so `aoex vcft backup container --help` shows them and a call answers "not built yet".

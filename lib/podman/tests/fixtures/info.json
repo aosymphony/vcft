@@ -108,7 +108,7 @@
     "linkmode": "dynamic"
   },
   "store": {
-    "configFile": "/var/tmp/csmg-test/storage.conf",
+    "configFile": "/var/tmp/vcft-test/storage.conf",
     "containerStore": {
       "number": 6,
       "paused": 0,
@@ -119,7 +119,7 @@
     "graphOptions": {
       
     },
-    "graphRoot": "/var/tmp/csmg-test/root",
+    "graphRoot": "/var/tmp/vcft-test/root",
     "graphRootAllocated": 214643507200,
     "graphRootUsed": 134672621568,
     "graphStatus": {
@@ -135,7 +135,7 @@
       "number": 1
     },
     "runRoot": "/run/user/1000/podman-run",
-    "volumePath": "/var/tmp/csmg-test/root/volumes",
+    "volumePath": "/var/tmp/vcft-test/root/volumes",
     "transientStore": false
   },
   "registries": {

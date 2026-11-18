@@ -1,6 +1,6 @@
-//! THE ENGINE REGISTRY — the container engines csmg manages, by their
+//! THE ENGINE REGISTRY — the container engines vcft manages, by their
 //! endpoint URI, with a short name and labels (`add engine`, `remove
-//! engine`; the setting csmg.engines.file, under $AO_HOME). A list with no
+//! engine`; the setting vcft.engines.file, under $AO_HOME). A list with no
 //! --target is every registered engine — the caller's own Podman
 //! (`podman:///user`) when none is registered; a command given an engine's
 //! URI that is not registered still reaches it (ad hoc), named after its URI.
@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use csmg_lib_core::{self as core, providers, surface::FAMILY};
+use vcft_lib_core::{self as core, providers, surface::FAMILY};
 use serde::{Deserialize, Serialize};
 
 /// One registered engine.
@@ -33,7 +33,7 @@ pub struct Registry {
 
 /// The registry's file: the setting (a relative path is under $AO_HOME).
 pub fn path() -> PathBuf {
-    let v = core::setting(&FAMILY, "csmg.engines.file").filter(|v| !v.trim().is_empty()).unwrap_or_else(|| "config/csmg/engines.yaml".into());
+    let v = core::setting(&FAMILY, "vcft.engines.file").filter(|v| !v.trim().is_empty()).unwrap_or_else(|| "config/vcft/engines.yaml".into());
     let p = PathBuf::from(v.trim());
     if p.is_absolute() {
         p
@@ -42,9 +42,9 @@ pub fn path() -> PathBuf {
     }
 }
 
-/// The default engine: the setting csmg.engine.default.
+/// The default engine: the setting vcft.engine.default.
 pub fn default_engine() -> String {
-    core::setting(&FAMILY, "csmg.engine.default").map(|v| v.trim().trim_end_matches('/').to_string()).filter(|v| !v.is_empty()).unwrap_or_else(|| "podman:///user".into())
+    core::setting(&FAMILY, "vcft.engine.default").map(|v| v.trim().trim_end_matches('/').to_string()).filter(|v| !v.is_empty()).unwrap_or_else(|| "podman:///user".into())
 }
 
 /// The registry (an absent file = none registered).
@@ -64,7 +64,7 @@ pub fn save(r: &Registry) -> Result<(), String> {
     if let Some(d) = p.parent() {
         std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
     }
-    let head = "# THE CONTAINER ENGINES csmg manages — written by `aoex csmg add engine` and\n# `aoex csmg remove engine`; `aoex csmg list engines` reads it.\n";
+    let head = "# THE CONTAINER ENGINES vcft manages — written by `aoex vcft add engine` and\n# `aoex vcft remove engine`; `aoex vcft list engines` reads it.\n";
     let text = format!("{head}{}", serde_yaml::to_string(r).map_err(|e| e.to_string())?);
     let tmp = p.with_extension(format!("yaml.{}.tmp", std::process::id()));
     std::fs::write(&tmp, text).map_err(|e| format!("{}: {e}", tmp.display()))?;
@@ -74,7 +74,7 @@ pub fn save(r: &Registry) -> Result<(), String> {
 /// The short name an engine is known by when none was given: its host, or
 /// `user` / `system`.
 pub fn default_name(uri: &str) -> String {
-    if let Some(e) = csmg_podman::uri::engine(uri) {
+    if let Some(e) = vcft_podman::uri::engine(uri) {
         if !e.host.is_empty() {
             return e.host;
         }
@@ -109,13 +109,13 @@ impl Registry {
             return Some((e.clone(), String::new()));
         }
         // another provider's scheme: its engine is the scheme and authority
-        if csmg_podman::uri::split(uri).is_none() {
+        if vcft_podman::uri::split(uri).is_none() {
             let (scheme, rest) = uri.split_once("://")?;
             let (auth, path) = rest.split_once('/').unwrap_or((rest, ""));
             let engine = format!("{scheme}://{auth}");
             return Some((self.entry(&engine), path.to_string()));
         }
-        let (e, p) = csmg_podman::uri::split(uri)?;
+        let (e, p) = vcft_podman::uri::split(uri)?;
         Some((self.entry(&e), p))
     }
 }

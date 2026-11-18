@@ -3,17 +3,17 @@ kind: reference
 topic: scripts
 ---
 
-# CSMG scripts
+# VCFT scripts
 
-*The shell entry point of AO container management. The commands themselves are in [`commands.md`](commands.md).*
+*The shell entry point of AO fault-tolerant virtualisation of containers. The commands themselves are in [`commands.md`](commands.md).*
 
 ## The entry point
 
 - `scripts/aoex.sh` delegates every verb to the fleet driver: [the entry point](../../../ao/docs/md/scripts.md#the-entry-point).
 
 ```sh
-scripts/aoex.sh csmg generate specs-cli        # specs/run/cli/cli.yaml from the clap tree
-scripts/aoex.sh csmg generate man              # cli/man from the clap tree
+scripts/aoex.sh vcft generate specs-cli        # specs/run/cli/cli.yaml from the clap tree
+scripts/aoex.sh vcft generate man              # cli/man from the clap tree
 ```
 
 ## The workflow scripts

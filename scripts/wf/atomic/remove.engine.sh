@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # remove engine.sh — standalone shell form of ../../../specs/run/wf/atomic/remove.engine.yaml.
-# Take an engine off csmg's registry (its containers keep running)
+# Take an engine off vcft's registry (its containers keep running)
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: engine"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg remove engine --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft remove engine --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
 
 log "remove engine complete."

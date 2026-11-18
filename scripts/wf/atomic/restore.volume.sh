@@ -39,6 +39,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: volume"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg restore volume --chain "${CHAIN}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --package-id "${PACKAGE_ID}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft restore volume --chain "${CHAIN}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --package-id "${PACKAGE_ID}" --target "${TARGET}"
 
 log "restore volume complete."

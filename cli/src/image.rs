@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use csmg_podman::{self as pm, catalog, plan, uri, Engine};
+use vcft_podman::{self as pm, catalog, plan, uri, Engine};
 use serde_json::{json, Value};
 
 use crate::ops::{self, bad, each, engine_failed, engines_of, gather, labels, need, not_owned, preview, refuse, registry, resolve, run_calls, say, unreached_note, Ctx, Done};
@@ -229,13 +229,13 @@ pub enum Source {
     Archive(String),
 }
 
-pub const SOURCE_FORM: &str = "base:<name> (`aoex csmg list base-images`), a registry reference (docker.io/library/ubuntu:24.04), dir:<path>, container:<container-uri>, archive:<path>";
+pub const SOURCE_FORM: &str = "base:<name> (`aoex vcft list base-images`), a registry reference (docker.io/library/ubuntu:24.04), dir:<path>, container:<container-uri>, archive:<path>";
 
 /// The source a `--source` names.
 pub fn source_of(s: &str) -> Result<Source, String> {
     let s = s.trim();
     if let Some(n) = s.strip_prefix("base:") {
-        return catalog::find(n).map(Source::Base).ok_or_else(|| format!("no base image {n} in the catalogue — `aoex csmg list base-images` lists them"));
+        return catalog::find(n).map(Source::Base).ok_or_else(|| format!("no base image {n} in the catalogue — `aoex vcft list base-images` lists them"));
     }
     if let Some(p) = s.strip_prefix("dir:") {
         return Ok(Source::Dir(p.to_string()));

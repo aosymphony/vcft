@@ -1,0 +1,24 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-exec-container 1  "aoex-vcft-exec-container " 
+.SH NAME
+aoex\-vcft\-exec\-container \- Run a command inside a container — a shell by default (an audited session)
+.SH SYNOPSIS
+\fBaoex\-vcft\-exec\-container\fR <\fB\-\-target\fR> [\fB\-\-command\fR] [\fB\-\-tty\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Run a command inside a container — a shell by default (an audited session).
+.PP
+With \-\-tty true (or a terminal on stdin and no \-\-command) an interactive session: the console of the GUI is one. Every session is recorded in vcft\*(Aqs events when it opens and when it closes (who, when, how it ended); what is typed is not recorded.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+.TP
+\fB\-\-command\fR \fI<COMMAND>\fR
+the command run inside, as a shell line; empty = a shell (bash where the image has it, else sh)
+.TP
+\fB\-\-tty\fR \fI<TTY>\fR
+true = an interactive terminal (the console\*(Aqs session); false = the command\*(Aqs output; empty = a terminal when stdin is one
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

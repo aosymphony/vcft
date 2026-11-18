@@ -1,0 +1,45 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-load-image 1  "aoex-vcft-load-image " 
+.SH NAME
+aoex\-vcft\-load\-image \- Load an image from an archive (OCI or docker archive)
+.SH SYNOPSIS
+\fBaoex\-vcft\-load\-image\fR <\fB\-\-source\fR> [\fB\-\-target\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Load an image from an archive (OCI or docker archive)
+.SH OPTIONS
+.TP
+\fB\-\-source\fR \fI<SOURCE>\fR
+the archive read — an OCI or docker archive (.tar) of this host
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

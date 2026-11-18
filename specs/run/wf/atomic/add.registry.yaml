@@ -20,5 +20,5 @@ variables:
 tasks:
 - name: registry
   command: >-
-    aoex csmg add registry --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft add registry --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

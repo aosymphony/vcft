@@ -23,5 +23,5 @@ variables:
 tasks:
 - name: container
   command: >-
-    aoex csmg restore container --chain "${CHAIN}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --package-id "${PACKAGE_ID}" --target "${TARGET}"
+    aoex vcft restore container --chain "${CHAIN}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --package-id "${PACKAGE_ID}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

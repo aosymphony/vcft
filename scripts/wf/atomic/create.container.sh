@@ -59,6 +59,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: container"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg create container --command "${COMMAND}" --cpus "${CPUS}" --dry-run "${DRY_RUN}" --env "${ENV}" --image "${IMAGE}" --label "${LABEL}" --memory "${MEMORY}" --network "${NETWORK}" --output "${OUTPUT}" --pod "${POD}" --publish "${PUBLISH}" --runtime "${RUNTIME}" --target "${TARGET}" --tty "${TTY}" --volume "${VOLUME}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create container --command "${COMMAND}" --cpus "${CPUS}" --dry-run "${DRY_RUN}" --env "${ENV}" --image "${IMAGE}" --label "${LABEL}" --memory "${MEMORY}" --network "${NETWORK}" --output "${OUTPUT}" --pod "${POD}" --publish "${PUBLISH}" --runtime "${RUNTIME}" --target "${TARGET}" --tty "${TTY}" --volume "${VOLUME}"
 
 log "create container complete."

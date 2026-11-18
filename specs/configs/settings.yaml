@@ -1,74 +1,74 @@
-# THE SETTINGS CATALOGUE of the family csmg — the format is the fleet's
+# THE SETTINGS CATALOGUE of the family vcft — the format is the fleet's
 # (owned by ao-cfgs, `cfgs-lib`; described in ao-cfgs docs/md/
-# configuration.md). `aoex cfgs help csmg` shows it; `aoex cfgs set <key>
+# configuration.md). `aoex cfgs help vcft` shows it; `aoex cfgs set <key>
 # <value>` changes a setting in the file it lives in; the fgui Configuration
-# window lists it with every family's; `aoex csmg config` shows the value
+# window lists it with every family's; `aoex vcft config` shows the value
 # each has here.
 #
-# The runs keys live in `$AO_HOME/config/csmg/runs.env` (store env-file; a
+# The runs keys live in `$AO_HOME/config/vcft/runs.env` (store env-file; a
 # value in the process environment wins). The rule they feed is wfen's
 # (ao-wfen docs/md/architecture.md, "the control of a run").
-family: csmg
+family: vcft
 settings:
-  - key: csmg.runs.wl-launch
+  - key: vcft.runs.wl-launch
     group: runs
     scope: estate
     store: env-file
-    file: config/csmg/runs.env
-    env: AO_CSMG_WL_LAUNCH
+    file: config/vcft/runs.env
+    env: AO_VCFT_WL_LAUNCH
     label: wl-launch
     type: enum
     values:
       - { value: default, meaning: "the fleet default — wfen's setting wfen.runs.wl-launch-default (daemon unless it says spawn)" }
-      - { value: daemon, meaning: "the resident wlen scheduler places the steps of csmg's runs; when none holds the plane's tick, wlen is spawned instead (said once, recorded as wl_fallback)" }
+      - { value: daemon, meaning: "the resident wlen scheduler places the steps of vcft's runs; when none holds the plane's tick, wlen is spawned instead (said once, recorded as wl_fallback)" }
       - { value: spawn, meaning: "wlen is spawned for every step (aoex-wlen run --spawn): it places and runs the job itself, under the plane's partitions" }
     default: default
     help: >-
-      How every run of the family csmg — a command typed at a shell, a card
+      How every run of the family vcft — a command typed at a shell, a card
       run by `aoex wfen run --file`, a queued request, a schedule's, a stored
       command's, a GUI's — reaches the workload engine wlen. Each top-level
       step takes a slot; nested steps run in their parent's slot; standing
       steps run on wlen's `standing` partition. wlen is the default workload
       engine and part of every install. Read from the environment
-      (AO_CSMG_WL_LAUNCH), then from $AO_HOME/config/csmg/runs.env. The run
+      (AO_VCFT_WL_LAUNCH), then from $AO_HOME/config/vcft/runs.env. The run
       record says how (workload_launch daemon · spawn · in-slot, wl_fallback).
     examples:
       - { value: default, gives: "as the fleet default says (daemon, spawned where no daemon runs)" }
-      - { value: spawn, gives: "csmg's steps always spawn wlen, never wait for the resident scheduler" }
+      - { value: spawn, gives: "vcft's steps always spawn wlen, never wait for the resident scheduler" }
     applies: [next-command, "restart:ao-wfen.service"]
-  - key: csmg.runs.wl-fast
+  - key: vcft.runs.wl-fast
     group: runs
     scope: estate
     store: env-file
-    file: config/csmg/runs.env
-    env: AO_CSMG_WL_FAST
+    file: config/vcft/runs.env
+    env: AO_VCFT_WL_FAST
     label: wl-fast
     type: enum
     values:
       - { value: default, meaning: "the fleet default — wfen's setting wfen.runs.wl-fast-default (auto unless it says yes or no)" }
-      - { value: "yes", meaning: "every step of csmg's runs that wlen can run fast is a fast run (aoex-wlen run --fast): admission against the node's overload and soft limits, no job record, no slot" }
-      - { value: "no", meaning: "every step of csmg's runs is a full wlen job: a record, an id, a slot of a partition" }
+      - { value: "yes", meaning: "every step of vcft's runs that wlen can run fast is a fast run (aoex-wlen run --fast): admission against the node's overload and soft limits, no job record, no slot" }
+      - { value: "no", meaning: "every step of vcft's runs is a full wlen job: a record, an id, a slot of a partition" }
     default: default
     help: >-
-      What wlen does for every run of the family csmg — orthogonal to
+      What wlen does for every run of the family vcft — orthogonal to
       wl-launch, which says how wlen is reached. Automatic (the fleet
       default auto): a step or a typed command is FAST — `aoex-wlen run
       --fast` — unless it needs the scheduler (a named partition, a resource
       request, a wlen policy, `standing: true`, a serve or watch command). A
       fast step takes no slot; wlen admits it against the node's cpu, memory
-      and io pressure. Read from the environment (AO_CSMG_WL_FAST), then from
-      $AO_HOME/config/csmg/runs.env. The run record says it (wl_fast true ·
+      and io pressure. Read from the environment (AO_VCFT_WL_FAST), then from
+      $AO_HOME/config/vcft/runs.env. The run record says it (wl_fast true ·
       false).
     examples:
       - { value: default, gives: "automatic: fast unless a step needs the scheduler" }
-      - { value: "no", gives: "every step of csmg takes a slot and leaves a job record" }
+      - { value: "no", gives: "every step of vcft takes a slot and leaves a job record" }
     applies: [next-command, "restart:ao-wfen.service"]
-  - key: csmg.engine.default
+  - key: vcft.engine.default
     group: connections
     scope: estate
     store: env-file
-    file: config/csmg/csmg.env
-    env: AO_CSMG_ENGINE
+    file: config/vcft/vcft.env
+    env: AO_VCFT_ENGINE
     label: default engine
     type: string
     default: podman:///user
@@ -78,126 +78,126 @@ settings:
       (`pull image`, `create volume`): its endpoint URI — podman:///user
       (the caller's own Podman), podman:///system (the host's rootful
       Podman through its socket), podman://<host> (a remote one over ssh).
-      Read from the environment (AO_CSMG_ENGINE), then from
-      $AO_HOME/config/csmg/csmg.env.
+      Read from the environment (AO_VCFT_ENGINE), then from
+      $AO_HOME/config/vcft/vcft.env.
     examples:
       - { value: podman:///user, gives: "the caller's own (rootless) Podman" }
       - { value: podman:///system, gives: "the host's rootful Podman" }
     applies: [next-command]
-  - key: csmg.engines.file
+  - key: vcft.engines.file
     group: connections
     scope: estate
     store: env-file
-    file: config/csmg/csmg.env
-    env: AO_CSMG_ENGINES
+    file: config/vcft/vcft.env
+    env: AO_VCFT_ENGINES
     label: engines file
     type: path
-    default: config/csmg/engines.yaml
+    default: config/vcft/engines.yaml
     help: >-
-      The registry of the container engines csmg manages: every engine
-      `aoex csmg add engine` registered, by its endpoint URI, with its short
+      The registry of the container engines vcft manages: every engine
+      `aoex vcft add engine` registered, by its endpoint URI, with its short
       name and its labels. A list with no --target reads every registered
       engine (the caller's own Podman when none is). A relative path is under
-      $AO_HOME. Read from the environment (AO_CSMG_ENGINES), then from
-      $AO_HOME/config/csmg/csmg.env.
+      $AO_HOME. Read from the environment (AO_VCFT_ENGINES), then from
+      $AO_HOME/config/vcft/vcft.env.
     examples:
-      - { value: config/csmg/engines.yaml, gives: "$AO_HOME/config/csmg/engines.yaml" }
+      - { value: config/vcft/engines.yaml, gives: "$AO_HOME/config/vcft/engines.yaml" }
     applies: [next-command]
-  - key: csmg.events.file
+  - key: vcft.events.file
     group: storage
     scope: estate
     store: env-file
-    file: config/csmg/csmg.env
-    env: AO_CSMG_EVENTS
+    file: config/vcft/vcft.env
+    env: AO_VCFT_EVENTS
     label: events file
     type: path
-    default: csmg/events.jsonl
+    default: vcft/events.jsonl
     help: >-
-      csmg's own events, append-only: every change it made, refused or
+      vcft's own events, append-only: every change it made, refused or
       failed and every console session, who asked and how it ended (`aoex
-      csmg list events`). One JSON document per line; nothing is ever
+      vcft list events`). One JSON document per line; nothing is ever
       changed or deleted. A relative path is under $AO_DATA. Read from the
-      environment (AO_CSMG_EVENTS), then from $AO_HOME/config/csmg/csmg.env.
+      environment (AO_VCFT_EVENTS), then from $AO_HOME/config/vcft/vcft.env.
     examples:
-      - { value: csmg/events.jsonl, gives: "$AO_DATA/csmg/events.jsonl" }
+      - { value: vcft/events.jsonl, gives: "$AO_DATA/vcft/events.jsonl" }
     applies: [next-command]
-  - key: csmg.checkpoints.dir
+  - key: vcft.checkpoints.dir
     group: storage
     scope: estate
     store: env-file
-    file: config/csmg/csmg.env
-    env: AO_CSMG_CHECKPOINTS
+    file: config/vcft/vcft.env
+    env: AO_VCFT_CHECKPOINTS
     label: checkpoints directory
     type: path
-    default: csmg/checkpoints
+    default: vcft/checkpoints
     help: >-
       Where a checkpoint snapshot (CRIU, `create snapshot --kind
       checkpoint`) is kept: <dir>/<engine>/<container>/<name>.tar.gz. A
       relative path is under $AO_DATA. Read from the environment
-      (AO_CSMG_CHECKPOINTS), then from $AO_HOME/config/csmg/csmg.env.
+      (AO_VCFT_CHECKPOINTS), then from $AO_HOME/config/vcft/vcft.env.
     examples:
-      - { value: csmg/checkpoints, gives: "$AO_DATA/csmg/checkpoints" }
+      - { value: vcft/checkpoints, gives: "$AO_DATA/vcft/checkpoints" }
     applies: [next-command]
-  - key: csmg.exports.dir
+  - key: vcft.exports.dir
     group: storage
     scope: estate
     store: env-file
-    file: config/csmg/csmg.env
-    env: AO_CSMG_EXPORTS
+    file: config/vcft/vcft.env
+    env: AO_VCFT_EXPORTS
     label: exports directory
     type: path
-    default: csmg/exports
+    default: vcft/exports
     help: >-
       Where `save image` and `export volume` write their archive when the
       call names none (<dir>/<name>-<time>.tar). A relative path is under
-      $AO_DATA. Read from the environment (AO_CSMG_EXPORTS), then from
-      $AO_HOME/config/csmg/csmg.env.
+      $AO_DATA. Read from the environment (AO_VCFT_EXPORTS), then from
+      $AO_HOME/config/vcft/vcft.env.
     examples:
-      - { value: csmg/exports, gives: "$AO_DATA/csmg/exports" }
+      - { value: vcft/exports, gives: "$AO_DATA/vcft/exports" }
     applies: [next-command]
-  - key: csmg.podman.binary
+  - key: vcft.podman.binary
     group: connections
     scope: estate
     store: env-file
-    file: config/csmg/csmg.env
-    env: AO_CSMG_PODMAN
+    file: config/vcft/vcft.env
+    env: AO_VCFT_PODMAN
     label: podman
     type: path
     default: podman
     help: >-
       The podman program the Podman provider reaches its engines with (a
       name is looked up on PATH). Read from the environment
-      (AO_CSMG_PODMAN), then from $AO_HOME/config/csmg/csmg.env.
+      (AO_VCFT_PODMAN), then from $AO_HOME/config/vcft/vcft.env.
     examples:
       - { value: podman, gives: "the podman on PATH" }
       - { value: /usr/bin/podman, gives: "this one" }
     applies: [next-command]
-  - key: csmg.podman.timeout
+  - key: vcft.podman.timeout
     group: connections
     scope: estate
     store: env-file
-    file: config/csmg/csmg.env
-    env: AO_CSMG_PODMAN_TIMEOUT
+    file: config/vcft/vcft.env
+    env: AO_VCFT_PODMAN_TIMEOUT
     label: timeout
     type: int
     min: 1
     max: 3600
     default: 60
     help: >-
-      How long, in seconds, one podman call may take before csmg gives up
+      How long, in seconds, one podman call may take before vcft gives up
       and says the engine did not answer (a pull, a build, a push, a load and
-      a save have their own limit, csmg.podman.pull-timeout). Read from the
-      environment (AO_CSMG_PODMAN_TIMEOUT), then from
-      $AO_HOME/config/csmg/csmg.env.
+      a save have their own limit, vcft.podman.pull-timeout). Read from the
+      environment (AO_VCFT_PODMAN_TIMEOUT), then from
+      $AO_HOME/config/vcft/vcft.env.
     examples:
       - { value: "60", gives: "a minute per call" }
     applies: [next-command]
-  - key: csmg.podman.pull-timeout
+  - key: vcft.podman.pull-timeout
     group: connections
     scope: estate
     store: env-file
-    file: config/csmg/csmg.env
-    env: AO_CSMG_PODMAN_PULL_TIMEOUT
+    file: config/vcft/vcft.env
+    env: AO_VCFT_PODMAN_PULL_TIMEOUT
     label: pull timeout
     type: int
     min: 10
@@ -205,8 +205,8 @@ settings:
     default: 1800
     help: >-
       How long, in seconds, a pull, a build, a push, a load or a save may
-      take. Read from the environment (AO_CSMG_PODMAN_PULL_TIMEOUT), then
-      from $AO_HOME/config/csmg/csmg.env.
+      take. Read from the environment (AO_VCFT_PODMAN_PULL_TIMEOUT), then
+      from $AO_HOME/config/vcft/vcft.env.
     examples:
       - { value: "1800", gives: "half an hour" }
     applies: [next-command]

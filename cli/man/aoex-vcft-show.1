@@ -1,0 +1,50 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-show 1  "aoex-vcft-show " 
+.SH NAME
+aoex\-vcft\-show \- Show one: container, pod, image, volume, network, engine, snapshot, stack, registry, runtime, sbom
+.SH SYNOPSIS
+\fBaoex\-vcft\-show\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Show one: container, pod, image, volume, network, engine, snapshot, stack, registry, runtime, sbom
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+aoex\-vcft\-show\-container(1)
+One container: its image, state, command, limits, mounts, ports, networks, labels and owner
+.TP
+aoex\-vcft\-show\-pod(1)
+One pod: its containers, its network, its state
+.TP
+aoex\-vcft\-show\-image(1)
+One image: its digest, size, layers, labels, history, the containers made from it
+.TP
+aoex\-vcft\-show\-volume(1)
+One volume: its driver, its mount point, the containers that mount it
+.TP
+aoex\-vcft\-show\-network(1)
+One network: its driver, subnet and the containers on it
+.TP
+aoex\-vcft\-show\-engine(1)
+One engine: its provider, its connection, its version, rootful or rootless, its store
+.TP
+aoex\-vcft\-show\-snapshot(1)
+One snapshot: its kind, when, what it holds, its owner and retention
+.TP
+aoex\-vcft\-show\-stack(1)
+One stack: its file, its containers, their state
+.TP
+aoex\-vcft\-show\-registry(1)
+One registry: its address, its connection, its kind (Harbor, Quay, Zot, distribution …)
+.TP
+aoex\-vcft\-show\-runtime(1)
+One runtime class: its binary, its isolation, its checks
+.TP
+aoex\-vcft\-show\-sbom(1)
+The software bill of materials of an image
+.TP
+aoex\-vcft\-show\-help(1)
+Print this message or the help of the given subcommand(s)

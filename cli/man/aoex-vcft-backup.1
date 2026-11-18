@@ -1,0 +1,26 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-backup 1  "aoex-vcft-backup " 
+.SH NAME
+aoex\-vcft\-backup \- Back up through prot: container, volume, pod
+.SH SYNOPSIS
+\fBaoex\-vcft\-backup\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Back up through prot: container, volume, pod
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+aoex\-vcft\-backup\-container(1)
+Back up a container into a chain — a card whose steps call prot
+.TP
+aoex\-vcft\-backup\-volume(1)
+Back up a volume into a chain — a card whose steps call prot
+.TP
+aoex\-vcft\-backup\-pod(1)
+Back up a pod, its containers and their volumes into a chain — a card whose steps call prot
+.TP
+aoex\-vcft\-backup\-help(1)
+Print this message or the help of the given subcommand(s)

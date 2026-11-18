@@ -1,0 +1,16 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-attach-container 1  "aoex-vcft-attach-container " 
+.SH NAME
+aoex\-vcft\-attach\-container \- Attach to a container\*(Aqs console — its main process (an audited session; Ctrl\-P Ctrl\-Q detaches)
+.SH SYNOPSIS
+\fBaoex\-vcft\-attach\-container\fR <\fB\-\-target\fR> [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Attach to a container\*(Aqs console — its main process (an audited session; Ctrl\-P Ctrl\-Q detaches)
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

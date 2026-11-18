@@ -22,5 +22,5 @@ variables:
 tasks:
 - name: container
   command: >-
-    aoex csmg logs container --follow "${FOLLOW}" --output "${OUTPUT}" --tail "${TAIL}" --target "${TARGET}"
+    aoex vcft logs container --follow "${FOLLOW}" --output "${OUTPUT}" --tail "${TAIL}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

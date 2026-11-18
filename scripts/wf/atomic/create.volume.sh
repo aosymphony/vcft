@@ -36,6 +36,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: volume"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg create volume --dry-run "${DRY_RUN}" --label "${LABEL}" --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create volume --dry-run "${DRY_RUN}" --label "${LABEL}" --output "${OUTPUT}" --target "${TARGET}"
 
 log "create volume complete."

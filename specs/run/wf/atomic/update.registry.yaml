@@ -20,5 +20,5 @@ variables:
 tasks:
 - name: registry
   command: >-
-    aoex csmg update registry --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft update registry --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

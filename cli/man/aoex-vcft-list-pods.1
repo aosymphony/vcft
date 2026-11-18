@@ -1,0 +1,29 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-list-pods 1  "aoex-vcft-list-pods " 
+.SH NAME
+aoex\-vcft\-list\-pods \- List the pods of the registered engines
+.SH SYNOPSIS
+\fBaoex\-vcft\-list\-pods\fR [\fB\-\-target\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+List the pods of the registered engines
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = every registered engine (the local Podman when none is registered)
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

@@ -3,7 +3,7 @@ kind: reference
 topic: console
 ---
 
-# CSMG console
+# VCFT console
 
 ## The container console in the GUI — a terminal into the container, its log, its power, full screen
 
@@ -11,34 +11,34 @@ topic: console
 
 ## What it is
 
-- The container counterpart of vmmg's VM console: a window of csmg's Containers view, opened by a running container's ⧉ console button (its row in the Containers list, or the container's own window); ☰ logs opens it on its Logs tab.
+- The container counterpart of vvft's VM console: a window of vcft's Containers view, opened by a running container's ⧉ console button (its row in the Containers list, or the container's own window); ☰ logs opens it on its Logs tab.
 - Three parts: the toolbar (the power acts, the tabs **Terminal** and **Logs**, full screen, the session's state), the console itself, a hint line.
-- The window frame (the roaming window, its toolbar, the veil over a screen with no session) and the full-screen slim bar are vmmg's console's, the same markup and look; one shared component for both is the step after both are merged.
+- The window frame (the roaming window, its toolbar, the veil over a screen with no session) and the full-screen slim bar are vvft's console's, the same markup and look; one shared component for both is the step after both are merged.
 
 ## The terminal
 
-- An interactive shell inside the container: `aoex csmg exec container --target <uri> --tty true` (bash where the image has it, else sh), run by the fgui daemon's csmg worker in a pseudo-terminal of its own.
+- An interactive shell inside the container: `aoex vcft exec container --target <uri> --tty true` (bash where the image has it, else sh), run by the fgui daemon's vcft worker in a pseudo-terminal of its own.
 - The browser draws it with xterm.js (npm `@xterm/xterm`, an exact pinned version, bundled with the GUI — no CDN); the fit add-on (`@xterm/addon-fit`) keeps its size to the window, and a resize reaches the shell.
-- The bytes go over one websocket, `GET /api/v1/csmg/console` on the csmg worker: the browser's first message names the container and carries the GUI session's token and the terminal's size (`{"target", "token", "cols", "rows"}` — the token in the message, never in a URL); the daemon's first answer is `{"ok": true, …}` or why not; then binary frames are the terminal's bytes both ways, a text frame `{"resize":[cols,rows]}` sets the size.
+- The bytes go over one websocket, `GET /api/v1/vcft/console` on the vcft worker: the browser's first message names the container and carries the GUI session's token and the terminal's size (`{"target", "token", "cols", "rows"}` — the token in the message, never in a URL); the daemon's first answer is `{"ok": true, …}` or why not; then binary frames are the terminal's bytes both ways, a text frame `{"resize":[cols,rows]}` sets the size.
 - The websocket is opened only for a valid GUI session with the `operate` permission (the console permission until it exists); without accounts on the estate the gate is open, as every gate is.
 - A container that is not running has no terminal: the tab says so and offers Start.
-- Closing the window, the tab or the browser closes the session: the terminal hangs up, and csmg ends the shell inside the container (HUP, then KILL after a second) — an exec session outlives its client in Podman (conmon holds it), so the shell notes its pid in `/tmp/.csmg-session-<id>` of the container, and the file goes with the session.
+- Closing the window, the tab or the browser closes the session: the terminal hangs up, and vcft ends the shell inside the container (HUP, then KILL after a second) — an exec session outlives its client in Podman (conmon holds it), so the shell notes its pid in `/tmp/.vcft-session-<id>` of the container, and the file goes with the session.
 
 ## The audit
 
-- Every session is recorded twice, append-only: in csmg's events (`list events`, `CSMG1070I` opened, `CSMG1071I` closed) and in the fgui daemon's audit lines of the family's messages.
+- Every session is recorded twice, append-only: in vcft's events (`list events`, `VCFT1070I` opened, `VCFT1071I` closed) and in the fgui daemon's audit lines of the family's messages.
 - A record names who (the GUI session's account, else the OS user), when it opened, the container, how it ended (exit code, closed by the browser) and how long it lasted.
 - What is typed is never recorded: the audit is of the session, not of its keystrokes.
 - On env=prod a console session is a notice (results.md, the events of the platforms).
 
 ## The logs
 
-- The **Logs** tab follows the container's log: `aoex csmg logs container --target <uri> --follow --tail 200`, streamed by the worker as server-sent events (`GET /api/v1/csmg/logs?target=<uri>`).
+- The **Logs** tab follows the container's log: `aoex vcft logs container --target <uri> --follow --tail 200`, streamed by the worker as server-sent events (`GET /api/v1/vcft/logs?target=<uri>`).
 - Pause stops the scrolling (the lines keep coming); Clear empties the view; the stream ends when the container stops and says so.
 
 ## The toolbar
 
-- Start · Stop · Restart · Pause or Unpause · Kill: the power acts of `POST /api/v1/csmg/operate/<act>` (the `operate` permission), each the csmg command of its name.
+- Start · Stop · Restart · Pause or Unpause · Kill: the power acts of `POST /api/v1/vcft/operate/<act>` (the `operate` permission), each the vcft command of its name.
 - A button is enabled only where the act can be done from the container's state (Start for a stopped one, Unpause for a paused one); Kill asks first.
 - The state is shown beside the container's name and read again after every act.
 

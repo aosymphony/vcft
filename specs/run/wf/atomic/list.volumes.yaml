@@ -18,5 +18,5 @@ variables:
 tasks:
 - name: volumes
   command: >-
-    aoex csmg list volumes --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft list volumes --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

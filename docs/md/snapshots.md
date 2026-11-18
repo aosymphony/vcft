@@ -3,7 +3,7 @@ kind: reference
 topic: snapshots
 ---
 
-# CSMG snapshots
+# VCFT snapshots
 
 ## A container's points in time: commit and checkpoint
 
@@ -14,12 +14,12 @@ topic: snapshots
 | Kind | What it holds | Where it is kept | Needs |
 |---|---|---|---|
 | `commit` (the default) | the container's own filesystem (its writable layer on its image), not its volumes, not its memory | an image on the container's engine, `localhost/csmg-snapshot/<container>:<name>`, labelled `ao.csmg.snapshot.of=<container-uri>` | any engine, rootless too |
-| `checkpoint` | the running container's whole state through CRIU: its processes, their memory, its filesystem changes | an archive, `$AO_DATA/csmg/checkpoints/<engine>/<container>/<name>.tar.gz` (`csmg.checkpoints.dir`) | a rootful engine and CRIU on its host |
+| `checkpoint` | the running container's whole state through CRIU: its processes, their memory, its filesystem changes | an archive, `$AO_DATA/vcft/checkpoints/<engine>/<container>/<name>.tar.gz` (`vcft.checkpoints.dir`) | a rootful engine and CRIU on its host |
 
 - `create snapshot --kind commit|checkpoint` takes one; `--name` names it, unique per container.
 - A snapshot records its owner (the operator who asked; a prot or snap run that asked names itself), when it was taken and its retention (`--retention 7d`, empty = until deleted).
 - A commit pauses the container for the moment of the commit; a checkpoint leaves it running (`--leave-running true`) unless asked to stop it.
-- Checkpoint on a rootless engine is refused before anything is asked (`CSMG1052E`): Podman checkpoints only as root. This host's Podman is rootless; CRIU 3.19 is installed.
+- Checkpoint on a rootless engine is refused before anything is asked (`VCFT1052E`): Podman checkpoints only as root. This host's Podman is rootless; CRIU 3.19 is installed.
 
 ## The commands
 
@@ -39,7 +39,7 @@ topic: snapshots
 - A revert on env=prod needs an approval (the enterprise edition's four eyes).
 - `--dry-run` shows the engine's calls; nothing changes.
 
-## Snapshots and the rest of csmg
+## Snapshots and the rest of vcft
 
 - `prune images` never deletes a commit snapshot's image.
 - `delete container` leaves its snapshots; `list snapshots` still names them, with the container gone.

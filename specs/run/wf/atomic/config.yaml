@@ -6,7 +6,7 @@ name: config
 kind: atomic
 group: execute
 description: |-
-  The settings of csmg and the value each has here
+  The settings of vcft and the value each has here
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
@@ -17,5 +17,5 @@ variables:
 tasks:
 - name: config
   command: >-
-    aoex csmg config --output "${OUTPUT}"
+    aoex vcft config --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

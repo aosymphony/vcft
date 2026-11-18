@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # list engines.sh — standalone shell form of ../../../specs/run/wf/atomic/list.engines.yaml.
-# List the engines csmg manages and the state of each
+# List the engines vcft manages and the state of each
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --output, --time-limit, --memory-limit
@@ -29,6 +29,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: engines"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg list engines --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft list engines --output "${OUTPUT}"
 
 log "list engines complete."

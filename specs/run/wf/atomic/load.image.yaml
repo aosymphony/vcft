@@ -16,11 +16,11 @@ variables:
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   SOURCE: ''  # the archive read — an OCI or docker archive (.tar) of this host
-  TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (csmg.engine.default)
+  TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: image
   command: >-
-    aoex csmg load image --dry-run "${DRY_RUN}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
+    aoex vcft load image --dry-run "${DRY_RUN}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

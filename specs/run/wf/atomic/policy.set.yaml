@@ -23,5 +23,5 @@ variables:
 tasks:
 - name: set
   command: >-
-    aoex csmg policy set --command "${COMMAND}" --description "${DESCRIPTION}" --dry-run "${DRY_RUN}" --name "${NAME}"
+    aoex vcft policy set --command "${COMMAND}" --description "${DESCRIPTION}" --dry-run "${DRY_RUN}" --name "${NAME}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

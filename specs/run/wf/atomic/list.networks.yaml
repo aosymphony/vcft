@@ -18,5 +18,5 @@ variables:
 tasks:
 - name: networks
   command: >-
-    aoex csmg list networks --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft list networks --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

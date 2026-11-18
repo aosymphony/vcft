@@ -1,4 +1,4 @@
-ao-csmg — licence
+ao-vcft — licence
 =================
 
 Copyright (c) AOmation GmbH. All rights reserved.
@@ -16,9 +16,9 @@ General Public License, version 3 only — SPDX: AGPL-3.0-only):
   LXD, systemd-nspawn, Apptainer, wasmtime; images (build, pull, push,
   copy), OCI registries, stacks (compose, quadlet, kube).
 
-Enterprise edition (`csmg.enterprise`, closed source — SPDX:
+Enterprise edition (`vcft.enterprise`, closed source — SPDX:
 LicenseRef-AO-Commercial; usable only under a signed AO licence that names
-`csmg.enterprise`):
+`vcft.enterprise`):
 
   sandbox-runtime governance (Kata, gVisor, firecracker-containerd),
   signing enforcement and attestation, scanning gates and SBOM reporting,

@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: image"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg scan image --output "${OUTPUT}" --scanner "${SCANNER}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft scan image --output "${OUTPUT}" --scanner "${SCANNER}" --target "${TARGET}"
 
 log "scan image complete."

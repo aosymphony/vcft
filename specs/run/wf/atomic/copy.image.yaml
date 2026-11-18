@@ -22,5 +22,5 @@ variables:
 tasks:
 - name: image
   command: >-
-    aoex csmg copy image --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
+    aoex vcft copy image --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

@@ -6,13 +6,13 @@
 //!   a snapshot of, who took it, when, its retention — any engine, rootless
 //!   too; its volumes are not part of it;
 //! - checkpoint: the running state through CRIU, an archive under
-//!   `$AO_DATA/csmg/checkpoints/<engine>/<container>/<name>.tar.gz` with its
+//!   `$AO_DATA/vcft/checkpoints/<engine>/<container>/<name>.tar.gz` with its
 //!   record beside it (`<name>.json`) — a rootful engine only: Podman refuses
-//!   it rootless, and csmg says so before it asks.
+//!   it rootless, and vcft says so before it asks.
 
 use std::path::PathBuf;
 
-use csmg_podman::{plan, Engine};
+use vcft_podman::{plan, Engine};
 use serde_json::{json, Value};
 
 use crate::ops::{self, bad, engine_failed, need, not_owned, preview, refuse, registry, resolve, run_calls, say, Ctx, Done, On};
@@ -35,7 +35,7 @@ pub fn retention_ok(r: &str) -> bool {
 /// Is the image a commit snapshot (named so, labelled so)? An image made
 /// from a container that was reverted carries the labels of its snapshot,
 /// not its name.
-pub fn is_snapshot_image(m: &csmg_podman::json::Image) -> bool {
+pub fn is_snapshot_image(m: &vcft_podman::json::Image) -> bool {
     m.labels.contains_key(OF) && m.names.iter().any(|n| n.starts_with("localhost/csmg-snapshot/"))
 }
 
@@ -46,7 +46,7 @@ pub fn image_of(container: &str, name: &str) -> String {
 
 /// Where a checkpoint's archive and record are kept.
 pub fn checkpoint_dir(on: &On) -> PathBuf {
-    ops::data_dir("csmg.checkpoints.dir", "csmg/checkpoints").join(&on.entry.name).join(&on.name)
+    ops::data_dir("vcft.checkpoints.dir", "vcft/checkpoints").join(&on.entry.name).join(&on.name)
 }
 
 /// The snapshots of a container (`uri`) on its engine: commits from the
@@ -106,7 +106,7 @@ pub fn list(ctx: &Ctx, target: Option<&String>) -> Done {
                         let l = |k: &str| m.labels.get(&format!("{LABEL}.{k}")).cloned().unwrap_or_default();
                         all.push(json!({ "name": m.labels.get(LABEL).cloned().unwrap_or_default(), "kind": "commit", "of": uri_, "at": l("at"), "by": l("by"), "retention": l("retention"), "image": m.names.first().cloned().unwrap_or_default(), "bytes": m.size }));
                     }
-                    let root = ops::data_dir("csmg.checkpoints.dir", "csmg/checkpoints").join(&en.name);
+                    let root = ops::data_dir("vcft.checkpoints.dir", "vcft/checkpoints").join(&en.name);
                     for c in std::fs::read_dir(&root).into_iter().flatten().flatten() {
                         for f in std::fs::read_dir(c.path()).into_iter().flatten().flatten().filter(|f| f.path().extension().is_some_and(|x| x == "json")) {
                             if let Some(v) = std::fs::read_to_string(f.path()).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) {
@@ -286,8 +286,8 @@ pub fn act(ctx: &Ctx, target: Option<&String>, name: Option<&String>, revert: bo
         // image, so the snapshot can still be deleted (its name goes, the
         // image stays while the container uses it)
         let image = s["image"].as_str().unwrap_or("").to_string();
-        let base = format!("localhost/csmg/{}:reverted-{n}", on.name);
-        let tmp = format!("{}-csmg-revert", on.name);
+        let base = format!("localhost/vcft/{}:reverted-{n}", on.name);
+        let tmp = format!("{}-vcft-revert", on.name);
         let mut c = vec![plan::tag(&image, &base), plan::clone(&on.name, &tmp, &base), plan::rm(&on.name, true), plan::rename(&tmp, &on.name)];
         if was_running {
             c.push(plan::start(&on.name));

@@ -39,6 +39,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: image"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg pull image --digest "${DIGEST}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft pull image --digest "${DIGEST}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
 
 log "pull image complete."

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # verify engine.sh — standalone shell form of ../../../specs/run/wf/atomic/verify.engine.yaml.
-# Check that csmg reaches an engine with its connection
+# Check that vcft reaches an engine with its connection
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --output, --target, --time-limit, --memory-limit
@@ -31,6 +31,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: engine"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg verify engine --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft verify engine --output "${OUTPUT}" --target "${TARGET}"
 
 log "verify engine complete."

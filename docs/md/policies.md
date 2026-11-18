@@ -3,9 +3,9 @@ kind: reference
 topic: policies
 ---
 
-# CSMG policies
+# VCFT policies
 
-*A policy of AO container management is a PARAMETER policy: a named set of one command's parameters with their values, stored and versioned — the fleet policy model (ao-clap `policy-lib`).*
+*A policy of AO fault-tolerant virtualisation of containers is a PARAMETER policy: a named set of one command's parameters with their values, stored and versioned — the fleet policy model (ao-clap `policy-lib`).*
 
 ## The default policy of every command
 

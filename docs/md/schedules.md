@@ -3,9 +3,9 @@ kind: reference
 topic: schedules
 ---
 
-# CSMG schedules
+# VCFT schedules
 
-*When AO container management's commands run. CSMG ships no schedule; every command runs when it is called, or when a stored command with a schedule calls it (wfen).*
+*When AO fault-tolerant virtualisation of containers's commands run. VCFT ships no schedule; every command runs when it is called, or when a stored command with a schedule calls it (wfen).*
 
 ## Schedules this family is made for (target)
 

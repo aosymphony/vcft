@@ -19,5 +19,5 @@ variables:
 tasks:
 - name: container
   command: >-
-    aoex csmg attach container --target "${TARGET}"
+    aoex vcft attach container --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

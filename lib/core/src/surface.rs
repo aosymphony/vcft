@@ -1,4 +1,4 @@
-//! The surface of `aoex csmg` — every command, its help, its flags and the
+//! The surface of `aoex vcft` — every command, its help, its flags and the
 //! phase that builds it (0 = built). The binary's clap tree, its man pages,
 //! its CLI spec and its atomic cards are generated from this table.
 //!
@@ -8,7 +8,7 @@
 //! containerd://, incus://, lxc://, nspawn://, apptainer://, wasm:// …), so
 //! the same commands serve OCI and system containers and no command has a
 //! `--kind`. A bare name (`web`) is the object on the default engine
-//! (`csmg.engine.default`). "Container" here is always an OCI, system,
+//! (`vcft.engine.default`). "Container" here is always an OCI, system,
 //! sandboxed or HPC container — never the archive container of a package
 //! (that is ctnr).
 
@@ -18,7 +18,7 @@ use crate::{Cmd, Family, Flag, Takes, DRY_RUN, OUTPUT};
 
 const CONTAINER: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine" };
 const ENGINES: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = every registered engine (the local Podman when none is registered)" };
-const ENGINE: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (csmg.engine.default)" };
+const ENGINE: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)" };
 const ENGINE_MUST: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the engine — its endpoint URI (podman:///user, podman:///system, podman://h1, podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)" };
 const POD: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the pod — <engine-uri>/pod/<name> (podman:///user/pod/web), or its name on the default engine" };
 const IMAGE_OBJ: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the image — <engine-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine" };
@@ -38,7 +38,7 @@ const SOURCE_DIR: Flag = Flag { long: "source", value: "SOURCE", takes: Takes::M
 const SOURCE_ARCHIVE: Flag = Flag { long: "source", value: "SOURCE", takes: Takes::Must, help: "the archive read — an OCI or docker archive (.tar) of this host" };
 const SOURCE_STACK: Flag = Flag { long: "source", value: "SOURCE", takes: Takes::Must, help: "the stack's definition — a compose file, a quadlet directory or a kube YAML" };
 const SOURCE_COPY: Flag = Flag { long: "source", value: "SOURCE", takes: Takes::Must, help: "the image copied — oci://<registry>/<repository>:<tag>" };
-const IMAGE_TARGET: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the image made — <engine-uri>/image/<reference>, or a reference on the default engine; empty = the source's own name (base, registry), localhost/<directory>:latest (build), localhost/csmg/<container>:<time> (commit), the archive's name (load)" };
+const IMAGE_TARGET: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the image made — <engine-uri>/image/<reference>, or a reference on the default engine; empty = the source's own name (base, registry), localhost/<directory>:latest (build), localhost/vcft/<container>:<time> (commit), the archive's name (load)" };
 const BUILD_TARGET: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the image built — <engine-uri>/image/<reference>, or a reference on the default engine; empty = localhost/<directory name>:latest" };
 const DIGEST: Flag = Flag { long: "digest", value: "DIGEST", takes: Takes::One, help: "the digest the image must have (sha256:…); empty = the one the registry's index names for this host's platform" };
 const IMAGE: Flag = Flag { long: "image", value: "IMAGE", takes: Takes::Must, help: "the image the container is made from — a reference (docker.io/library/ubuntu:24.04) or an image id; a reference the engine does not hold is pulled first, verified by its digest" };
@@ -63,14 +63,14 @@ const TIMEOUT: Flag = Flag { long: "timeout", value: "TIMEOUT", takes: Takes::De
 const SIGNAL: Flag = Flag { long: "signal", value: "SIGNAL", takes: Takes::Default("KILL"), help: "the signal sent (KILL, TERM, HUP, INT, USR1 …; default KILL)" };
 const EXEC_COMMAND: Flag = Flag { long: "command", value: "COMMAND", takes: Takes::One, help: "the command run inside, as a shell line; empty = a shell (bash where the image has it, else sh)" };
 const EXEC_TTY: Flag = Flag { long: "tty", value: "TTY", takes: Takes::One, help: "true = an interactive terminal (the console's session); false = the command's output; empty = a terminal when stdin is one" };
-const COMMIT_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::One, help: "the image made — a reference; empty = localhost/csmg/<container>:<time>" };
+const COMMIT_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::One, help: "the image made — a reference; empty = localhost/vcft/<container>:<time>" };
 const NEW_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help: "the image's other name — a reference (localhost/web:1.2, quay.io/team/web:1.2)" };
 const PUSH_TO: Flag = Flag { long: "name", value: "NAME", takes: Takes::One, help: "where it is pushed — a reference in a registry; empty = the image's own name" };
 const SNAPSHOT_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help: "the name of the snapshot (unique per container)" };
 const SNAPSHOT_KIND: Flag = Flag { long: "kind", value: "SNAPSHOT_KIND", takes: Takes::Default("commit"), help: "commit = the container's filesystem as an image (any engine); checkpoint = its whole running state through CRIU (a rootful engine)" };
 const LEAVE_RUNNING: Flag = Flag { long: "leave-running", value: "LEAVE_RUNNING", takes: Takes::Default("true"), help: "a checkpoint leaves the container running (true) or stops it (false)" };
 const RETENTION: Flag = Flag { long: "retention", value: "RETENTION", takes: Takes::One, help: "how long the snapshot is kept (7d, 12h); empty = until deleted" };
-const ARCHIVE_OUT: Flag = Flag { long: "archive", value: "ARCHIVE", takes: Takes::One, help: "the archive written (a .tar of this host); empty = $AO_DATA/csmg/exports/<name>-<time>.tar" };
+const ARCHIVE_OUT: Flag = Flag { long: "archive", value: "ARCHIVE", takes: Takes::One, help: "the archive written (a .tar of this host); empty = $AO_DATA/vcft/exports/<name>-<time>.tar" };
 const ALL_IMAGES: Flag = Flag { long: "all", value: "ALL", takes: Takes::Switch, help: "every image no container uses, not only the untagged ones (a snapshot's image never)" };
 const FILE: Flag = Flag { long: "file", value: "FILE", takes: Takes::One, help: "the Containerfile, relative to the context; empty = Containerfile, else Dockerfile" };
 const BUILD_ARG: Flag = Flag { long: "build-arg", value: "BUILD_ARG", takes: Takes::Many, help: "a build argument K=V; repeatable" };
@@ -91,8 +91,8 @@ const CT_ACT: &[Flag] = &[CONTAINER, DRY_RUN, OUTPUT];
 const SNAPSHOT_ACT: &[Flag] = &[CONTAINER, SNAPSHOT_NAME, DRY_RUN, OUTPUT];
 
 // VERB FIRST, THE OBJECT AFTER IT (the fleet's command naming, user-ruled
-// 2026-11-17): `aoex csmg start container`, `aoex csmg list images`, `aoex
-// csmg revert snapshot`. The other order (`container start`, `image list`)
+// 2026-11-17): `aoex vcft start container`, `aoex vcft list images`, `aoex
+// vcft revert snapshot`. The other order (`container start`, `image list`)
 // is the same command (the two syntax orders, ao-clap
 // `command_spec::syntax_order`); the released forms whose words changed
 // (`engine check`, `registry catalog` …) are read for one version
@@ -109,12 +109,12 @@ const LIST_SUBS: &[Cmd] = &[
     of("base-images", "List the catalogue of official base images (ubuntu, debian, alpine, fedora, rockylinux, almalinux, opensuse)", "Each with its registry reference and whether the engine holds it. `create image --source base:<name>` pulls one, verified by the digest its registry's index names.", 0, &[ENGINE, OUTPUT]),
     of("volumes", "List the volumes of the registered engines", "", 0, &[ENGINES, OUTPUT]),
     of("networks", "List the networks of the registered engines", "", 0, &[ENGINES, OUTPUT]),
-    of("engines", "List the engines csmg manages and the state of each", "The registered engines (`add engine`) — the caller's own Podman when none is registered — each with its provider and the state from a cheap probe: running, stopped, not installed, unknown, or not built for a provider whose client is a later phase.", 0, &[OUTPUT]),
+    of("engines", "List the engines vcft manages and the state of each", "The registered engines (`add engine`) — the caller's own Podman when none is registered — each with its provider and the state from a cheap probe: running, stopped, not installed, unknown, or not built for a provider whose client is a later phase.", 0, &[OUTPUT]),
     of("snapshots", "List a container's snapshots (commit and checkpoint), with their owner", "", 0, &[SNAPSHOTS_OF, OUTPUT]),
-    of("events", "List csmg's own events: every change it made or refused, every console session, who asked, how it ended", "The append-only record of csmg's operations ($AO_DATA/csmg/events.jsonl). No event is ever changed or deleted.", 0, &[EVENTS_OF, LIMIT, OUTPUT]),
+    of("events", "List vcft's own events: every change it made or refused, every console session, who asked, how it ended", "The append-only record of vcft's operations ($AO_DATA/vcft/events.jsonl). No event is ever changed or deleted.", 0, &[EVENTS_OF, LIMIT, OUTPUT]),
     of("backups", "List the backups prot holds of a container, a volume or a pod", "A card whose step is `aoex prot recovery list` (docs/md/backups.md).", 4, &[BACKUP_OF, OUTPUT]),
     of("stacks", "List the stacks an engine runs (compose projects, quadlet units, kube plays)", "", 2, &[ENGINES, OUTPUT]),
-    of("registries", "List the registries csmg knows", "", 1, &[OUTPUT]),
+    of("registries", "List the registries vcft knows", "", 1, &[OUTPUT]),
     of("repositories", "The repositories a registry holds", "", 1, &[REGISTRY_OBJ, OUTPUT]),
     of("tags", "The tags of one repository", "", 1, &[REGISTRY_OBJ, OUTPUT]),
     of("runtimes", "List the runtime classes registered in an engine (crun, runc, kata, gvisor, wasm shims)", "", 2, &[ENGINES, OUTPUT]),
@@ -140,7 +140,7 @@ const CREATE_SUBS: &[Cmd] = &[
     of("image", "Create an image: from the base-image catalogue, a registry, a Containerfile, a container or an archive", "--source says where from: base:<name> (`list base-images`), a registry reference, dir:<path>, container:<container-uri>, archive:<path>. A pull is verified by its digest (the registry's index, or the one pinned). docs/md/images.md.", 0, &[SOURCE_CREATE, IMAGE_TARGET, DIGEST, FILE, BUILD_ARG, LABEL, DRY_RUN, OUTPUT]),
     of("volume", "Create a volume", "", 0, &[VOLUME_OBJ, LABEL, DRY_RUN, OUTPUT]),
     of("network", "Create a network", "", 0, &[NETWORK_OBJ, SUBNET, INTERNAL, LABEL, DRY_RUN, OUTPUT]),
-    of("snapshot", "Take a snapshot of a container: its filesystem as an image (commit) or its whole state (checkpoint, CRIU)", "commit (the default) keeps the container's own filesystem as the image localhost/csmg-snapshot/<container>:<name> — any engine, rootless too; its volumes are not part of it. checkpoint keeps the running state through CRIU as an archive under $AO_DATA/csmg/checkpoints — a rootful engine only (Podman refuses it rootless). The snapshot is recorded as the operator's, with its retention.", 0, &[CONTAINER, SNAPSHOT_NAME, SNAPSHOT_KIND, LEAVE_RUNNING, RETENTION, DRY_RUN, OUTPUT]),
+    of("snapshot", "Take a snapshot of a container: its filesystem as an image (commit) or its whole state (checkpoint, CRIU)", "commit (the default) keeps the container's own filesystem as the image localhost/csmg-snapshot/<container>:<name> — any engine, rootless too; its volumes are not part of it. checkpoint keeps the running state through CRIU as an archive under $AO_DATA/vcft/checkpoints — a rootful engine only (Podman refuses it rootless). The snapshot is recorded as the operator's, with its retention.", 0, &[CONTAINER, SNAPSHOT_NAME, SNAPSHOT_KIND, LEAVE_RUNNING, RETENTION, DRY_RUN, OUTPUT]),
 ];
 
 const DELETE_SUBS: &[Cmd] = &[
@@ -170,7 +170,7 @@ const COMMANDS: &[Cmd] = &[
     Cmd { name: "unpause", about: "Resume a paused container", long: "", phase: 0, flags: &[], subs: &[on("container", "Resume a paused container", CT_ACT)] },
     Cmd { name: "delete", about: "Delete: container, pod, image, volume, network, snapshot, stack", long: "", phase: 0, flags: &[], subs: DELETE_SUBS },
     Cmd { name: "logs", about: "A container's log", long: "", phase: 0, flags: &[], subs: &[on("container", "A container's log (--follow: as it comes)", &[CONTAINER, FOLLOW, TAIL, OUTPUT])] },
-    Cmd { name: "exec", about: "Run a command inside a container", long: "", phase: 0, flags: &[], subs: &[of("container", "Run a command inside a container — a shell by default (an audited session)", "With --tty true (or a terminal on stdin and no --command) an interactive session: the console of the GUI is one. Every session is recorded in csmg's events when it opens and when it closes (who, when, how it ended); what is typed is not recorded.", 0, &[CONTAINER, EXEC_COMMAND, EXEC_TTY])] },
+    Cmd { name: "exec", about: "Run a command inside a container", long: "", phase: 0, flags: &[], subs: &[of("container", "Run a command inside a container — a shell by default (an audited session)", "With --tty true (or a terminal on stdin and no --command) an interactive session: the console of the GUI is one. Every session is recorded in vcft's events when it opens and when it closes (who, when, how it ended); what is typed is not recorded.", 0, &[CONTAINER, EXEC_COMMAND, EXEC_TTY])] },
     Cmd { name: "attach", about: "Attach to a container's console", long: "", phase: 0, flags: &[], subs: &[on("container", "Attach to a container's console — its main process (an audited session; Ctrl-P Ctrl-Q detaches)", &[CONTAINER])] },
     Cmd { name: "top", about: "The processes inside a container", long: "", phase: 0, flags: &[], subs: &[on("container", "The processes inside a container", CT_ONE)] },
     Cmd { name: "stats", about: "Statistics: container, engine", long: "", phase: 0, flags: &[], subs: &[on("container", "A container's CPU, memory, I/O and network use", &[CONTAINER, FOLLOW, OUTPUT]), on("engine", "The CPU, memory, I/O and network use of an engine's running containers", &[ENGINES, FOLLOW, OUTPUT])] },
@@ -188,36 +188,36 @@ const COMMANDS: &[Cmd] = &[
     Cmd { name: "copy", about: "Copy an image between registries", long: "", phase: 0, flags: &[], subs: &[of("image", "Copy an image from one registry to another", "", 1, &[SOURCE_COPY, REGISTRY_OBJ, OUTPUT])] },
     Cmd { name: "convert", about: "Convert an image", long: "", phase: 0, flags: &[], subs: &[of("image", "Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs, to an Incus image", "", 2, &[IMAGE_OBJ, Flag { long: "format", value: "FORMAT", takes: Takes::One, help: "what it becomes: sif · enroot · incus; empty = sif" }, OUTPUT])] },
     Cmd { name: "sign", about: "Sign an image", long: "", phase: 0, flags: &[], subs: &[of("image", "Sign an image (cosign, Notation)", "", 4, &[IMAGE_OBJ, KEY, OUTPUT])] },
-    Cmd { name: "verify", about: "Verify: engine, image", long: "", phase: 0, flags: &[], subs: &[of("engine", "Check that csmg reaches an engine with its connection", "It asks the engine for its version and its store; exit 1 when the engine is not reached, with the reason.", 0, &[ENGINE, OUTPUT]), of("image", "Verify an image's signature against the trust policy", "", 4, &[IMAGE_OBJ, KEY, OUTPUT])] },
+    Cmd { name: "verify", about: "Verify: engine, image", long: "", phase: 0, flags: &[], subs: &[of("engine", "Check that vcft reaches an engine with its connection", "It asks the engine for its version and its store; exit 1 when the engine is not reached, with the reason.", 0, &[ENGINE, OUTPUT]), of("image", "Verify an image's signature against the trust policy", "", 4, &[IMAGE_OBJ, KEY, OUTPUT])] },
     Cmd { name: "scan", about: "Scan an image", long: "", phase: 0, flags: &[], subs: &[of("image", "Scan an image for known vulnerabilities", "", 4, &[IMAGE_OBJ, SCANNER, OUTPUT])] },
     Cmd { name: "export", about: "Export a volume", long: "", phase: 0, flags: &[], subs: &[on("volume", "Export a volume's content to an archive", &[VOLUME_OBJ, ARCHIVE_OUT, DRY_RUN, OUTPUT])] },
     Cmd { name: "import", about: "Import into a volume", long: "", phase: 0, flags: &[], subs: &[on("volume", "Import an archive into a volume (made when it is not there)", &[VOLUME_OBJ, SOURCE_ARCHIVE, DRY_RUN, OUTPUT])] },
-    Cmd { name: "add", about: "Register: engine, registry", long: "", phase: 0, flags: &[], subs: &[of("engine", "Register an engine csmg manages, by its endpoint URI", "The engine registry ($AO_HOME/config/csmg/engines.yaml; the setting csmg.engines.file). An engine whose provider has no client yet is registered and listed as not built, with no containers.", 0, &[ENGINE_MUST, ENGINE_NAME, LABEL, DRY_RUN, OUTPUT]), of("registry", "Add a registry with its connection (credentials by reference)", "", 1, &[REGISTRY_OBJ, OUTPUT])] },
-    Cmd { name: "remove", about: "Take off: engine, registry", long: "", phase: 0, flags: &[], subs: &[on("engine", "Take an engine off csmg's registry (its containers keep running)", &[ENGINE_MUST, DRY_RUN, OUTPUT]), of("registry", "Remove a registry", "", 1, &[REGISTRY_OBJ, OUTPUT])] },
+    Cmd { name: "add", about: "Register: engine, registry", long: "", phase: 0, flags: &[], subs: &[of("engine", "Register an engine vcft manages, by its endpoint URI", "The engine registry ($AO_HOME/config/vcft/engines.yaml; the setting vcft.engines.file). An engine whose provider has no client yet is registered and listed as not built, with no containers.", 0, &[ENGINE_MUST, ENGINE_NAME, LABEL, DRY_RUN, OUTPUT]), of("registry", "Add a registry with its connection (credentials by reference)", "", 1, &[REGISTRY_OBJ, OUTPUT])] },
+    Cmd { name: "remove", about: "Take off: engine, registry", long: "", phase: 0, flags: &[], subs: &[on("engine", "Take an engine off vcft's registry (its containers keep running)", &[ENGINE_MUST, DRY_RUN, OUTPUT]), of("registry", "Remove a registry", "", 1, &[REGISTRY_OBJ, OUTPUT])] },
     Cmd { name: "probe", about: "Ask whether it runs: engine", long: "", phase: 0, flags: &[], subs: &[on("engine", "Ask an engine whether it runs (running, stopped, not installed, unknown)", &[ENGINES, OUTPUT])] },
     Cmd { name: "apply", about: "Bring a stack up", long: "", phase: 0, flags: &[], subs: &[of("stack", "Bring a stack up from its compose file, quadlet directory or kube YAML", "", 2, &[SOURCE_STACK, ENGINE, OUTPUT])] },
     Cmd { name: "down", about: "Take a stack down", long: "", phase: 0, flags: &[], subs: &[of("stack", "Take a stack down (its containers stopped and removed, its volumes kept)", "", 2, &[STACK_OBJ, OUTPUT])] },
     Cmd { name: "register", about: "Register a runtime class", long: "", phase: 0, flags: &[], subs: &[of("runtime", "Register a runtime class in an engine", "", 2, &[ENGINE, RT_NAME, OUTPUT])] },
     Cmd { name: "unregister", about: "Unregister a runtime class", long: "", phase: 0, flags: &[], subs: &[of("runtime", "Unregister a runtime class from an engine", "", 2, &[ENGINE, RT_NAME, OUTPUT])] },
     Cmd { name: "backup", about: "Back up through prot: container, volume, pod", long: "", phase: 0, flags: &[], subs: &[
-        of("container", "Back up a container into a chain — a card whose steps call prot", "docs/md/backups.md: the card's one step is `aoex prot backup --source-type container --source <container-uri> --target <chain>`; prot's container kind takes a snapshot, saves its image and exports its volumes through csmg, and packs them into the chain.", 4, &[CONTAINER, CHAIN, CONSISTENCY, DRY_RUN, OUTPUT]),
+        of("container", "Back up a container into a chain — a card whose steps call prot", "docs/md/backups.md: the card's one step is `aoex prot backup --source-type container --source <container-uri> --target <chain>`; prot's container kind takes a snapshot, saves its image and exports its volumes through vcft, and packs them into the chain.", 4, &[CONTAINER, CHAIN, CONSISTENCY, DRY_RUN, OUTPUT]),
         of("volume", "Back up a volume into a chain — a card whose steps call prot", "", 4, &[VOLUME_OBJ, CHAIN, DRY_RUN, OUTPUT]),
         of("pod", "Back up a pod, its containers and their volumes into a chain — a card whose steps call prot", "", 4, &[POD, CHAIN, DRY_RUN, OUTPUT]),
     ] },
     Cmd { name: "restore", about: "Restore from a backup through prot: container, volume, pod", long: "", phase: 0, flags: &[], subs: &[
-        of("container", "Restore a container from a backup — a card whose steps call prot", "docs/md/backups.md: the card's one step is `aoex prot restore --source <chain> --target <container-uri>`; prot unpacks the package and makes the container again through csmg.", 4, &[CONTAINER, CHAIN, PACKAGE_ID, DRY_RUN, OUTPUT]),
+        of("container", "Restore a container from a backup — a card whose steps call prot", "docs/md/backups.md: the card's one step is `aoex prot restore --source <chain> --target <container-uri>`; prot unpacks the package and makes the container again through vcft.", 4, &[CONTAINER, CHAIN, PACKAGE_ID, DRY_RUN, OUTPUT]),
         of("volume", "Restore a volume from a backup — a card whose steps call prot", "", 4, &[VOLUME_OBJ, CHAIN, PACKAGE_ID, DRY_RUN, OUTPUT]),
         of("pod", "Restore a pod from a backup — a card whose steps call prot", "", 4, &[POD, CHAIN, PACKAGE_ID, DRY_RUN, OUTPUT]),
     ] },
-    Cmd { name: "info", about: "What csmg is, and which of its commands are built", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
-    Cmd { name: "docs", about: "The documents of csmg, or one of them", long: "", phase: 0, flags: &[Flag { long: "name", value: "NAME", takes: Takes::One, help: "one document by its name (architecture, commands …); empty = the list" }, OUTPUT], subs: &[] },
-    Cmd { name: "config", about: "The settings of csmg and the value each has here", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
+    Cmd { name: "info", about: "What vcft is, and which of its commands are built", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
+    Cmd { name: "docs", about: "The documents of vcft, or one of them", long: "", phase: 0, flags: &[Flag { long: "name", value: "NAME", takes: Takes::One, help: "one document by its name (architecture, commands …); empty = the list" }, OUTPUT], subs: &[] },
+    Cmd { name: "config", about: "The settings of vcft and the value each has here", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "check", about: "The self-test: the message catalogue, the settings and the command table agree", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
 ];
 
 /// THE RELEASED FORMS RENAMED and their new forms — read for one version:
 /// the call runs as its new form (with the arguments the new form needs to
-/// mean the same), says CSMG1010W naming it, and the old form is gone from
+/// mean the same), says VCFT1010W naming it, and the old form is gone from
 /// help. A released object-first form that is the new form in the other
 /// order (`container start`, `image list`) is no rename: both syntax orders
 /// are accepted for good (ao-clap `command_spec::syntax_order`, normalized
@@ -251,22 +251,22 @@ pub fn verb_first<S: AsRef<str>>(argv: &[S]) -> Option<(Vec<String>, String, Str
     None
 }
 
-/// The family csmg.
+/// The family vcft.
 pub static FAMILY: Family = Family {
-    code: "csmg",
-    binary: "aoex-csmg",
-    title: "container management",
-    about: "AO Platform — the csmg family CLI: container management — OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images and registries",
-    long_about: "The family executor: every `aoex csmg <verb> <object> …` resolves to this binary.\n\n\
-        csmg manages the customer's containers: OCI containers and pods (Podman, Docker, containerd, CRI-O), system \
+    code: "vcft",
+    binary: "aoex-vcft",
+    title: "fault-tolerant virtualisation of containers",
+    about: "AO Platform — the vcft family CLI: container management — OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images and registries",
+    long_about: "The family executor: every `aoex vcft <verb> <object> …` resolves to this binary.\n\n\
+        vcft manages the customer's containers: OCI containers and pods (Podman, Docker, containerd, CRI-O), system \
         containers (LXC, Incus, LXD, systemd-nspawn, OpenVZ/Virtuozzo), sandboxed runtimes (Kata, gVisor, \
         firecracker-containerd), HPC container images and instances (Apptainer, Enroot, Charliecloud, Sarus, Shifter), \
         Wasm modules (wasmtime, WasmEdge, Wasmer, runwasi), and the images and registries they come from. It is THE \
-        client per container engine: wlen and prot use its providers. A member of the suite vmcs, which holds the \
+        client per container engine: wlen and prot use its providers. A member of the suite vift, which holds the \
         hosts under management and the combined estate view. Never the archive containers of a package — that is ctnr.\n\n\
-        Verb first (`aoex csmg start container`); the other order (`aoex csmg container start`) is the same command.",
-    class: "product · application · member of vmcs · container",
-    suite: Some("vmcs"),
+        Verb first (`aoex vcft start container`); the other order (`aoex vcft container start`) is the same command.",
+    class: "product · application · member of vift · container",
+    suite: Some("vift"),
     members: &[],
     community: "Podman, Docker, containerd, CRI-O (read), runc/crun/youki, LXC, Incus, LXD, systemd-nspawn, Apptainer, wasmtime; images (build, pull, push, copy), OCI registries, stacks (compose, quadlet, kube)",
     enterprise: "sandbox-runtime governance (Kata, gVisor, firecracker-containerd), signing enforcement and attestation, scanning gates and SBOM reporting, vendor registry APIs (Harbor, Quay, Artifactory projects, robots, replication), four-eyes flows on prod, OpenVZ/Virtuozzo, Enroot, Sarus, Shifter",

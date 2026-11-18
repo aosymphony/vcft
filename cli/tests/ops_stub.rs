@@ -13,12 +13,12 @@
 //! * snapshots: a commit taken, reverted (clone, delete, rename, start);
 //!   a checkpoint on a rootless engine refused before the engine is asked;
 //! * an unreachable engine is named with its reason; a provider without a
-//!   client answers CSMG1015E, exit 2.
+//!   client answers VCFT1015E, exit 2.
 
 use std::path::PathBuf;
 use std::process::{Command, Output};
 
-const BIN: &str = env!("CARGO_BIN_EXE_aoex-csmg");
+const BIN: &str = env!("CARGO_BIN_EXE_aoex-vcft");
 const STUB: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/podman-stub.sh");
 const DIGEST: &str = "sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec";
 
@@ -47,13 +47,13 @@ impl Estate {
             .env("HOME", self.d.path().join("user"))
             .env("AO_USERS_FILE", self.d.path().join("no-accounts.toml"))
             .env("PATH", "/usr/bin:/bin")
-            .env("AO_CSMG_PODMAN", STUB)
-            .env("AO_CSMG_PODMAN_TIMEOUT", "20")
+            .env("AO_VCFT_PODMAN", STUB)
+            .env("AO_VCFT_PODMAN_TIMEOUT", "20")
             .env("STUB_DIR", self.stub())
             .env_remove("AO_SESSION")
-            .env_remove("AO_CSMG_ENGINE")
-            .env_remove("AO_CSMG_ENGINES")
-            .env_remove("AO_CSMG_EVENTS")
+            .env_remove("AO_VCFT_ENGINE")
+            .env_remove("AO_VCFT_ENGINES")
+            .env_remove("AO_VCFT_EVENTS")
             .env_remove("AO_CFGS_CATALOGUE_ROOT");
         c
     }
@@ -85,7 +85,7 @@ impl Estate {
         let _ = std::fs::remove_file(self.stub().join("calls"));
     }
     fn events(&self) -> Vec<serde_json::Value> {
-        std::fs::read_to_string(self.d.path().join("data/csmg/events.jsonl")).unwrap_or_default().lines().map(|l| serde_json::from_str(l).unwrap()).collect()
+        std::fs::read_to_string(self.d.path().join("data/vcft/events.jsonl")).unwrap_or_default().lines().map(|l| serde_json::from_str(l).unwrap()).collect()
     }
 }
 
@@ -124,18 +124,18 @@ fn a_registry_whose_content_differs_is_refused() {
     std::fs::write(e.stub().join("pull-digest"), format!("sha256:{:064}", 9)).unwrap();
     let o = e.run(&["pull", "image", "--source", "docker.io/library/ubuntu:24.04"]);
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
-    assert!(text(&o).contains("CSMG1061E"), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1061E"), "{}", text(&o));
     assert!(e.calls().contains("rmi|--force|"), "what was pulled is removed: {}", e.calls());
     assert!(!e.calls().contains("tag|"), "never tagged: {}", e.calls());
     // a pinned digest that is no digest
     let o = e.run(&["pull", "image", "--source", "ubuntu:24.04", "--digest", "sha256:abc"]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(text(&o).contains("CSMG1034E"), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1034E"), "{}", text(&o));
     // no index to read: refused with the reason
     std::fs::remove_file(e.stub().join("index-digest")).unwrap();
     let o = e.run(&["pull", "image", "--source", "docker.io/library/debian:12"]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(text(&o).contains("CSMG1062E") && text(&o).contains("manifest unknown"), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1062E") && text(&o).contains("manifest unknown"), "{}", text(&o));
 }
 
 #[test]
@@ -150,7 +150,7 @@ fn the_power_acts_from_each_state() {
     assert_eq!(v["state"], "paused");
     let o = e.run(&["start", "container", "--target", "web"]);
     assert_eq!(o.status.code(), Some(1), "a paused one is not started: {}", text(&o));
-    assert!(text(&o).contains("CSMG1029E"), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1029E"), "{}", text(&o));
     e.json(&["unpause", "container", "--target", "web"]);
     let v = e.json(&["start", "container", "--target", "web"]);
     assert_eq!(v["detail"], "nothing to do");
@@ -173,7 +173,7 @@ fn an_ao_workload_is_refused_and_a_dry_run_changes_nothing() {
     e.container("drill1", "running", &[("ao.owner", "prot")]);
     let o = e.run(&["stop", "container", "--target", "drill1"]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(text(&o).contains("CSMG1028E") && text(&o).contains("prot"), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1028E") && text(&o).contains("prot"), "{}", text(&o));
     assert_eq!(e.state("drill1"), "running");
     e.container("web", "running", &[]);
     e.forget_calls();
@@ -198,15 +198,15 @@ fn snapshots_commit_and_revert_and_a_rootless_checkpoint_is_refused() {
     assert_eq!(v["state"], "running", "{v}");
     let c = e.calls();
     let order: Vec<&str> = c.lines().filter(|l| ["tag|", "container|clone|", "rm|", "rename|", "start|"].iter().any(|p| l.starts_with(p))).collect();
-    assert_eq!(order, vec!["tag|localhost/csmg-snapshot/web:before-patch|localhost/csmg/web:reverted-before-patch", "container|clone|web|web-csmg-revert|localhost/csmg/web:reverted-before-patch", "rm|--force|--time|0|web", "rename|web-csmg-revert|web", "start|web"], "{c}");
+    assert_eq!(order, vec!["tag|localhost/csmg-snapshot/web:before-patch|localhost/vcft/web:reverted-before-patch", "container|clone|web|web-vcft-revert|localhost/vcft/web:reverted-before-patch", "rm|--force|--time|0|web", "rename|web-vcft-revert|web", "start|web"], "{c}");
     e.forget_calls();
     let o = e.run(&["create", "snapshot", "--target", "web", "--name", "cp1", "--kind", "checkpoint"]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(text(&o).contains("CSMG1052E"), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1052E"), "{}", text(&o));
     assert!(!e.calls().contains("checkpoint"), "the engine is not asked: {}", e.calls());
     // the released form of a checkpoint runs as its new form
     let o = e.run(&["container", "checkpoint", "--target", "web", "--name", "cp2"]);
-    assert!(text(&o).contains("CSMG1010W") && text(&o).contains("create snapshot --kind checkpoint") && text(&o).contains("CSMG1052E"), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1010W") && text(&o).contains("create snapshot --kind checkpoint") && text(&o).contains("VCFT1052E"), "{}", text(&o));
     // rootful: the checkpoint is taken
     std::fs::write(e.stub().join("rootful"), "").unwrap();
     let v = e.json(&["create", "snapshot", "--target", "web", "--name", "cp3", "--kind", "checkpoint"]);
@@ -225,13 +225,13 @@ fn an_unreachable_engine_and_a_provider_not_built() {
     assert!(v["unreached"][0]["reason"].as_str().unwrap().contains("unable to connect to Podman"), "{v}");
     let o = e.run(&["start", "container", "--target", "web"]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(text(&o).contains("CSMG1012E"), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1012E"), "{}", text(&o));
     let o = e.run(&["start", "container", "--target", "docker://h1/web"]);
     assert_eq!(o.status.code(), Some(2));
-    assert!(text(&o).contains("CSMG1015E"), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1015E"), "{}", text(&o));
     let o = e.run(&["start", "container", "--target", "web; rm -rf /"]);
     assert_eq!(o.status.code(), Some(1), "a name is a name: {}", text(&o));
-    assert!(text(&o).contains("CSMG1014E"), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1014E"), "{}", text(&o));
 }
 
 #[test]

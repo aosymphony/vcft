@@ -23,5 +23,5 @@ variables:
 tasks:
 - name: pod
   command: >-
-    aoex csmg create pod --dry-run "${DRY_RUN}" --label "${LABEL}" --output "${OUTPUT}" --publish "${PUBLISH}" --target "${TARGET}"
+    aoex vcft create pod --dry-run "${DRY_RUN}" --label "${LABEL}" --output "${OUTPUT}" --publish "${PUBLISH}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

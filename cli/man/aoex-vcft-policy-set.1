@@ -1,0 +1,137 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-policy-set 1  "aoex-vcft-policy-set " 
+.SH NAME
+aoex\-vcft\-policy\-set \- Set a parameter policy as its next version
+.SH SYNOPSIS
+\fBaoex\-vcft\-policy\-set\fR <\fB\-\-command\fR> <\fB\-\-name\fR> [\fB\-\-dry\-run\fR] [\fB\-\-description\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fI\-\-<param> <VALUE>\fR] 
+.SH DESCRIPTION
+Set a parameter policy as its next version.
+.PP
+Set a parameter policy — its next version: the command (\-\-command) and every parameter of it given a value; a parameter left out or given empty is not stored. `\-\-help` lists every parameter a policy of each command may hold.
+.SH OPTIONS
+.TP
+\fB\-\-command\fR \fI<COMMAND>\fR
+The command whose parameters the policy holds — the parameters after it are that command\*(Aqs own flags (listed below per command)
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+list
+.IP \(bu 2
+show
+.IP \(bu 2
+create
+.IP \(bu 2
+run
+.IP \(bu 2
+start
+.IP \(bu 2
+stop
+.IP \(bu 2
+restart
+.IP \(bu 2
+kill
+.IP \(bu 2
+pause
+.IP \(bu 2
+unpause
+.IP \(bu 2
+delete
+.IP \(bu 2
+logs
+.IP \(bu 2
+exec
+.IP \(bu 2
+attach
+.IP \(bu 2
+top
+.IP \(bu 2
+stats
+.IP \(bu 2
+status
+.IP \(bu 2
+update
+.IP \(bu 2
+commit
+.IP \(bu 2
+revert
+.IP \(bu 2
+pull
+.IP \(bu 2
+build
+.IP \(bu 2
+tag
+.IP \(bu 2
+push
+.IP \(bu 2
+load
+.IP \(bu 2
+save
+.IP \(bu 2
+prune
+.IP \(bu 2
+copy
+.IP \(bu 2
+convert
+.IP \(bu 2
+sign
+.IP \(bu 2
+verify
+.IP \(bu 2
+scan
+.IP \(bu 2
+export
+.IP \(bu 2
+import
+.IP \(bu 2
+add
+.IP \(bu 2
+remove
+.IP \(bu 2
+probe
+.IP \(bu 2
+apply
+.IP \(bu 2
+down
+.IP \(bu 2
+register
+.IP \(bu 2
+unregister
+.IP \(bu 2
+backup
+.IP \(bu 2
+restore
+.IP \(bu 2
+info
+.IP \(bu 2
+docs
+.IP \(bu 2
+config
+.IP \(bu 2
+check
+.RE
+.TP
+\fB\-\-name\fR \fI<NAME>\fR
+The policy\*(Aqs name (the next version is written; a set replaces it). The command\*(Aqs own name (`pack`, `restore drill`) is its default policy — changed, never replaced: the parameters given are merged into it (`\-\-<param> ""` takes one back to its built\-in default); `default` is an alias of it. `none` is reserved (`\-\-policy none` uses no stored policy)
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = a DRY RUN: the policy checked as a set checks it, the version it would write and every parameter it would change reported — nothing written (`\-\-dry\-run`, `\-\-dry\-run true|false`)
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-description\fR \fI<DESCRIPTION>\fR
+What the policy is for — kept with it, shown by `policy get`
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

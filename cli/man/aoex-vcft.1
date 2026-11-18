@@ -1,0 +1,173 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft 1  "aoex-vcft 1.0.0" 
+.SH NAME
+aoex\-vcft \- AO Platform — the vcft family CLI: container management — OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images and registries
+.SH SYNOPSIS
+\fBaoex vcft\fR [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+The family executor: every `aoex vcft <verb> <object> …` resolves to this binary.
+.PP
+vcft manages the customer\*(Aqs containers: OCI containers and pods (Podman, Docker, containerd, CRI\-O), system containers (LXC, Incus, LXD, systemd\-nspawn, OpenVZ/Virtuozzo), sandboxed runtimes (Kata, gVisor, firecracker\-containerd), HPC container images and instances (Apptainer, Enroot, Charliecloud, Sarus, Shifter), Wasm modules (wasmtime, WasmEdge, Wasmer, runwasi), and the images and registries they come from. It is THE client per container engine: wlen and prot use its providers. A member of the suite vift, which holds the hosts under management and the combined estate view. Never the archive containers of a package — that is ctnr.
+.PP
+Verb first (`aoex vcft start container`); the other order (`aoex vcft container start`) is the same command.
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Print version
+.SH SUBCOMMANDS
+.TP
+aoex\-vcft\-list(1)
+List: containers, pods, images, base\-images, volumes, networks, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
+.TP
+aoex\-vcft\-show(1)
+Show one: container, pod, image, volume, network, engine, snapshot, stack, registry, runtime, sbom
+.TP
+aoex\-vcft\-create(1)
+Create: container, pod, image, volume, network, snapshot
+.TP
+aoex\-vcft\-run(1)
+Create a container and start it
+.TP
+aoex\-vcft\-start(1)
+Start: container, pod
+.TP
+aoex\-vcft\-stop(1)
+Stop: container, pod
+.TP
+aoex\-vcft\-restart(1)
+Restart: container, pod
+.TP
+aoex\-vcft\-kill(1)
+Send a signal to a container
+.TP
+aoex\-vcft\-pause(1)
+Pause a container
+.TP
+aoex\-vcft\-unpause(1)
+Resume a paused container
+.TP
+aoex\-vcft\-delete(1)
+Delete: container, pod, image, volume, network, snapshot, stack
+.TP
+aoex\-vcft\-logs(1)
+A container\*(Aqs log
+.TP
+aoex\-vcft\-exec(1)
+Run a command inside a container
+.TP
+aoex\-vcft\-attach(1)
+Attach to a container\*(Aqs console
+.TP
+aoex\-vcft\-top(1)
+The processes inside a container
+.TP
+aoex\-vcft\-stats(1)
+Statistics: container, engine
+.TP
+aoex\-vcft\-status(1)
+A container\*(Aqs state
+.TP
+aoex\-vcft\-update(1)
+Change: container, registry
+.TP
+aoex\-vcft\-commit(1)
+Make an image of a container
+.TP
+aoex\-vcft\-revert(1)
+Revert a container to a snapshot
+.TP
+aoex\-vcft\-pull(1)
+Pull an image
+.TP
+aoex\-vcft\-build(1)
+Build an image
+.TP
+aoex\-vcft\-tag(1)
+Give an image another name
+.TP
+aoex\-vcft\-push(1)
+Push an image
+.TP
+aoex\-vcft\-load(1)
+Load an image from an archive
+.TP
+aoex\-vcft\-save(1)
+Save an image to an archive
+.TP
+aoex\-vcft\-prune(1)
+Delete the images no container uses
+.TP
+aoex\-vcft\-copy(1)
+Copy an image between registries
+.TP
+aoex\-vcft\-convert(1)
+Convert an image
+.TP
+aoex\-vcft\-sign(1)
+Sign an image
+.TP
+aoex\-vcft\-verify(1)
+Verify: engine, image
+.TP
+aoex\-vcft\-scan(1)
+Scan an image
+.TP
+aoex\-vcft\-export(1)
+Export a volume
+.TP
+aoex\-vcft\-import(1)
+Import into a volume
+.TP
+aoex\-vcft\-add(1)
+Register: engine, registry
+.TP
+aoex\-vcft\-remove(1)
+Take off: engine, registry
+.TP
+aoex\-vcft\-probe(1)
+Ask whether it runs: engine
+.TP
+aoex\-vcft\-apply(1)
+Bring a stack up
+.TP
+aoex\-vcft\-down(1)
+Take a stack down
+.TP
+aoex\-vcft\-register(1)
+Register a runtime class
+.TP
+aoex\-vcft\-unregister(1)
+Unregister a runtime class
+.TP
+aoex\-vcft\-backup(1)
+Back up through prot: container, volume, pod
+.TP
+aoex\-vcft\-restore(1)
+Restore from a backup through prot: container, volume, pod
+.TP
+aoex\-vcft\-info(1)
+What vcft is, and which of its commands are built
+.TP
+aoex\-vcft\-docs(1)
+The documents of vcft, or one of them
+.TP
+aoex\-vcft\-config(1)
+The settings of vcft and the value each has here
+.TP
+aoex\-vcft\-check(1)
+The self\-test: the message catalogue, the settings and the command table agree
+.TP
+aoex\-vcft\-policy(1)
+Set a parameter policy (one command\*(Aqs parameters with their values), or get the stored ones
+.TP
+aoex\-vcft\-help(1)
+Print this message or the help of the given subcommand(s)
+.SH EXTRA
+Also:
+  serve    The REST API of vcft (`aoex vcft serve \-\-help`)
+.SH VERSION
+v1.0.0

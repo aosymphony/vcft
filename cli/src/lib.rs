@@ -1,35 +1,35 @@
-//! # aoex-csmg — container management (the open CLI, a library and its binary)
+//! # aoex-vcft — container management (the open CLI, a library and its binary)
 //!
-//! The command of the family csmg, a member of the suite vmcs: OCI containers
+//! The command of the family vcft, a member of the suite vift: OCI containers
 //! and pods, system containers, sandboxed and HPC containers, Wasm modules,
 //! images and registries.
-//! Its surface is the table in `csmg-lib-core` (`surface.rs`): every command
-//! with its help, flags and the phase that builds it — VERB FIRST (`aoex csmg
+//! Its surface is the table in `vcft-lib-core` (`surface.rs`): every command
+//! with its help, flags and the phase that builds it — VERB FIRST (`aoex vcft
 //! start container`); the other order (`container start`) is the same
 //! command (the two syntax orders, normalized before the parser); a released
 //! form whose words changed (`engine check`) is read for one version, with
-//! CSMG1010W naming the new form.
+//! VCFT1010W naming the new form.
 //!
-//! - built on the Podman provider (`csmg-podman`): the containers (list,
+//! - built on the Podman provider (`vcft-podman`): the containers (list,
 //!   show, status, create, run, start, stop, restart, kill, pause, unpause,
 //!   delete, logs, exec, attach, top, stats, update, commit), the images
 //!   (list, show, the base-image catalogue, pull verified by its digest,
 //!   create from five sources, build, tag, push, delete, load, save, prune),
 //!   the snapshots (commit; checkpoint on a rootful engine), the volumes,
 //!   networks and pods, the engines (list, show, add, remove, verify,
-//!   probe, stats) and csmg's events; `info`, `docs`, `config`, `check`;
+//!   probe, stats) and vcft's events; `info`, `docs`, `config`, `check`;
 //!   `policy set | get` (ao-clap) and `serve` (the family's REST API);
-//! - every other command answers "not built yet (phase Pn)" (CSMG1001E) and
+//! - every other command answers "not built yet (phase Pn)" (VCFT1001E) and
 //!   exits 2 — nothing is done; an engine whose provider has no client yet
-//!   answers CSMG1015E, exit 2.
+//!   answers VCFT1015E, exit 2.
 //!
 //! Every operation needs its permission (`rights`); every change and every
-//! console session is recorded in csmg's events (`events`).
+//! console session is recorded in vcft's events (`events`).
 //!
 //! THE OPEN CLI AND ITS SOCKET (open/closed split, ao-ao docs/md/
 //! open-closed-split-layout.md §3a): this library is the command; the open
 //! binary runs it with nothing registered ([`ext::Ext::default`]); the
-//! enterprise edition's superset binary (cl/csmg) registers the four eyes on
+//! enterprise edition's superset binary (cl/vcft) registers the four eyes on
 //! prod.
 
 mod container;
@@ -47,7 +47,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use clap::{Arg, ArgMatches, Command};
-use csmg_lib_core::{self as core, surface::FAMILY};
+use vcft_lib_core::{self as core, surface::FAMILY};
 
 /// THE PARSER over the table: the clap tree is built from the command
 /// table, so the shared parser (policy, empty values, the access gate)
@@ -81,13 +81,13 @@ impl clap::FromArgMatches for Cli {
 
 impl clap::Parser for Cli {}
 
-/// THE FAMILY'S REST API (`aoex csmg serve [--listen ADDR]`, ao-ao
+/// THE FAMILY'S REST API (`aoex vcft serve [--listen ADDR]`, ao-ao
 /// docs/md/rest-api.md): the activities of the command spec over HTTP.
 fn rest_family() -> command_spec::router::Family {
     command_spec::router::Family {
-        name: "csmg",
-        env_prefix: "CSMG",
-        share_dir: "ao-csmg",
+        name: "vcft",
+        env_prefix: "VCFT",
+        share_dir: "ao-vcft",
         spec_path: "specs/run/cli/cli.yaml",
         routable_verbs: &[],
         workflow_verbs: &[],
@@ -144,7 +144,7 @@ pub fn main_with(ext: ext::Ext) -> ExitCode {
     // arguments before the access check reads them
     {
         let t = tree();
-        if let Ok(a) = command_spec::syntax_order::normalize_or_exit("csmg", &argv, &|p| command_spec::syntax_order::clap_node(&t, p)) {
+        if let Ok(a) = command_spec::syntax_order::normalize_or_exit("vcft", &argv, &|p| command_spec::syntax_order::clap_node(&t, p)) {
             argv = a;
         }
     }
@@ -159,7 +159,7 @@ pub fn main_with(ext: ext::Ext) -> ExitCode {
     // permission, four eyes for a destructive one on env=prod) — before the
     // shared parser, whose own check then has nothing left to do
     let card = |verbs: &[String], args: &[String]| rights::card_with(verbs, args, &labels_of, ext.four_eyes);
-    if command_spec::access::gate("csmg", &card) {
+    if command_spec::access::gate("vcft", &card) {
         let keep = command_spec::access::strip_mask(&argv);
         argv = argv.into_iter().zip(keep).filter(|(_, k)| *k).map(|(a, _)| a).collect();
     }
@@ -234,7 +234,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "check" => ok(core::check(&FAMILY, &tree(), &ctx.output)),
         "gen-man" => ok(gen_man(Path::new(one(sm, "out").map(String::as_str).unwrap_or("cli/man")))),
         "gen-specs-cli" => ok(gen_specs_cli(Path::new(one(sm, "out").map(String::as_str).unwrap_or("specs/run/cli/cli.yaml")))),
-        // the engines and csmg's events
+        // the engines and vcft's events
         "list engines" => ops::list_engines(&ctx),
         "show engine" => ops::show_engine(&ctx, t),
         "add engine" => ops::add_engine(&ctx, t, one(sm, "name"), &many(sm, "label")),
@@ -303,7 +303,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         other => match core::unbuilt(&FAMILY, &other.split(' ').collect::<Vec<_>>()) {
             Some((p, c)) => core::refuse_unbuilt(&FAMILY, &p, c),
             None => {
-                eprintln!("aoex csmg: {other}: no implementation");
+                eprintln!("aoex vcft: {other}: no implementation");
                 Err(1)
             }
         },
@@ -324,14 +324,14 @@ fn gen_man(out: &Path) -> bool {
         }
         Ok(n)
     }
-    let r = std::fs::create_dir_all(out).map_err(|e| e.to_string()).and_then(|_| write(&command_spec::clap_bridge::with_policy(Cli::command(), "csmg"), "aoex-csmg", out));
+    let r = std::fs::create_dir_all(out).map_err(|e| e.to_string()).and_then(|_| write(&command_spec::clap_bridge::with_policy(Cli::command(), "vcft"), "aoex-vcft", out));
     match r {
         Ok(n) => {
             println!("wrote {n} man page(s) to {}", out.display());
             true
         }
         Err(e) => {
-            eprintln!("aoex csmg gen-man: {e}");
+            eprintln!("aoex vcft gen-man: {e}");
             false
         }
     }
@@ -339,10 +339,10 @@ fn gen_man(out: &Path) -> bool {
 
 fn gen_specs_cli(out: &Path) -> bool {
     use clap::CommandFactory;
-    let cmd = command_spec::clap_bridge::with_policy(Cli::command(), "csmg");
-    let spec = command_spec::clap_bridge::dump(&cmd, "csmg", "aoex-csmg", false);
+    let cmd = command_spec::clap_bridge::with_policy(Cli::command(), "vcft");
+    let spec = command_spec::clap_bridge::dump(&cmd, "vcft", "aoex-vcft", false);
     let head = "\
-# `csmg` — CLI surface spec: the valid commands at every level (a
+# `vcft` — CLI surface spec: the valid commands at every level (a
 # level's children live under its `commands:` wrapper) and every
 # parameter (help/type/default/env/possible values).
 # Generated by the binary's gen-specs-cli verb from the live clap tree —
@@ -362,7 +362,7 @@ fn gen_specs_cli(out: &Path) -> bool {
             true
         }
         Err(e) => {
-            eprintln!("aoex csmg gen-specs-cli: {e}");
+            eprintln!("aoex vcft gen-specs-cli: {e}");
             false
         }
     }

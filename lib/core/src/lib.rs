@@ -1,4 +1,4 @@
-//! # The command table and the shared verbs of a VMCS family
+//! # The command table and the shared verbs of a VIFT family
 //!
 //! The surface of the family's command (`aoex <family>`) is DATA — the
 //! module [`surface`]: every command with its help, its flags and the phase
@@ -10,13 +10,13 @@
 //! "not built yet (phase Pn)" and exits 2 ([`refuse_unbuilt`]) — it never
 //! pretends to have done something.
 //!
-//! The verbs every VMCS family has, built here once: `info` (what the family
+//! The verbs every VIFT family has, built here once: `info` (what the family
 //! is and which of its commands are built), `docs` (its documents), `config`
 //! (its settings and the values in force) and `check` (the self-test: the
 //! message catalogue, the settings catalogue and the command table agree).
 //!
-//! The same engine stands in vmcs-lib-core, vmmg-lib-core and csmg-lib-core;
-//! the members build with vmcs-lib-core once ao-vmcs is published (the
+//! The same engine stands in vift-lib-core, vvft-lib-core and vcft-lib-core;
+//! the members build with vift-lib-core once ao-vift is published (the
 //! suite's library, the `lib` plane).
 
 pub mod providers;
@@ -68,7 +68,7 @@ pub struct Cmd {
     pub subs: &'static [Cmd],
 }
 
-/// A member of the suite (vmcs only).
+/// A member of the suite (vift only).
 pub struct Member {
     pub code: &'static str,
     pub title: &'static str,
@@ -419,7 +419,7 @@ pub fn ao_home_dir() -> PathBuf {
 
 // ── check ──────────────────────────────────────────────────────────────
 
-/// The messages every VMCS family catalogue carries: the engine's and the
+/// The messages every VIFT family catalogue carries: the engine's and the
 /// fleet's shared blocks (policy 8001–8004, user exits 8110–8113, dry run
 /// 8120–8122).
 pub const REQUIRED_MESSAGES: &[u16] = &[1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 8001, 8002, 8003, 8004, 8110, 8111, 8112, 8113, 8120, 8121, 8122];

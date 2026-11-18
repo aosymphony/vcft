@@ -22,5 +22,5 @@ variables:
 tasks:
 - name: snapshot
   command: >-
-    aoex csmg show snapshot --name "${NAME}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft show snapshot --name "${NAME}" --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

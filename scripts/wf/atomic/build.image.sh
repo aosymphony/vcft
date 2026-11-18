@@ -43,6 +43,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: image"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg build image --build-arg "${BUILD_ARG}" --dry-run "${DRY_RUN}" --file "${FILE}" --label "${LABEL}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft build image --build-arg "${BUILD_ARG}" --dry-run "${DRY_RUN}" --file "${FILE}" --label "${LABEL}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
 
 log "build image complete."

@@ -23,5 +23,5 @@ variables:
 tasks:
 - name: snapshot
   command: >-
-    aoex csmg revert snapshot --dry-run "${DRY_RUN}" --name "${NAME}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft revert snapshot --dry-run "${DRY_RUN}" --name "${NAME}" --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

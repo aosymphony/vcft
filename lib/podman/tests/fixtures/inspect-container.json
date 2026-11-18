@@ -32,8 +32,8 @@
           "ResolvConfPath": "/run/user/1000/podman-run/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata/resolv.conf",
           "HostnamePath": "/run/user/1000/podman-run/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata/hostname",
           "HostsPath": "/run/user/1000/podman-run/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata/hosts",
-          "StaticDir": "/var/tmp/csmg-test/root/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata",
-          "OCIConfigPath": "/var/tmp/csmg-test/root/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata/config.json",
+          "StaticDir": "/var/tmp/vcft-test/root/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata",
+          "OCIConfigPath": "/var/tmp/vcft-test/root/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata/config.json",
           "OCIRuntime": "crun",
           "ConmonPidFile": "/run/user/1000/podman-run/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata/conmon.pid",
           "PidFile": "/run/user/1000/podman-run/overlay-containers/4eccf6b583003e1e9198075f237fc2c66d9f846b5f078ea8d8c826cf19e16a0b/userdata/pidfile",
@@ -73,17 +73,17 @@
           "GraphDriver": {
                "Name": "overlay",
                "Data": {
-                    "LowerDir": "/var/tmp/csmg-test/root/overlay/75f1d9657d880da5f75298e8f40e9928bb6e260c50d26f97af196845307e3064/diff",
-                    "MergedDir": "/var/tmp/csmg-test/root/overlay/56baf276c79ba7687832e7066c97e0218c60e70fc569027334d5faf183d6fc92/merged",
-                    "UpperDir": "/var/tmp/csmg-test/root/overlay/56baf276c79ba7687832e7066c97e0218c60e70fc569027334d5faf183d6fc92/diff",
-                    "WorkDir": "/var/tmp/csmg-test/root/overlay/56baf276c79ba7687832e7066c97e0218c60e70fc569027334d5faf183d6fc92/work"
+                    "LowerDir": "/var/tmp/vcft-test/root/overlay/75f1d9657d880da5f75298e8f40e9928bb6e260c50d26f97af196845307e3064/diff",
+                    "MergedDir": "/var/tmp/vcft-test/root/overlay/56baf276c79ba7687832e7066c97e0218c60e70fc569027334d5faf183d6fc92/merged",
+                    "UpperDir": "/var/tmp/vcft-test/root/overlay/56baf276c79ba7687832e7066c97e0218c60e70fc569027334d5faf183d6fc92/diff",
+                    "WorkDir": "/var/tmp/vcft-test/root/overlay/56baf276c79ba7687832e7066c97e0218c60e70fc569027334d5faf183d6fc92/work"
                }
           },
           "Mounts": [
                {
                     "Type": "volume",
                     "Name": "csfx-vol",
-                    "Source": "/var/tmp/csmg-test/root/volumes/csfx-vol/_data",
+                    "Source": "/var/tmp/vcft-test/root/volumes/csfx-vol/_data",
                     "Destination": "/data",
                     "Driver": "local",
                     "Mode": "",

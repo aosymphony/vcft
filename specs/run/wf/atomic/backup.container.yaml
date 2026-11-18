@@ -23,5 +23,5 @@ variables:
 tasks:
 - name: container
   command: >-
-    aoex csmg backup container --chain "${CHAIN}" --consistency "${CONSISTENCY}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft backup container --chain "${CHAIN}" --consistency "${CONSISTENCY}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

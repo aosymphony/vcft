@@ -1,18 +1,18 @@
-//! THE COMMAND OF csmg END TO END (hermetic: this package's binary only,
+//! THE COMMAND OF vcft END TO END (hermetic: this package's binary only,
 //! AO_HOME, AO_DATA, HOME and the users file under a temporary directory):
 //!
 //! * `--help` lists every command of the table, and `serve`;
 //! * a command not built yet is refused with its catalogued message
-//!   (CSMG1001E, its phase) and exit 2 — nothing is done; in the other
-//!   syntax order too; a released form whose words changed says CSMG1010W;
+//!   (VCFT1001E, its phase) and exit 2 — nothing is done; in the other
+//!   syntax order too; a released form whose words changed says VCFT1010W;
 //! * the built verbs answer: info, docs, config, check;
 //! * the shared verbs work: `policy` (ao-clap) and `serve` (the REST API).
 
 use std::io::{Read, Write};
 use std::process::{Command, Output, Stdio};
 
-const FAMILY: &str = "csmg";
-const BIN: &str = env!("CARGO_BIN_EXE_aoex-csmg");
+const FAMILY: &str = "vcft";
+const BIN: &str = env!("CARGO_BIN_EXE_aoex-vcft");
 
 struct Estate(tempfile::TempDir);
 
@@ -63,7 +63,7 @@ fn a_command_not_built_yet_is_refused_with_its_message() {
     let o = e.run(&["backup", "container", "--target", "web"]);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o));
     let t = text(&o);
-    assert!(t.contains("CSMG1001E") && t.contains("not built yet (phase P4"), "{t}");
+    assert!(t.contains("VCFT1001E") && t.contains("not built yet (phase P4"), "{t}");
     assert!(o.stdout.is_empty(), "nothing on stdout: {t}");
     // its help still shows the command
     let h = e.run(&["backup", "container", "--help"]);
@@ -71,7 +71,7 @@ fn a_command_not_built_yet_is_refused_with_its_message() {
     // in the other order it is the same command
     let o = e.run(&["container", "backup", "--target", "web"]);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o));
-    assert!(text(&o).contains("CSMG1001E"), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1001E"), "{}", text(&o));
 }
 
 #[test]
@@ -79,11 +79,11 @@ fn a_released_form_whose_words_changed_says_its_new_name() {
     let e = Estate::new();
     let o = e.run(&["registry", "catalog", "--target", "oci://quay.io"]);
     let t = text(&o);
-    assert!(t.contains("CSMG1010W") && t.contains("list repositories"), "{t}");
+    assert!(t.contains("VCFT1010W") && t.contains("list repositories"), "{t}");
     assert_eq!(o.status.code(), Some(2), "and the new form is not built yet: {t}");
     // the other order is no rename: no hint
     let o = e.run(&["image", "list", "--help"]);
-    assert!(o.status.success() && !text(&o).contains("CSMG1010W"), "{}", text(&o));
+    assert!(o.status.success() && !text(&o).contains("VCFT1010W"), "{}", text(&o));
 }
 
 #[test]
@@ -107,13 +107,13 @@ fn check_config_and_docs_answer() {
     assert_eq!(v["ok"], true, "{v}");
     let o = e.run(&["config", "--output", "json"]);
     assert!(o.status.success(), "{}", text(&o));
-    assert!(String::from_utf8_lossy(&o.stdout).contains("csmg.runs.wl-launch"));
+    assert!(String::from_utf8_lossy(&o.stdout).contains("vcft.runs.wl-launch"));
     let o = e.run(&["docs", "--output", "json"]);
     assert!(o.status.success(), "{}", text(&o));
     assert!(String::from_utf8_lossy(&o.stdout).contains("\"architecture\""), "{}", text(&o));
     let o = e.run(&["docs", "--name", "no-such-document"]);
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
-    assert!(text(&o).contains("CSMG1004E"), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1004E"), "{}", text(&o));
 }
 
 #[test]

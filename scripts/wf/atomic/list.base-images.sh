@@ -32,6 +32,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: base-images"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg list base-images --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft list base-images --output "${OUTPUT}" --target "${TARGET}"
 
 log "list base-images complete."

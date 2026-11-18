@@ -22,5 +22,5 @@ variables:
 tasks:
 - name: volume
   command: >-
-    aoex csmg create volume --dry-run "${DRY_RUN}" --label "${LABEL}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft create volume --dry-run "${DRY_RUN}" --label "${LABEL}" --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

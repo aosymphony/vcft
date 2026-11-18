@@ -1,4 +1,4 @@
-//! THE SHARED STEPS of csmg's operations — the call's context, an object
+//! THE SHARED STEPS of vcft's operations — the call's context, an object
 //! resolved to its engine, the engines read in parallel, a change previewed
 //! or run and recorded — and the engines, events, volumes, networks and
 //! pods. Everything is read live from the engines; an engine that does not
@@ -7,8 +7,8 @@
 
 use std::collections::BTreeMap;
 
-use csmg_lib_core::{self as core, providers::Provider, surface::FAMILY};
-use csmg_podman::{self as pm, uri, Engine, ErrorKind, Tools};
+use vcft_lib_core::{self as core, providers::Provider, surface::FAMILY};
+use vcft_podman::{self as pm, uri, Engine, ErrorKind, Tools};
 use serde_json::{json, Value};
 
 use crate::registry::{self, Entry, Registry};
@@ -40,11 +40,11 @@ pub fn say(n: u16, params: &[(&str, &str)]) {
     core::msg(&FAMILY, n, params);
 }
 
-/// The tools of the Podman provider (the settings csmg.podman.*).
+/// The tools of the Podman provider (the settings vcft.podman.*).
 pub fn tools() -> Tools {
     let get = |k: &str, d: &str| core::setting(&FAMILY, k).filter(|v| !v.trim().is_empty()).unwrap_or_else(|| d.to_string());
     let secs = |k: &str, d: u64, max: u64| std::time::Duration::from_secs(get(k, &d.to_string()).trim().parse::<u64>().unwrap_or(d).clamp(1, max));
-    Tools { podman: get("csmg.podman.binary", "podman").into(), timeout: secs("csmg.podman.timeout", 60, 3600), long_timeout: secs("csmg.podman.pull-timeout", 1800, 86_400) }
+    Tools { podman: get("vcft.podman.binary", "podman").into(), timeout: secs("vcft.podman.timeout", 60, 3600), long_timeout: secs("vcft.podman.pull-timeout", 1800, 86_400) }
 }
 
 /// A directory setting under $AO_DATA (when relative).
@@ -83,7 +83,7 @@ pub fn not_built(e: &Entry, p: &Provider) -> u8 {
     2
 }
 
-/// An engine as csmg reaches it.
+/// An engine as vcft reaches it.
 pub enum Eng {
     Podman(Entry, Engine),
     NotBuilt(Entry, &'static Provider),
@@ -101,7 +101,7 @@ impl Eng {
 /// that is no engine's.
 pub fn engine(reg: &Registry, uri_: &str) -> Result<Eng, u8> {
     let p = registry::provider(uri_).map_err(|scheme| {
-        say(msgs::NO_SCHEME, &[("target", uri_), ("scheme", &scheme), ("schemes", &csmg_lib_core::providers::schemes().join(", "))]);
+        say(msgs::NO_SCHEME, &[("target", uri_), ("scheme", &scheme), ("schemes", &vcft_lib_core::providers::schemes().join(", "))]);
         1
     })?;
     let e = reg.entry(uri_);
@@ -143,7 +143,7 @@ pub fn engines_of(reg: &Registry, target: Option<&String>) -> Result<Vec<Entry>,
     match target.map(|t| t.trim().trim_end_matches('/')).filter(|t| !t.is_empty()) {
         Some(t) if t.contains("://") => {
             registry::provider(t).map_err(|scheme| {
-                say(msgs::NO_SCHEME, &[("target", t), ("scheme", &scheme), ("schemes", &csmg_lib_core::providers::schemes().join(", "))]);
+                say(msgs::NO_SCHEME, &[("target", t), ("scheme", &scheme), ("schemes", &vcft_lib_core::providers::schemes().join(", "))]);
                 1u8
             })?;
             Ok(vec![reg.entry(t)])
@@ -293,8 +293,8 @@ pub fn preview(ctx: &Ctx, engine: &Engine, target: &str, calls: &[Vec<String>], 
     for l in &lines {
         say(8121, &[("what", l)]);
     }
-    say(8120, &[("command", &format!("aoex csmg {}", ctx.command)), ("summary", summary)]);
-    let mut text = format!("DRY RUN — aoex csmg {} --target {target}\n", ctx.command);
+    say(8120, &[("command", &format!("aoex vcft {}", ctx.command)), ("summary", summary)]);
+    let mut text = format!("DRY RUN — aoex vcft {} --target {target}\n", ctx.command);
     if !state.is_empty() {
         text.push_str(&format!("  state now: {state}\n"));
     }
@@ -493,10 +493,10 @@ pub fn add_engine(ctx: &Ctx, target: Option<&String>, name: Option<&String>, lab
     let t = need(target, "the engine", ENGINE_FORM)?.trim_end_matches('/').to_string();
     let mut reg = registry()?;
     let p = registry::provider(&t).map_err(|scheme| {
-        say(msgs::NO_SCHEME, &[("target", &t), ("scheme", &scheme), ("schemes", &csmg_lib_core::providers::schemes().join(", "))]);
+        say(msgs::NO_SCHEME, &[("target", &t), ("scheme", &scheme), ("schemes", &vcft_lib_core::providers::schemes().join(", "))]);
         1u8
     })?;
-    if p.phase == 0 && csmg_podman::uri::engine(&t).is_none() {
+    if p.phase == 0 && vcft_podman::uri::engine(&t).is_none() {
         say(msgs::NOT_A_URI, &[("target", &t), ("what", "Podman engine"), ("form", ENGINE_FORM)]);
         return Err(1);
     }
@@ -508,7 +508,7 @@ pub fn add_engine(ctx: &Ctx, target: Option<&String>, name: Option<&String>, lab
     let n = name.map(|n| n.trim().to_string()).filter(|n| !n.is_empty()).unwrap_or_else(|| registry::default_name(&t));
     if ctx.dry {
         let file = registry::path().display().to_string();
-        say(8120, &[("command", &format!("aoex csmg {}", ctx.command)), ("summary", &format!("{t} would be registered as {n} in {file}"))]);
+        say(8120, &[("command", &format!("aoex vcft {}", ctx.command)), ("summary", &format!("{t} would be registered as {n} in {file}"))]);
         ctx.report(&json!({ "dry_run": true, "command": ctx.command, "target": t, "name": n, "file": file, "changed": false }), &format!("DRY RUN — {t} would be registered as {n} in {file}; nothing was changed"));
         return Ok(());
     }
@@ -535,7 +535,7 @@ pub fn remove_engine(ctx: &Ctx, target: Option<&String>) -> Done {
         return Err(1);
     };
     if ctx.dry {
-        say(8120, &[("command", &format!("aoex csmg {}", ctx.command)), ("summary", &format!("{t} would be taken off the registry"))]);
+        say(8120, &[("command", &format!("aoex vcft {}", ctx.command)), ("summary", &format!("{t} would be taken off the registry"))]);
         ctx.report(&json!({ "dry_run": true, "command": ctx.command, "target": t, "changed": false }), &format!("DRY RUN — {t} would be taken off the registry; nothing was changed"));
         return Ok(());
     }
@@ -675,7 +675,7 @@ pub fn delete_volume(ctx: &Ctx, target: Option<&String>, force: bool) -> Done {
 /// An archive's default place: `<exports dir>/<name>-<time>.tar`.
 pub fn default_archive(name: &str) -> String {
     let safe: String = name.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '.' || c == '_' { c } else { '_' }).collect();
-    data_dir("csmg.exports.dir", "csmg/exports").join(format!("{safe}-{}.tar", stamp())).display().to_string()
+    data_dir("vcft.exports.dir", "vcft/exports").join(format!("{safe}-{}.tar", stamp())).display().to_string()
 }
 
 pub fn export_volume(ctx: &Ctx, target: Option<&String>, archive: Option<&String>) -> Done {

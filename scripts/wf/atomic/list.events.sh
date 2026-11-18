@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # list events.sh — standalone shell form of ../../../specs/run/wf/atomic/list.events.yaml.
-# List csmg's own events: every change it made or refused, every
+# List vcft's own events: every change it made or refused, every
 # console session, who asked, how it ended
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: events"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg list events --limit "${LIMIT}" --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft list events --limit "${LIMIT}" --output "${OUTPUT}" --target "${TARGET}"
 
 log "list events complete."

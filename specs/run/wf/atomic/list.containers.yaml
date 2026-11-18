@@ -19,5 +19,5 @@ variables:
 tasks:
 - name: containers
   command: >-
-    aoex csmg list containers --label "${LABEL}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft list containers --label "${LABEL}" --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

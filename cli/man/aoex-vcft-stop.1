@@ -1,0 +1,23 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-stop 1  "aoex-vcft-stop " 
+.SH NAME
+aoex\-vcft\-stop \- Stop: container, pod
+.SH SYNOPSIS
+\fBaoex\-vcft\-stop\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Stop: container, pod
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+aoex\-vcft\-stop\-container(1)
+Stop a container (SIGTERM, then SIGKILL after \-\-timeout)
+.TP
+aoex\-vcft\-stop\-pod(1)
+Stop a pod\*(Aqs containers
+.TP
+aoex\-vcft\-stop\-help(1)
+Print this message or the help of the given subcommand(s)

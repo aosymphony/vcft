@@ -31,6 +31,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: pods"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg list pods --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft list pods --output "${OUTPUT}" --target "${TARGET}"
 
 log "list pods complete."

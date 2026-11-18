@@ -6,7 +6,7 @@ name: list engines
 kind: atomic
 group: execute
 description: |-
-  List the engines csmg manages and the state of each
+  List the engines vcft manages and the state of each
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
@@ -17,5 +17,5 @@ variables:
 tasks:
 - name: engines
   command: >-
-    aoex csmg list engines --output "${OUTPUT}"
+    aoex vcft list engines --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

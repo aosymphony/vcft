@@ -22,5 +22,5 @@ variables:
 tasks:
 - name: network
   command: >-
-    aoex csmg delete network --dry-run "${DRY_RUN}" --force "${FORCE}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft delete network --dry-run "${DRY_RUN}" --force "${FORCE}" --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

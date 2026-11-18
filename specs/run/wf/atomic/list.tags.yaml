@@ -20,5 +20,5 @@ variables:
 tasks:
 - name: tags
   command: >-
-    aoex csmg list tags --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft list tags --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

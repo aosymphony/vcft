@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # info.sh — standalone shell form of ../../../specs/run/wf/atomic/info.yaml.
-# What csmg is, and which of its commands are built
+# What vcft is, and which of its commands are built
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --output, --time-limit, --memory-limit
@@ -29,6 +29,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: info"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg info --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft info --output "${OUTPUT}"
 
 log "info complete."

@@ -1,0 +1,45 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-import-volume 1  "aoex-vcft-import-volume " 
+.SH NAME
+aoex\-vcft\-import\-volume \- Import an archive into a volume (made when it is not there)
+.SH SYNOPSIS
+\fBaoex\-vcft\-import\-volume\fR <\fB\-\-target\fR> <\fB\-\-source\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Import an archive into a volume (made when it is not there)
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the volume — <engine\-uri>/volume/<name> (podman:///user/volume/data), or its name on the default engine
+.TP
+\fB\-\-source\fR \fI<SOURCE>\fR
+the archive read — an OCI or docker archive (.tar) of this host
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

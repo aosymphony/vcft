@@ -24,5 +24,5 @@ variables:
 tasks:
 - name: network
   command: >-
-    aoex csmg create network --dry-run "${DRY_RUN}" --internal "${INTERNAL}" --label "${LABEL}" --output "${OUTPUT}" --subnet "${SUBNET}" --target "${TARGET}"
+    aoex vcft create network --dry-run "${DRY_RUN}" --internal "${INTERNAL}" --label "${LABEL}" --output "${OUTPUT}" --subnet "${SUBNET}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

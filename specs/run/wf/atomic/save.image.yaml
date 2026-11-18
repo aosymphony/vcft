@@ -13,7 +13,7 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  ARCHIVE: ''  # the archive written (a .tar of this host); empty = $AO_DATA/csmg/exports/<name>-<time>.tar
+  ARCHIVE: ''  # the archive written (a .tar of this host); empty = $AO_DATA/vcft/exports/<name>-<time>.tar
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TARGET: ''  # the image — <engine-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine
@@ -22,5 +22,5 @@ variables:
 tasks:
 - name: image
   command: >-
-    aoex csmg save image --archive "${ARCHIVE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft save image --archive "${ARCHIVE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

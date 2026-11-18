@@ -3,39 +3,39 @@ kind: reference
 topic: configs
 ---
 
-# CSMG configuration
+# VCFT configuration
 
-## The settings, the files and the environment of csmg
+## The settings, the files and the environment of vcft
 
 *Consumers: operators, deployment engineers*
 
-- The settings catalogue is `specs/configs/settings.yaml` (the fleet's format, ao-cfgs); `aoex csmg config` shows each setting and the value it has here; `aoex cfgs set <key> <value>` changes one.
+- The settings catalogue is `specs/configs/settings.yaml` (the fleet's format, ao-cfgs); `aoex vcft config` shows each setting and the value it has here; `aoex cfgs set <key> <value>` changes one.
 
 | Setting | Environment | File | Default | What |
 |---|---|---|---|---|
-| `csmg.runs.wl-launch` | `AO_CSMG_WL_LAUNCH` | `$AO_HOME/config/csmg/runs.env` | default | how a run of csmg reaches the workload engine wlen (daemon · spawn) |
-| `csmg.runs.wl-fast` | `AO_CSMG_WL_FAST` | `$AO_HOME/config/csmg/runs.env` | default | whether a step of csmg runs as a fast wlen run |
-| `csmg.engine.default` | `AO_CSMG_ENGINE` | `$AO_HOME/config/csmg/csmg.env` | `podman:///user` | the engine of a bare name and of a command given no engine |
-| `csmg.engines.file` | `AO_CSMG_ENGINES` | `$AO_HOME/config/csmg/csmg.env` | `config/csmg/engines.yaml` | the engine registry (under `$AO_HOME` when relative) |
-| `csmg.events.file` | `AO_CSMG_EVENTS` | `$AO_HOME/config/csmg/csmg.env` | `csmg/events.jsonl` | csmg's events (under `$AO_DATA` when relative) |
-| `csmg.checkpoints.dir` | `AO_CSMG_CHECKPOINTS` | `$AO_HOME/config/csmg/csmg.env` | `csmg/checkpoints` | where checkpoint snapshots are kept (under `$AO_DATA` when relative) |
-| `csmg.exports.dir` | `AO_CSMG_EXPORTS` | `$AO_HOME/config/csmg/csmg.env` | `csmg/exports` | where `save image` and `export volume` write when no `--archive` is given (under `$AO_DATA` when relative) |
-| `csmg.podman.binary` | `AO_CSMG_PODMAN` | `$AO_HOME/config/csmg/csmg.env` | `podman` | the podman command |
-| `csmg.podman.timeout` | `AO_CSMG_PODMAN_TIMEOUT` | `$AO_HOME/config/csmg/csmg.env` | `60` | seconds a podman call may take |
-| `csmg.podman.pull-timeout` | `AO_CSMG_PODMAN_PULL_TIMEOUT` | `$AO_HOME/config/csmg/csmg.env` | `1800` | seconds a pull, build, push, load or save may take |
+| `vcft.runs.wl-launch` | `AO_VCFT_WL_LAUNCH` | `$AO_HOME/config/vcft/runs.env` | default | how a run of vcft reaches the workload engine wlen (daemon · spawn) |
+| `vcft.runs.wl-fast` | `AO_VCFT_WL_FAST` | `$AO_HOME/config/vcft/runs.env` | default | whether a step of vcft runs as a fast wlen run |
+| `vcft.engine.default` | `AO_VCFT_ENGINE` | `$AO_HOME/config/vcft/vcft.env` | `podman:///user` | the engine of a bare name and of a command given no engine |
+| `vcft.engines.file` | `AO_VCFT_ENGINES` | `$AO_HOME/config/vcft/vcft.env` | `config/vcft/engines.yaml` | the engine registry (under `$AO_HOME` when relative) |
+| `vcft.events.file` | `AO_VCFT_EVENTS` | `$AO_HOME/config/vcft/vcft.env` | `vcft/events.jsonl` | vcft's events (under `$AO_DATA` when relative) |
+| `vcft.checkpoints.dir` | `AO_VCFT_CHECKPOINTS` | `$AO_HOME/config/vcft/vcft.env` | `vcft/checkpoints` | where checkpoint snapshots are kept (under `$AO_DATA` when relative) |
+| `vcft.exports.dir` | `AO_VCFT_EXPORTS` | `$AO_HOME/config/vcft/vcft.env` | `vcft/exports` | where `save image` and `export volume` write when no `--archive` is given (under `$AO_DATA` when relative) |
+| `vcft.podman.binary` | `AO_VCFT_PODMAN` | `$AO_HOME/config/vcft/vcft.env` | `podman` | the podman command |
+| `vcft.podman.timeout` | `AO_VCFT_PODMAN_TIMEOUT` | `$AO_HOME/config/vcft/vcft.env` | `60` | seconds a podman call may take |
+| `vcft.podman.pull-timeout` | `AO_VCFT_PODMAN_PULL_TIMEOUT` | `$AO_HOME/config/vcft/vcft.env` | `1800` | seconds a pull, build, push, load or save may take |
 
 ## The places
 
-- `$AO_HOME/csmg/` — the installed family: `bin/aoex-csmg`, man pages, specs, docs.
-- `$AO_HOME/config/csmg/` — its configuration files: `csmg.env` (the settings above), `engines.yaml` (the engine registry), `runs.env`.
-- `$AO_DATA/` — its messages, its events (`csmg/events.jsonl`), its checkpoint archives (`csmg/checkpoints/`), its exports (`csmg/exports/`) and the REST server's run records (`$AO_DATA/state/csmg/rest/runs/`).
+- `$AO_HOME/vcft/` — the installed family: `bin/aoex-vcft`, man pages, specs, docs.
+- `$AO_HOME/config/vcft/` — its configuration files: `vcft.env` (the settings above), `engines.yaml` (the engine registry), `runs.env`.
+- `$AO_DATA/` — its messages, its events (`vcft/events.jsonl`), its checkpoint archives (`vcft/checkpoints/`), its exports (`vcft/exports/`) and the REST server's run records (`$AO_DATA/state/vcft/rest/runs/`).
 - The engines' own stores are the engines' (Podman: `~/.local/share/containers` rootless, `/var/lib/containers` rootful, or what `CONTAINERS_STORAGE_CONF` names).
 
 ## The ports
 
-- The GUI port of csmg is the next free one of the estate's port map (`fgui-ports.map`), appended at the install.
-- The REST port of `aoex csmg serve` is the GUI port + 100.
-- csmg listens on nothing else, so it declares no `specs/deploy/host/ports.yaml`.
+- The GUI port of vcft is the next free one of the estate's port map (`fgui-ports.map`), appended at the install.
+- The REST port of `aoex vcft serve` is the GUI port + 100.
+- vcft listens on nothing else, so it declares no `specs/deploy/host/ports.yaml`.
 
 ## Connections
 
@@ -46,13 +46,13 @@ topic: configs
 <!-- GENERATED by ao-ao/scripts/build/gen-firewall-docs.py — do not edit; source: specs/deploy/host/ports.yaml -->
 ## Firewall configuration
 
-The ports the csmg family listens on, and what opens them.
+The ports the vcft family listens on, and what opens them.
 The zone, the GUI and REST port blocks, the services `ao-gui` and `ao-api`, and opening or checking a port by hand are the same for every family: [the fleet's firewall](../../../ao/docs/md/firewall.md).
 
 | port | proto | what | binds by default | opened by |
 |---|---|---|---|---|
 | 7882 | tcp | the GUI (its port P in `$AO_DATA/ao/fgui-ports.map`) | 127.0.0.1 (`AO_FGUI_HOST`) | service `ao-gui` |
-| 7982 | tcp | the REST API, `aoex csmg serve` (P + 100) | 127.0.0.1 (`--listen`) | service `ao-api` |
+| 7982 | tcp | the REST API, `aoex vcft serve` (P + 100) | 127.0.0.1 (`--listen`) | service `ao-api` |
 
 - 7882 is the reference host's value of P.
 <!-- END GENERATED firewall -->

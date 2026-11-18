@@ -6,7 +6,7 @@ name: remove engine
 kind: atomic
 group: execute
 description: |-
-  Take an engine off csmg's registry (its containers keep running)
+  Take an engine off vcft's registry (its containers keep running)
 runner: shell
 parameters:
   TARGET: {required: true}
@@ -21,5 +21,5 @@ variables:
 tasks:
 - name: engine
   command: >-
-    aoex csmg remove engine --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft remove engine --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

@@ -22,5 +22,5 @@ variables:
 tasks:
 - name: pod
   command: >-
-    aoex csmg backup pod --chain "${CHAIN}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft backup pod --chain "${CHAIN}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

@@ -36,6 +36,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: network"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg delete network --dry-run "${DRY_RUN}" --force "${FORCE}" --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft delete network --dry-run "${DRY_RUN}" --force "${FORCE}" --output "${OUTPUT}" --target "${TARGET}"
 
 log "delete network complete."

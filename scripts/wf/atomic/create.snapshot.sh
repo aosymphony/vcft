@@ -43,6 +43,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: snapshot"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg create snapshot --dry-run "${DRY_RUN}" --kind "${SNAPSHOT_KIND}" --leave-running "${LEAVE_RUNNING}" --name "${NAME}" --output "${OUTPUT}" --retention "${RETENTION}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create snapshot --dry-run "${DRY_RUN}" --kind "${SNAPSHOT_KIND}" --leave-running "${LEAVE_RUNNING}" --name "${NAME}" --output "${OUTPUT}" --retention "${RETENTION}" --target "${TARGET}"
 
 log "create snapshot complete."

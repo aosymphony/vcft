@@ -41,6 +41,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: network"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg create network --dry-run "${DRY_RUN}" --internal "${INTERNAL}" --label "${LABEL}" --output "${OUTPUT}" --subnet "${SUBNET}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create network --dry-run "${DRY_RUN}" --internal "${INTERNAL}" --label "${LABEL}" --output "${OUTPUT}" --subnet "${SUBNET}" --target "${TARGET}"
 
 log "create network complete."

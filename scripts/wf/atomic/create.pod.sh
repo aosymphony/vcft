@@ -39,6 +39,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: pod"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg create pod --dry-run "${DRY_RUN}" --label "${LABEL}" --output "${OUTPUT}" --publish "${PUBLISH}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create pod --dry-run "${DRY_RUN}" --label "${LABEL}" --output "${OUTPUT}" --publish "${PUBLISH}" --target "${TARGET}"
 
 log "create pod complete."

@@ -18,5 +18,5 @@ variables:
 tasks:
 - name: pods
   command: >-
-    aoex csmg list pods --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft list pods --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

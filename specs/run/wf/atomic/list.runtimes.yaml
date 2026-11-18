@@ -18,5 +18,5 @@ variables:
 tasks:
 - name: runtimes
   command: >-
-    aoex csmg list runtimes --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft list runtimes --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

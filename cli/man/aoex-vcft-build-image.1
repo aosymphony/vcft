@@ -1,0 +1,54 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-build-image 1  "aoex-vcft-build-image " 
+.SH NAME
+aoex\-vcft\-build\-image \- Build an image from a Containerfile directory
+.SH SYNOPSIS
+\fBaoex\-vcft\-build\-image\fR <\fB\-\-source\fR> [\fB\-\-target\fR] [\fB\-\-file\fR] [\fB\-\-build\-arg\fR] [\fB\-\-label\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Build an image from a Containerfile directory
+.SH OPTIONS
+.TP
+\fB\-\-source\fR \fI<SOURCE>\fR
+the build context — a directory holding a Containerfile or Dockerfile
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the image built — <engine\-uri>/image/<reference>, or a reference on the default engine; empty = localhost/<directory name>:latest
+.TP
+\fB\-\-file\fR \fI<FILE>\fR
+the Containerfile, relative to the context; empty = Containerfile, else Dockerfile
+.TP
+\fB\-\-build\-arg\fR \fI<BUILD_ARG>\fR
+a build argument K=V; repeatable
+.TP
+\fB\-\-label\fR \fI<LABEL>\fR
+a label k=v (env=prod, owner=team\-a); repeatable
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

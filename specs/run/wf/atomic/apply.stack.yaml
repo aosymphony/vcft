@@ -15,11 +15,11 @@ variables:
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   SOURCE: ''  # the stack's definition — a compose file, a quadlet directory or a kube YAML
-  TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (csmg.engine.default)
+  TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: stack
   command: >-
-    aoex csmg apply stack --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
+    aoex vcft apply stack --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

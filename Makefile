@@ -1,4 +1,4 @@
-# ao-csmg — developer entry points. See ../ao/LAYOUT-conventions.md.
+# ao-vcft — developer entry points. See ../ao/LAYOUT-conventions.md.
 .PHONY: help build tests unit-tests integration-tests doc-tests \
 mutation-tests cli-tests catalog man check-man docs deploy undeploy verify \
 fmt clippy
@@ -11,45 +11,45 @@ build:        ## cargo build the workspace
 	cargo build --workspace
 
 tests:             ## the five TEST suites; catalog + mutants are opt-in
-	bash scripts/aoex.sh csmg test --skip mutation --skip catalog
+	bash scripts/aoex.sh vcft test --skip mutation --skip catalog
 
 unit-tests:        ## the #[cfg(test)] modules inside the crates
-	bash scripts/aoex.sh csmg test unit
+	bash scripts/aoex.sh vcft test unit
 
 integration-tests: ## tests/*.rs — each its own crate, public API only
-	bash scripts/aoex.sh csmg test integration
+	bash scripts/aoex.sh vcft test integration
 
 doc-tests:         ## the examples in the doc comments
-	bash scripts/aoex.sh csmg test doc
+	bash scripts/aoex.sh vcft test doc
 
 mutation-tests:    ## does a test actually ASSERT? (cargo-mutants; slow)
-	bash scripts/aoex.sh csmg test mutation
+	bash scripts/aoex.sh vcft test mutation
 
 cli-tests:         ## the shell scenario suite (specs/test/cli/scenarios.tab)
-	bash scripts/aoex.sh csmg test cli
+	bash scripts/aoex.sh vcft test cli
 
 catalog:           ## what is testable here, and what tests it
-	bash scripts/aoex.sh csmg test catalog
+	bash scripts/aoex.sh vcft test catalog
 
 
 man:          ## regenerate committed man pages from the clap tree
-	bash scripts/aoex.sh csmg generate man
+	bash scripts/aoex.sh vcft generate man
 
 docs:         ## build the API docs into target/doc
-	bash scripts/aoex.sh csmg generate docs
+	bash scripts/aoex.sh vcft generate docs
 
 check-man:    ## fail if committed man pages drift from the CLI
-	bash scripts/aoex.sh csmg generate man >/dev/null && git diff --quiet -- cli/man \
+	bash scripts/aoex.sh vcft generate man >/dev/null && git diff --quiet -- cli/man \
 	  || { echo "man pages stale — commit the regenerated cli/man"; exit 1; }
 
 deploy:            ## deploy by the host method, into $$AO_HOME (default /usr/local)
-	bash scripts/aoex.sh csmg install host
+	bash scripts/aoex.sh vcft install host
 
 undeploy:          ## remove the host deployment
-	bash scripts/aoex.sh csmg uninstall host
+	bash scripts/aoex.sh vcft uninstall host
 
 verify:            ## check the host install: present, current, unmodified
-	bash scripts/aoex.sh csmg verify host
+	bash scripts/aoex.sh vcft verify host
 
 
 

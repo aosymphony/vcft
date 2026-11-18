@@ -2,11 +2,11 @@
 kind: analysis
 ---
 
-# CSMG gap analysis
+# VCFT gap analysis
 
-## AO container management against 7 products
+## AO fault-tolerant virtualisation of containers against 7 products
 
-*Consumers: product management and sales engineering for csmg, the authors of csmg's why-we-win.md, csmg's engineering roadmap*
+*Consumers: product management and sales engineering for vcft, the authors of vcft's why-we-win.md, vcft's engineering roadmap*
 
 ## 1. Scope and method
 
@@ -23,15 +23,15 @@ kind: analysis
 ### 1.2 How the cells are filled
 
 - Grades: full, full†, partial, missing, to verify.
-- The csmg column says what is built; a row that a later phase builds is graded missing and names its phase; a row built for Podman only is partial.
+- The vcft column says what is built; a row that a later phase builds is graded missing and names its phase; a row built for Podman only is partial.
 - The competitor cells are to verify: the research with sources per product is part of the documentation phase; a cell is filled only with a source.
 - The licence tier a cell depends on is named in the cell (a community or business edition).
 
 ## 2. Feature matrix
 
-### 2.1 csmg's own rows
+### 2.1 vcft's own rows
 
-| Row | Capability | csmg | Proxmox VE (LXC) | Cockpit (cockpit-podman) | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
+| Row | Capability | vcft | Proxmox VE (LXC) | Cockpit (cockpit-podman) | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
 |---|---|---|---|---|---|---|---|---|---|
 | C1 | OCI container lifecycle: create, run, start, stop, restart, kill, pause, delete, update | **full** — Podman (rootless, rootful, remote); other engines P1–P2 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C2 | Logs, stats, top, exec and attach (exec and attach audited) | **full** — Podman; exec and attach audited (events: opened, closed) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -55,13 +55,13 @@ kind: analysis
 ### 2.2 The standard row groups
 
 - The groups and their ids: [`ao/docs/md/gap-analysis-standard-rows.md`](../../../ao/docs/md/gap-analysis-standard-rows.md).
-- Notification destinations (N1–N26): csmg raises no events of its own yet, so its only notice is a run's — partial where the notifier ntfr has the destination, missing where ntfr lacks it.
+- Notification destinations (N1–N26): vcft raises no events of its own yet, so its only notice is a run's — partial where the notifier ntfr has the destination, missing where ntfr lacks it.
 - User exits (UX1–UX9): the shared parser's exit points; the commands not built yet do nothing for an exit to wrap.
 - Run constraints (RC1–RC6): every command runs under wlen like every family's; graded as the fleet's shared layer.
-- Event correlation (EC1–EC6): missing until csmg raises events (P1).
+- Event correlation (EC1–EC6): missing until vcft raises events (P1).
 - Learning and fulfilment (LF): values, not grades; to fill when the activities are built.
 
-| Row | Capability | csmg | Proxmox VE (LXC) | Cockpit (cockpit-podman) | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
+| Row | Capability | vcft | Proxmox VE (LXC) | Cockpit (cockpit-podman) | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
 |---|---|---|---|---|---|---|---|---|---|
 | N1 | Email (SMTP) notifications | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N2 | Generic outbound webhook (JSON POST) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -84,7 +84,7 @@ kind: analysis
 | N19 | SNMP trap | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N20 | ServiceNow incident | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N21 | Jira issue | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N22 | Own incident record (AO: an isvf incident; elsewhere: the product's own incident or ITSM module) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N22 | Own incident record (AO: an ifsv incident; elsewhere: the product's own incident or ITSM module) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N23 | Routing per family or area, event, severity and job | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N24 | Escalation and on-call (time-based levels, on-call rotas) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N25 | Acknowledge / resolve back (two-way with the target) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -113,13 +113,13 @@ kind: analysis
 | | **Learning and fulfilment** (values, not grades) | |  |  |  |  |  |  |  |
 | LF1 | Concepts before a first run | **2** (the activity, its parameters) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF2.1 | GUI: run one OCI container from an image, the first time | **3** (Images ▸ Create image, Containers ▸ create, Start) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| LF3.1 | CLI: run one OCI container from an image, the first time | **1** (`aoex csmg run container --target web --image docker.io/library/ubuntu:24.04`) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF3.1 | CLI: run one OCI container from an image, the first time | **1** (`aoex vcft run container --target web --image docker.io/library/ubuntu:24.04`) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF4 | Time to learn: official training to operator (administrator) level | no course yet (acds) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF5 | Errors prevented before the run (E1–E8), checked after it (V) | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF6 | Same activity on every surface (CLI · GUI · workflow step · REST) | **4 of 4** for the built verbs — one table, one card | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF7.1 | Side steps for the first run | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 
-## 3. Gaps — where csmg is behind
+## 3. Gaps — where vcft is behind
 
 - The first live slice is built on Podman (C1–C3, C9, C14–C16 full or partial); the rest of the own rows close with the later phases.
 - The order the gaps close in is the phase plan: P1 the first live slice, P2 the open breadth, P3 the commercial breadth, P4 the integration, P5 the GUI depth.

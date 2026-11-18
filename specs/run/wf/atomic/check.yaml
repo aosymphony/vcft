@@ -17,5 +17,5 @@ variables:
 tasks:
 - name: check
   command: >-
-    aoex csmg check --output "${OUTPUT}"
+    aoex vcft check --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

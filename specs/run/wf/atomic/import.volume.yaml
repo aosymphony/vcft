@@ -23,5 +23,5 @@ variables:
 tasks:
 - name: volume
   command: >-
-    aoex csmg import volume --dry-run "${DRY_RUN}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
+    aoex vcft import volume --dry-run "${DRY_RUN}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

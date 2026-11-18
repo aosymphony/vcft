@@ -1,0 +1,32 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-delete-stack 1  "aoex-vcft-delete-stack " 
+.SH NAME
+aoex\-vcft\-delete\-stack \- Delete a stack with its volumes
+.SH SYNOPSIS
+\fBaoex\-vcft\-delete\-stack\fR <\fB\-\-target\fR> [\fB\-\-force\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Delete a stack with its volumes
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the stack — <engine\-uri>/stack/<name>
+.TP
+\fB\-\-force\fR
+also a running one (stopped first; on env=prod with an approval)
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

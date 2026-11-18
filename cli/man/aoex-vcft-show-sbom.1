@@ -1,0 +1,29 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-show-sbom 1  "aoex-vcft-show-sbom " 
+.SH NAME
+aoex\-vcft\-show\-sbom \- The software bill of materials of an image
+.SH SYNOPSIS
+\fBaoex\-vcft\-show\-sbom\fR <\fB\-\-target\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+The software bill of materials of an image
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the image — <engine\-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

@@ -19,5 +19,5 @@ variables:
 tasks:
 - name: engine
   command: >-
-    aoex csmg stats engine --follow "${FOLLOW}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft stats engine --follow "${FOLLOW}" --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

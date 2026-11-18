@@ -34,5 +34,5 @@ variables:
 tasks:
 - name: container
   command: >-
-    aoex csmg create container --command "${COMMAND}" --cpus "${CPUS}" --dry-run "${DRY_RUN}" --env "${ENV}" --image "${IMAGE}" --label "${LABEL}" --memory "${MEMORY}" --network "${NETWORK}" --output "${OUTPUT}" --pod "${POD}" --publish "${PUBLISH}" --runtime "${RUNTIME}" --target "${TARGET}" --tty "${TTY}" --volume "${VOLUME}"
+    aoex vcft create container --command "${COMMAND}" --cpus "${CPUS}" --dry-run "${DRY_RUN}" --env "${ENV}" --image "${IMAGE}" --label "${LABEL}" --memory "${MEMORY}" --network "${NETWORK}" --output "${OUTPUT}" --pod "${POD}" --publish "${PUBLISH}" --runtime "${RUNTIME}" --target "${TARGET}" --tty "${TTY}" --volume "${VOLUME}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

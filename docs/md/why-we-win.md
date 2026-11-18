@@ -2,7 +2,7 @@
 kind: positioning
 ---
 
-# CSMG — Why We Win
+# VCFT — Why We Win
 
 *Container management: OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images and registries. The positioning as it is planned; every claim below is a target until its phase lands, and the gap analysis says which.*
 

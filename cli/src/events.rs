@@ -1,6 +1,6 @@
-//! csmg's OWN EVENTS — the append-only record of what it changed, refused or
+//! vcft's OWN EVENTS — the append-only record of what it changed, refused or
 //! failed (a dry run records nothing): when, who asked, the command, the target, how it ended
-//! (the setting csmg.events.file, under $AO_DATA). A container's recent tasks; every console session opened and closed.
+//! (the setting vcft.events.file, under $AO_DATA). A container's recent tasks; every console session opened and closed.
 //! Nothing here is ever changed or deleted; a line that does not parse is
 //! skipped when read.
 
@@ -8,11 +8,11 @@ use std::io::Write;
 use std::path::PathBuf;
 
 use serde_json::{json, Value};
-use csmg_lib_core::{self as core, surface::FAMILY};
+use vcft_lib_core::{self as core, surface::FAMILY};
 
 /// The events file (a relative setting is under $AO_DATA).
 pub fn path() -> PathBuf {
-    let v = core::setting(&FAMILY, "csmg.events.file").filter(|v| !v.trim().is_empty()).unwrap_or_else(|| "csmg/events.jsonl".into());
+    let v = core::setting(&FAMILY, "vcft.events.file").filter(|v| !v.trim().is_empty()).unwrap_or_else(|| "vcft/events.jsonl".into());
     let p = PathBuf::from(v.trim());
     if p.is_absolute() {
         p

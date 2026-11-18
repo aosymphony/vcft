@@ -1,7 +1,7 @@
-//! THE PROVIDERS of csmg — the container engines it works with, by the
+//! THE PROVIDERS of vcft — the container engines it works with, by the
 //! scheme of their endpoint URI, and the phase that builds each client
 //! (docs/md/providers.md is the same table). An engine whose provider is not
-//! built is registered and listed, greyed, with no containers: csmg never
+//! built is registered and listed, greyed, with no containers: vcft never
 //! pretends to manage what it cannot reach.
 
 /// One provider.
@@ -37,7 +37,7 @@ pub fn of(uri: &str) -> Option<&'static Provider> {
     PROVIDERS.iter().find(|p| p.schemes.contains(&scheme))
 }
 
-/// Every scheme csmg knows, for a refusal that lists them.
+/// Every scheme vcft knows, for a refusal that lists them.
 pub fn schemes() -> Vec<&'static str> {
     PROVIDERS.iter().flat_map(|p| p.schemes.iter().copied()).collect()
 }

@@ -33,6 +33,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: stack"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex csmg down stack --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft down stack --output "${OUTPUT}" --target "${TARGET}"
 
 log "down stack complete."

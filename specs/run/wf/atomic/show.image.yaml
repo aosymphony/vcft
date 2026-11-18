@@ -20,5 +20,5 @@ variables:
 tasks:
 - name: image
   command: >-
-    aoex csmg show image --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft show image --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

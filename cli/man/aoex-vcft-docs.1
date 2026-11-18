@@ -1,0 +1,29 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-docs 1  "aoex-vcft-docs " 
+.SH NAME
+aoex\-vcft\-docs \- The documents of vcft, or one of them
+.SH SYNOPSIS
+\fBaoex\-vcft\-docs\fR [\fB\-\-name\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+The documents of vcft, or one of them
+.SH OPTIONS
+.TP
+\fB\-\-name\fR \fI<NAME>\fR
+one document by its name (architecture, commands …); empty = the list
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

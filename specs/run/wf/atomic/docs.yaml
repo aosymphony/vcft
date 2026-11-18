@@ -6,7 +6,7 @@ name: docs
 kind: atomic
 group: execute
 description: |-
-  The documents of csmg, or one of them
+  The documents of vcft, or one of them
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
@@ -18,5 +18,5 @@ variables:
 tasks:
 - name: docs
   command: >-
-    aoex csmg docs --name "${NAME}" --output "${OUTPUT}"
+    aoex vcft docs --name "${NAME}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}
