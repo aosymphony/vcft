@@ -12,8 +12,8 @@ kind: reference
 
 | Object | Identity | What it carries |
 |---|---|---|
-| OCI container | `podman://h1/<name>`, `docker://h1/<name>`, `containerd://h1/<ns>/<id>`, `crio://node1/<id>` (read-only) | image, runtime, state, limits, mounts, ports, labels, owner |
-| pod | `podman://h1/pod/<name>` | its containers and its network |
+| OCI container | `podman:///user/<name>`, `podman://h1/<name>`, `docker://h1/<name>`, `containerd://h1/<ns>/<id>`, `crio://node1/<id>` (read-only) | image, runtime, state, limits, mounts, ports, labels, owner |
+| pod | `<engine-uri>/pod/<name>` | its containers and its network |
 | system container | `incus://h2/<project>/<name>`, `lxc://h3/<name>`, `nspawn://h1/<machine>`, `openvz://h4/<ctid>`, `proxmox://pve1/node1/lxc/201` | the same `container` commands; the scheme is the kind |
 | runtime class | `runtime:<engine-uri>#kata|gvisor|runc|crun|youki|wasmtime-shim` | registered in an engine; a container names it at create |
 | HPC instance | `apptainer://h1/instance/<name>`, `enroot://h1/<name>` | long-running only; batch runs are wlen's |
@@ -28,8 +28,8 @@ kind: reference
 - Hosts, VMs, system containers and registries are assets in uasm, written through iasm on create and delete and reconciled by disc sweeps.
 - OCI containers and pods are not assets: they are ephemeral; the image and the stack are recorded instead, the running containers are a live view.
 
-## What it reads and writes today
+## What it reads and writes
 
-- Reads: its compiled catalogues (messages, settings, the command table), its documents (`$AO_HOME/csmg/docs/md`, else the checkout's), its settings' environment files (`$AO_HOME/config/csmg/`).
-- Writes: its messages (the family's message file under `$AO_DATA`), the parameter policies set by `aoex csmg policy set`, the REST server's run records.
-- It touches no platform and no workload in this phase.
+- Reads: its compiled catalogues (messages, settings, the command table, the base-image catalogue), its documents (`$AO_HOME/csmg/docs/md`, else the checkout's), its settings' environment files (`$AO_HOME/config/csmg/`), the engine registry (`$AO_HOME/config/csmg/engines.yaml`), the engines' objects live through their providers.
+- Writes: the engines' objects it is asked to change (containers, pods, images, volumes, networks, snapshots), its events (`$AO_DATA/csmg/events.jsonl`), checkpoint archives and exports under `$AO_DATA/csmg/`, the engine registry, its messages (the family's message file under `$AO_DATA`), the parameter policies set by `aoex csmg policy set`, the REST server's run records.
+- A container labelled `ao.owner` is listed with its owner and changed by its owner only.

@@ -13,7 +13,7 @@ topic: policies
 
 ## Policies this family uses for (target)
 
-- Container sizes are parameter policies of `container create` and `container run` (`--cpus`, `--memory`, `--runtime`).
-- Image trust — the allowed registries, a required signature, the highest severity a scan may find — is a parameter policy of `image pull`, `container create` and `image verify`, applied by the command's default policy so that it always holds.
+- Container sizes are parameter policies of `create container` and `run container` (`--cpus`, `--memory`, `--runtime`).
+- Image trust — the allowed registries, a required signature, the highest severity a scan may find — is a parameter policy of `pull image`, `create container` and `verify image`, applied by the command's default policy so that it always holds.
 - Templates are objects, not policies.
 - Schedules are wfen's: a stored command with a schedule (a power schedule, a snapshot cleanup, an image hygiene run).

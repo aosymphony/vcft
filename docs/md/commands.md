@@ -10,102 +10,139 @@ topic: commands
 *Consumers: operators, engineers, workflow authors*
 
 - The table is generated from the command (`aoex csmg info --output json`); `aoex csmg <command> --help` gives each one's parameters.
-- Phase P0 = built; a command of a later phase answers `CSMG1001E` "not built yet" and exits 2.
+- Verb first, the object after it (`aoex csmg start container`).
+- The other order is the same command (`aoex csmg container start`, `aoex csmg image list` for `list images`): both syntax orders are accepted, the call is normalized to the verb-first form before it is checked and run.
+- The released forms whose words changed are read for one version and say CSMG1010W with the new form: `engine check` → `verify engine`, `registry catalog` → `list repositories`, `registry tags` → `list tags`, `image sbom` → `show sbom`, `container checkpoint` → `create snapshot --kind checkpoint`, `container restore` → `revert snapshot`, `stats` → `stats engine`.
+- built = it runs; a command of a later phase answers `CSMG1001E` "not built yet" and exits 2.
+- A must is what the command refuses to run without (the object it acts on, the image a container is made from); every other parameter has a working default, so a command given its musts runs.
+- An object is named by its endpoint URI (`podman:///user/web`); a bare name (`web`) is the object on the default engine (`csmg.engine.default`, `podman:///user`).
+- Every command that changes something takes `--dry-run`: the engine's calls it would make, nothing changed.
 - Every command also takes `--policy <name>|none` (the fleet's parameter policies); `policy set | get` stores and reads them.
 - `aoex csmg serve` is the family's REST API (`/api/v1/csmg`).
 
-| Command | Sub-command | Group | Purpose | Phase |
+| Command | Object | Group | Purpose | Phase |
 |---|---|---|---|---|
-| `container` | `list` | execute | List the containers of the registered engines, OCI and system ones together | P1 |
-| `container` | `show` | execute | One container: its image, runtime, state, limits, mounts, ports, labels and owner | P1 |
-| `container` | `create` | execute | Create a container from an image, without starting it | P1 |
-| `container` | `run` | execute | Create a container from an image and start it | P1 |
-| `container` | `start` | execute | Start a container | P1 |
-| `container` | `stop` | execute | Stop a container | P1 |
-| `container` | `restart` | execute | Restart a container | P1 |
-| `container` | `kill` | execute | Kill a container's processes at once | P1 |
-| `container` | `pause` | execute | Pause a container's processes | P1 |
-| `container` | `unpause` | execute | Resume a paused container | P1 |
-| `container` | `delete` | execute | Delete a container (--force: a running one too) | P1 |
-| `container` | `logs` | execute | A container's log | P1 |
-| `container` | `exec` | execute | Run a command inside a container (an audited session) | P1 |
-| `container` | `attach` | execute | Attach to a container's console (an audited session) | P1 |
-| `container` | `stats` | execute | A container's CPU, memory, I/O and network use | P1 |
-| `container` | `top` | execute | The processes inside a container | P1 |
-| `container` | `update` | execute | Change a container's limits or labels | P1 |
-| `container` | `checkpoint` | execute | Checkpoint a running OCI container to disk (CRIU) | P2 |
-| `container` | `restore` | execute | Restore an OCI container from its checkpoint | P2 |
-| `container` | `status` | execute | A container's state and its health check | P1 |
-| `pod` | `list` | execute | List the pods of the registered engines | P1 |
-| `pod` | `show` | execute | One pod: its containers, its network, its state | P1 |
-| `pod` | `create` | execute | Create a pod | P1 |
-| `pod` | `start` | execute | Start a pod's containers | P1 |
-| `pod` | `stop` | execute | Stop a pod's containers | P1 |
-| `pod` | `delete` | execute | Delete a pod and its containers | P1 |
-| `stack` | `list` | execute | List the stacks an engine runs (compose projects, quadlet units, kube plays) | P2 |
-| `stack` | `show` | execute | One stack: its file, its containers, their state | P2 |
-| `stack` | `apply` | execute | Bring a stack up from its compose file, quadlet directory or kube YAML | P2 |
-| `stack` | `down` | execute | Take a stack down (its containers stopped and removed, its volumes kept) | P2 |
-| `stack` | `delete` | execute | Delete a stack with its volumes | P2 |
-| `image` | `list` | execute | List the images of an engine | P1 |
-| `image` | `show` | execute | One image: its digest, layers, labels, size, history | P1 |
-| `image` | `pull` | execute | Pull an image into an engine | P1 |
-| `image` | `build` | execute | Build an image from a Containerfile directory | P1 |
-| `image` | `tag` | execute | Give an image another name | P1 |
-| `image` | `push` | execute | Push an image to a registry | P1 |
-| `image` | `copy` | execute | Copy an image from one registry to another | P1 |
-| `image` | `delete` | execute | Delete an image from an engine | P1 |
-| `image` | `prune` | execute | Delete the images no container uses | P1 |
-| `image` | `sign` | execute | Sign an image (cosign, Notation) | P4 |
-| `image` | `verify` | execute | Verify an image's signature against the trust policy | P4 |
-| `image` | `scan` | execute | Scan an image for known vulnerabilities | P4 |
-| `image` | `sbom` | execute | The software bill of materials of an image | P4 |
-| `image` | `convert` | execute | Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs, to an Incus image | P2 |
-| `registry` | `list` | execute | List the registries csmg knows | P1 |
-| `registry` | `show` | execute | One registry: its address, its connection, its kind (Harbor, Quay, Zot, distribution …) | P1 |
-| `registry` | `add` | execute | Add a registry with its connection (credentials by reference) | P1 |
-| `registry` | `update` | execute | Change a registry's connection | P1 |
-| `registry` | `remove` | execute | Remove a registry | P1 |
-| `registry` | `catalog` | execute | The repositories a registry holds | P1 |
-| `registry` | `tags` | execute | The tags of one repository | P1 |
-| `network` | `list` | execute | List an engine's networks | P1 |
-| `network` | `show` | execute | One network: its driver, subnet and the containers on it | P1 |
-| `network` | `create` | execute | Create a network | P1 |
-| `network` | `delete` | execute | Delete a network (with an approval when containers are on it) | P1 |
-| `volume` | `list` | execute | List an engine's volumes | P1 |
-| `volume` | `show` | execute | One volume: its driver, its size, the containers that mount it | P1 |
-| `volume` | `create` | execute | Create a volume | P1 |
-| `volume` | `delete` | execute | Delete a volume (with an approval: its data is lost) | P1 |
-| `volume` | `export` | execute | Export a volume's content to an archive | P1 |
-| `volume` | `import` | execute | Import an archive into a volume | P1 |
-| `runtime` | `list` | execute | List the runtime classes registered in an engine (crun, runc, kata, gvisor, wasm shims) | P2 |
-| `runtime` | `show` | execute | One runtime class: its binary, its isolation, its checks | P2 |
-| `runtime` | `register` | execute | Register a runtime class in an engine | P2 |
-| `runtime` | `unregister` | execute | Unregister a runtime class from an engine | P2 |
-| `engine` | `list` | execute | List the engines and runtimes csmg manages and the state of each provider | P1 |
-| `engine` | `show` | execute | One engine: its provider, its connection, its version, rootful or rootless | P1 |
-| `engine` | `check` | execute | Check that csmg reaches an engine with its connection | P1 |
-| `engine` | `probe` | execute | Ask an engine's provider whether it runs (running, stopped, not installed, unknown) | P1 |
-| `snapshot` | `list` | execute | List a system container's snapshots | P2 |
-| `snapshot` | `create` | execute | Take a snapshot of a system container | P2 |
-| `snapshot` | `revert` | execute | Revert a system container to a snapshot (on env=prod with an approval) | P2 |
-| `snapshot` | `delete` | execute | Delete a snapshot | P2 |
-| `stats` |  | execute | The CPU, memory, I/O and network use of an engine's containers | P1 |
-| `info` |  | execute | What csmg is, and which of its commands are built | P0 |
-| `docs` |  | execute | The documents of csmg, or one of them | P0 |
-| `config` |  | execute | The settings of csmg and the value each has here | P0 |
-| `check` |  | execute | The self-test: the message catalogue, the settings and the command table agree | P0 |
-| `policy` | `set`, `get` | govern | the fleet's parameter policies (ao-clap) | P0 |
-| `serve` | | — | the REST API of csmg (ao-clap) | P0 |
+| `list` | `containers` | execute | List the containers of the registered engines, OCI and system ones together: state, image, ports, labels, owner | built |
+| `list` | `pods` | execute | List the pods of the registered engines | built |
+| `list` | `images` | execute | List the images of the registered engines | built |
+| `list` | `base-images` | execute | List the catalogue of official base images (ubuntu, debian, alpine, fedora, rockylinux, almalinux, opensuse) | built |
+| `list` | `volumes` | execute | List the volumes of the registered engines | built |
+| `list` | `networks` | execute | List the networks of the registered engines | built |
+| `list` | `engines` | execute | List the engines csmg manages and the state of each | built |
+| `list` | `snapshots` | execute | List a container's snapshots (commit and checkpoint), with their owner | built |
+| `list` | `events` | execute | List csmg's own events: every change it made or refused, every console session, who asked, how it ended | built |
+| `list` | `backups` | execute | List the backups prot holds of a container, a volume or a pod | P4 |
+| `list` | `stacks` | execute | List the stacks an engine runs (compose projects, quadlet units, kube plays) | P2 |
+| `list` | `registries` | execute | List the registries csmg knows | P1 |
+| `list` | `repositories` | execute | The repositories a registry holds | P1 |
+| `list` | `tags` | execute | The tags of one repository | P1 |
+| `list` | `runtimes` | execute | List the runtime classes registered in an engine (crun, runc, kata, gvisor, wasm shims) | P2 |
+| `show` | `container` | execute | One container: its image, state, command, limits, mounts, ports, networks, labels and owner | built |
+| `show` | `pod` | execute | One pod: its containers, its network, its state | built |
+| `show` | `image` | execute | One image: its digest, size, layers, labels, history, the containers made from it | built |
+| `show` | `volume` | execute | One volume: its driver, its mount point, the containers that mount it | built |
+| `show` | `network` | execute | One network: its driver, subnet and the containers on it | built |
+| `show` | `engine` | execute | One engine: its provider, its connection, its version, rootful or rootless, its store | built |
+| `show` | `snapshot` | execute | One snapshot: its kind, when, what it holds, its owner and retention | built |
+| `show` | `stack` | execute | One stack: its file, its containers, their state | P2 |
+| `show` | `registry` | execute | One registry: its address, its connection, its kind (Harbor, Quay, Zot, distribution …) | P1 |
+| `show` | `runtime` | execute | One runtime class: its binary, its isolation, its checks | P2 |
+| `show` | `sbom` | execute | The software bill of materials of an image | P4 |
+| `create` | `container` | execute | Create a container from an image, without starting it | built |
+| `create` | `pod` | execute | Create a pod | built |
+| `create` | `image` | execute | Create an image: from the base-image catalogue, a registry, a Containerfile, a container or an archive | built |
+| `create` | `volume` | execute | Create a volume | built |
+| `create` | `network` | execute | Create a network | built |
+| `create` | `snapshot` | execute | Take a snapshot of a container: its filesystem as an image (commit) or its whole state (checkpoint, CRIU) | built |
+| `run` | `container` | execute | Create a container from an image and start it | built |
+| `start` | `container`, `pod` | execute | Start a container, a pod's containers | built |
+| `stop` | `container`, `pod` | execute | Stop a container, a pod's containers | built |
+| `restart` | `container`, `pod` | execute | Restart a container, a pod's containers | built |
+| `kill` | `container` | execute | Send a signal to a container's processes (KILL by default) | built |
+| `pause` | `container` | execute | Pause a container's processes | built |
+| `unpause` | `container` | execute | Resume a paused container | built |
+| `delete` | `container` | execute | Delete a container (--force: a running one too) | built |
+| `delete` | `pod` | execute | Delete a pod and its containers | built |
+| `delete` | `image` | execute | Delete an image from an engine | built |
+| `delete` | `volume` | execute | Delete a volume (its data is lost) | built |
+| `delete` | `network` | execute | Delete a network | built |
+| `delete` | `snapshot` | execute | Delete a snapshot | built |
+| `delete` | `stack` | execute | Delete a stack with its volumes | P2 |
+| `logs` | `container` | execute | A container's log (--follow: as it comes) | built |
+| `exec` | `container` | execute | Run a command inside a container — a shell by default (an audited session) | built |
+| `attach` | `container` | execute | Attach to a container's console (an audited session) | built |
+| `top` | `container` | execute | The processes inside a container | built |
+| `stats` | `container` | execute | A container's CPU, memory, I/O and network use | built |
+| `stats` | `engine` | execute | The CPU, memory, I/O and network use of an engine's containers | built |
+| `status` | `container` | execute | A container's state, its exit code and its health check | built |
+| `update` | `container` | execute | Change a running container's CPU and memory limits | built |
+| `update` | `registry` | execute | Change a registry's connection | P1 |
+| `commit` | `container` | execute | Make an image of a container's filesystem | built |
+| `revert` | `snapshot` | execute | Revert a container to a snapshot (on env=prod with an approval) | built |
+| `pull` | `image` | execute | Pull an image into an engine, verified by its digest | built |
+| `build` | `image` | execute | Build an image from a Containerfile directory | built |
+| `tag` | `image` | execute | Give an image another name | built |
+| `push` | `image` | execute | Push an image to a registry | built |
+| `load` | `image` | execute | Load an image from an archive (OCI or docker archive) | built |
+| `save` | `image` | execute | Save an image to an archive (OCI archive) | built |
+| `prune` | `images` | execute | Delete the images no container uses | built |
+| `copy` | `image` | execute | Copy an image from one registry to another | P1 |
+| `convert` | `image` | execute | Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs, to an Incus image | P2 |
+| `sign` | `image` | execute | Sign an image (cosign, Notation) | P4 |
+| `verify` | `image` | execute | Verify an image's signature against the trust policy | P4 |
+| `scan` | `image` | execute | Scan an image for known vulnerabilities | P4 |
+| `export` | `volume` | execute | Export a volume's content to an archive | built |
+| `import` | `volume` | execute | Import an archive into a volume | built |
+| `add` | `engine` | execute | Register an engine csmg manages, by its endpoint URI | built |
+| `add` | `registry` | execute | Add a registry with its connection (credentials by reference) | P1 |
+| `remove` | `engine` | execute | Take an engine off csmg's registry (its containers keep running) | built |
+| `remove` | `registry` | execute | Remove a registry | P1 |
+| `verify` | `engine` | execute | Check that csmg reaches an engine with its connection | built |
+| `probe` | `engine` | execute | Ask an engine whether it runs (running, stopped, not installed, unknown) | built |
+| `apply` | `stack` | execute | Bring a stack up from its compose file, quadlet directory or kube YAML | P2 |
+| `down` | `stack` | execute | Take a stack down (its containers stopped and removed, its volumes kept) | P2 |
+| `register` | `runtime` | execute | Register a runtime class in an engine | P2 |
+| `unregister` | `runtime` | execute | Unregister a runtime class from an engine | P2 |
+| `backup` | `container`, `volume`, `pod` | protect | Back up a container, a volume or a pod into a chain — a card whose steps call prot | P4 |
+| `restore` | `container`, `volume`, `pod` | recover | Restore a container, a volume or a pod from a backup — a card whose steps call prot | P4 |
+| `info` |  | execute | What csmg is, and which of its commands are built | built |
+| `docs` |  | execute | The documents of csmg, or one of them | built |
+| `config` |  | execute | The settings of csmg and the value each has here | built |
+| `check` |  | execute | The self-test: the message catalogue, the settings and the command table agree | built |
+| `policy` | `set`, `get` | govern | the fleet's parameter policies (ao-clap) | built |
+| `serve` | | — | the REST API of csmg (ao-clap) | built |
+
+## The musts and the defaults
+
+| Command | Musts | Defaults of the others |
+|---|---|---|
+| `create container`, `run container` | `--target` (the container: `<engine-uri>/<name>`), `--image` | `--cpus 1`, `--memory 1G`, `--tty true` (a shell image keeps running), `--command` empty = the image's own, `--runtime` empty = the engine's |
+| `start`, `stop`, `restart`, `pause`, `unpause`, `kill`, `delete`, `show`, `status`, `top`, `logs`, `stats`, `exec`, `attach`, `commit` `container` | `--target` | `stop --timeout 10`, `kill --signal KILL`, `logs --tail 200`, `exec --command` empty = a shell, `commit --name` empty = `localhost/csmg/<container>:<time>` |
+| `update container` | `--target` | `--cpus`, `--memory` empty = unchanged |
+| `pull image` | `--source` (the reference) | `--target` empty = the default engine, `--digest` empty = the digest the registry's index names for this host's platform |
+| `create image` | `--source` (`base:<name>`, a registry reference, `dir:<path>`, `container:<uri>`, `archive:<path>`) | `--target` empty = the source's own name (base and registry), `localhost/<dir>:latest` (build), `localhost/csmg/<container>:<time>` (commit), the archive's name (load) |
+| `create snapshot` | `--target` (the container), `--name` | `--kind commit`, `--leave-running true` (checkpoint), `--retention` empty = until deleted |
+| `revert snapshot`, `show snapshot`, `delete snapshot` | `--target`, `--name` | — |
+| `list …` | — | `--target` empty = every registered engine (the local Podman when none is registered) |
+| `create volume`, `create network`, `create pod` | `--target` | `--label` none, `create network --subnet` empty = the engine's choice |
+| `export volume` | `--target` | `--archive` empty = `$AO_DATA/csmg/exports/<volume>-<time>.tar` |
+| `import volume`, `load image` | `--target` / `--source` | — |
+| `save image` | `--target` | `--archive` empty = `$AO_DATA/csmg/exports/<image>-<time>.tar` |
+| `add engine`, `remove engine` | `--target` | `add engine --name` empty = its host, or `user` / `system` |
 
 ## Examples
 
 ```sh
 aoex csmg info
-aoex csmg container list --target podman://h1
-aoex csmg container run --target podman://h1/web --image oci://docker.io/library/nginx:1.27 --publish 8080:80
-aoex csmg policy set --command "image pull" --name trusted --label trust=signed
+aoex csmg list containers
+aoex csmg pull image --source docker.io/library/ubuntu:24.04
+aoex csmg create container --target podman:///user/ao-example-ctr --image docker.io/library/ubuntu:24.04
+aoex csmg start container --target podman:///user/ao-example-ctr
+aoex csmg exec container --target podman:///user/ao-example-ctr --command 'cat /etc/os-release'
+aoex csmg create snapshot --target podman:///user/ao-example-ctr --name before-patch
+aoex csmg container stop --target podman:///user/ao-example-ctr     # the other order: stop container
+aoex csmg policy set --command "pull image" --name trusted --label trust=signed
 ```
 
-- `aoex csmg info` answers today.
-- `aoex csmg container run --target podman://h1/web --image oci://docker.io/library/nginx:1.27` answers "not built yet" with its phase and exits 2.
+- The example workflows run these end to end (`specs/example/wf`): `csmg-ubuntu-container` pulls the image, creates and starts the container; `csmg-ubuntu-container-cleanup` stops and deletes it, the image kept.
+- `aoex csmg backup container --target podman:///user/web` answers "not built yet" with its phase and exits 2 (its card comes with prot's container kind).
