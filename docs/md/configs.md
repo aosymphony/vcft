@@ -9,7 +9,7 @@ topic: configs
 
 *Consumers: operators, deployment engineers*
 
-- The settings catalogue is `specs/configs/settings.yaml` (the fleet's format, ao-cfgs); `aoex vcft config` shows each setting and the value it has here; `aoex cfgs set <key> <value>` changes one.
+- The settings catalogue is `specs/configs/settings.yaml` (the fleet's format, ao-cfgs); `aoex vcft config` shows each setting and the value it has here; `aoex cfgs set kv <key> <value>` changes one.
 
 | Setting | Environment | File | Default | What |
 |---|---|---|---|---|
