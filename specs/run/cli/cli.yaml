@@ -1217,6 +1217,42 @@ commands:
             type: string
             value: TARGET
             required: true
+  get:
+    about: Show the stored parameter policies (`get policy`)
+    compiled: true
+    commands:
+      policy:
+        about: Show the stored policies, or one of them by name
+        about_long: |-
+          Show the stored policies, or one of them by name.
+
+          Show the stored policies — every one (name, command, version,
+          the parameters it sets), or one with --name (`name`, or
+          `name@version` for a kept version). None stored is an error.
+        parameters:
+          command:
+            help: |-
+              One command's policies (a policy is keyed by command and
+              name): with --name the one policy, alone every policy of
+              the command
+            type: string
+            value: COMMAND
+          json:
+            help: |-
+              Machine-readable: one JSON object (`{family, policies:
+              […]}`)
+            value: JSON
+            possible_values:
+            - 'true'
+            - 'false'
+          name:
+            help: |-
+              One policy: `name`, or `name@version` for a kept version
+              (none = every stored policy; without --command every
+              command's of that name — `--name default` shows every
+              command's default policy, each named like its command)
+            type: string
+            value: NAME
   import:
     about: Import into a volume
     compiled: true
@@ -1756,251 +1792,6 @@ commands:
             type: string
             value: TARGET
             required: true
-  policy:
-    about: |-
-      Set a parameter policy (one command's parameters with their
-      values), or get the stored ones
-    compiled: true
-    commands:
-      get:
-        about: Show the stored policies, or one of them by name
-        about_long: |-
-          Show the stored policies, or one of them by name.
-
-          Show the stored policies — every one (name, command, version,
-          the parameters it sets), or one with --name (`name`, or
-          `name@version` for a kept version). None stored is an error.
-        parameters:
-          command:
-            help: |-
-              One command's policies (a policy is keyed by command and
-              name): with --name the one policy, alone every policy of
-              the command
-            type: string
-            value: COMMAND
-          json:
-            help: |-
-              Machine-readable: one JSON object (`{family, policies:
-              […]}`)
-            value: JSON
-            possible_values:
-            - 'true'
-            - 'false'
-          name:
-            help: |-
-              One policy: `name`, or `name@version` for a kept version
-              (none = every stored policy; without --command every
-              command's of that name — `--name default` shows every
-              command's default policy, each named like its command)
-            type: string
-            value: NAME
-      set:
-        about: Set a parameter policy as its next version
-        about_long: |-
-          Set a parameter policy as its next version.
-
-          Set a parameter policy — its next version: the command
-          (--command) and every parameter of it given a value; a parameter
-          left out or given empty is not stored. `--help` lists every
-          parameter a policy of each command may hold.
-        parameters:
-          command:
-            help: |-
-              The command whose parameters the policy holds — the
-              parameters after it are that command's own flags (listed
-              below per command)
-            type: enum
-            value: COMMAND
-            required: true
-            possible_values:
-            - list
-            - show
-            - create
-            - run
-            - start
-            - stop
-            - restart
-            - kill
-            - pause
-            - unpause
-            - delete
-            - logs
-            - exec
-            - attach
-            - top
-            - stats
-            - status
-            - update
-            - commit
-            - revert
-            - pull
-            - build
-            - tag
-            - push
-            - load
-            - save
-            - prune
-            - copy
-            - convert
-            - sign
-            - verify
-            - scan
-            - export
-            - import
-            - add
-            - remove
-            - probe
-            - apply
-            - down
-            - register
-            - unregister
-            - backup
-            - restore
-            - info
-            - docs
-            - config
-            - check
-          description:
-            help: |-
-              What the policy is for — kept with it, shown by
-              `policy get`
-            type: string
-            value: DESCRIPTION
-          dry-run:
-            help: |-
-              true = a DRY RUN: the policy checked as a set checks it,
-              the version it would write and every parameter it would
-              change reported — nothing written (`--dry-run`,
-              `--dry-run true|false`)
-            type: enum
-            value: DRY_RUN
-            default: 'false'
-            possible_values:
-            - 'true'
-            - 'false'
-          name:
-            help: |-
-              The policy's name (the next version is written; a set
-              replaces it). The command's own name (`pack`, `restore
-              drill`) is its default policy — changed, never
-              replaced: the parameters given are merged into it
-              (`--<param> ""` takes one back to its built-in default);
-              `default` is an alias of it. `none` is reserved
-              (`--policy none` uses no stored policy)
-            type: string
-            value: NAME
-            required: true
-        by_command:
-          add:
-            about: 'Register: engine, registry'
-          apply:
-            about: Bring a stack up
-          attach:
-            about: Attach to a container's console
-          backup:
-            about: 'Back up through prot: container, volume, pod'
-          build:
-            about: Build an image
-          check:
-            about: |-
-              The self-test: the message catalogue, the settings and the
-              command table agree
-            parameters:
-            - output
-          commit:
-            about: Make an image of a container
-          config:
-            about: The settings of vcft and the value each has here
-            parameters:
-            - output
-          convert:
-            about: Convert an image
-          copy:
-            about: Copy an image between registries
-          create:
-            about: 'Create: container, pod, image, volume, network, snapshot'
-          delete:
-            about: |-
-              Delete: container, pod, image, volume, network, snapshot, stack
-          docs:
-            about: The documents of vcft, or one of them
-            parameters:
-            - output
-          down:
-            about: Take a stack down
-          exec:
-            about: Run a command inside a container
-          export:
-            about: Export a volume
-          import:
-            about: Import into a volume
-          info:
-            about: What vcft is, and which of its commands are built
-            parameters:
-            - output
-          kill:
-            about: Send a signal to a container
-          list:
-            about: |-
-              List: containers, pods, images, base-images, volumes, networks,
-              engines, snapshots, events, backups, stacks, registries,
-              repositories, tags, runtimes
-          load:
-            about: Load an image from an archive
-          logs:
-            about: A container's log
-          pause:
-            about: Pause a container
-          probe:
-            about: 'Ask whether it runs: engine'
-          prune:
-            about: Delete the images no container uses
-          pull:
-            about: Pull an image
-          push:
-            about: Push an image
-          register:
-            about: Register a runtime class
-          remove:
-            about: 'Take off: engine, registry'
-          restart:
-            about: 'Restart: container, pod'
-          restore:
-            about: 'Restore from a backup through prot: container, volume, pod'
-          revert:
-            about: Revert a container to a snapshot
-          run:
-            about: Create a container and start it
-          save:
-            about: Save an image to an archive
-          scan:
-            about: Scan an image
-          show:
-            about: |-
-              Show one: container, pod, image, volume, network, engine,
-              snapshot, stack, registry, runtime, sbom
-          sign:
-            about: Sign an image
-          start:
-            about: 'Start: container, pod'
-          stats:
-            about: 'Statistics: container, engine'
-          status:
-            about: A container's state
-          stop:
-            about: 'Stop: container, pod'
-          tag:
-            about: Give an image another name
-          top:
-            about: The processes inside a container
-          unpause:
-            about: Resume a paused container
-          unregister:
-            about: Unregister a runtime class
-          update:
-            about: 'Change: container, registry'
-          verify:
-            about: 'Verify: engine, image'
   probe:
     about: 'Ask whether it runs: engine'
     compiled: true
@@ -2691,6 +2482,663 @@ commands:
             type: string
             value: TARGET
             required: true
+  set:
+    about: Set a parameter policy (`set policy`)
+    compiled: true
+    commands:
+      policy:
+        about: Set a parameter policy as its next version
+        about_long: |-
+          Set a parameter policy as its next version.
+
+          Set a parameter policy — its next version: the command
+          (--command) and every parameter of it given a value; a parameter
+          left out or given empty is not stored. `--help` lists every
+          parameter a policy of each command may hold.
+        parameters:
+          command:
+            help: |-
+              The command whose parameters the policy holds — the
+              parameters after it are that command's own flags (listed
+              below per command)
+            type: enum
+            value: COMMAND
+            required: true
+            possible_values:
+            - list containers
+            - list pods
+            - list images
+            - list base-images
+            - list volumes
+            - list networks
+            - list engines
+            - list snapshots
+            - list events
+            - list backups
+            - list stacks
+            - list registries
+            - list repositories
+            - list tags
+            - list runtimes
+            - show container
+            - show pod
+            - show image
+            - show volume
+            - show network
+            - show engine
+            - show snapshot
+            - show stack
+            - show registry
+            - show runtime
+            - show sbom
+            - create container
+            - create pod
+            - create image
+            - create volume
+            - create network
+            - create snapshot
+            - run container
+            - start container
+            - start pod
+            - stop container
+            - stop pod
+            - restart container
+            - restart pod
+            - kill container
+            - pause container
+            - unpause container
+            - delete container
+            - delete pod
+            - delete image
+            - delete volume
+            - delete network
+            - delete snapshot
+            - delete stack
+            - logs container
+            - exec container
+            - attach container
+            - top container
+            - stats container
+            - stats engine
+            - status container
+            - update container
+            - update registry
+            - commit container
+            - revert snapshot
+            - pull image
+            - build image
+            - tag image
+            - push image
+            - load image
+            - save image
+            - prune images
+            - copy image
+            - convert image
+            - sign image
+            - verify engine
+            - verify image
+            - scan image
+            - export volume
+            - import volume
+            - add engine
+            - add registry
+            - remove engine
+            - remove registry
+            - probe engine
+            - apply stack
+            - down stack
+            - register runtime
+            - unregister runtime
+            - backup container
+            - backup volume
+            - backup pod
+            - restore container
+            - restore volume
+            - restore pod
+            - info
+            - docs
+            - config
+            - check
+          description:
+            help: |-
+              What the policy is for — kept with it, shown by `get
+              policy`
+            type: string
+            value: DESCRIPTION
+          dry-run:
+            help: |-
+              true = a DRY RUN: the policy checked as a set checks it,
+              the version it would write and every parameter it would
+              change reported — nothing written (`--dry-run`,
+              `--dry-run true|false`)
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          name:
+            help: |-
+              The policy's name (the next version is written; a set
+              replaces it). The command's own name (`pack`, `restore
+              drill`) is its default policy — changed, never
+              replaced: the parameters given are merged into it
+              (`--<param> ""` takes one back to its built-in default);
+              `default` is an alias of it. `none` is reserved
+              (`--policy none` uses no stored policy)
+            type: string
+            value: NAME
+            required: true
+        by_command:
+          add engine:
+            about: Register an engine vcft manages, by its endpoint URI
+            parameters:
+            - label
+            - output
+          add registry:
+            about: Add a registry with its connection (credentials by reference)
+            parameters:
+            - output
+          apply stack:
+            about: |-
+              Bring a stack up from its compose file, quadlet directory or
+              kube YAML
+            parameters:
+            - output
+          attach container:
+            about: |-
+              Attach to a container's console — its main process (an audited
+              session; Ctrl-P Ctrl-Q detaches)
+          backup container:
+            about: |-
+              Back up a container into a chain — a card whose steps call
+              prot
+            parameters:
+            - chain
+            - consistency
+            - output
+          backup pod:
+            about: |-
+              Back up a pod, its containers and their volumes into a chain —
+              a card whose steps call prot
+            parameters:
+            - chain
+            - output
+          backup volume:
+            about: |-
+              Back up a volume into a chain — a card whose steps call prot
+            parameters:
+            - chain
+            - output
+          build image:
+            about: Build an image from a Containerfile directory
+            parameters:
+            - build-arg
+            - file
+            - label
+            - output
+          check:
+            about: |-
+              The self-test: the message catalogue, the settings and the
+              command table agree
+            parameters:
+            - output
+          commit container:
+            about: Make an image of a container's filesystem
+            parameters:
+            - output
+          config:
+            about: The settings of vcft and the value each has here
+            parameters:
+            - output
+          convert image:
+            about: |-
+              Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs,
+              to an Incus image
+            parameters:
+            - format
+            - output
+          copy image:
+            about: Copy an image from one registry to another
+            parameters:
+            - output
+          create container:
+            about: Create a container from an image, without starting it
+            parameters:
+            - cpus
+            - env
+            - image
+            - label
+            - memory
+            - network
+            - output
+            - pod
+            - publish
+            - runtime
+            - tty
+            - volume
+          create image:
+            about: |-
+              Create an image: from the base-image catalogue, a registry, a
+              Containerfile, a container or an archive
+            parameters:
+            - build-arg
+            - digest
+            - file
+            - label
+            - output
+          create network:
+            about: Create a network
+            parameters:
+            - internal
+            - label
+            - output
+            - subnet
+          create pod:
+            about: Create a pod
+            parameters:
+            - label
+            - output
+            - publish
+          create snapshot:
+            about: |-
+              Take a snapshot of a container: its filesystem as an image
+              (commit) or its whole state (checkpoint, CRIU)
+            parameters:
+            - kind
+            - leave-running
+            - output
+            - retention
+          create volume:
+            about: Create a volume
+            parameters:
+            - label
+            - output
+          delete container:
+            about: 'Delete a container (--force: a running one too)'
+            parameters:
+            - force
+            - output
+          delete image:
+            about: Delete an image from an engine
+            parameters:
+            - force
+            - output
+          delete network:
+            about: Delete a network
+            parameters:
+            - force
+            - output
+          delete pod:
+            about: Delete a pod and its containers
+            parameters:
+            - force
+            - output
+          delete snapshot:
+            about: Delete a snapshot
+            parameters:
+            - output
+          delete stack:
+            about: Delete a stack with its volumes
+            parameters:
+            - force
+            - output
+          delete volume:
+            about: Delete a volume (its data is lost)
+            parameters:
+            - force
+            - output
+          docs:
+            about: The documents of vcft, or one of them
+            parameters:
+            - output
+          down stack:
+            about: |-
+              Take a stack down (its containers stopped and removed, its
+              volumes kept)
+            parameters:
+            - output
+          exec container:
+            about: |-
+              Run a command inside a container — a shell by default (an
+              audited session)
+            parameters:
+            - tty
+          export volume:
+            about: Export a volume's content to an archive
+            parameters:
+            - archive
+            - output
+          import volume:
+            about: Import an archive into a volume (made when it is not there)
+            parameters:
+            - output
+          info:
+            about: What vcft is, and which of its commands are built
+            parameters:
+            - output
+          kill container:
+            about: |-
+              Send a signal to a container's processes (KILL by default; on
+              env=prod with an approval)
+            parameters:
+            - output
+            - signal
+          list backups:
+            about: List the backups prot holds of a container, a volume or a pod
+            parameters:
+            - output
+          list base-images:
+            about: |-
+              List the catalogue of official base images (ubuntu, debian,
+              alpine, fedora, rockylinux, almalinux, opensuse)
+            parameters:
+            - output
+          list containers:
+            about: |-
+              List the containers of the registered engines, OCI and system
+              ones together: state, image, ports, labels, owner
+            parameters:
+            - label
+            - output
+          list engines:
+            about: List the engines vcft manages and the state of each
+            parameters:
+            - output
+          list events:
+            about: |-
+              List vcft's own events: every change it made or refused, every
+              console session, who asked, how it ended
+            parameters:
+            - limit
+            - output
+          list images:
+            about: List the images of the registered engines
+            parameters:
+            - output
+          list networks:
+            about: List the networks of the registered engines
+            parameters:
+            - output
+          list pods:
+            about: List the pods of the registered engines
+            parameters:
+            - output
+          list registries:
+            about: List the registries vcft knows
+            parameters:
+            - output
+          list repositories:
+            about: The repositories a registry holds
+            parameters:
+            - output
+          list runtimes:
+            about: |-
+              List the runtime classes registered in an engine (crun, runc,
+              kata, gvisor, wasm shims)
+            parameters:
+            - output
+          list snapshots:
+            about: |-
+              List a container's snapshots (commit and checkpoint), with their
+              owner
+            parameters:
+            - output
+          list stacks:
+            about: |-
+              List the stacks an engine runs (compose projects, quadlet units,
+              kube plays)
+            parameters:
+            - output
+          list tags:
+            about: The tags of one repository
+            parameters:
+            - output
+          list volumes:
+            about: List the volumes of the registered engines
+            parameters:
+            - output
+          load image:
+            about: Load an image from an archive (OCI or docker archive)
+            parameters:
+            - output
+          logs container:
+            about: 'A container''s log (--follow: as it comes)'
+            parameters:
+            - follow
+            - output
+            - tail
+          pause container:
+            about: Pause a container's processes (they stay in memory)
+            parameters:
+            - output
+          probe engine:
+            about: |-
+              Ask an engine whether it runs (running, stopped, not installed,
+              unknown)
+            parameters:
+            - output
+          prune images:
+            about: |-
+              Delete the images no container uses (the untagged ones; --all
+              every unused one; a snapshot's never)
+            parameters:
+            - all
+            - output
+          pull image:
+            about: Pull an image into an engine, verified by its digest
+            parameters:
+            - digest
+            - output
+          push image:
+            about: |-
+              Push an image to a registry (its credentials are the engine's)
+            parameters:
+            - output
+          register runtime:
+            about: Register a runtime class in an engine
+            parameters:
+            - output
+          remove engine:
+            about: |-
+              Take an engine off vcft's registry (its containers keep running)
+            parameters:
+            - output
+          remove registry:
+            about: Remove a registry
+            parameters:
+            - output
+          restart container:
+            about: Restart a container
+            parameters:
+            - output
+            - timeout
+          restart pod:
+            about: Restart a pod's containers
+            parameters:
+            - output
+          restore container:
+            about: |-
+              Restore a container from a backup — a card whose steps call
+              prot
+            parameters:
+            - chain
+            - output
+            - package-id
+          restore pod:
+            about: Restore a pod from a backup — a card whose steps call prot
+            parameters:
+            - chain
+            - output
+            - package-id
+          restore volume:
+            about: |-
+              Restore a volume from a backup — a card whose steps call prot
+            parameters:
+            - chain
+            - output
+            - package-id
+          revert snapshot:
+            about: |-
+              Revert a container to a snapshot (on env=prod with an approval)
+            parameters:
+            - output
+          run container:
+            about: Create a container from an image and start it
+            parameters:
+            - cpus
+            - env
+            - image
+            - label
+            - memory
+            - network
+            - output
+            - pod
+            - publish
+            - runtime
+            - tty
+            - volume
+          save image:
+            about: Save an image to an archive (OCI archive)
+            parameters:
+            - archive
+            - output
+          scan image:
+            about: Scan an image for known vulnerabilities
+            parameters:
+            - output
+            - scanner
+          show container:
+            about: |-
+              One container: its image, state, command, limits, mounts, ports,
+              networks, labels and owner
+            parameters:
+            - output
+          show engine:
+            about: |-
+              One engine: its provider, its connection, its version, rootful
+              or rootless, its store
+            parameters:
+            - output
+          show image:
+            about: |-
+              One image: its digest, size, layers, labels, history, the
+              containers made from it
+            parameters:
+            - output
+          show network:
+            about: 'One network: its driver, subnet and the containers on it'
+            parameters:
+            - output
+          show pod:
+            about: 'One pod: its containers, its network, its state'
+            parameters:
+            - output
+          show registry:
+            about: |-
+              One registry: its address, its connection, its kind (Harbor,
+              Quay, Zot, distribution …)
+            parameters:
+            - output
+          show runtime:
+            about: 'One runtime class: its binary, its isolation, its checks'
+            parameters:
+            - output
+          show sbom:
+            about: The software bill of materials of an image
+            parameters:
+            - output
+          show snapshot:
+            about: |-
+              One snapshot: its kind, when, what it holds, its owner and
+              retention
+            parameters:
+            - output
+          show stack:
+            about: 'One stack: its file, its containers, their state'
+            parameters:
+            - output
+          show volume:
+            about: |-
+              One volume: its driver, its mount point, the containers that
+              mount it
+            parameters:
+            - output
+          sign image:
+            about: Sign an image (cosign, Notation)
+            parameters:
+            - key
+            - output
+          start container:
+            about: Start a container
+            parameters:
+            - output
+          start pod:
+            about: Start a pod's containers
+            parameters:
+            - output
+          stats container:
+            about: A container's CPU, memory, I/O and network use
+            parameters:
+            - follow
+            - output
+          stats engine:
+            about: |-
+              The CPU, memory, I/O and network use of an engine's running
+              containers
+            parameters:
+            - follow
+            - output
+          status container:
+            about: A container's state, its exit code and its health check
+            parameters:
+            - output
+          stop container:
+            about: Stop a container (SIGTERM, then SIGKILL after --timeout)
+            parameters:
+            - output
+            - timeout
+          stop pod:
+            about: Stop a pod's containers
+            parameters:
+            - output
+          tag image:
+            about: Give an image another name
+            parameters:
+            - output
+          top container:
+            about: The processes inside a container
+            parameters:
+            - output
+          unpause container:
+            about: Resume a paused container
+            parameters:
+            - output
+          unregister runtime:
+            about: Unregister a runtime class from an engine
+            parameters:
+            - output
+          update container:
+            about: |-
+              Change a container's CPU and memory limits (at once, a running
+              one too)
+            parameters:
+            - cpus
+            - memory
+            - output
+          update registry:
+            about: Change a registry's connection
+            parameters:
+            - output
+          verify engine:
+            about: Check that vcft reaches an engine with its connection
+            parameters:
+            - output
+          verify image:
+            about: Verify an image's signature against the trust policy
+            parameters:
+            - key
+            - output
   show:
     about: |-
       Show one: container, pod, image, volume, network, engine,

@@ -1,0 +1,231 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-set-policy 1  "aoex-vcft-set-policy " 
+.SH NAME
+aoex\-vcft\-set\-policy \- Set a parameter policy as its next version
+.SH SYNOPSIS
+\fBaoex\-vcft\-set\-policy\fR <\fB\-\-command\fR> <\fB\-\-name\fR> [\fB\-\-dry\-run\fR] [\fB\-\-description\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fI\-\-<param> <VALUE>\fR] 
+.SH DESCRIPTION
+Set a parameter policy as its next version.
+.PP
+Set a parameter policy — its next version: the command (\-\-command) and every parameter of it given a value; a parameter left out or given empty is not stored. `\-\-help` lists every parameter a policy of each command may hold.
+.SH OPTIONS
+.TP
+\fB\-\-command\fR \fI<COMMAND>\fR
+The command whose parameters the policy holds — the parameters after it are that command\*(Aqs own flags (listed below per command)
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+list containers
+.IP \(bu 2
+list pods
+.IP \(bu 2
+list images
+.IP \(bu 2
+list base\-images
+.IP \(bu 2
+list volumes
+.IP \(bu 2
+list networks
+.IP \(bu 2
+list engines
+.IP \(bu 2
+list snapshots
+.IP \(bu 2
+list events
+.IP \(bu 2
+list backups
+.IP \(bu 2
+list stacks
+.IP \(bu 2
+list registries
+.IP \(bu 2
+list repositories
+.IP \(bu 2
+list tags
+.IP \(bu 2
+list runtimes
+.IP \(bu 2
+show container
+.IP \(bu 2
+show pod
+.IP \(bu 2
+show image
+.IP \(bu 2
+show volume
+.IP \(bu 2
+show network
+.IP \(bu 2
+show engine
+.IP \(bu 2
+show snapshot
+.IP \(bu 2
+show stack
+.IP \(bu 2
+show registry
+.IP \(bu 2
+show runtime
+.IP \(bu 2
+show sbom
+.IP \(bu 2
+create container
+.IP \(bu 2
+create pod
+.IP \(bu 2
+create image
+.IP \(bu 2
+create volume
+.IP \(bu 2
+create network
+.IP \(bu 2
+create snapshot
+.IP \(bu 2
+run container
+.IP \(bu 2
+start container
+.IP \(bu 2
+start pod
+.IP \(bu 2
+stop container
+.IP \(bu 2
+stop pod
+.IP \(bu 2
+restart container
+.IP \(bu 2
+restart pod
+.IP \(bu 2
+kill container
+.IP \(bu 2
+pause container
+.IP \(bu 2
+unpause container
+.IP \(bu 2
+delete container
+.IP \(bu 2
+delete pod
+.IP \(bu 2
+delete image
+.IP \(bu 2
+delete volume
+.IP \(bu 2
+delete network
+.IP \(bu 2
+delete snapshot
+.IP \(bu 2
+delete stack
+.IP \(bu 2
+logs container
+.IP \(bu 2
+exec container
+.IP \(bu 2
+attach container
+.IP \(bu 2
+top container
+.IP \(bu 2
+stats container
+.IP \(bu 2
+stats engine
+.IP \(bu 2
+status container
+.IP \(bu 2
+update container
+.IP \(bu 2
+update registry
+.IP \(bu 2
+commit container
+.IP \(bu 2
+revert snapshot
+.IP \(bu 2
+pull image
+.IP \(bu 2
+build image
+.IP \(bu 2
+tag image
+.IP \(bu 2
+push image
+.IP \(bu 2
+load image
+.IP \(bu 2
+save image
+.IP \(bu 2
+prune images
+.IP \(bu 2
+copy image
+.IP \(bu 2
+convert image
+.IP \(bu 2
+sign image
+.IP \(bu 2
+verify engine
+.IP \(bu 2
+verify image
+.IP \(bu 2
+scan image
+.IP \(bu 2
+export volume
+.IP \(bu 2
+import volume
+.IP \(bu 2
+add engine
+.IP \(bu 2
+add registry
+.IP \(bu 2
+remove engine
+.IP \(bu 2
+remove registry
+.IP \(bu 2
+probe engine
+.IP \(bu 2
+apply stack
+.IP \(bu 2
+down stack
+.IP \(bu 2
+register runtime
+.IP \(bu 2
+unregister runtime
+.IP \(bu 2
+backup container
+.IP \(bu 2
+backup volume
+.IP \(bu 2
+backup pod
+.IP \(bu 2
+restore container
+.IP \(bu 2
+restore volume
+.IP \(bu 2
+restore pod
+.IP \(bu 2
+info
+.IP \(bu 2
+docs
+.IP \(bu 2
+config
+.IP \(bu 2
+check
+.RE
+.TP
+\fB\-\-name\fR \fI<NAME>\fR
+The policy\*(Aqs name (the next version is written; a set replaces it). The command\*(Aqs own name (`pack`, `restore drill`) is its default policy — changed, never replaced: the parameters given are merged into it (`\-\-<param> ""` takes one back to its built\-in default); `default` is an alias of it. `none` is reserved (`\-\-policy none` uses no stored policy)
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = a DRY RUN: the policy checked as a set checks it, the version it would write and every parameter it would change reported — nothing written (`\-\-dry\-run`, `\-\-dry\-run true|false`)
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-description\fR \fI<DESCRIPTION>\fR
+What the policy is for — kept with it, shown by `get policy`
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
