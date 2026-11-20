@@ -15,7 +15,7 @@ topic: results
 | `docs` | The documents of vcft, or one of them | stdout (`--output text\|json`) |
 | `config` | The settings of vcft and the value each has here | stdout (`--output text\|json`) |
 | `check` | The self-test: the message catalogue, the settings and the command table agree | stdout (`--output text\|json`) |
-| `policy set` | the stored policy, its next version | the policy store |
+| `set policy` | the stored policy, its next version | the policy store |
 | `list …`, `show …`, `status container`, `top container`, `stats …` | the engine's objects as they are now | stdout (`--output text\|json`) |
 | `create …`, `run container`, `pull image`, `build image`, `commit container`, `load image` | the container, pod, image, volume, network made on the engine | the engine's store |
 | `create snapshot` | a commit image (`localhost/csmg-snapshot/<container>:<name>`) or a checkpoint archive | the engine's store; `$AO_DATA/vcft/checkpoints/` |

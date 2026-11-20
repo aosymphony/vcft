@@ -122,6 +122,10 @@ fn policy_is_the_fleets() {
     let o = e.run(&["policy", "--help"]);
     assert!(o.status.success(), "{}", text(&o));
     assert!(text(&o).contains("set") && text(&o).contains("get"), "{}", text(&o));
+    for verb in ["set", "get"] {
+        let o = e.run(&[verb, "policy", "--help"]);
+        assert!(o.status.success(), "{verb} policy --help: {}", text(&o));
+    }
 }
 
 fn get(port: u16, path: &str) -> String {

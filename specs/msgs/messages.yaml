@@ -219,7 +219,7 @@ messages:
   # every family) ─────────────────────────────────────────────────
   8001:
     severity: E
-    text: "no policy stored for {family} (in {dir}) — `aoex {family} policy set --name <policy> --command <command> …` stores one"
+    text: "no policy stored for {family} (in {dir}) — `aoex {family} set policy --name <policy> --command <command> …` stores one"
   8002:
     severity: E
     text: "missing needed parameter(s): {flags} — {hint}"
@@ -228,7 +228,7 @@ messages:
     text: "--{flag}: the value {policy_value} of policy {policy} is overridden by {value} (given on the call)"
   8004:
     severity: E
-    text: "`policy define` is gone — `policy set` defines a policy: {usage}"
+    text: "`policy define` is gone — `set policy` defines a policy: {usage}"
 
   # ── the user exits (ao-clap command-spec exits; block 8110-8119 in
   # every family) ──────────────────────────────────────────────────

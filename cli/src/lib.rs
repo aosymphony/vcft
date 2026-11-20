@@ -18,7 +18,7 @@
 //!   the snapshots (commit; checkpoint on a rootful engine), the volumes,
 //!   networks and pods, the engines (list, show, add, remove, verify,
 //!   probe, stats) and vcft's events; `info`, `docs`, `config`, `check`;
-//!   `policy set | get` (ao-clap) and `serve` (the family's REST API);
+//!   `set | get policy` (ao-clap) and `serve` (the family's REST API);
 //! - every other command answers "not built yet (phase Pn)" (VCFT1001E) and
 //!   exits 2 — nothing is done; an engine whose provider has no client yet
 //!   answers VCFT1015E, exit 2.

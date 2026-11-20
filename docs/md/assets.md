@@ -31,5 +31,5 @@ kind: reference
 ## What it reads and writes
 
 - Reads: its compiled catalogues (messages, settings, the command table, the base-image catalogue), its documents (`$AO_HOME/vcft/docs/md`, else the checkout's), its settings' environment files (`$AO_HOME/config/vcft/`), the engine registry (`$AO_HOME/config/vcft/engines.yaml`), the engines' objects live through their providers.
-- Writes: the engines' objects it is asked to change (containers, pods, images, volumes, networks, snapshots), its events (`$AO_DATA/vcft/events.jsonl`), checkpoint archives and exports under `$AO_DATA/vcft/`, the engine registry, its messages (the family's message file under `$AO_DATA`), the parameter policies set by `aoex vcft policy set`, the REST server's run records.
+- Writes: the engines' objects it is asked to change (containers, pods, images, volumes, networks, snapshots), its events (`$AO_DATA/vcft/events.jsonl`), checkpoint archives and exports under `$AO_DATA/vcft/`, the engine registry, its messages (the family's message file under `$AO_DATA`), the parameter policies set by `aoex vcft set policy`, the REST server's run records.
 - A container labelled `ao.owner` is listed with its owner and changed by its owner only.

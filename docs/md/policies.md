@@ -9,7 +9,7 @@ topic: policies
 
 ## The default policy of every command
 
-- The model, precedence, entry policies, `policy set` and `policy get`, the store and the messages 8000–8099: [parameter policies in every family](../../../ao/docs/md/policies.md#parameter-policies-in-every-family).
+- The model, precedence, entry policies, `set policy` and `get policy`, the store and the messages 8000–8099: [parameter policies in every family](../../../ao/docs/md/policies.md#parameter-policies-in-every-family).
 
 ## Policies this family uses for (target)
 

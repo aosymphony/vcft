@@ -33,7 +33,7 @@ aoex vcft export|import volume
 aoex vcft add|remove|verify|probe engine
 aoex vcft backup|restore container|volume|pod        # P4: cards calling prot
 aoex vcft info | docs | config | check
-aoex vcft policy set|get
+aoex vcft set|get policy
 aoex vcft serve
 ```
 

@@ -469,7 +469,7 @@ pub fn findings(f: &Family, tree: &Command) -> Vec<String> {
     tree_leaves("", tree, &mut tl);
     let table: Vec<String> = leaves(f).into_iter().map(|(p, _)| p).collect();
     for p in &tl {
-        if !table.contains(p) && !p.starts_with("policy") {
+        if !table.contains(p) && !matches!(p.as_str(), "get policy" | "set policy") {
             out.push(format!("the command {p} has no row in the command table"));
         }
     }

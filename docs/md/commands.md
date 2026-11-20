@@ -17,7 +17,7 @@ topic: commands
 - A must is what the command refuses to run without (the object it acts on, the image a container is made from); every other parameter has a working default, so a command given its musts runs.
 - An object is named by its endpoint URI (`podman:///user/web`); a bare name (`web`) is the object on the default engine (`vcft.engine.default`, `podman:///user`).
 - Every command that changes something takes `--dry-run`: the engine's calls it would make, nothing changed.
-- Every command also takes `--policy <name>|none` (the fleet's parameter policies); `policy set | get` stores and reads them.
+- Every command also takes `--policy <name>|none` (the fleet's parameter policies); `set | get policy` stores and reads them.
 - `aoex vcft serve` is the family's REST API (`/api/v1/vcft`).
 
 | Command | Object | Group | Purpose | Phase |
@@ -141,7 +141,7 @@ aoex vcft start container --target podman:///user/ao-example-ctr
 aoex vcft exec container --target podman:///user/ao-example-ctr --command 'cat /etc/os-release'
 aoex vcft create snapshot --target podman:///user/ao-example-ctr --name before-patch
 aoex vcft container stop --target podman:///user/ao-example-ctr     # the other order: stop container
-aoex vcft policy set --command "pull image" --name trusted --label trust=signed
+aoex vcft set policy --command "pull image" --name trusted --label trust=signed
 ```
 
 - The example workflows run these end to end (`specs/example/wf`): `vcft-ubuntu-container` pulls the image, creates and starts the container; `vcft-ubuntu-container-cleanup` stops and deletes it, the image kept.
