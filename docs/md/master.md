@@ -4,7 +4,7 @@ kind: overview
 
 # VCFT master
 
-## AO fault-tolerant virtualisation of containers — Container management: OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images and registries.
+## AO FT containers — Container management: OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images and registries.
 
 *Consumers: product management, sales engineering, operators, engineers new to vcft*
 

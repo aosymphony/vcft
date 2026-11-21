@@ -5,7 +5,7 @@ topic: scripts
 
 # VCFT scripts
 
-*The shell entry point of AO fault-tolerant virtualisation of containers. The commands themselves are in [`commands.md`](commands.md).*
+*The shell entry point of AO FT containers. The commands themselves are in [`commands.md`](commands.md).*
 
 ## The entry point
 

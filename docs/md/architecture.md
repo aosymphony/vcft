@@ -4,7 +4,7 @@ kind: architecture
 
 # ao-vcft architecture
 
-## AO fault-tolerant virtualisation of containers — the place in the suite, the crates, the objects, the boundaries
+## AO FT containers — the place in the suite, the crates, the objects, the boundaries
 
 *Consumers: engineers, architects, technical reviewers*
 

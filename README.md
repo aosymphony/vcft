@@ -1,4 +1,4 @@
-# ao-vcft — fault-tolerant virtualisation of containers
+# ao-vcft — FT containers
 
 **The customer's containers — OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules — and the images and registries they come from.** vcft is THE client per container engine: wlen and prot use its providers. A container here is never the archive container of a package (that is ctnr).
 

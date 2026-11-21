@@ -4,7 +4,7 @@ kind: analysis
 
 # VCFT gap analysis
 
-## AO fault-tolerant virtualisation of containers against 7 products
+## AO FT containers against 7 products
 
 *Consumers: product management and sales engineering for vcft, the authors of vcft's why-we-win.md, vcft's engineering roadmap*
 

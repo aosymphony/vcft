@@ -255,7 +255,7 @@ pub fn verb_first<S: AsRef<str>>(argv: &[S]) -> Option<(Vec<String>, String, Str
 pub static FAMILY: Family = Family {
     code: "vcft",
     binary: "aoex-vcft",
-    title: "fault-tolerant virtualisation of containers",
+    title: "FT containers",
     about: "AO Platform — the vcft family CLI: container management — OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images and registries",
     long_about: "The family executor: every `aoex vcft <verb> <object> …` resolves to this binary.\n\n\
         vcft manages the customer's containers: OCI containers and pods (Podman, Docker, containerd, CRI-O), system \

@@ -5,7 +5,7 @@ topic: providers
 
 # VCFT providers
 
-*The platforms and engines AO fault-tolerant virtualisation of containers works with, how it reaches them and the phase that builds each client. Podman is built (the crate `vcft-podman`); every other provider is declared, not runnable.*
+*The platforms and engines AO FT containers works with, how it reaches them and the phase that builds each client. Podman is built (the crate `vcft-podman`); every other provider is declared, not runnable.*
 
 ## The rules
 
