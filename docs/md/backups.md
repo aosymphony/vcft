@@ -21,7 +21,7 @@ topic: backups
 
 | Card | Its one step | Musts | Defaults |
 |---|---|---|---|
-| `backup container` | `aoex prot backup --source-type container --source <container-uri> --target-type fs --target <chain> --consistency <c>` | `--target` (the container) | `--chain` empty = `$AO_DATA/prot/chains/container/<name>`, `--consistency auto` |
+| `backup container` | `aoex prot backup --source-type container --source <container-uri> --target-type fs --target <chain> --target-copy-policy none --consistency <c>` | `--target` (the container) | `--chain` empty = `$AO_DATA/prot/chains/container/<name>`, `--consistency auto` |
 | `backup volume` | the same, `--source <engine-uri>/volume/<name>` | `--target` (the volume) | `--chain` empty = `$AO_DATA/prot/chains/container/volume-<name>` |
 | `backup pod` | the same, `--source <engine-uri>/pod/<name>` | `--target` (the pod) | `--chain` empty = `$AO_DATA/prot/chains/container/pod-<name>`; every container of the pod and their volumes |
 | `restore container` | `aoex prot restore --source <chain> --target <container-uri> --package-id <id> --identity auto` | `--target` | `--chain` as the backup's, `--package-id` empty = the newest |
@@ -38,7 +38,7 @@ topic: backups
 | prot | Card | Steps | Chosen when |
 |---|---|---|---|
 | `backup` | `backup.yaml` | alternative `container`: `aoex prot backup container …` | the source is a container, a volume or a pod (`podman://…`) |
-| `backup container` (internal) | `backup.container.yaml` | `aoex prot backup container execute … \| aoex pkmg pack --source stream:- --target <chain>` | — |
+| `backup container` (internal) | `backup.container.yaml` | `aoex prot backup container execute … \| aoex pkmg pack --source stream:- --source-type stream --target <chain> --target-type fs --target-copy-policy none` | — |
 | `restore` | `restore.yaml` | alternative `container`: `aoex prot restore container …` | the target is a container, a volume or a pod |
 | `restore container` (internal) | `restore.container.yaml` | `aoex pkmg unpack` of the package into `<work>/view` → `aoex prot restore container execute --view` | — |
 

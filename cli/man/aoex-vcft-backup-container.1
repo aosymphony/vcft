@@ -8,7 +8,7 @@ aoex\-vcft\-backup\-container \- Back up a container into a chain — a card who
 .SH DESCRIPTION
 Back up a container into a chain — a card whose steps call prot.
 .PP
-docs/md/backups.md: the card\*(Aqs one step is `aoex prot backup \-\-source\-type container \-\-source <container\-uri> \-\-target <chain>`; prot\*(Aqs container kind takes a snapshot, saves its image and exports its volumes through vcft, and packs them into the chain.
+docs/md/backups.md: the card\*(Aqs one step is `aoex prot backup \-\-source\-type container \-\-source <container\-uri> \-\-target\-type fs \-\-target <chain> \-\-target\-copy\-policy none`; prot\*(Aqs container kind takes a snapshot, saves its image and exports its volumes through vcft, and packs them into the chain.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR

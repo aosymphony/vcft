@@ -200,7 +200,7 @@ const COMMANDS: &[Cmd] = &[
     Cmd { name: "register", about: "Register a runtime class", long: "", phase: 0, flags: &[], subs: &[of("runtime", "Register a runtime class in an engine", "", 2, &[ENGINE, RT_NAME, OUTPUT])] },
     Cmd { name: "unregister", about: "Unregister a runtime class", long: "", phase: 0, flags: &[], subs: &[of("runtime", "Unregister a runtime class from an engine", "", 2, &[ENGINE, RT_NAME, OUTPUT])] },
     Cmd { name: "backup", about: "Back up through prot: container, volume, pod", long: "", phase: 0, flags: &[], subs: &[
-        of("container", "Back up a container into a chain — a card whose steps call prot", "docs/md/backups.md: the card's one step is `aoex prot backup --source-type container --source <container-uri> --target <chain>`; prot's container kind takes a snapshot, saves its image and exports its volumes through vcft, and packs them into the chain.", 4, &[CONTAINER, CHAIN, CONSISTENCY, DRY_RUN, OUTPUT]),
+        of("container", "Back up a container into a chain — a card whose steps call prot", "docs/md/backups.md: the card's one step is `aoex prot backup --source-type container --source <container-uri> --target-type fs --target <chain> --target-copy-policy none`; prot's container kind takes a snapshot, saves its image and exports its volumes through vcft, and packs them into the chain.", 4, &[CONTAINER, CHAIN, CONSISTENCY, DRY_RUN, OUTPUT]),
         of("volume", "Back up a volume into a chain — a card whose steps call prot", "", 4, &[VOLUME_OBJ, CHAIN, DRY_RUN, OUTPUT]),
         of("pod", "Back up a pod, its containers and their volumes into a chain — a card whose steps call prot", "", 4, &[POD, CHAIN, DRY_RUN, OUTPUT]),
     ] },
