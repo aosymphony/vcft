@@ -261,8 +261,9 @@ fn ao_home() -> Option<PathBuf> {
 
 // ── info ───────────────────────────────────────────────────────────────
 
-/// What the family is, and which of its commands are built.
-pub fn info(f: &Family, output: &str) {
+/// What the family is, the release the binary was built from (`release`,
+/// command_spec::release), and which of its commands are built.
+pub fn info(f: &Family, release: &str, output: &str) {
     let all = leaves(f);
     let built = all.iter().filter(|(_, c)| c.phase == 0).count();
     let rows: Vec<Value> = all
@@ -270,7 +271,7 @@ pub fn info(f: &Family, output: &str) {
         .map(|(p, c)| json!({ "command": p, "phase": phase_name(c.phase).0, "built": c.phase == 0, "about": c.about }))
         .collect();
     let width = all.iter().map(|(p, _)| p.len()).max().unwrap_or(8);
-    let mut text = format!("{} — {}\n{}\n", f.code, f.title, f.class);
+    let mut text = format!("{} — {}\nrelease {release}\n{}\n", f.code, f.title, f.class);
     if let Some(s) = f.suite {
         text.push_str(&format!("member of the suite {s}\n"));
     }
@@ -289,7 +290,7 @@ pub fn info(f: &Family, output: &str) {
         "family": f.code,
         "title": f.title,
         "binary": f.binary,
-        "version": env!("CARGO_PKG_VERSION"),
+        "version": release,
         "class": f.class,
         "suite": f.suite,
         "members": f.members.iter().map(|m| json!({ "family": m.code, "title": m.title, "discipline": m.discipline })).collect::<Vec<_>>(),

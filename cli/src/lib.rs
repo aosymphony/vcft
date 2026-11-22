@@ -226,7 +226,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
     };
     match path.as_str() {
         "info" => {
-            core::info(&FAMILY, &ctx.output);
+            core::info(&FAMILY, command_spec::release::get().unwrap_or(env!("AO_RELEASE")), &ctx.output);
             Ok(())
         }
         "docs" => ok(core::docs(&FAMILY, one(sm, "name").map(String::as_str), &ctx.output)),
