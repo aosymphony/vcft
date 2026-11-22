@@ -3397,6 +3397,7 @@ commands:
               the key itself)
             type: string
             value: KEY_REF
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -3856,6 +3857,7 @@ commands:
               the key itself)
             type: string
             value: KEY_REF
+            required: true
           output:
             help: |-
               text for a person, json for a program

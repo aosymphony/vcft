@@ -79,7 +79,7 @@ const INTERNAL: Flag = Flag { long: "internal", value: "INTERNAL", takes: Takes:
 const ENGINE_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::One, help: "a short name for the engine (empty = its host, or user / system)" };
 const LIMIT: Flag = Flag { long: "limit", value: "LIMIT", takes: Takes::One, help: "at most this many events, the newest first; empty = 100" };
 const RT_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help: "the name of the runtime class" };
-const KEY: Flag = Flag { long: "key", value: "KEY_REF", takes: Takes::One, help: "the signing or verification key (a key reference, never the key itself)" };
+const KEY: Flag = Flag { long: "key", value: "KEY_REF", takes: Takes::Must, help: "the signing or verification key (a key reference, never the key itself)" };
 const SCANNER: Flag = Flag { long: "scanner", value: "SCANNER", takes: Takes::One, help: "the vulnerability scanner: trivy · grype; empty = the first installed" };
 const CHAIN: Flag = Flag { long: "chain", value: "CHAIN", takes: Takes::One, help: "the prot chain of the backups (a local directory); empty = one chain per object under prot's chains, $AO_DATA/prot/chains/container/<name>" };
 const CONSISTENCY: Flag = Flag { long: "consistency", value: "CONSISTENCY", takes: Takes::Default("auto"), help: "auto (a checkpoint of the running state where the engine is rootful, else its filesystem committed with the container paused) · checkpoint (refused rootless) · commit" };

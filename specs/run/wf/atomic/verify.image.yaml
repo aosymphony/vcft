@@ -9,6 +9,7 @@ description: |-
   Verify an image's signature against the trust policy
 runner: shell
 parameters:
+  KEY_REF: {required: true}
   TARGET: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
