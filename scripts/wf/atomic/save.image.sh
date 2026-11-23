@@ -36,6 +36,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: image"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft save image --archive "${ARCHIVE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft save image --target "${TARGET}" --archive "${ARCHIVE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "save image complete."

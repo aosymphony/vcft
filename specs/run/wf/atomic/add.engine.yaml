@@ -13,15 +13,15 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
-  LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
-  NAME: ''  # a short name for the engine (empty = its host, or user / system)
-  OUTPUT: 'text'  # text for a person, json for a program — text | json
   TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1, podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)
+  NAME: ''  # a short name for the engine (empty = its host, or user / system)
+  LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
+  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
+  OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: engine
   command: >-
-    aoex vcft add engine --dry-run "${DRY_RUN}" --label "${LABEL}" --name "${NAME}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft add engine --target "${TARGET}" --name "${NAME}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

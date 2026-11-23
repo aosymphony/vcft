@@ -13,18 +13,18 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  BUILD_ARG: ''  # a build argument K=V; repeatable
-  DIGEST: ''  # the digest the image must have (sha256:…); empty = the one the registry's index names for this host's platform
-  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
-  FILE: ''  # the Containerfile, relative to the context; empty = Containerfile, else Dockerfile
-  LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
-  OUTPUT: 'text'  # text for a person, json for a program — text | json
   SOURCE: ''  # what the image is made from: base:<name> (the catalogue, `list base-images`), a registry reference (docker.io/library/ubuntu:24.04), dir:<path> (a Containerfile directory), container:<container-uri> (commit), archive:<path> (load)
   TARGET: ''  # the image made — <engine-uri>/image/<reference>, or a reference on the default engine; empty = the source's own name (base, registry), localhost/<directory>:latest (build), localhost/vcft/<container>:<time> (commit), the archive's name (load)
+  DIGEST: ''  # the digest the image must have (sha256:…); empty = the one the registry's index names for this host's platform
+  FILE: ''  # the Containerfile, relative to the context; empty = Containerfile, else Dockerfile
+  BUILD_ARG: ''  # a build argument K=V; repeatable
+  LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
+  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
+  OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: image
   command: >-
-    aoex vcft create image --build-arg "${BUILD_ARG}" --digest "${DIGEST}" --dry-run "${DRY_RUN}" --file "${FILE}" --label "${LABEL}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
+    aoex vcft create image --source "${SOURCE}" --target "${TARGET}" --digest "${DIGEST}" --file "${FILE}" --build-arg "${BUILD_ARG}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

@@ -4,7 +4,7 @@
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --chain, --dry-run, --output, --package-id, --time-limit, --memory-
+# --chain, --package-id, --dry-run, --output, --time-limit, --memory-
 # limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
@@ -15,9 +15,9 @@ set -euo pipefail
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
 CHAIN="${CHAIN:-}"
+PACKAGE_ID="${PACKAGE_ID:-}"
 DRY_RUN="${DRY_RUN:-false}"
 OUTPUT="${OUTPUT:-text}"
-PACKAGE_ID="${PACKAGE_ID:-}"
 TIME_LIMIT="${TIME_LIMIT:-}"
 MEMORY_LIMIT="${MEMORY_LIMIT:-}"
 
@@ -26,9 +26,9 @@ while [ $# -gt 0 ]; do
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
     --chain) CHAIN="$2"; shift 2 ;;
+    --package-id) PACKAGE_ID="$2"; shift 2 ;;
     --dry-run) DRY_RUN="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
-    --package-id) PACKAGE_ID="$2"; shift 2 ;;
     --time-limit) TIME_LIMIT="$2"; shift 2 ;;
     --memory-limit) MEMORY_LIMIT="$2"; shift 2 ;;
     -h | --help) grep "^# " "$0" | sed "s/^# //"; exit 0 ;;
@@ -39,6 +39,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: pod"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft restore pod --chain "${CHAIN}" --dry-run "${DRY_RUN}" --output "${OUTPUT}" --package-id "${PACKAGE_ID}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft restore pod --target "${TARGET}" --chain "${CHAIN}" --package-id "${PACKAGE_ID}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "restore pod complete."

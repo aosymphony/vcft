@@ -2,15 +2,15 @@
 # delete snapshot.sh — standalone shell form of ../../../specs/run/wf/atomic/delete.snapshot.yaml.
 # Delete a snapshot
 # 1 step(s).
-# Required (export as environment variables): NAME, TARGET
+# Required (export as environment variables): TARGET, NAME
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${NAME:?required — set the NAME environment variable}"
 : "${TARGET:?required — set the TARGET environment variable}"
+: "${NAME:?required — set the NAME environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -35,6 +35,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: snapshot"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft delete snapshot --dry-run "${DRY_RUN}" --name "${NAME}" --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft delete snapshot --target "${TARGET}" --name "${NAME}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "delete snapshot complete."

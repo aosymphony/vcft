@@ -13,15 +13,15 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
-  LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
-  OUTPUT: 'text'  # text for a person, json for a program — text | json
-  PUBLISH: ''  # a published port: [<host-address>:]<host-port>:<container-port>[/tcp|udp]; repeatable
   TARGET: ''  # the pod — <engine-uri>/pod/<name> (podman:///user/pod/web), or its name on the default engine
+  PUBLISH: ''  # a published port: [<host-address>:]<host-port>:<container-port>[/tcp|udp]; repeatable
+  LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
+  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
+  OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: pod
   command: >-
-    aoex vcft create pod --dry-run "${DRY_RUN}" --label "${LABEL}" --output "${OUTPUT}" --publish "${PUBLISH}" --target "${TARGET}"
+    aoex vcft create pod --target "${TARGET}" --publish "${PUBLISH}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

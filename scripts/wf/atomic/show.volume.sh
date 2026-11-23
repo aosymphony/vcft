@@ -33,6 +33,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: volume"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft show volume --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft show volume --target "${TARGET}" --output "${OUTPUT}"
 
 log "show volume complete."

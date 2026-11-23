@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: pod"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft restart pod --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft restart pod --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "restart pod complete."

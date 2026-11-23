@@ -9,22 +9,22 @@ description: |-
   Take a snapshot of a container: its filesystem as an image (commit) or its whole state (checkpoint, CRIU)
 runner: shell
 parameters:
-  NAME: {required: true}
   TARGET: {required: true}
+  NAME: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
+  TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+  NAME: ''  # the name of the snapshot (unique per container)
   SNAPSHOT_KIND: 'commit'  # commit = the container's filesystem as an image (any engine); checkpoint = its whole running state through CRIU (a rootful engine)
   LEAVE_RUNNING: 'true'  # a checkpoint leaves the container running (true) or stops it (false)
-  NAME: ''  # the name of the snapshot (unique per container)
-  OUTPUT: 'text'  # text for a person, json for a program — text | json
   RETENTION: ''  # how long the snapshot is kept (7d, 12h); empty = until deleted
-  TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
+  OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: snapshot
   command: >-
-    aoex vcft create snapshot --dry-run "${DRY_RUN}" --kind "${SNAPSHOT_KIND}" --leave-running "${LEAVE_RUNNING}" --name "${NAME}" --output "${OUTPUT}" --retention "${RETENTION}" --target "${TARGET}"
+    aoex vcft create snapshot --target "${TARGET}" --name "${NAME}" --kind "${SNAPSHOT_KIND}" --leave-running "${LEAVE_RUNNING}" --retention "${RETENTION}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}
