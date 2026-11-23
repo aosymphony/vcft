@@ -491,6 +491,10 @@ impl<'de> serde::Deserialize<'de> for InfoView {
 
 pub fn add_engine(ctx: &Ctx, target: Option<&String>, name: Option<&String>, labels_: &[String]) -> Done {
     let t = need(target, "the engine", ENGINE_FORM)?.trim_end_matches('/').to_string();
+    let _held = registry::hold().map_err(|r| {
+        say(msgs::REGISTRY, &[("file", &registry::path().display().to_string()), ("reason", &r)]);
+        1u8
+    })?;
     let mut reg = registry()?;
     let p = registry::provider(&t).map_err(|scheme| {
         say(msgs::NO_SCHEME, &[("target", &t), ("scheme", &scheme), ("schemes", &vcft_lib_core::providers::schemes().join(", "))]);
@@ -529,6 +533,10 @@ pub fn add_engine(ctx: &Ctx, target: Option<&String>, name: Option<&String>, lab
 
 pub fn remove_engine(ctx: &Ctx, target: Option<&String>) -> Done {
     let t = need(target, "the engine", ENGINE_FORM)?.trim_end_matches('/').to_string();
+    let _held = registry::hold().map_err(|r| {
+        say(msgs::REGISTRY, &[("file", &registry::path().display().to_string()), ("reason", &r)]);
+        1u8
+    })?;
     let mut reg = registry()?;
     let Some(i) = reg.engines.iter().position(|e| e.uri == t) else {
         say(msgs::NOT_REGISTERED, &[("engine", &t)]);
