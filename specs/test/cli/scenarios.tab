@@ -18,3 +18,5 @@ pods                 journey-fake  pods.sh
 snapshots            journey-fake  snapshots.sh
 not-built-yet        single-fake   not-built-yet.sh
 podman-live          journey       podman-live.sh
+parallel-operations  journey-fake  parallel-operations.sh
+engine-failures      journey-fake  engine-failures.sh

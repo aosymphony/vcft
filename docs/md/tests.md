@@ -13,14 +13,14 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | suite | where | tests |
 |---|---|---|
-| CLI scenarios | `specs/test/cli/scenarios.tab` | 12 cases in 12 scenario files |
+| CLI scenarios | `specs/test/cli/scenarios.tab` | 14 cases in 14 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 1 |
-| CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 9 |
+| CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 11 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
 | unit tests | `#[test]` in the crates' `src/` | 51 |
 | integration tests | `#[test]` in the crates' `tests/` | 22 |
-| test plan | `specs/test/plan.yaml` | 0 plans, 0 test policies |
+| test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
 ### Rust tests per crate
 
@@ -41,9 +41,13 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | command | kind | test | check | what it proves |
 |---|---|---|---|---|
 | `add engine` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
+| `add engine` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
+| `add engine` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `add engine` | unit | `aoex-vcft` `the_registry_is_found_by_uri_and_reads_back_as_written` | test | the registry is found by uri and reads back as written |
 | `add engine` | unit | `aoex-vcft` `default_names_are_the_host_or_the_mode` | test | default names are the host or the mode |
 | `add engine` | integration | `aoex-vcft` `the_engine_registry` | test | the engine registry |
+| `add engine` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
+| `add engine` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `add registry` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `apply stack` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `attach container` | cli | `sessions` | asserted | A session into a container is opened and closed by name and recorded: exec container runs a command and returns its exit code, attach container joins the main process |
@@ -86,11 +90,15 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `create pod` | unit | `vcft-podman` `the_pod_calls` | test | the pod calls |
 | `create pod` | integration | `aoex-vcft` `a_pod_is_started_stopped_restarted_and_deleted_only_stopped_or_forced` | test | a pod is started stopped restarted and deleted only stopped or forced |
 | `create snapshot` | cli | `snapshots` | asserted | A snapshot of a container is a commit: taken, listed, shown with who took it, reverted to (clone, delete, rename, start) and deleted |
+| `create snapshot` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
+| `create snapshot` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `create snapshot` | unit | `aoex-vcft` `names_and_retentions` | test | names and retentions |
 | `create snapshot` | unit | `vcft-lib-core` `a_released_form_whose_words_changed_runs_as_its_new_form` | test | a released form whose words changed runs as its new form |
 | `create snapshot` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
 | `create snapshot` | integration | `aoex-vcft` `snapshots_commit_and_revert_and_a_rootless_checkpoint_is_refused` | test | snapshots commit and revert and a rootless checkpoint is refused |
 | `create snapshot` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
+| `create snapshot` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
+| `create snapshot` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `create snapshot` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `create volume` | cli | `volumes` | asserted | A volume is created, listed, shown, exported to an archive, imported from one (the bytes that come back are the bytes that went in) and deleted |
 | `create volume` | unit | `vcft-podman` `the_volume_and_network_calls` | test | the volume and network calls |
@@ -155,22 +163,34 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list base-images` | integration | `aoex-vcft` `an_image_is_built_committed_named_saved_loaded_pushed_and_deleted` | test | an image is built committed named saved loaded pushed and deleted |
 | `list containers` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
 | `list containers` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
+| `list containers` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `list containers` | unit | `vcft-lib-core` `a_must_has_no_default_and_create_container_needs_its_image` | test | a must has no default and create container needs its image |
 | `list containers` | unit | `vcft-podman` `ps_rows_are_read` | test | ps rows are read |
 | `list containers` | integration | `aoex-vcft` `an_unreachable_engine_and_a_provider_not_built` | test | an unreachable engine and a provider not built |
+| `list containers` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
+| `list containers` | stress | policy many-containers (volume, load) | policy | 500 containers on one engine, 300 of them labelled — the list names exactly the labelled ones, within the time limit |
+| `list containers` | failure | policy engine-gone (failure) | policy | the engine's socket is gone — the list is empty, the engine is named with its reason |
 | `list engines` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
+| `list engines` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
+| `list engines` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list engines` | unit | `aoex-vcft` `the_registry_is_found_by_uri_and_reads_back_as_written` | test | the registry is found by uri and reads back as written |
 | `list engines` | unit | `aoex-vcft` `default_names_are_the_host_or_the_mode` | test | default names are the host or the mode |
 | `list engines` | integration | `aoex-vcft` `the_engine_registry` | test | the engine registry |
+| `list engines` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
+| `list engines` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list events` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `list events` | cli | `container-lifecycle` | asserted | A container is created from an image the engine does not hold: the image is pulled by the digest the registry's index names, checked and tagged |
 | `list events` | cli | `sessions` | asserted | A session into a container is opened and closed by name and recorded: exec container runs a command and returns its exit code, attach container joins the main process |
+| `list events` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list events` | unit | `aoex-vcft` `events_are_read_newest_first_for_a_target_up_to_the_limit` | test | events are read newest first for a target up to the limit |
 | `list events` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
+| `list events` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list images` | cli | `container-lifecycle` | asserted | A container is created from an image the engine does not hold: the image is pulled by the digest the registry's index names, checked and tagged |
 | `list images` | cli | `images` | asserted | The images of an engine: built from a Containerfile (build image, and create image from a directory, a reference and a container), listed, shown, given a second name, saved to an archive and loaded back, pushed under an… |
+| `list images` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list images` | unit | `vcft-podman` `images_volumes_networks_pods` | test | images volumes networks pods |
 | `list images` | integration | `aoex-vcft` `an_image_is_built_committed_named_saved_loaded_pushed_and_deleted` | test | an image is built committed named saved loaded pushed and deleted |
+| `list images` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list networks` | cli | `networks` | asserted | A network is created with its subnet (internal or not), listed, shown and deleted |
 | `list networks` | unit | `vcft-podman` `images_volumes_networks_pods` | test | images volumes networks pods |
 | `list networks` | integration | `aoex-vcft` `a_network_has_its_subnet_and_is_internal_when_asked` | test | a network has its subnet and is internal when asked |
@@ -182,10 +202,14 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list repositories` | integration | `aoex-vcft` `a_released_form_whose_words_changed_says_its_new_name` | test | a released form whose words changed says its new name |
 | `list runtimes` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `list snapshots` | cli | `snapshots` | asserted | A snapshot of a container is a commit: taken, listed, shown with who took it, reverted to (clone, delete, rename, start) and deleted |
+| `list snapshots` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
+| `list snapshots` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list snapshots` | unit | `aoex-vcft` `names_and_retentions` | test | names and retentions |
 | `list snapshots` | integration | `aoex-vcft` `a_snapshot_is_shown_with_its_image_and_who_took_it` | test | a snapshot is shown with its image and who took it |
 | `list snapshots` | integration | `aoex-vcft` `snapshots_commit_and_revert_and_a_rootless_checkpoint_is_refused` | test | snapshots commit and revert and a rootless checkpoint is refused |
 | `list snapshots` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
+| `list snapshots` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
+| `list snapshots` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list snapshots` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `list stacks` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `list tags` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
@@ -214,11 +238,14 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `prune images` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
 | `prune images` | integration | `aoex-vcft` `an_image_is_built_committed_named_saved_loaded_pushed_and_deleted` | test | an image is built committed named saved loaded pushed and deleted |
 | `pull image` | cli | `container-lifecycle` | asserted | A container is created from an image the engine does not hold: the image is pulled by the digest the registry's index names, checked and tagged |
+| `pull image` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `pull image` | unit | `aoex-vcft` `digests_and_what_an_image_carries` | test | digests and what an image carries |
 | `pull image` | unit | `vcft-podman` `the_image_calls_name_their_archive_tag_and_context` | test | the image calls name their archive tag and context |
 | `pull image` | integration | `aoex-vcft` `a_container_from_an_image_the_engine_lacks_pulls_it_verified` | test | a container from an image the engine lacks pulls it verified |
 | `pull image` | integration | `aoex-vcft` `a_registry_whose_content_differs_is_refused` | test | a registry whose content differs is refused |
 | `pull image` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
+| `pull image` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
+| `pull image` | failure | policy registry-lies (failure) | policy | what the registry delivers is not what its index names — the pull is refused and the image removed |
 | `pull image` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `push image` | cli | `images` | asserted | The images of an engine: built from a Containerfile (build image, and create image from a directory, a reference and a container), listed, shown, given a second name, saved to an archive and loaded back, pushed under an… |
 | `push image` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
@@ -282,10 +309,15 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `show volume` | integration | `aoex-vcft` `a_volume_keeps_what_is_imported_and_gives_it_back` | test | a volume keeps what is imported and gives it back |
 | `sign image` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `start container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
+| `start container` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
+| `start container` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `start container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
 | `start container` | unit | `vcft-lib-core` `a_released_form_whose_words_changed_runs_as_its_new_form` | test | a released form whose words changed runs as its new form |
 | `start container` | integration | `aoex-vcft` `the_power_acts_from_each_state` | test | the power acts from each state |
 | `start container` | integration | `aoex-vcft` `an_unreachable_engine_and_a_provider_not_built` | test | an unreachable engine and a provider not built |
+| `start container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
+| `start container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
+| `start container` | failure | policy refused-by-engine (failure) | policy | the engine refuses the start — exit 1 with its reason, the container stays exited, the event says failed |
 | `start pod` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted |
 | `start pod` | unit | `vcft-podman` `the_pod_calls` | test | the pod calls |
 | `start pod` | integration | `aoex-vcft` `a_pod_is_started_stopped_restarted_and_deleted_only_stopped_or_forced` | test | a pod is started stopped restarted and deleted only stopped or forced |
@@ -303,11 +335,15 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `status container` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
 | `status container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `stop container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
+| `stop container` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
+| `stop container` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `stop container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
 | `stop container` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
 | `stop container` | integration | `aoex-vcft` `the_power_acts_from_each_state` | test | the power acts from each state |
 | `stop container` | integration | `aoex-vcft` `an_ao_workload_is_refused_and_a_dry_run_changes_nothing` | test | an ao workload is refused and a dry run changes nothing |
 | `stop container` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
+| `stop container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
+| `stop container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `stop container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `stop pod` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted |
 | `stop pod` | unit | `vcft-podman` `the_pod_calls` | test | the pod calls |
@@ -332,10 +368,12 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `update container` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
 | `update registry` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `verify engine` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
+| `verify engine` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `verify engine` | unit | `aoex-vcft` `four_eyes_are_the_editions_rule_and_the_other_order_is_the_command` | test | four eyes are the editions rule and the other order is the command |
 | `verify engine` | unit | `vcft-lib-core` `a_released_form_whose_words_changed_runs_as_its_new_form` | test | a released form whose words changed runs as its new form |
 | `verify engine` | unit | `vcft-podman` `stats_top_info` | test | stats top info |
 | `verify engine` | integration | `aoex-vcft` `the_engine_is_shown_probed_verified_and_its_containers_measured` | test | the engine is shown probed verified and its containers measured |
+| `verify engine` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `verify engine` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `verify image` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 
@@ -345,9 +383,16 @@ The plan `specs/test/plan.yaml` (the estate's `$AO_HOME/config/vcft/test/plan.ya
 
 | plan | tiers · classes | commands |
 |---|---|---|
+| `gate` | fast | all |
+| `nightly` | nightly | all |
+| `weekly` | weekly | all |
 
 | command | class | policy | parameters | expects | what it proves |
 |---|---|---|---|---|---|
+| `list containers` | volume, load | `many-containers` | `--label env=prod` | exit 0, timeout 120, check | 500 containers on one engine, 300 of them labelled — the list names exactly the labelled ones, within the time limit |
+| `list containers` | failure | `engine-gone` |  | exit 0, stderr podman:///user is not reached: .*unable to connect to Podman socket, check | the engine's socket is gone — the list is empty, the engine is named with its reason |
+| `pull image` | failure | `registry-lies` |  | exit nonzero, check | what the registry delivers is not what its index names — the pull is refused and the image removed |
+| `start container` | failure | `refused-by-engine` |  | exit 1, stderr executable file not found, check | the engine refuses the start — exit 1 with its reason, the container stays exited, the event says failed |
 
 ## 4. Not tested yet
 

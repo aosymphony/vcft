@@ -1,5 +1,42 @@
-# THE TEST PLAN of vcft (ao docs/md/test-plans.md): what no plan tests, and why.
+# THE TEST PLAN of vcft (ao docs/md/test-plans.md): the named plans, the
+# policies each command is tested with, and what no plan tests. The policies
+# (specs/test/policies/<command>/<policy>.yaml) run against the CLI suite's
+# stand-in engine: `AO_REPO_ROOT=<checkout> ao/scripts/run/run-test-plan.py
+# <checkout> run --plan nightly` with the checkout's aoex first on PATH.
 family: vcft
+plans:
+  gate:
+    about: every command with its unit and functional policies — the fleet gate's plan
+    tier: fast
+  nightly:
+    about: the gate's, and the volume, load and failure policies
+    tier: nightly
+  weekly:
+    about: every class, stress and soak too
+    tier: weekly
+# THE POLICY MATRIX and the kinds a command must have beside the derived ones:
+# the scenarios parallel-operations (stress) and engine-failures (failure)
+# and the policies below prove them
+commands:
+  list containers:
+    policies: [many-containers, engine-gone]
+    kinds: [stress, failure]
+  start container:
+    policies: [refused-by-engine]
+    kinds: [stress, failure]
+  stop container:
+    kinds: [stress, failure]
+  pull image:
+    policies: [registry-lies]
+    kinds: [failure]
+  create snapshot:
+    kinds: [stress, failure]
+  add engine:
+    kinds: [stress, failure]
+  list engines:
+    kinds: [stress, failure]
+  verify engine:
+    kinds: [failure]
 exclude:
 - commands:
   - list registries

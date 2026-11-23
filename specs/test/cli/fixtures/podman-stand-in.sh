@@ -15,6 +15,10 @@
 # is the digest the registry's index names for linux/amd64;
 # $STUB_DIR/pull-digest the digest a pull lands (a registry that lies);
 # $STUB_DIR/push-refused makes a push fail as a registry that refuses it.
+# FAULTS, for the failure cases: $STUB_DIR/fail.<podman command> makes that
+# command fail with the file's text as the engine's error (a file
+# fail.<command>@<name> only when the call names that object);
+# $STUB_DIR/slow holds the seconds every call waits before it answers.
 D="${STUB_DIR:?}"
 printf '%s\n' "$(IFS='|'; echo "$*")" >> "$D/calls"
 if [ -e "$D/unreachable" ]; then
@@ -23,6 +27,12 @@ if [ -e "$D/unreachable" ]; then
   exit 125
 fi
 while [ $# -gt 0 ]; do case "$1" in --remote) shift ;; --url) shift 2 ;; *) break ;; esac; done
+[ -f "$D/slow" ] && sleep "$(cat "$D/slow")"
+[ -f "$D/fail.$1" ] && { echo "Error: $(cat "$D/fail.$1")" >&2; exit 125; }
+for ff in "$D/fail.$1@"*; do
+  [ -f "$ff" ] || continue
+  for a in "$@"; do [ "$a" = "${ff##*@}" ] && { echo "Error: $(cat "$ff")" >&2; exit 125; }; done
+done
 key() { echo "$1" | tr '/:@' '___'; }
 labels_json() { local f="$D/l.$1" first=1; printf '{'; [ -f "$f" ] && while IFS='=' read -r k v; do [ $first = 1 ] || printf ','; first=0; printf '"%s":"%s"' "$k" "$v"; done < "$f"; printf '}'; }
 file_json() { local first=1 k v; printf '{'; [ -f "$1" ] && while IFS='=' read -r k v; do [ -n "$k" ] || continue; [ $first = 1 ] || printf ','; first=0; printf '"%s":"%s"' "$k" "$v"; done < "$1"; printf '}'; }

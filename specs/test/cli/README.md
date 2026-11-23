@@ -24,3 +24,14 @@ Its containers, images, volumes, networks and pods are files under `$STUB_DIR`, 
 | `snapshots` | `create snapshot`, `list snapshots`, `show snapshot`, `revert snapshot`, `delete snapshot` |
 | `not-built-yet` | the 29 commands of the phases P1, P2 and P4: refused with VCFT1001E, exit 2, nothing done (excluded in `specs/test/plan.yaml` until built) |
 | `podman-live` | LIVE: a container's whole life on the real podman — runs only with `AO_VCFT_LIVE=1` and a store of the test's own (`CONTAINERS_STORAGE_CONF`, `CONTAINERS_CONF`) |
+| `parallel-operations` | stress: 24 containers started, snapshotted and stopped in parallel while 8 engines are added — no lost registry update, every event whole (`VCFT_STRESS_CONTAINERS`, `VCFT_STRESS_ENGINES`) |
+| `engine-failures` | failure: the engine refuses a start, does not answer (time limit), a refused pull, a failed snapshot commit, a socket that is gone, an unwritable events file, a registry that does not parse |
+
+## The test plan
+
+`specs/test/plan.yaml` names the plans (gate, nightly, weekly), the policies of `specs/test/policies/` and the
+commands that must have a stress and a failure test. The policies run against the same stand-in:
+`AO_REPO_ROOT=<checkout> ao/scripts/run/run-test-plan.py <checkout> run --plan nightly`, the checkout's `aoex` first on PATH.
+
+The stand-in's faults: `$STUB_DIR/fail.<podman command>` (or `fail.<command>@<name>`) makes that call fail with the
+file's text, `$STUB_DIR/slow` holds the seconds every call waits.
