@@ -102,6 +102,23 @@ pub fn read(target: Option<&str>, limit: usize) -> Vec<Value> {
 mod tests {
     use super::*;
 
+    // tests: list events
+    #[test]
+    fn events_are_read_newest_first_for_a_target_up_to_the_limit() {
+        let d = tempfile::tempdir().unwrap();
+        // the setting's environment name: this test's own file (no other test of this crate reads events)
+        std::env::set_var("AO_VCFT_EVENTS", d.path().join("events.jsonl"));
+        record("start container", "podman:///user/web", "ok", "exited → running");
+        record("stop container", "podman:///user/web", "ok", "running → exited");
+        record_with("exec container", "podman:///user/db", "opened", "", json!({ "session": "s-1", "command": "never overwritten" }));
+        let all = read(None, 10);
+        assert_eq!(all.iter().map(|e| e["command"].as_str().unwrap()).collect::<Vec<_>>(), ["exec container", "stop container", "start container"]);
+        assert_eq!(all[0]["session"], "s-1");
+        assert_eq!(read(Some("podman:///user/web"), 10).len(), 2);
+        assert_eq!(read(None, 1)[0]["command"], "exec container");
+        std::env::remove_var("AO_VCFT_EVENTS");
+    }
+
     #[test]
     fn rfc3339_is_utc_calendar_time() {
         assert_eq!(rfc3339(0), "1970-01-01T00:00:00Z");

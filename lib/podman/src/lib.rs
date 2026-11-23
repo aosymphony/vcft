@@ -320,6 +320,22 @@ mod tests {
     }
 
     #[test]
+    fn logs_container_asks_for_the_tail_and_joins_stdout_and_stderr() {
+        use std::os::unix::fs::PermissionsExt;
+        // a podman that says what it was asked, on both streams
+        let d = std::env::temp_dir().join(format!("vcft-logs-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let fake = d.join("podman");
+        std::fs::write(&fake, "#!/bin/sh\n[ \"$1\" = logs ] || exit 125\necho \"out: $*\"\necho \"err: line\" >&2\n[ \"$2\" != gone ] || { echo 'Error: no such container \"gone\"' >&2; exit 125; }\n").unwrap();
+        std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let e = Engine::new("podman:///user", Tools { podman: fake.clone(), ..Tools::default() }).unwrap();
+        assert_eq!(e.logs("web", 5).unwrap(), "out: logs --tail 5 web\nerr: line\n");
+        assert_eq!(e.logs("web", 0).unwrap(), "out: logs web\nerr: line\n", "0 = the whole log: no --tail");
+        assert_eq!(e.logs("gone", 0).unwrap_err().kind, ErrorKind::NotFound);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn the_connection_arguments_come_first() {
         let e = Engine::new("podman://h1", Tools::default()).unwrap();
         assert_eq!(e.argv(&["ps".to_string()]), vec!["--remote", "--url", "ssh://h1/run/podman/podman.sock", "ps"]);

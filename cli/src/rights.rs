@@ -60,6 +60,7 @@ mod tests {
         a.iter().map(|s| s.to_string()).collect()
     }
 
+    // tests: attach container, exec container
     #[test]
     fn each_operation_needs_its_permission() {
         assert_eq!(permission(&v(&["list", "containers"])), "read");

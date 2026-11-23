@@ -153,6 +153,25 @@ mod tests {
         assert_eq!((e.name.as_str(), p.as_str()), ("user", ""));
     }
 
+    // tests: list engines, show engine, add engine, remove engine
+    #[test]
+    fn the_registry_is_found_by_uri_and_reads_back_as_written() {
+        let mut r = reg();
+        assert_eq!(r.find("podman:///user").map(|e| e.name.as_str()), Some("user"));
+        assert!(r.find("podman://h9").is_none());
+        assert_eq!(r.listed().len(), 2, "the registered engines, not the default beside them");
+        // an engine that is not registered is named by its host
+        assert_eq!(r.entry("podman://h9").name, "h9");
+        let back: Registry = serde_yaml::from_str(&serde_yaml::to_string(&r).unwrap()).unwrap();
+        assert_eq!(back.engines, r.engines);
+        // removed: gone from the list, the other stays
+        r.engines.retain(|e| e.uri != "podman:///user");
+        assert_eq!(r.listed().iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["h1-app"]);
+        assert_eq!(provider("podman://h1").unwrap().id, "podman");
+        assert!(provider("nosuchscheme://x").is_err());
+    }
+
+    // tests: list engines, add engine
     #[test]
     fn default_names_are_the_host_or_the_mode() {
         assert_eq!(default_name("podman://h2"), "h2");

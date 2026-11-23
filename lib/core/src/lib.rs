@@ -520,9 +520,37 @@ mod tests {
         command(&FAMILY).debug_assert();
     }
 
+    // tests: check
     #[test]
     fn the_catalogues_and_the_table_agree() {
         assert_eq!(findings(&FAMILY, &command(&FAMILY)), Vec::<String>::new());
+    }
+
+    #[test]
+    fn config_takes_a_settings_value_from_the_environment_then_its_default() {
+        let s: serde_yaml::Value = serde_yaml::from_str("key: x.y\nenv: AO_VCFT_CORE_TEST_SETTING\ndefault: fallback\n").unwrap();
+        assert_eq!(value_in_force(&s), ("fallback".to_string(), "default"));
+        std::env::set_var("AO_VCFT_CORE_TEST_SETTING", "from-env");
+        assert_eq!(value_in_force(&s), ("from-env".to_string(), "environment"));
+        std::env::remove_var("AO_VCFT_CORE_TEST_SETTING");
+        let n: serde_yaml::Value = serde_yaml::from_str("key: x.n\ndefault: 30\n").unwrap();
+        assert_eq!(value_in_force(&n).0, "30", "a number reads as its text");
+        // every setting of the family has a key, and one that is not there is none
+        let doc: serde_yaml::Value = serde_yaml::from_str(FAMILY.settings).unwrap();
+        let all = doc["settings"].as_sequence().unwrap();
+        assert!(!all.is_empty() && all.iter().all(|s| s["key"].as_str().is_some_and(|k| k.starts_with(FAMILY.code))));
+        assert!(setting(&FAMILY, all[0]["key"].as_str().unwrap()).is_some());
+        assert_eq!(setting(&FAMILY, "no.such.setting"), None);
+    }
+
+    #[test]
+    fn docs_are_the_markdown_documents_named_by_their_title() {
+        assert_eq!(title_of("---\nkind: reference\n---\n\n# The commands\n\ntext\n"), "The commands");
+        assert_eq!(title_of("no heading"), "");
+        let dirs = docs_dirs(&FAMILY);
+        let checkout = dirs.last().expect("the checkout's docs/md");
+        assert!(checkout.ends_with("docs/md"));
+        assert!(checkout.join("commands.md").is_file(), "the family's commands document is in {}", checkout.display());
     }
 
     #[test]

@@ -312,6 +312,7 @@ pub fn act(ctx: &Ctx, target: Option<&String>, name: Option<&String>, revert: bo
 mod tests {
     use super::*;
 
+    // tests: create snapshot, show snapshot, delete snapshot, list snapshots
     #[test]
     fn names_and_retentions() {
         assert!(name_ok("before-patch") && name_ok("s1") && name_ok("2026.11.18"));
