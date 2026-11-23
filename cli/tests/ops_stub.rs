@@ -216,6 +216,32 @@ fn snapshots_commit_and_revert_and_a_rootless_checkpoint_is_refused() {
     assert!(l["snapshots"].as_array().unwrap().iter().any(|s| s["name"] == "cp3" && s["kind"] == "checkpoint"), "{l}");
 }
 
+/// AN ATTACH THAT FAILS IS A FAILED COMMAND: `attach container` ends with
+/// podman's exit code (the main process's, or 125 where the attach itself
+/// failed) — it always ended 0, whatever podman said; the session is
+/// recorded closed with how it ended either way.
+// tests: attach container
+#[test]
+fn an_attach_ends_with_the_engines_exit_code() {
+    let e = Estate::new();
+    e.container("web", "running", &[]);
+    let o = e.run(&["attach", "container", "--target", "web"]);
+    assert!(o.status.success(), "{}", text(&o));
+    assert!(e.calls().contains("attach|web"), "{}", e.calls());
+    for (rc, want) in [("125", 125), ("3", 3)] {
+        std::fs::write(e.stub().join("attach-exit"), rc).unwrap();
+        let o = e.run(&["attach", "container", "--target", "web"]);
+        assert_eq!(o.status.code(), Some(want), "podman attach ended {rc}: {}", text(&o));
+        assert!(text(&o).contains(&format!("exit {rc}")), "the session's end names it: {}", text(&o));
+    }
+    let closed: Vec<String> = e.events().iter().filter(|x| x["command"] == "attach container" && x["outcome"] == "closed").map(|x| x["detail"].as_str().unwrap_or_default().to_string()).collect();
+    assert_eq!(closed, ["exit 0", "exit 125", "exit 3"], "every session is recorded closed");
+    // a container that is not running is refused before the engine is asked
+    e.container("off", "exited", &[]);
+    let o = e.run(&["attach", "container", "--target", "off"]);
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+}
+
 #[test]
 fn an_unreachable_engine_and_a_provider_not_built() {
     let e = Estate::new();

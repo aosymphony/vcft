@@ -648,12 +648,22 @@ pub fn attach(ctx: &Ctx, target: Option<&String>) -> Done {
         libc::signal(libc::SIGHUP, libc::SIG_IGN);
     }
     let st = std::process::Command::new(&on.engine.tools.podman).args(on.engine.argv(&["attach".to_string(), on.name.clone()])).status();
-    let how = match st {
-        Ok(s) => s.code().map(|n| format!("exit {n}")).unwrap_or_else(|| "ended by a signal".into()),
-        Err(e) => format!("not started: {e}"),
+    // THE COMMAND ENDS AS THE ATTACH DID (as `exec container` does): the
+    // main process's exit code, podman's own where the attach failed (125)
+    let (how, code) = match st {
+        Ok(s) => match s.code() {
+            Some(0) => ("exit 0".to_string(), 0u8),
+            Some(n) => (format!("exit {n}"), n.clamp(1, 255) as u8),
+            None => ("ended by a signal".to_string(), 1),
+        },
+        Err(e) => (format!("not started: {e}"), 1),
     };
     closed(&ctx.command, &on.uri, &session, started, &how);
-    Ok(())
+    if code == 0 {
+        Ok(())
+    } else {
+        Err(code)
+    }
 }
 
 #[cfg(test)]
