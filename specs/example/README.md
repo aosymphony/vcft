@@ -12,3 +12,9 @@ What ships under `specs/example`: one runnable workflow per example (`wf/`). Thi
 - Both are idempotent: run again, they find what is there and do only what is missing.
 - They act on the engine `ENGINE` names (default `podman:///user`, the caller's own Podman) — its own store, the one `CONTAINERS_STORAGE_CONF` names when set.
 - The container console of the GUI opens on `ao-example-ctr` once it runs (Containers ▸ `ao-example-ctr` ▸ Console).
+
+## Policies — group `govern`
+
+| Example | Command | What it shows |
+|---|---|---|
+| `set-policy-get-policy` | `set policy`, `get policy` | the parameters of `add engine` (--label env=lab) stored as policy `lab-engines`: a dry run, version 1, version 2, shown by `get policy` (all, by name, by name@version, JSON); a foreign flag and an unknown name refused |
