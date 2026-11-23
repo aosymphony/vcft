@@ -1,0 +1,38 @@
+# THE TEST PLAN of vcft (ao docs/md/test-plans.md): what no plan tests, and why.
+family: vcft
+exclude:
+- commands:
+  - list registries
+  - list repositories
+  - list tags
+  - show registry
+  - add registry
+  - update registry
+  - remove registry
+  - copy image
+  reason: not built yet (phase P1) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal
+- commands:
+  - list runtimes
+  - show runtime
+  - register runtime
+  - unregister runtime
+  - list stacks
+  - show stack
+  - apply stack
+  - down stack
+  - delete stack
+  - convert image
+  reason: not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal
+- commands:
+  - show sbom
+  - scan image
+  - sign image
+  - verify image
+  - list backups
+  - backup container
+  - backup volume
+  - backup pod
+  - restore container
+  - restore volume
+  - restore pod
+  reason: not built yet (phase P4) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal
