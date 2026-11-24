@@ -36,7 +36,7 @@ test "$rc" != 0
 rc=0; "$bin" create snapshot --target "$e/web" --name cp1 --kind checkpoint > "$work/checkpoint.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'VCFT1052E' "$work/checkpoint.txt"
-! calls | grep -q 'checkpoint'
+if calls | grep -q 'checkpoint'; then echo "snapshots.sh:39: this must not have happened" >&2; exit 1; fi
 touch "$STUB_DIR/rootful"
 "$bin" create snapshot --target "$e/web" --name cp2 --kind checkpoint --output json > "$work/cp2.json" 2> /dev/null
 test "$(jq -r '.kind' "$work/cp2.json")" = checkpoint

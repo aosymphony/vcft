@@ -76,7 +76,7 @@ case "$1" in
   commit) n="${@: -2:1}"; img="${@: -1}"; k="$(key "$img")"; echo "sha256:$(printf '%064d' 7)" > "$D/i.$k"; echo "$img" > "$D/n.$k"; : > "$D/il.$k"
     shift; while [ $# -gt 2 ]; do [ "$1" = --change ] && { echo "${2#LABEL }" >> "$D/il.$k"; shift 2; continue; }; shift; done; echo "commitid" ;;
   tag) [ -e "$D/i.$(key "$2")" ] || { echo "Error: $2: image not known" >&2; exit 125; }; cp "$D/i.$(key "$2")" "$D/i.$(key "$3")"; echo "$3" > "$D/n.$(key "$3")" ;;
-  rmi) n="${@: -1}"; [ -e "$D/i.$(key "$n")" ] || { echo "Error: $n: image not known" >&2; exit 1; }; rm -f "$D/i.$(key "$n")" "$D/n.$(key "$n")" "$D/il.$(key "$n")" ;;
+  rmi) n="${@: -1}"; n="${n#imgid-}"; [ -e "$D/i.$(key "$n")" ] || { echo "Error: $n: image not known" >&2; exit 1; }; rm -f "$D/i.$(key "$n")" "$D/n.$(key "$n")" "$D/il.$(key "$n")" ;;
   image)
     case "$2" in
       exists) [ -e "$D/i.$(key "$3")" ] || exit 1 ;;

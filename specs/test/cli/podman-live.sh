@@ -60,7 +60,7 @@ test "$(jq -r '.snapshots[0].name' "$work/snaps.json")" = s1
 "$bin" stop container --target "$t" --timeout 1 > "$work/stop.txt" 2>&1
 "$bin" delete snapshot --target "$t" --name s1 > "$work/snap-delete.txt" 2>&1
 "$bin" delete container --target "$t" > "$work/delete.txt" 2>&1
-! podman container exists "$ctr"
+if podman container exists "$ctr"; then echo "podman-live.sh:63: this must not have happened" >&2; exit 1; fi
 "$bin" delete network --target "$net" > "$work/net-delete.txt" 2>&1
 "$bin" delete volume --target "$vol" > "$work/vol-delete.txt" 2>&1
-! podman volume exists "$vol"
+if podman volume exists "$vol"; then echo "podman-live.sh:66: this must not have happened" >&2; exit 1; fi
