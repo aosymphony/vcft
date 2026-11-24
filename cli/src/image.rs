@@ -40,7 +40,7 @@ pub fn list_images(ctx: &Ctx, target: Option<&String>) -> Done {
             rows.push(json!({
                 "uri": uri::object_uri(&e.uri, "image", if m.names.is_empty() { &m.id } else { &name }), "engine": e.uri, "id": m.id, "names": m.names,
                 "digest": m.digest, "repo_digests": m.repo_digests, "size": m.size, "created": m.created, "containers": m.containers,
-                "labels": m.labels, "dangling": m.dangling, "snapshot_of": m.labels.get("ao.vcft.snapshot.of"),
+                "labels": m.labels, "dangling": m.dangling, "snapshot_of": crate::snapshot::label(&m.labels, "of"),
             }));
         }
     }
@@ -466,7 +466,7 @@ pub fn prune(ctx: &Ctx, target: Option<&String>, all: bool) -> Done {
     let (e, x) = ops::engine_of(&reg, target)?;
     let calls = vec![plan::prune(all)];
     if ctx.dry {
-        let n = x.images().map(|ims| ims.iter().filter(|m| m.containers == 0 && !m.labels.contains_key("ao.vcft.snapshot") && (all || m.dangling)).count()).unwrap_or(0);
+        let n = x.images().map(|ims| ims.iter().filter(|m| m.containers == 0 && !crate::snapshot::is_snapshot_labelled(&m.labels) && (all || m.dangling)).count()).unwrap_or(0);
         return preview(ctx, &x, &e.uri, &calls, "", &format!("{n} image(s) no container uses would be deleted"));
     }
     let out = run_calls(ctx, &x, &e.uri, &calls)?;

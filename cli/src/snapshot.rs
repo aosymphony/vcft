@@ -20,6 +20,24 @@ use crate::{container, events, msgs, out};
 
 const LABEL: &str = "ao.vcft.snapshot";
 const OF: &str = "ao.vcft.snapshot.of";
+const PREFIX: &str = "localhost/vcft-snapshot/";
+/// SNAPSHOTS TAKEN BEFORE THE FAMILY'S RENAME carry the old family code in
+/// their labels and names: they are read (listed, reverted, deleted, never
+/// pruned) as they are; a new snapshot is written with the new ones only.
+const OLD_LABEL: &str = "ao.csmg.snapshot";
+const OLD_PREFIX: &str = "localhost/csmg-snapshot/";
+
+/// A snapshot label of an image (`""` = the snapshot's name, `of`, `at`,
+/// `by`, …): its new key, else its key before the rename.
+pub fn label<'a>(labels: &'a std::collections::BTreeMap<String, String>, key: &str) -> Option<&'a String> {
+    let k = |base: &str| if key.is_empty() { base.to_string() } else { format!("{base}.{key}") };
+    labels.get(&k(LABEL)).or_else(|| labels.get(&k(OLD_LABEL)))
+}
+
+/// Does an image carry a snapshot's label (new or old)?
+pub fn is_snapshot_labelled(labels: &std::collections::BTreeMap<String, String>) -> bool {
+    label(labels, "").is_some()
+}
 
 /// A snapshot's name: a tag Podman takes (`[a-z0-9][a-z0-9_.-]*`, at most 128).
 pub fn name_ok(n: &str) -> bool {
@@ -36,12 +54,12 @@ pub fn retention_ok(r: &str) -> bool {
 /// from a container that was reverted carries the labels of its snapshot,
 /// not its name.
 pub fn is_snapshot_image(m: &vcft_podman::json::Image) -> bool {
-    m.labels.contains_key(OF) && m.names.iter().any(|n| n.starts_with("localhost/vcft-snapshot/"))
+    label(&m.labels, "of").is_some() && m.names.iter().any(|n| n.starts_with(PREFIX) || n.starts_with(OLD_PREFIX))
 }
 
 /// The image of a commit snapshot.
 pub fn image_of(container: &str, name: &str) -> String {
-    format!("localhost/vcft-snapshot/{container}:{name}")
+    format!("{PREFIX}{container}:{name}")
 }
 
 /// Where a checkpoint's archive and record are kept.
@@ -56,11 +74,11 @@ pub fn of(engine: &Engine, uri_: &str, dir: Option<&PathBuf>) -> Vec<Value> {
         .images()
         .unwrap_or_default()
         .into_iter()
-        .filter(|m| m.labels.get(OF).map(String::as_str) == Some(uri_) && is_snapshot_image(m))
+        .filter(|m| label(&m.labels, "of").map(String::as_str) == Some(uri_) && is_snapshot_image(m))
         .map(|m| {
-            let l = |k: &str| m.labels.get(&format!("{LABEL}.{k}")).cloned().unwrap_or_default();
+            let l = |k: &str| label(&m.labels, k).cloned().unwrap_or_default();
             json!({
-                "name": m.labels.get(LABEL).cloned().unwrap_or_default(), "kind": "commit", "of": uri_, "at": l("at"), "by": l("by"),
+                "name": label(&m.labels, "").cloned().unwrap_or_default(), "kind": "commit", "of": uri_, "at": l("at"), "by": l("by"),
                 "retention": l("retention"), "image": m.names.first().cloned().unwrap_or_default(), "image_id": m.id, "bytes": m.size,
             })
         })
@@ -102,9 +120,9 @@ pub fn list(ctx: &Ctx, target: Option<&String>) -> Done {
             for e in reg.listed() {
                 if let Ok((en, x)) = ops::podman(&reg, &e.uri) {
                     for m in x.images().unwrap_or_default().into_iter().filter(is_snapshot_image) {
-                        let uri_ = m.labels.get(OF).cloned().unwrap_or_default();
-                        let l = |k: &str| m.labels.get(&format!("{LABEL}.{k}")).cloned().unwrap_or_default();
-                        all.push(json!({ "name": m.labels.get(LABEL).cloned().unwrap_or_default(), "kind": "commit", "of": uri_, "at": l("at"), "by": l("by"), "retention": l("retention"), "image": m.names.first().cloned().unwrap_or_default(), "bytes": m.size }));
+                        let uri_ = label(&m.labels, "of").cloned().unwrap_or_default();
+                        let l = |k: &str| label(&m.labels, k).cloned().unwrap_or_default();
+                        all.push(json!({ "name": label(&m.labels, "").cloned().unwrap_or_default(), "kind": "commit", "of": uri_, "at": l("at"), "by": l("by"), "retention": l("retention"), "image": m.names.first().cloned().unwrap_or_default(), "bytes": m.size }));
                     }
                     let root = ops::data_dir("vcft.checkpoints.dir", "vcft/checkpoints").join(&en.name);
                     for c in std::fs::read_dir(&root).into_iter().flatten().flatten() {
@@ -320,5 +338,25 @@ mod tests {
         assert!(retention_ok("") && retention_ok("7d") && retention_ok("12h") && retention_ok("2w"));
         assert!(!retention_ok("7") && !retention_ok("d") && !retention_ok("7x"));
         assert_eq!(image_of("web", "s1"), "localhost/vcft-snapshot/web:s1");
+    }
+
+    /// A SNAPSHOT TAKEN BEFORE THE RENAME (old label, old name) is still a
+    /// snapshot: recognised, its labels read, never pruned; a new one is
+    /// written under the new names only.
+    #[test]
+    fn a_snapshot_of_the_old_name_is_still_one() {
+        let mut m = vcft_podman::json::Image::default();
+        m.names = vec!["localhost/csmg-snapshot/web:s0".into()];
+        for (k, v) in [("ao.csmg.snapshot", "s0"), ("ao.csmg.snapshot.of", "podman:///user/web"), ("ao.csmg.snapshot.at", "2026-11-01T10:00:00Z")] {
+            m.labels.insert(k.into(), v.into());
+        }
+        assert!(is_snapshot_image(&m) && is_snapshot_labelled(&m.labels));
+        assert_eq!(label(&m.labels, "").map(String::as_str), Some("s0"));
+        assert_eq!(label(&m.labels, "of").map(String::as_str), Some("podman:///user/web"));
+        assert_eq!(label(&m.labels, "at").map(String::as_str), Some("2026-11-01T10:00:00Z"));
+        assert!(vcft_podman::plan::prune(false).windows(2).any(|w| w == ["--filter", "label!=ao.csmg.snapshot"]), "never pruned");
+        assert!(image_of("web", "s1").starts_with("localhost/vcft-snapshot/"), "written under the new name");
+        let plain = vcft_podman::json::Image { names: vec!["localhost/csmg-snapshot/web:x".into()], ..Default::default() };
+        assert!(!is_snapshot_image(&plain), "a name alone is no snapshot");
     }
 }
