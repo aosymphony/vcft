@@ -606,6 +606,7 @@ mod tests {
         std::fs::read_to_string(format!("{F}{n}")).unwrap()
     }
 
+    // tests: list containers
     #[test]
     fn ps_rows_are_read() {
         let cs = containers(&fx("ps.json")).unwrap();
@@ -626,6 +627,7 @@ mod tests {
         assert!(containers("not json").is_err());
     }
 
+    // tests: show container, status container
     #[test]
     fn a_container_in_detail() {
         let d = detail(&fx("inspect-container.json")).unwrap();
@@ -640,6 +642,7 @@ mod tests {
         assert_eq!(d.command, vec!["sh".to_string()]);
     }
 
+    // tests: list images, show image, list volumes, show volume, list networks, show network, list pods, show pod
     #[test]
     fn images_volumes_networks_pods() {
         let im = images(&fx("images.json")).unwrap();
@@ -660,6 +663,7 @@ mod tests {
         assert_eq!((pd.name.as_str(), pd.containers.len()), ("csfx-pod", 1));
     }
 
+    // tests: stats container, stats engine, top container, show engine, probe engine, verify engine
     #[test]
     fn stats_top_info() {
         let st = stats(&fx("stats.json")).unwrap();

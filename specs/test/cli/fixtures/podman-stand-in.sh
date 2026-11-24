@@ -1,0 +1,163 @@
+#!/bin/bash
+# A STAND-IN FOR podman — the container engine of the CLI scenarios
+# (specs/test/cli: the setting vcft.podman.binary / AO_VCFT_PODMAN names
+# it). No engine is asked: every call is appended to $STUB_DIR/calls (one
+# line, the words joined by |), and the engine's objects are files there:
+#   c.<name>    a container — its state word; l.<name> its labels (k=v
+#               lines); img.<name> its image
+#   i.<key>     an image — its digest (key = the reference with / : @ as _);
+#               n.<key> its name; il.<key> its labels
+#   v.<name>    a volume — its labels; vd.<name> its data (what import put)
+#   net.<name>  a network — its subnet
+#   p.<name>    a pod — its state word
+# $STUB_DIR/unreachable makes every call fail as a socket that is not
+# there; $STUB_DIR/rootful makes the engine rootful; $STUB_DIR/index-digest
+# is the digest the registry's index names for linux/amd64;
+# $STUB_DIR/pull-digest the digest a pull lands (a registry that lies);
+# $STUB_DIR/push-refused makes a push fail as a registry that refuses it.
+# FAULTS, for the failure cases: $STUB_DIR/fail.<podman command> makes that
+# command fail with the file's text as the engine's error (a file
+# fail.<command>@<name> only when the call names that object);
+# $STUB_DIR/slow holds the seconds every call waits before it answers.
+D="${STUB_DIR:?}"
+printf '%s\n' "$(IFS='|'; echo "$*")" >> "$D/calls"
+if [ -e "$D/unreachable" ]; then
+  echo "Cannot connect to Podman. Please verify your connection to the Linux system using \`podman system connection list\`, or try \`podman machine init\` and \`podman machine start\` to manage a new Linux VM" >&2
+  echo "Error: unable to connect to Podman socket: dial unix /run/podman/podman.sock: connect: no such file or directory" >&2
+  exit 125
+fi
+while [ $# -gt 0 ]; do case "$1" in --remote) shift ;; --url) shift 2 ;; *) break ;; esac; done
+[ -f "$D/slow" ] && sleep "$(cat "$D/slow")"
+[ -f "$D/fail.$1" ] && { echo "Error: $(cat "$D/fail.$1")" >&2; exit 125; }
+for ff in "$D/fail.$1@"*; do
+  [ -f "$ff" ] || continue
+  for a in "$@"; do [ "$a" = "${ff##*@}" ] && { echo "Error: $(cat "$ff")" >&2; exit 125; }; done
+done
+key() { echo "$1" | tr '/:@' '___'; }
+labels_json() { local f="$D/l.$1" first=1; printf '{'; [ -f "$f" ] && while IFS='=' read -r k v; do [ $first = 1 ] || printf ','; first=0; printf '"%s":"%s"' "$k" "$v"; done < "$f"; printf '}'; }
+file_json() { local first=1 k v; printf '{'; [ -f "$1" ] && while IFS='=' read -r k v; do [ -n "$k" ] || continue; [ $first = 1 ] || printf ','; first=0; printf '"%s":"%s"' "$k" "$v"; done < "$1"; printf '}'; }
+nosuch() { echo "Error: no such container \"$1\"" >&2; exit 125; }
+rootless=true; [ -e "$D/rootful" ] && rootless=false
+case "$1" in
+  info) echo "{\"host\":{\"arch\":\"amd64\",\"os\":\"linux\",\"hostname\":\"stubhost\",\"cgroupVersion\":\"v2\",\"cgroupControllers\":[\"memory\",\"pids\"],\"security\":{\"rootless\":$rootless},\"ociRuntime\":{\"name\":\"crun\",\"version\":\"crun 1.27 +CRIU\"},\"cpus\":8,\"memTotal\":17179869184,\"memFree\":8589934592},\"store\":{\"graphRoot\":\"/stub/root\",\"runRoot\":\"/stub/run\",\"graphDriverName\":\"overlay\",\"containerStore\":{\"number\":0},\"imageStore\":{\"number\":0}},\"version\":{\"Version\":\"5.8.2\",\"APIVersion\":\"5.8.2\"}}" ;;
+  ps)
+    printf '['; first=1
+    for f in "$D"/c.*; do [ -e "$f" ] || continue; n="${f##*/c.}"; [ $first = 1 ] || printf ','; first=0
+      printf '{"Id":"id-%s","Names":["%s"],"Image":"%s","ImageID":"img","State":"%s","Status":"x","Created":1795003000,"StartedAt":1795003001,"ExitCode":0,"Labels":%s,"IsInfra":false,"Mounts":[],"Networks":[],"Ports":null,"PodName":""}' "$n" "$n" "$(cat "$D/img.$n" 2>/dev/null)" "$(cat "$f")" "$(labels_json "$n")"
+    done; echo ']' ;;
+  container)
+    case "$2" in
+      exists) [ -e "$D/c.$3" ] || exit 1 ;;
+      inspect) [ -e "$D/c.$3" ] || nosuch "$3"; s="$(cat "$D/c.$3")"; r=false; [ "$s" = running ] && r=true; p=false; [ "$s" = paused ] && p=true
+        printf '[{"Id":"id-%s","Name":"%s","ImageName":"%s","Image":"img","State":{"Status":"%s","Running":%s,"Paused":%s,"ExitCode":0,"StartedAt":"2026-11-18T10:00:00Z","FinishedAt":"0001-01-01T00:00:00Z"},"Config":{"Cmd":["/bin/bash"],"Tty":true,"Env":["PATH=/bin"],"Labels":%s},"HostConfig":{"Memory":1073741824,"NanoCpus":0},"Mounts":[],"NetworkSettings":{"Networks":{"podman":{"IPAddress":"10.88.0.2"}}}}]\n' "$3" "$3" "$(cat "$D/img.$3" 2>/dev/null)" "$s" $r $p "$(labels_json "$3")" ;;
+      clone) [ -e "$D/c.$3" ] || nosuch "$3"; echo created > "$D/c.$4"; echo "$5" > "$D/img.$4"; cp "$D/l.$3" "$D/l.$4" 2>/dev/null; echo "id-$4" ;;
+      checkpoint) if [ "$rootless" = true ]; then echo "Error: checkpointing a container requires root" >&2; exit 125; fi; touch "$4" ;;
+      *) echo "Error: stub: container $2" >&2; exit 125 ;;
+    esac ;;
+  create)
+    shift; name=""; img=""
+    while [ $# -gt 0 ]; do case "$1" in
+      --name) name="$2"; shift 2 ;;
+      --label) echo "$2" >> "$D/l.pending"; shift 2 ;;
+      --interactive|--tty) shift ;;
+      --*) shift 2 ;;
+      *) img="$1"; break ;;
+    esac; done
+    echo created > "$D/c.$name"; echo "$img" > "$D/img.$name"; [ -f "$D/l.pending" ] && mv "$D/l.pending" "$D/l.$name"; echo "id-$name" ;;
+  start) [ -e "$D/c.$2" ] || nosuch "$2"; echo running > "$D/c.$2"; echo "$2" ;;
+  stop) n="${@: -1}"; [ -e "$D/c.$n" ] || nosuch "$n"; echo exited > "$D/c.$n"; echo "$n" ;;
+  restart) n="${@: -1}"; echo running > "$D/c.$n"; echo "$n" ;;
+  kill) n="${@: -1}"; echo exited > "$D/c.$n"; echo "$n" ;;
+  pause) echo paused > "$D/c.$2"; echo "$2" ;;
+  unpause) echo running > "$D/c.$2"; echo "$2" ;;
+  rm) n="${@: -1}"; [ -e "$D/c.$n" ] || nosuch "$n"; rm -f "$D/c.$n" "$D/l.$n" "$D/img.$n"; echo "$n" ;;
+  rename) mv "$D/c.$2" "$D/c.$3"; mv "$D/img.$2" "$D/img.$3" 2>/dev/null; mv "$D/l.$2" "$D/l.$3" 2>/dev/null; true ;;
+  update) echo "id" ;;
+  commit) n="${@: -2:1}"; img="${@: -1}"; k="$(key "$img")"; echo "sha256:$(printf '%064d' 7)" > "$D/i.$k"; echo "$img" > "$D/n.$k"; : > "$D/il.$k"
+    shift; while [ $# -gt 2 ]; do [ "$1" = --change ] && { echo "${2#LABEL }" >> "$D/il.$k"; shift 2; continue; }; shift; done; echo "commitid" ;;
+  tag) [ -e "$D/i.$(key "$2")" ] || { echo "Error: $2: image not known" >&2; exit 125; }; cp "$D/i.$(key "$2")" "$D/i.$(key "$3")"; echo "$3" > "$D/n.$(key "$3")" ;;
+  rmi) n="${@: -1}"; [ -e "$D/i.$(key "$n")" ] || { echo "Error: $n: image not known" >&2; exit 1; }; rm -f "$D/i.$(key "$n")" "$D/n.$(key "$n")" "$D/il.$(key "$n")" ;;
+  image)
+    case "$2" in
+      exists) [ -e "$D/i.$(key "$3")" ] || exit 1 ;;
+      inspect) f="$D/i.$(key "$3")"; [ -e "$f" ] || { echo "Error: $3: image not known" >&2; exit 125; }
+        printf '[{"Id":"imgid-%s","Digest":"%s","RepoTags":["%s"],"RepoDigests":["%s"],"Architecture":"amd64","Os":"linux","Size":1000,"Labels":{}}]\n' "$(key "$3")" "$(cat "$f")" "$3" "${3%@*}@$(cat "$f")" ;;
+      prune) echo "pruned1" ;;
+    esac ;;
+  images) printf '['; first=1; for f in "$D"/i.*; do [ -e "$f" ] || continue; k="${f##*/i.}"; [ $first = 1 ] || printf ','; first=0
+    nm="$k"; [ -f "$D/n.$k" ] && nm="$(cat "$D/n.$k")"; lb='{'; lf=1; [ -f "$D/il.$k" ] && while IFS='=' read -r a b; do [ $lf = 1 ] || lb="$lb,"; lf=0; lb="$lb\"$a\":\"$b\""; done < "$D/il.$k"; lb="$lb}"
+    printf '{"Id":"%s","Names":["%s"],"Digest":"%s","Size":1000,"Created":1795003000,"Containers":0,"Labels":%s}' "$k" "$nm" "$(cat "$f")" "$lb"; done; echo ']' ;;
+  manifest)
+    [ -e "$D/index-digest" ] || { echo "Error: reading manifest $3 in docker.io/library/x: manifest unknown" >&2; exit 125; }
+    printf '{"schemaVersion":2,"manifests":[{"digest":"%s","platform":{"architecture":"amd64","os":"linux"}},{"digest":"sha256:%064d","platform":{"architecture":"arm64","os":"linux"}}]}\n' "$(cat "$D/index-digest")" 1 ;;
+  pull)
+    ref="${@: -1}"; want="${ref##*@}"; got="$want"; [ -e "$D/pull-digest" ] && got="$(cat "$D/pull-digest")"
+    echo "$got" > "$D/i.$(key "$ref")"; echo "imgid" ;;
+  logs) echo "line one"; echo "line two" ;;
+  top) printf 'USER PID PPID %%CPU ELAPSED TTY TIME COMMAND\nroot 1 0 0.000 1s pts/0 0s /bin/bash\n' ;;
+  stats) printf '[{"id":"x","name":"%s","cpu_percent":"1%%","mem_usage":"1MB / 1GB","mem_percent":"0.1%%","net_io":"0B / 0B","block_io":"0B / 0B","pids":"1"}]\n' "${@: -1}" ;;
+  volume)
+    case "$2" in
+      ls) printf '['; first=1; for f in "$D"/v.*; do [ -e "$f" ] || continue; n="${f##*/v.}"; [ $first = 1 ] || printf ','; first=0
+        printf '{"Name":"%s","Driver":"local","Mountpoint":"/stub/root/volumes/%s/_data","CreatedAt":"2026-11-18T12:58:45.068221598+01:00","Labels":%s,"Scope":"local","Options":{},"MountCount":0}' "$n" "$n" "$(file_json "$f")"; done; echo ']' ;;
+      inspect) [ -e "$D/v.$3" ] || { echo "Error: no such volume $3" >&2; exit 125; }
+        printf '[{"Name":"%s","Driver":"local","Mountpoint":"/stub/root/volumes/%s/_data","CreatedAt":"2026-11-18T12:58:45.068221598+01:00","Labels":{},"Scope":"local","Options":{},"MountCount":0}]\n' "$3" "$3" ;;
+      exists) [ -e "$D/v.$3" ] || exit 1 ;;
+      create) shift 2; : > "$D/v.pending"; while [ $# -gt 1 ]; do [ "$1" = --label ] && { echo "$2" >> "$D/v.pending"; shift 2; continue; }; shift; done
+        [ -e "$D/v.$1" ] && { rm -f "$D/v.pending"; echo "Error: volume with name $1 already exists: volume already exists" >&2; exit 125; }
+        mv "$D/v.pending" "$D/v.$1"; echo "$1" ;;
+      rm) n="${@: -1}"; [ -e "$D/v.$n" ] || { echo "Error: no such volume $n" >&2; exit 1; }; rm -f "$D/v.$n" "$D/vd.$n"; echo "$n" ;;
+      export) n="${@: -1}"; [ -e "$D/v.$n" ] || { echo "Error: no such volume $n" >&2; exit 125; }
+        if [ -e "$D/vd.$n" ]; then cp "$D/vd.$n" "$4"; else printf 'volume %s\n' "$n" > "$4"; fi ;;
+      import) [ -e "$D/v.$3" ] || { echo "Error: no such volume $3" >&2; exit 125; }; [ -r "$4" ] || { echo "Error: open $4: no such file or directory" >&2; exit 125; }; cp "$4" "$D/vd.$3" ;;
+      *) echo "Error: stub: volume $2" >&2; exit 125 ;;
+    esac ;;
+  network)
+    net_json() { printf '{"name":"%s","id":"netid-%s","driver":"bridge","network_interface":"podman1","created":"2026-11-18T12:58:45.535006121+01:00","subnets":[{"subnet":"%s","gateway":"%s"}],"ipv6_enabled":false,"internal":%s,"dns_enabled":true,"labels":{},"containers":{}}' "$1" "$1" "$(sed -n 1p "$D/net.$1")" "$(sed -n 1p "$D/net.$1" | sed 's|0/[0-9]*$|1|')" "$(sed -n 2p "$D/net.$1")"; }
+    case "$2" in
+      ls) printf '['; first=1; for f in "$D"/net.*; do [ -e "$f" ] || continue; [ $first = 1 ] || printf ','; first=0; net_json "${f##*/net.}"; done; echo ']' ;;
+      inspect) [ -e "$D/net.$3" ] || { echo "Error: unable to find network with name or ID $3: network not found" >&2; exit 125; }; printf '['; net_json "$3"; echo ']' ;;
+      exists) [ -e "$D/net.$3" ] || exit 1 ;;
+      create) shift 2; subnet="10.89.0.0/24"; internal=false
+        while [ $# -gt 1 ]; do case "$1" in --subnet) subnet="$2"; shift 2 ;; --internal) internal=true; shift ;; --label) shift 2 ;; *) shift ;; esac; done
+        [ -e "$D/net.$1" ] && { echo "Error: network name $1 already used: network already exists" >&2; exit 125; }
+        printf '%s\n%s\n' "$subnet" "$internal" > "$D/net.$1"; echo "$1" ;;
+      rm) n="${@: -1}"; [ -e "$D/net.$n" ] || { echo "Error: unable to find network with name or ID $n: network not found" >&2; exit 1; }; rm -f "$D/net.$n"; echo "$n" ;;
+      *) echo "Error: stub: network $2" >&2; exit 125 ;;
+    esac ;;
+  pod)
+    pod_state() { case "$(cat "$D/p.$1")" in running) echo Running ;; exited) echo Exited ;; *) echo Created ;; esac; }
+    case "$2" in
+      ps) printf '['; first=1; for f in "$D"/p.*; do [ -e "$f" ] || continue; n="${f##*/p.}"; [ $first = 1 ] || printf ','; first=0
+        printf '{"Cgroup":"user.slice","Containers":[{"Id":"infra-%s","Names":"%s-infra","Status":"%s","RestartCount":0}],"Created":"2026-11-18T12:58:46.005540284+01:00","Id":"podid-%s","InfraId":"infra-%s","Name":"%s","Namespace":"","Networks":[],"Status":"%s","Labels":{}}' "$n" "$n" "$(cat "$f")" "$n" "$n" "$n" "$(pod_state "$n")"; done; echo ']' ;;
+      inspect) [ -e "$D/p.$3" ] || { echo "Error: no such pod $3" >&2; exit 125; }
+        printf '[{"Id":"podid-%s","Name":"%s","Created":"2026-11-18T12:58:46.005540284+01:00","State":"%s","Hostname":"","Labels":{},"CreateInfra":true,"InfraContainerID":"infra-%s","SharedNamespaces":["ipc","net"],"NumContainers":1,"Containers":[{"Id":"infra-%s","Name":"%s-infra","State":"%s"}]}]\n' "$3" "$3" "$(pod_state "$3")" "$3" "$3" "$3" "$(cat "$D/p.$3")" ;;
+      exists) [ -e "$D/p.$3" ] || exit 1 ;;
+      create) shift 2; n=""; while [ $# -gt 0 ]; do case "$1" in --name) n="$2"; shift 2 ;; --publish|--label) shift 2 ;; *) shift ;; esac; done
+        [ -e "$D/p.$n" ] && { echo "Error: adding pod to state: name \"$n\" is in use: pod already exists" >&2; exit 125; }
+        echo created > "$D/p.$n"; echo "podid-$n" ;;
+      start|restart) [ -e "$D/p.$3" ] || { echo "Error: no such pod $3" >&2; exit 125; }; echo running > "$D/p.$3"; echo "$3" ;;
+      stop) [ -e "$D/p.$3" ] || { echo "Error: no such pod $3" >&2; exit 125; }; echo exited > "$D/p.$3"; echo "$3" ;;
+      rm) n="${@: -1}"; [ -e "$D/p.$n" ] || { echo "Error: no such pod $n" >&2; exit 1; }; rm -f "$D/p.$n"; echo "$n" ;;
+      *) echo "Error: stub: pod $2" >&2; exit 125 ;;
+    esac ;;
+  build) # build --quiet --tag T [--file F] [--build-arg A] [--label L] CONTEXT
+    shift; tag=""; file=""; : > "$D/il.pending"
+    while [ $# -gt 1 ]; do case "$1" in --tag) tag="$2"; shift 2 ;; --file) file="$2"; shift 2 ;; --label) echo "$2" >> "$D/il.pending"; shift 2 ;; --build-arg) shift 2 ;; *) shift ;; esac; done
+    f="${file:-$1/Containerfile}"; [ -r "$f" ] || f="$1/$file"
+    [ -r "$f" ] || { rm -f "$D/il.pending"; echo "Error: no Containerfile or Dockerfile specified or found in context directory, $1" >&2; exit 125; }
+    grep -q '^FROM ' "$f" || { rm -f "$D/il.pending"; echo "Error: no FROM statement found" >&2; exit 125; }
+    k="$(key "$tag")"; echo "sha256:$(sha256sum "$f" | cut -d' ' -f1)" > "$D/i.$k"; echo "$tag" > "$D/n.$k"; mv "$D/il.pending" "$D/il.$k"; cat "$D/i.$k" ;;
+  save) # save --format oci-archive --output A IMAGE
+    img="${@: -1}"; k="$(key "$img")"; [ -e "$D/i.$k" ] || { echo "Error: $img: image not known" >&2; exit 125; }
+    printf 'oci-archive %s %s\n' "$img" "$(cat "$D/i.$k")" > "$5" ;;
+  load) # load --input A
+    read -r kind img dg < "$3" || true; [ "$kind" = oci-archive ] || { echo "Error: payload does not match any of the supported image formats" >&2; exit 125; }
+    k="$(key "$img")"; echo "$dg" > "$D/i.$k"; echo "$img" > "$D/n.$k"; : > "$D/il.$k"; echo "Loaded image: $img" ;;
+  push) [ -e "$D/push-refused" ] && { echo "Error: writing blob: unauthorized: authentication required" >&2; exit 125; }
+    [ -e "$D/i.$(key "$3")" ] || { echo "Error: $3: image not known" >&2; exit 125; }; echo "${4:-$3}" >> "$D/pushed" ;;
+  untag) rm -f "$D/i.$(key "$3")" "$D/n.$(key "$3")" "$D/il.$(key "$3")" ;;
+  attach) [ -e "$D/c.$2" ] || nosuch "$2"; echo "attached to $2" ;;
+  exec) [ -e "$D/exec-exit" ] && exit "$(cat "$D/exec-exit")"; echo "exec-output" ;;
+  *) echo "Error: stub: $1" >&2; exit 125 ;;
+esac

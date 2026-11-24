@@ -1,0 +1,21 @@
+# A TEST POLICY (ao docs/md/test-plans.md §4) against the stand-in engine of
+# the CLI suite: the setting vcft.podman.binary is written into the
+# sandbox's $AO_HOME, nothing of the estate is read.
+test_class: [failure]
+about: the engine's socket is gone — the list is empty, the engine is named with its reason
+setup: |
+  fx="${AO_REPO_ROOT:?the checkout (scripts/aoex.sh sets it)}/specs/test/cli/fixtures"
+  S="$CASE_TMP/engine"; mkdir -p "$S" "$AO_HOME/config/vcft"
+  printf '#!/bin/sh\nSTUB_DIR="%s" exec "%s" "$@"\n' "$S" "$fx/podman-stand-in.sh" > "$CASE_TMP/podman"; chmod +x "$CASE_TMP/podman"
+  printf 'AO_VCFT_PODMAN=%s\n' "$CASE_TMP/podman" > "$AO_HOME/config/vcft/vcft.env"
+  printf sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec > "$S/index-digest"
+  ctr() { echo "$2" > "$S/c.$1"; echo docker.io/library/ubuntu:24.04 > "$S/img.$1"; : > "$S/l.$1"; [ -z "${3:-}" ] || echo "$3" > "$S/l.$1"; }
+  ctr web running
+  touch "$S/unreachable"
+call:
+  output: json
+expect:
+  exit: 0
+  stderr: 'podman:///user is not reached: .*unable to connect to Podman socket'
+  check: |
+    test "$(jq -r '.containers | length' "$CASE_TMP/stdout.txt")" = 0
