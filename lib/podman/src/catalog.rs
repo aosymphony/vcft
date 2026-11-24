@@ -47,6 +47,7 @@ pub fn find(name: &str) -> Option<&'static Base> {
 mod tests {
     use super::*;
 
+    // tests: list base-images
     #[test]
     fn the_catalogue_names_each_once_and_its_reference_is_full() {
         let mut names: Vec<&str> = CATALOG.iter().map(|b| b.name).collect();
