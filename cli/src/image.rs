@@ -481,6 +481,7 @@ pub fn prune(ctx: &Ctx, target: Option<&String>, all: bool) -> Done {
 mod tests {
     use super::*;
 
+    // tests: create image, build image, load image
     #[test]
     fn the_five_sources() {
         assert!(matches!(source_of("base:ubuntu-24.04"), Ok(Source::Base(b)) if b.name == "ubuntu-24.04"));
@@ -496,6 +497,7 @@ mod tests {
         assert!(source_of("a;b").is_err());
     }
 
+    // tests: pull image, show image
     #[test]
     fn digests_and_what_an_image_carries() {
         assert!(is_digest("sha256:0f49f331d9212aff11b932863be4eb01cdf962969aa86dab7d1ee21ac6f5f52b"));

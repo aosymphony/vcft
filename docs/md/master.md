@@ -64,3 +64,9 @@ kind: overview
 - [`scripts.md`](scripts.md) — the shell entry point.
 - [`gap-analysis.md`](gap-analysis.md) — the comparison with the competitors.
 - [`why-we-win.md`](why-we-win.md) — the positioning.
+
+## Diagrams
+
+- The picture is a view of the generated LikeC4 model (`aoex diag`), never a drawing; the architecture page carries the family's other views.
+
+![vcft: context — the families it requires and runs, its engines and its supporting products](../diagrams/likec4/fam_vcft.svg)

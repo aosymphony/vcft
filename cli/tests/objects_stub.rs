@@ -1,0 +1,214 @@
+//! IMAGES, VOLUMES, NETWORKS, PODS, SESSIONS AND THE ENGINE against the CLI
+//! suite's stand-in podman (specs/test/cli/fixtures/podman-stand-in.sh: the
+//! engine's objects are files, every call is logged) — hermetic: AO_HOME,
+//! AO_DATA and HOME under a temporary directory, this package's binary only.
+
+use std::path::PathBuf;
+use std::process::{Command, Output};
+
+const BIN: &str = env!("CARGO_BIN_EXE_aoex-vcft");
+const PODMAN: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../specs/test/cli/fixtures/podman-stand-in.sh");
+const DIGEST: &str = "sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec";
+
+struct Estate {
+    d: tempfile::TempDir,
+}
+
+impl Estate {
+    fn new() -> Self {
+        let d = tempfile::tempdir().unwrap();
+        for s in ["home", "data", "user", "engine", "work"] {
+            std::fs::create_dir_all(d.path().join(s)).unwrap();
+        }
+        let e = Estate { d };
+        std::fs::write(e.stub().join("index-digest"), DIGEST).unwrap();
+        e
+    }
+    fn stub(&self) -> PathBuf {
+        self.d.path().join("engine")
+    }
+    fn work(&self, name: &str) -> String {
+        self.d.path().join("work").join(name).display().to_string()
+    }
+    fn run(&self, args: &[&str]) -> Output {
+        Command::new(BIN)
+            .args(args)
+            .env("AO_HOME", self.d.path().join("home"))
+            .env("AO_DATA", self.d.path().join("data"))
+            .env("HOME", self.d.path().join("user"))
+            .env("AO_USERS_FILE", self.d.path().join("no-accounts.toml"))
+            .env("PATH", "/usr/bin:/bin")
+            .env("AO_VCFT_PODMAN", PODMAN)
+            .env("AO_VCFT_PODMAN_TIMEOUT", "20")
+            .env("STUB_DIR", self.stub())
+            .env_remove("AO_SESSION")
+            .env_remove("AO_VCFT_ENGINE")
+            .env_remove("AO_VCFT_ENGINES")
+            .env_remove("AO_VCFT_EVENTS")
+            .env_remove("AO_CFGS_CATALOGUE_ROOT")
+            .output()
+            .unwrap()
+    }
+    fn ok(&self, args: &[&str]) -> String {
+        let o = self.run(args);
+        assert!(o.status.success(), "{args:?}: {}", text(&o));
+        text(&o)
+    }
+    fn json(&self, args: &[&str]) -> serde_json::Value {
+        let mut a = args.to_vec();
+        a.extend(["--output", "json"]);
+        let o = self.run(&a);
+        assert!(o.status.success(), "{args:?}: {}", text(&o));
+        serde_json::from_slice(&o.stdout).unwrap_or_else(|e| panic!("{args:?}: {e}: {}", text(&o)))
+    }
+    fn container(&self, name: &str, state: &str) {
+        std::fs::write(self.stub().join(format!("c.{name}")), format!("{state}\n")).unwrap();
+        std::fs::write(self.stub().join(format!("img.{name}")), "docker.io/library/ubuntu:24.04\n").unwrap();
+    }
+    fn calls(&self) -> String {
+        std::fs::read_to_string(self.stub().join("calls")).unwrap_or_default()
+    }
+}
+
+fn text(o: &Output) -> String {
+    String::from_utf8_lossy(&o.stdout).to_string() + &String::from_utf8_lossy(&o.stderr)
+}
+
+// tests: show engine, probe engine, verify engine, stats engine
+#[test]
+fn the_engine_is_shown_probed_verified_and_its_containers_measured() {
+    let e = Estate::new();
+    e.container("web", "running");
+    let s = e.ok(&["show", "engine"]);
+    assert!(s.contains("Podman 5.8.2 (rootless), linux amd64 on stubhost") && s.contains("store: /stub/root (overlay)"), "{s}");
+    assert!(e.ok(&["probe", "engine"]).contains("running"));
+    assert!(e.ok(&["verify", "engine"]).contains("podman:///user reached"));
+    assert!(e.ok(&["stats", "engine"]).contains("1 running container(s)"));
+    std::fs::write(e.stub().join("unreachable"), "").unwrap();
+    let o = e.run(&["verify", "engine"]);
+    assert!(o.status.code() == Some(1) && text(&o).contains("unable to connect to Podman socket"), "{}", text(&o));
+    assert!(e.ok(&["probe", "engine"]).contains("podman:///user"), "an engine that does not answer is still named");
+}
+
+// tests: show container, logs container, top container, stats container, update container, restart container, attach container, list events
+#[test]
+fn a_container_is_read_updated_restarted_and_attached_to() {
+    let e = Estate::new();
+    e.container("web", "running");
+    e.container("db", "exited");
+    let t = "podman:///user/web";
+    assert!(e.ok(&["show", "container", "--target", t]).contains("state: running"));
+    assert!(e.ok(&["logs", "container", "--target", t, "--tail", "5"]).contains("line two"));
+    assert!(e.calls().contains("logs|--tail|5|web"), "{}", e.calls());
+    assert!(e.ok(&["top", "container", "--target", t]).contains("/bin/bash"));
+    assert!(e.ok(&["stats", "container", "--target", t]).contains("memory 1MB / 1GB"));
+    assert!(e.ok(&["update", "container", "--target", t, "--memory", "2G"]).contains("1 GiB → 2G memory"));
+    assert!(e.calls().contains("update|--memory|2G|web"));
+    e.ok(&["restart", "container", "--target", t, "--timeout", "2"]);
+    assert!(e.calls().contains("restart|--time|2|web"));
+    assert!(e.ok(&["attach", "container", "--target", t]).contains("attached to web"));
+    let o = e.run(&["attach", "container", "--target", "podman:///user/db"]);
+    assert!(o.status.code() == Some(1) && text(&o).contains("attach needs it running"), "{}", text(&o));
+    let ev = e.json(&["list", "events", "--target", t]);
+    let cmds: Vec<&str> = ev["events"].as_array().unwrap().iter().filter_map(|x| x["command"].as_str()).collect();
+    assert!(cmds.contains(&"update container") && cmds.contains(&"restart container") && cmds.contains(&"attach container"), "{cmds:?}");
+}
+
+// tests: build image, create image, commit container, list images, show image, tag image, save image, load image, push image, prune images, delete image, list base-images
+#[test]
+fn an_image_is_built_committed_named_saved_loaded_pushed_and_deleted() {
+    let e = Estate::new();
+    e.container("web", "running");
+    let ctx = e.work("ctx");
+    std::fs::create_dir_all(&ctx).unwrap();
+    std::fs::write(format!("{ctx}/Containerfile"), "FROM docker.io/library/ubuntu:24.04\nRUN true\n").unwrap();
+    assert!(e.ok(&["build", "image", "--source", &ctx, "--target", "localhost/built:1", "--label", "team=a"]).contains("localhost/built:1 built on podman:///user"));
+    assert!(e.calls().contains(&format!("build|--quiet|--tag|localhost/built:1|--label|team=a|{ctx}")), "{}", e.calls());
+    assert!(e.ok(&["create", "image", "--source", &ctx, "--target", "localhost/built:2"]).contains("built on"));
+    assert!(e.ok(&["create", "image", "--source", "docker.io/library/ubuntu:24.04"]).contains("(verified: index)"));
+    assert!(e.ok(&["commit", "container", "--target", "podman:///user/web", "--name", "localhost/from-web:1"]).contains("committed as localhost/from-web:1"));
+    let l = e.json(&["list", "images"]);
+    let names: Vec<String> = l["images"].as_array().unwrap().iter().flat_map(|i| i["names"].as_array().cloned().unwrap_or_default()).filter_map(|n| n.as_str().map(str::to_string)).collect();
+    for n in ["localhost/built:1", "localhost/built:2", "localhost/from-web:1"] {
+        assert!(names.iter().any(|x| x == n), "{n} in {names:?}");
+    }
+    assert!(e.ok(&["show", "image", "--target", "localhost/built:1"]).contains("digest: sha256:"));
+    let o = e.run(&["show", "image", "--target", "localhost/nosuch:1"]);
+    assert!(o.status.code() == Some(1) && text(&o).contains("no image localhost/nosuch:1"), "{}", text(&o));
+    e.ok(&["tag", "image", "--target", "localhost/built:1", "--name", "localhost/built:stable"]);
+    let tar = e.work("built.tar");
+    e.ok(&["save", "image", "--target", "localhost/built:1", "--archive", &tar]);
+    assert!(std::fs::metadata(&tar).is_ok_and(|m| m.len() > 0));
+    e.ok(&["delete", "image", "--target", "localhost/built:1"]);
+    assert_eq!(e.run(&["show", "image", "--target", "localhost/built:1"]).status.code(), Some(1));
+    assert!(e.ok(&["load", "image", "--source", &tar]).contains("localhost/built:1"));
+    assert!(e.ok(&["show", "image", "--target", "localhost/built:1"]).contains("localhost/built:1"));
+    assert!(e.ok(&["push", "image", "--target", "localhost/built:1", "--name", "registry.example.org/team/built:1"]).contains("pushed to registry.example.org/team/built:1"));
+    std::fs::write(e.stub().join("push-refused"), "").unwrap();
+    let o = e.run(&["push", "image", "--target", "localhost/built:1", "--name", "registry.example.org/team/built:2"]);
+    assert!(!o.status.success() && text(&o).contains("unauthorized"), "{}", text(&o));
+    assert!(e.ok(&["prune", "images"]).contains("pruned on podman:///user"));
+    assert!(e.calls().contains("image|prune|--force|--filter|label!=ao.csmg.snapshot"));
+    let b = e.ok(&["list", "base-images"]);
+    assert!(b.contains("ubuntu-24.04") && b.contains("docker.io/library/ubuntu:24.04"), "{b}");
+}
+
+// tests: create volume, list volumes, show volume, export volume, import volume, delete volume
+#[test]
+fn a_volume_keeps_what_is_imported_and_gives_it_back() {
+    let e = Estate::new();
+    e.ok(&["create", "volume", "--target", "podman:///user/volume/data1", "--label", "env=test"]);
+    assert_eq!(e.json(&["list", "volumes"])["volumes"][0]["name"], "data1");
+    assert!(e.ok(&["show", "volume", "--target", "data1"]).contains("mount point: /stub/root/volumes/data1/_data"));
+    let (src, back) = (e.work("in.tar"), e.work("out.tar"));
+    std::fs::write(&src, b"the data of a volume\n").unwrap();
+    e.ok(&["import", "volume", "--target", "data1", "--source", &src]);
+    e.ok(&["export", "volume", "--target", "data1", "--archive", &back]);
+    assert_eq!(std::fs::read(&back).unwrap(), b"the data of a volume\n");
+    let o = e.run(&["export", "volume", "--target", "nosuch", "--archive", &e.work("none.tar")]);
+    assert!(!o.status.success(), "{}", text(&o));
+    e.ok(&["delete", "volume", "--target", "data1"]);
+    assert_eq!(e.run(&["show", "volume", "--target", "data1"]).status.code(), Some(1));
+}
+
+// tests: create network, list networks, show network, delete network
+#[test]
+fn a_network_has_its_subnet_and_is_internal_when_asked() {
+    let e = Estate::new();
+    e.ok(&["create", "network", "--target", "podman:///user/network/net1", "--subnet", "10.89.7.0/24", "--internal", "true"]);
+    assert_eq!(e.json(&["list", "networks"])["networks"][0]["name"], "net1");
+    let s = e.ok(&["show", "network", "--target", "net1"]);
+    assert!(s.contains("subnet: 10.89.7.0/24") && s.contains("internal: true"), "{s}");
+    e.ok(&["delete", "network", "--target", "net1"]);
+    assert_eq!(e.run(&["show", "network", "--target", "net1"]).status.code(), Some(1));
+}
+
+// tests: create pod, list pods, show pod, start pod, stop pod, restart pod, delete pod
+#[test]
+fn a_pod_is_started_stopped_restarted_and_deleted_only_stopped_or_forced() {
+    let e = Estate::new();
+    e.ok(&["create", "pod", "--target", "podman:///user/pod/pod1", "--publish", "8080:80"]);
+    assert_eq!(e.json(&["list", "pods"])["pods"][0]["name"], "pod1");
+    assert!(e.ok(&["show", "pod", "--target", "pod1"]).contains("state: Created"));
+    assert!(e.ok(&["start", "pod", "--target", "pod1"]).contains("created → running"));
+    let o = e.run(&["delete", "pod", "--target", "pod1"]);
+    assert!(o.status.code() == Some(1) && text(&o).contains("stop it first, or --force"), "{}", text(&o));
+    assert!(e.ok(&["stop", "pod", "--target", "pod1"]).contains("running → exited"));
+    assert!(e.ok(&["restart", "pod", "--target", "pod1"]).contains("exited → running"));
+    e.ok(&["delete", "pod", "--target", "pod1", "--force", "true"]);
+    assert!(e.calls().contains("pod|rm|--force|--time|0|pod1"));
+    assert_eq!(e.run(&["show", "pod", "--target", "pod1"]).status.code(), Some(1));
+}
+
+// tests: show snapshot, list snapshots
+#[test]
+fn a_snapshot_is_shown_with_its_image_and_who_took_it() {
+    let e = Estate::new();
+    e.container("web", "running");
+    e.ok(&["create", "snapshot", "--target", "podman:///user/web", "--name", "s1", "--retention", "7d"]);
+    let s = e.ok(&["show", "snapshot", "--target", "podman:///user/web", "--name", "s1"]);
+    assert!(s.contains("s1 of podman:///user/web — commit") && s.contains("image: localhost/csmg-snapshot/web:s1"), "{s}");
+    assert_eq!(e.json(&["list", "snapshots", "--target", "podman:///user/web"])["snapshots"][0]["name"], "s1");
+    let o = e.run(&["show", "snapshot", "--target", "podman:///user/web", "--name", "nosuch"]);
+    assert!(!o.status.success(), "{}", text(&o));
+}

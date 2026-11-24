@@ -268,6 +268,7 @@ pub fn is_long(call: &[String]) -> bool {
 mod tests {
     use super::*;
 
+    // tests: create container, run container
     #[test]
     fn a_container_to_create() {
         let c = NewContainer {
@@ -286,6 +287,66 @@ mod tests {
         );
         let c2 = NewContainer { name: "x".into(), image: "alpine".into(), command: "sleep 60".into(), ..NewContainer::default() };
         assert_eq!(create(&c2), v(&["create", "--name", "x", "alpine", "sh", "-c", "sleep 60"]), "no limit where none is given; the command as a shell line");
+    }
+
+    // tests: delete container, update container, commit container, create snapshot, prune images, push image
+    // tests: stop container, restart container, kill container, pause container, unpause container, revert snapshot
+    #[test]
+    fn the_power_calls_carry_their_time_limit_and_signal() {
+        assert_eq!(start("web"), v(&["start", "web"]));
+        assert_eq!(stop("web", 3), v(&["stop", "--time", "3", "web"]));
+        assert_eq!(restart("web", 2), v(&["restart", "--time", "2", "web"]));
+        assert_eq!(kill("web", "TERM"), v(&["kill", "--signal", "TERM", "web"]));
+        assert_eq!(pause("web"), v(&["pause", "web"]));
+        assert_eq!(unpause("web"), v(&["unpause", "web"]));
+        assert_eq!(clone("web", "web-vcft-revert", "localhost/vcft/web:reverted-s1"), v(&["container", "clone", "web", "web-vcft-revert", "localhost/vcft/web:reverted-s1"]));
+        assert_eq!(rename("web-vcft-revert", "web"), v(&["rename", "web-vcft-revert", "web"]));
+    }
+
+    // tests: build image, load image, save image, tag image, delete image, pull image
+    #[test]
+    fn the_image_calls_name_their_archive_tag_and_context() {
+        assert_eq!(pull("docker.io/library/ubuntu@sha256:aa"), v(&["pull", "--quiet", "docker.io/library/ubuntu@sha256:aa"]));
+        assert_eq!(tag("localhost/a:1", "localhost/a:stable"), v(&["tag", "localhost/a:1", "localhost/a:stable"]));
+        assert_eq!(untag("localhost/a:1", "localhost/a:stable"), v(&["untag", "localhost/a:1", "localhost/a:stable"]));
+        assert_eq!(rmi("localhost/a:1", false), v(&["rmi", "localhost/a:1"]));
+        assert_eq!(rmi("localhost/a:1", true), v(&["rmi", "--force", "localhost/a:1"]));
+        assert_eq!(
+            build("/srv/ctx", "Containerfile.prod", "localhost/a:1", &["V=1".to_string()], &[("team".into(), "a".into())]),
+            v(&["build", "--quiet", "--tag", "localhost/a:1", "--file", "Containerfile.prod", "--build-arg", "V=1", "--label", "team=a", "/srv/ctx"])
+        );
+        assert_eq!(build("/srv/ctx", "", "localhost/a:1", &[], &[]), v(&["build", "--quiet", "--tag", "localhost/a:1", "/srv/ctx"]), "no --file: the context's own Containerfile");
+        assert_eq!(load("/t/a.tar"), v(&["load", "--input", "/t/a.tar"]));
+        assert_eq!(save("localhost/a:1", "/t/a.tar"), v(&["save", "--format", "oci-archive", "--output", "/t/a.tar", "localhost/a:1"]));
+        assert_eq!(prune(true).last().map(String::as_str), Some("--all"));
+        assert_eq!(push("localhost/a:1", "localhost/a:1"), v(&["push", "--quiet", "localhost/a:1"]), "the same name: no destination");
+        assert!(is_long(&pull("x")) && is_long(&build("c", "", "t", &[], &[])) && is_long(&save("i", "a")) && is_long(&load("a")) && !is_long(&tag("a", "b")));
+    }
+
+    // tests: create volume, delete volume, export volume, import volume, create network, delete network
+    #[test]
+    fn the_volume_and_network_calls() {
+        assert_eq!(volume_create("data1", &[("env".into(), "test".into())]), v(&["volume", "create", "--label", "env=test", "data1"]));
+        assert_eq!(volume_rm("data1", false), v(&["volume", "rm", "data1"]));
+        assert_eq!(volume_rm("data1", true), v(&["volume", "rm", "--force", "data1"]));
+        assert_eq!(volume_export("data1", "/t/v.tar"), v(&["volume", "export", "--output", "/t/v.tar", "data1"]));
+        assert_eq!(volume_import("data1", "/t/v.tar"), v(&["volume", "import", "data1", "/t/v.tar"]));
+        assert!(is_long(&volume_export("d", "a")) && is_long(&volume_import("d", "a")) && !is_long(&volume_create("d", &[])));
+        assert_eq!(network_create("net1", "10.89.7.0/24", true, &[]), v(&["network", "create", "--subnet", "10.89.7.0/24", "--internal", "net1"]));
+        assert_eq!(network_create("net1", "", false, &[("env".into(), "test".into())]), v(&["network", "create", "--label", "env=test", "net1"]), "no subnet: the engine's own");
+        assert_eq!(network_rm("net1", true), v(&["network", "rm", "--force", "net1"]));
+        assert_eq!(network_rm("net1", false), v(&["network", "rm", "net1"]));
+    }
+
+    // tests: create pod, start pod, stop pod, restart pod, delete pod
+    #[test]
+    fn the_pod_calls() {
+        assert_eq!(pod_create("pod1", &["8080:80".to_string()], &[("env".into(), "test".into())]), v(&["pod", "create", "--name", "pod1", "--publish", "8080:80", "--label", "env=test"]));
+        assert_eq!(pod_act("start", "pod1"), v(&["pod", "start", "pod1"]));
+        assert_eq!(pod_act("stop", "pod1"), v(&["pod", "stop", "pod1"]));
+        assert_eq!(pod_act("restart", "pod1"), v(&["pod", "restart", "pod1"]));
+        assert_eq!(pod_rm("pod1", false), v(&["pod", "rm", "pod1"]));
+        assert_eq!(pod_rm("pod1", true), v(&["pod", "rm", "--force", "--time", "0", "pod1"]), "a running pod goes at once");
     }
 
     #[test]

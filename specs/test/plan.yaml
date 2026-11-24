@@ -1,0 +1,75 @@
+# THE TEST PLAN of vcft (ao docs/md/test-plans.md): the named plans, the
+# policies each command is tested with, and what no plan tests. The policies
+# (specs/test/policies/<command>/<policy>.yaml) run against the CLI suite's
+# stand-in engine: `AO_REPO_ROOT=<checkout> ao/scripts/run/run-test-plan.py
+# <checkout> run --plan nightly` with the checkout's aoex first on PATH.
+family: vcft
+plans:
+  gate:
+    about: every command with its unit and functional policies — the fleet gate's plan
+    tier: fast
+  nightly:
+    about: the gate's, and the volume, load and failure policies
+    tier: nightly
+  weekly:
+    about: every class, stress and soak too
+    tier: weekly
+# THE POLICY MATRIX and the kinds a command must have beside the derived ones:
+# the scenarios parallel-operations (stress) and engine-failures (failure)
+# and the policies below prove them
+commands:
+  list containers:
+    policies: [many-containers, engine-gone]
+    kinds: [stress, failure]
+  start container:
+    policies: [refused-by-engine]
+    kinds: [stress, failure]
+  stop container:
+    kinds: [stress, failure]
+  pull image:
+    policies: [registry-lies]
+    kinds: [failure]
+  create snapshot:
+    kinds: [stress, failure]
+  add engine:
+    kinds: [stress, failure]
+  list engines:
+    kinds: [stress, failure]
+  verify engine:
+    kinds: [failure]
+exclude:
+- commands:
+  - list registries
+  - list repositories
+  - list tags
+  - show registry
+  - add registry
+  - update registry
+  - remove registry
+  - copy image
+  reason: not built yet (phase P1) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal
+- commands:
+  - list runtimes
+  - show runtime
+  - register runtime
+  - unregister runtime
+  - list stacks
+  - show stack
+  - apply stack
+  - down stack
+  - delete stack
+  - convert image
+  reason: not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal
+- commands:
+  - show sbom
+  - scan image
+  - sign image
+  - verify image
+  - list backups
+  - backup container
+  - backup volume
+  - backup pod
+  - restore container
+  - restore volume
+  - restore pod
+  reason: not built yet (phase P4) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal

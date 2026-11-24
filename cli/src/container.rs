@@ -660,6 +660,7 @@ pub fn attach(ctx: &Ctx, target: Option<&String>) -> Done {
 mod tests {
     use super::*;
 
+    // tests: start container, stop container, kill container, pause container, unpause container, restart container
     #[test]
     fn an_act_from_each_state() {
         assert_eq!(power_plan(Power::Start, "w", "created", 10, "KILL").unwrap(), Some(plan::start("w")));
@@ -677,6 +678,7 @@ mod tests {
         assert!(signal_ok("KILL") && signal_ok("SIGTERM") && signal_ok("9") && signal_ok("RTMIN+3") && !signal_ok("") && !signal_ok("kill;x"));
     }
 
+    // tests: update container, create container
     #[test]
     fn limits_are_numbers_and_sizes() {
         assert!(check_limits("1", "1G").is_ok());
