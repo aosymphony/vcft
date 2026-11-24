@@ -2,7 +2,7 @@
 //! kinds (docs/md/snapshots.md):
 //!
 //! - commit: the container's own filesystem as the image
-//!   `localhost/csmg-snapshot/<container>:<name>`, labelled with what it is
+//!   `localhost/vcft-snapshot/<container>:<name>`, labelled with what it is
 //!   a snapshot of, who took it, when, its retention — any engine, rootless
 //!   too; its volumes are not part of it;
 //! - checkpoint: the running state through CRIU, an archive under
@@ -18,8 +18,8 @@ use serde_json::{json, Value};
 use crate::ops::{self, bad, engine_failed, need, not_owned, preview, refuse, registry, resolve, run_calls, say, Ctx, Done, On};
 use crate::{container, events, msgs, out};
 
-const LABEL: &str = "ao.csmg.snapshot";
-const OF: &str = "ao.csmg.snapshot.of";
+const LABEL: &str = "ao.vcft.snapshot";
+const OF: &str = "ao.vcft.snapshot.of";
 
 /// A snapshot's name: a tag Podman takes (`[a-z0-9][a-z0-9_.-]*`, at most 128).
 pub fn name_ok(n: &str) -> bool {
@@ -36,12 +36,12 @@ pub fn retention_ok(r: &str) -> bool {
 /// from a container that was reverted carries the labels of its snapshot,
 /// not its name.
 pub fn is_snapshot_image(m: &vcft_podman::json::Image) -> bool {
-    m.labels.contains_key(OF) && m.names.iter().any(|n| n.starts_with("localhost/csmg-snapshot/"))
+    m.labels.contains_key(OF) && m.names.iter().any(|n| n.starts_with("localhost/vcft-snapshot/"))
 }
 
 /// The image of a commit snapshot.
 pub fn image_of(container: &str, name: &str) -> String {
-    format!("localhost/csmg-snapshot/{container}:{name}")
+    format!("localhost/vcft-snapshot/{container}:{name}")
 }
 
 /// Where a checkpoint's archive and record are kept.
@@ -319,6 +319,6 @@ mod tests {
         assert!(!name_ok("Before") && !name_ok("-x") && !name_ok("a b") && !name_ok(""));
         assert!(retention_ok("") && retention_ok("7d") && retention_ok("12h") && retention_ok("2w"));
         assert!(!retention_ok("7") && !retention_ok("d") && !retention_ok("7x"));
-        assert_eq!(image_of("web", "s1"), "localhost/csmg-snapshot/web:s1");
+        assert_eq!(image_of("web", "s1"), "localhost/vcft-snapshot/web:s1");
     }
 }

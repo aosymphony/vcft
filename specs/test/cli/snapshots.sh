@@ -9,8 +9,8 @@ container web running
 "$bin" list snapshots > "$work/none.txt" 2>&1
 grep -qx 'no snapshot' "$work/none.txt"
 "$bin" create snapshot --target "$e/web" --name before-patch --retention 7d --output json > "$work/create.json" 2> /dev/null
-test "$(jq -r '"\(.kind)|\(.image)"' "$work/create.json")" = 'commit|localhost/csmg-snapshot/web:before-patch'
-calls | grep -q '^commit|--quiet|--change|LABEL ao.csmg.snapshot=before-patch|--change|LABEL ao.csmg.snapshot.of=podman:///user/web'
+test "$(jq -r '"\(.kind)|\(.image)"' "$work/create.json")" = 'commit|localhost/vcft-snapshot/web:before-patch'
+calls | grep -q '^commit|--quiet|--change|LABEL ao.vcft.snapshot=before-patch|--change|LABEL ao.vcft.snapshot.of=podman:///user/web'
 rc=0; "$bin" create snapshot --target "$e/web" --name before-patch > "$work/twice.txt" 2>&1 || rc=$?
 test "$rc" != 0
 rc=0; "$bin" create snapshot --target "$e/nosuch" --name s1 > "$work/noctr.txt" 2>&1 || rc=$?
@@ -20,7 +20,7 @@ test "$rc" != 0
 test "$(jq -r '.snapshots[] | "\(.name)|\(.kind)"' "$work/list.json")" = 'before-patch|commit'
 "$bin" show snapshot --target "$e/web" --name before-patch > "$work/show.txt" 2>&1
 grep -q '^before-patch of podman:///user/web — commit' "$work/show.txt"
-grep -q '^image: localhost/csmg-snapshot/web:before-patch' "$work/show.txt"
+grep -q '^image: localhost/vcft-snapshot/web:before-patch' "$work/show.txt"
 rc=0; "$bin" show snapshot --target "$e/web" --name nosuch > "$work/show-none.txt" 2>&1 || rc=$?
 test "$rc" != 0
 
@@ -46,6 +46,6 @@ test "$(jq -r '[.snapshots[] | "\(.name):\(.kind)"] | sort | join(",")' "$work/l
 
 "$bin" delete snapshot --target "$e/web" --name before-patch > "$work/delete.txt" 2>&1
 grep -q 'snapshot before-patch deleted' "$work/delete.txt"
-calls | grep -qx 'rmi|localhost/csmg-snapshot/web:before-patch'
+calls | grep -qx 'rmi|localhost/vcft-snapshot/web:before-patch'
 rc=0; "$bin" delete snapshot --target "$e/web" --name before-patch > "$work/delete-none.txt" 2>&1 || rc=$?
 test "$rc" != 0

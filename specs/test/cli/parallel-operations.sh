@@ -51,7 +51,7 @@ test "$failed" = 0
 for i in $(seq "$n"); do
     if [ $((i % 2)) = 0 ]; then
         grep -q 'snapshot s1 taken' "$work/second.$i"
-        test -f "$STUB_DIR/i.localhost_csmg-snapshot_c${i}_s1"
+        test -f "$STUB_DIR/i.localhost_vcft-snapshot_c${i}_s1"
         test "$(cstate "c$i")" = running
     else
         grep -q 'running → exited' "$work/second.$i"

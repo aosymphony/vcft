@@ -7,7 +7,8 @@
 # every call fail as a socket that is not there; $STUB_DIR/rootful makes
 # the engine rootful; $STUB_DIR/index-digest is the digest the registry's
 # index names for linux/amd64; $STUB_DIR/pull-digest the digest a pull
-# lands (a registry that lies).
+# lands (a registry that lies); $STUB_DIR/attach-exit the exit code of an
+# attach.
 D="${STUB_DIR:?}"
 printf '%s\n' "$(IFS='|'; echo "$*")" >> "$D/calls"
 if [ -e "$D/unreachable" ]; then
@@ -80,5 +81,8 @@ case "$1" in
   stats) printf '[{"id":"x","name":"%s","cpu_percent":"1%%","mem_usage":"1MB / 1GB","mem_percent":"0.1%%","net_io":"0B / 0B","block_io":"0B / 0B","pids":"1"}]\n' "${@: -1}" ;;
   volume|network|pod) echo '[]' ;;
   exec) echo "exec-output" ;;
+  # attach ends with the main process's exit code, or 125 where podman
+  # itself fails: $STUB_DIR/attach-exit holds it (none: 0)
+  attach) rc="$(cat "$D/attach-exit" 2>/dev/null || echo 0)"; [ "$rc" = 0 ] || echo "Error: attaching to container $2: stub exit $rc" >&2; exit "$rc" ;;
   *) echo "Error: stub: $1" >&2; exit 125 ;;
 esac

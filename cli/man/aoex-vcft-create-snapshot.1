@@ -8,7 +8,7 @@ aoex\-vcft\-create\-snapshot \- Take a snapshot of a container: its filesystem a
 .SH DESCRIPTION
 Take a snapshot of a container: its filesystem as an image (commit) or its whole state (checkpoint, CRIU).
 .PP
-commit (the default) keeps the container\*(Aqs own filesystem as the image localhost/csmg\-snapshot/<container>:<name> — any engine, rootless too; its volumes are not part of it. checkpoint keeps the running state through CRIU as an archive under $AO_DATA/vcft/checkpoints — a rootful engine only (Podman refuses it rootless). The snapshot is recorded as the operator\*(Aqs, with its retention.
+commit (the default) keeps the container\*(Aqs own filesystem as the image localhost/vcft\-snapshot/<container>:<name> — any engine, rootless too; its volumes are not part of it. checkpoint keeps the running state through CRIU as an archive under $AO_DATA/vcft/checkpoints — a rootful engine only (Podman refuses it rootless). The snapshot is recorded as the operator\*(Aqs, with its retention.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR

@@ -21,7 +21,7 @@ cleanup() {
     "$bin" delete container --target "$t" --force true > /dev/null 2>&1 || true
     "$bin" delete network --target "$net" --force true > /dev/null 2>&1 || true
     "$bin" delete volume --target "$vol" --force true > /dev/null 2>&1 || true
-    podman rmi --force "localhost/csmg-snapshot/$ctr:s1" "localhost/vcft/$ctr:reverted-s1" > /dev/null 2>&1 || true
+    podman rmi --force "localhost/vcft-snapshot/$ctr:s1" "localhost/vcft/$ctr:reverted-s1" > /dev/null 2>&1 || true
 }
 trap cleanup EXIT
 

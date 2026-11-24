@@ -148,7 +148,7 @@ fn an_image_is_built_committed_named_saved_loaded_pushed_and_deleted() {
     let o = e.run(&["push", "image", "--target", "localhost/built:1", "--name", "registry.example.org/team/built:2"]);
     assert!(!o.status.success() && text(&o).contains("unauthorized"), "{}", text(&o));
     assert!(e.ok(&["prune", "images"]).contains("pruned on podman:///user"));
-    assert!(e.calls().contains("image|prune|--force|--filter|label!=ao.csmg.snapshot"));
+    assert!(e.calls().contains("image|prune|--force|--filter|label!=ao.vcft.snapshot"));
     let b = e.ok(&["list", "base-images"]);
     assert!(b.contains("ubuntu-24.04") && b.contains("docker.io/library/ubuntu:24.04"), "{b}");
 }
@@ -207,7 +207,7 @@ fn a_snapshot_is_shown_with_its_image_and_who_took_it() {
     e.container("web", "running");
     e.ok(&["create", "snapshot", "--target", "podman:///user/web", "--name", "s1", "--retention", "7d"]);
     let s = e.ok(&["show", "snapshot", "--target", "podman:///user/web", "--name", "s1"]);
-    assert!(s.contains("s1 of podman:///user/web — commit") && s.contains("image: localhost/csmg-snapshot/web:s1"), "{s}");
+    assert!(s.contains("s1 of podman:///user/web — commit") && s.contains("image: localhost/vcft-snapshot/web:s1"), "{s}");
     assert_eq!(e.json(&["list", "snapshots", "--target", "podman:///user/web"])["snapshots"][0]["name"], "s1");
     let o = e.run(&["show", "snapshot", "--target", "podman:///user/web", "--name", "nosuch"]);
     assert!(!o.status.success(), "{}", text(&o));

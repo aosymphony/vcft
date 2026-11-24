@@ -18,7 +18,7 @@ topic: results
 | `set policy` | the stored policy, its next version | the policy store |
 | `list …`, `show …`, `status container`, `top container`, `stats …` | the engine's objects as they are now | stdout (`--output text\|json`) |
 | `create …`, `run container`, `pull image`, `build image`, `commit container`, `load image` | the container, pod, image, volume, network made on the engine | the engine's store |
-| `create snapshot` | a commit image (`localhost/csmg-snapshot/<container>:<name>`) or a checkpoint archive | the engine's store; `$AO_DATA/vcft/checkpoints/` |
+| `create snapshot` | a commit image (`localhost/vcft-snapshot/<container>:<name>`) or a checkpoint archive | the engine's store; `$AO_DATA/vcft/checkpoints/` |
 | `save image`, `export volume` | an archive | `--archive`, else `$AO_DATA/vcft/exports/` |
 | `logs container` | the container's log | stdout |
 

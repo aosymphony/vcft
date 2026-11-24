@@ -75,7 +75,7 @@ rm "$STUB_DIR/push-refused"
 
 "$bin" prune images > "$work/prune.txt" 2>&1
 grep -q 'image(s) pruned on podman:///user' "$work/prune.txt"
-calls | grep -qx 'image|prune|--force|--filter|label!=ao.csmg.snapshot'
+calls | grep -qx 'image|prune|--force|--filter|label!=ao.vcft.snapshot'
 "$bin" prune images --all true --dry-run true > "$work/prune-dry.txt" 2>&1
 grep -q 'DRY RUN' "$work/prune-dry.txt"
-! calls | grep -qx 'image|prune|--force|--filter|label!=ao.csmg.snapshot|--all'
+! calls | grep -qx 'image|prune|--force|--filter|label!=ao.vcft.snapshot|--all'

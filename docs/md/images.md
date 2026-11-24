@@ -55,5 +55,5 @@ topic: images
 ## Images and the rest of vcft
 
 - `create container --image` takes any image of the engine, by its reference or its id; a reference the engine does not hold is pulled first, verified the same way.
-- A snapshot of kind commit is an image (`localhost/csmg-snapshot/<container>:<name>`), labelled with its container; `list images` shows it, `list snapshots` names it.
-- `prune images` deletes the images no container uses, a snapshot image never (it carries the label `ao.csmg.snapshot`).
+- A snapshot of kind commit is an image (`localhost/vcft-snapshot/<container>:<name>`), labelled with its container; `list images` shows it, `list snapshots` names it.
+- `prune images` deletes the images no container uses, a snapshot image never (it carries the label `ao.vcft.snapshot`).
