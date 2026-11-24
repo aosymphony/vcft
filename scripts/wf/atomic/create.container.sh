@@ -2,33 +2,33 @@
 # create container.sh — standalone shell form of ../../../specs/run/wf/atomic/create.container.yaml.
 # Create a container from an image, without starting it
 # 1 step(s).
-# Required (export as environment variables): IMAGE, TARGET
+# Required (export as environment variables): TARGET, IMAGE
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --command, --cpus, --dry-run, --env, --label, --memory, --network,
-# --output, --pod, --publish, --runtime, --tty, --volume, --time-
-# limit, --memory-limit
+# --command, --tty, --runtime, --cpus, --memory, --volume, --network,
+# --publish, --env, --label, --pod, --dry-run, --output, --time-limit,
+# --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${IMAGE:?required — set the IMAGE environment variable}"
 : "${TARGET:?required — set the TARGET environment variable}"
+: "${IMAGE:?required — set the IMAGE environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
 COMMAND="${COMMAND:-}"
+TTY="${TTY:-true}"
+RUNTIME="${RUNTIME:-}"
 CPUS="${CPUS:-1}"
-DRY_RUN="${DRY_RUN:-false}"
+MEMORY="${MEMORY:-1G}"
+VOLUME="${VOLUME:-}"
+NETWORK="${NETWORK:-}"
+PUBLISH="${PUBLISH:-}"
 ENV="${ENV:-}"
 LABEL="${LABEL:-}"
-MEMORY="${MEMORY:-1G}"
-NETWORK="${NETWORK:-}"
-OUTPUT="${OUTPUT:-text}"
 POD="${POD:-}"
-PUBLISH="${PUBLISH:-}"
-RUNTIME="${RUNTIME:-}"
-TTY="${TTY:-true}"
-VOLUME="${VOLUME:-}"
+DRY_RUN="${DRY_RUN:-false}"
+OUTPUT="${OUTPUT:-text}"
 TIME_LIMIT="${TIME_LIMIT:-}"
 MEMORY_LIMIT="${MEMORY_LIMIT:-}"
 
@@ -37,18 +37,18 @@ while [ $# -gt 0 ]; do
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
     --command) COMMAND="$2"; shift 2 ;;
+    --tty) TTY="$2"; shift 2 ;;
+    --runtime) RUNTIME="$2"; shift 2 ;;
     --cpus) CPUS="$2"; shift 2 ;;
-    --dry-run) DRY_RUN="$2"; shift 2 ;;
+    --memory) MEMORY="$2"; shift 2 ;;
+    --volume) VOLUME="$2"; shift 2 ;;
+    --network) NETWORK="$2"; shift 2 ;;
+    --publish) PUBLISH="$2"; shift 2 ;;
     --env) ENV="$2"; shift 2 ;;
     --label) LABEL="$2"; shift 2 ;;
-    --memory) MEMORY="$2"; shift 2 ;;
-    --network) NETWORK="$2"; shift 2 ;;
-    --output) OUTPUT="$2"; shift 2 ;;
     --pod) POD="$2"; shift 2 ;;
-    --publish) PUBLISH="$2"; shift 2 ;;
-    --runtime) RUNTIME="$2"; shift 2 ;;
-    --tty) TTY="$2"; shift 2 ;;
-    --volume) VOLUME="$2"; shift 2 ;;
+    --dry-run) DRY_RUN="$2"; shift 2 ;;
+    --output) OUTPUT="$2"; shift 2 ;;
     --time-limit) TIME_LIMIT="$2"; shift 2 ;;
     --memory-limit) MEMORY_LIMIT="$2"; shift 2 ;;
     -h | --help) grep "^# " "$0" | sed "s/^# //"; exit 0 ;;
@@ -59,6 +59,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: container"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create container --command "${COMMAND}" --cpus "${CPUS}" --dry-run "${DRY_RUN}" --env "${ENV}" --image "${IMAGE}" --label "${LABEL}" --memory "${MEMORY}" --network "${NETWORK}" --output "${OUTPUT}" --pod "${POD}" --publish "${PUBLISH}" --runtime "${RUNTIME}" --target "${TARGET}" --tty "${TTY}" --volume "${VOLUME}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create container --target "${TARGET}" --image "${IMAGE}" --command "${COMMAND}" --tty "${TTY}" --runtime "${RUNTIME}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --label "${LABEL}" --pod "${POD}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "create container complete."

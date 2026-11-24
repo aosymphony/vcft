@@ -9,30 +9,30 @@ description: |-
   Create a container from an image and start it
 runner: shell
 parameters:
-  IMAGE: {required: true}
   TARGET: {required: true}
+  IMAGE: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  COMMAND: ''  # the command the container runs, as a shell line; empty = the image's own
-  CPUS: '1'  # the CPU limit (1.5 = one and a half CPUs; default 1)
-  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
-  ENV: ''  # an environment variable K=V (a secret by reference, never its value); repeatable
-  IMAGE: ''  # the image the container is made from — a reference (docker.io/library/ubuntu:24.04) or an image id; a reference the engine does not hold is pulled first, verified by its digest
-  LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
-  MEMORY: '1G'  # the memory limit, with its unit (512M, 2G; default 1G)
-  NETWORK: ''  # a network the container joins; repeatable; none = the engine's default network
-  OUTPUT: 'text'  # text for a person, json for a program — text | json
-  POD: ''  # the pod the container joins — its name on the container's engine; empty = none
-  PUBLISH: ''  # a published port: [<host-address>:]<host-port>:<container-port>[/tcp|udp]; repeatable
-  RUNTIME: ''  # the runtime class: crun · runc · youki · kata · gvisor · wasm; empty = the engine's default
   TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+  IMAGE: ''  # the image the container is made from — a reference (docker.io/library/ubuntu:24.04) or an image id; a reference the engine does not hold is pulled first, verified by its digest
+  COMMAND: ''  # the command the container runs, as a shell line; empty = the image's own
   TTY: 'true'  # true = a terminal and stdin kept open (a shell image such as ubuntu keeps running, ready for the console); false = the image's command runs detached
+  RUNTIME: ''  # the runtime class: crun · runc · youki · kata · gvisor · wasm; empty = the engine's default
+  CPUS: '1'  # the CPU limit (1.5 = one and a half CPUs; default 1)
+  MEMORY: '1G'  # the memory limit, with its unit (512M, 2G; default 1G)
   VOLUME: ''  # a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
+  NETWORK: ''  # a network the container joins; repeatable; none = the engine's default network
+  PUBLISH: ''  # a published port: [<host-address>:]<host-port>:<container-port>[/tcp|udp]; repeatable
+  ENV: ''  # an environment variable K=V (a secret by reference, never its value); repeatable
+  LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
+  POD: ''  # the pod the container joins — its name on the container's engine; empty = none
+  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
+  OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: container
   command: >-
-    aoex vcft run container --command "${COMMAND}" --cpus "${CPUS}" --dry-run "${DRY_RUN}" --env "${ENV}" --image "${IMAGE}" --label "${LABEL}" --memory "${MEMORY}" --network "${NETWORK}" --output "${OUTPUT}" --pod "${POD}" --publish "${PUBLISH}" --runtime "${RUNTIME}" --target "${TARGET}" --tty "${TTY}" --volume "${VOLUME}"
+    aoex vcft run container --target "${TARGET}" --image "${IMAGE}" --command "${COMMAND}" --tty "${TTY}" --runtime "${RUNTIME}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --label "${LABEL}" --pod "${POD}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

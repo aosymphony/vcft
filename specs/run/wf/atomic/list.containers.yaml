@@ -11,13 +11,13 @@ runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
+  TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = every registered engine (the local Podman when none is registered)
   LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
   OUTPUT: 'text'  # text for a person, json for a program — text | json
-  TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = every registered engine (the local Podman when none is registered)
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: containers
   command: >-
-    aoex vcft list containers --label "${LABEL}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft list containers --target "${TARGET}" --label "${LABEL}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

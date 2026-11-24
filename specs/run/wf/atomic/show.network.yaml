@@ -13,12 +13,12 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  OUTPUT: 'text'  # text for a person, json for a program — text | json
   TARGET: ''  # the network — <engine-uri>/network/<name> (podman:///user/network/backend), or its name on the default engine
+  OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: network
   command: >-
-    aoex vcft show network --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft show network --target "${TARGET}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

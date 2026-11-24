@@ -13,16 +13,16 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
+  TARGET: ''  # the network — <engine-uri>/network/<name> (podman:///user/network/backend), or its name on the default engine
+  SUBNET: ''  # the network's subnet in CIDR (10.89.7.0/24); empty = the engine's choice
   INTERNAL: 'false'  # a network with no route out of the host — true | false
   LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
+  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
-  SUBNET: ''  # the network's subnet in CIDR (10.89.7.0/24); empty = the engine's choice
-  TARGET: ''  # the network — <engine-uri>/network/<name> (podman:///user/network/backend), or its name on the default engine
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: network
   command: >-
-    aoex vcft create network --dry-run "${DRY_RUN}" --internal "${INTERNAL}" --label "${LABEL}" --output "${OUTPUT}" --subnet "${SUBNET}" --target "${TARGET}"
+    aoex vcft create network --target "${TARGET}" --subnet "${SUBNET}" --internal "${INTERNAL}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

@@ -4,7 +4,7 @@
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --dry-run, --label, --name, --output, --time-limit, --memory-limit
+# --name, --label, --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
@@ -13,9 +13,9 @@ set -euo pipefail
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
-DRY_RUN="${DRY_RUN:-false}"
-LABEL="${LABEL:-}"
 NAME="${NAME:-}"
+LABEL="${LABEL:-}"
+DRY_RUN="${DRY_RUN:-false}"
 OUTPUT="${OUTPUT:-text}"
 TIME_LIMIT="${TIME_LIMIT:-}"
 MEMORY_LIMIT="${MEMORY_LIMIT:-}"
@@ -24,9 +24,9 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
-    --dry-run) DRY_RUN="$2"; shift 2 ;;
-    --label) LABEL="$2"; shift 2 ;;
     --name) NAME="$2"; shift 2 ;;
+    --label) LABEL="$2"; shift 2 ;;
+    --dry-run) DRY_RUN="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
     --time-limit) TIME_LIMIT="$2"; shift 2 ;;
     --memory-limit) MEMORY_LIMIT="$2"; shift 2 ;;
@@ -38,6 +38,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: engine"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft add engine --dry-run "${DRY_RUN}" --label "${LABEL}" --name "${NAME}" --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft add engine --target "${TARGET}" --name "${NAME}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "add engine complete."

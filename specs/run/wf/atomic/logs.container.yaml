@@ -13,14 +13,14 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  FOLLOW: 'false'  # keep printing as it comes, until stopped — true | false
-  OUTPUT: 'text'  # text for a person, json for a program — text | json
-  TAIL: '200'  # the last this many lines (0 = the whole log; default 200)
   TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+  FOLLOW: 'false'  # keep printing as it comes, until stopped — true | false
+  TAIL: '200'  # the last this many lines (0 = the whole log; default 200)
+  OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: container
   command: >-
-    aoex vcft logs container --follow "${FOLLOW}" --output "${OUTPUT}" --tail "${TAIL}" --target "${TARGET}"
+    aoex vcft logs container --target "${TARGET}" --follow "${FOLLOW}" --tail "${TAIL}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

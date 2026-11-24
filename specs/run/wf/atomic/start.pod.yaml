@@ -13,13 +13,13 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
+  TARGET: ''  # the pod — <engine-uri>/pod/<name> (podman:///user/pod/web), or its name on the default engine
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
-  TARGET: ''  # the pod — <engine-uri>/pod/<name> (podman:///user/pod/web), or its name on the default engine
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: pod
   command: >-
-    aoex vcft start pod --dry-run "${DRY_RUN}" --output "${OUTPUT}" --target "${TARGET}"
+    aoex vcft start pod --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

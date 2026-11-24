@@ -13,14 +13,14 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
+  TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+  SIGNAL: 'KILL'  # the signal sent (KILL, TERM, HUP, INT, USR1 …; default KILL)
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
-  SIGNAL: 'KILL'  # the signal sent (KILL, TERM, HUP, INT, USR1 …; default KILL)
-  TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: container
   command: >-
-    aoex vcft kill container --dry-run "${DRY_RUN}" --output "${OUTPUT}" --signal "${SIGNAL}" --target "${TARGET}"
+    aoex vcft kill container --target "${TARGET}" --signal "${SIGNAL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

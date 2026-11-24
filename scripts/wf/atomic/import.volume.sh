@@ -2,15 +2,15 @@
 # import volume.sh — standalone shell form of ../../../specs/run/wf/atomic/import.volume.yaml.
 # Import an archive into a volume (made when it is not there)
 # 1 step(s).
-# Required (export as environment variables): SOURCE, TARGET
+# Required (export as environment variables): TARGET, SOURCE
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${SOURCE:?required — set the SOURCE environment variable}"
 : "${TARGET:?required — set the TARGET environment variable}"
+: "${SOURCE:?required — set the SOURCE environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -35,6 +35,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: volume"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft import volume --dry-run "${DRY_RUN}" --output "${OUTPUT}" --source "${SOURCE}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft import volume --target "${TARGET}" --source "${SOURCE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "import volume complete."

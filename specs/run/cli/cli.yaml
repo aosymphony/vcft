@@ -43,6 +43,26 @@ commands:
           client yet is registered and listed as not built, with no
           containers.
         parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1,
+              podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)
+            type: string
+            value: TARGET
+            required: true
+          name:
+            help: |-
+              a short name for the engine (empty = its host, or user /
+              system)
+            type: string
+            value: NAME
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -53,18 +73,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          label:
-            help: |-
-              a label k=v (env=prod, owner=team-a); repeatable
-            type: string
-            value: LABEL
-            repeatable: true
-          name:
-            help: |-
-              a short name for the engine (empty = its host, or user /
-              system)
-            type: string
-            value: NAME
           output:
             help: |-
               text for a person, json for a program
@@ -74,26 +82,9 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1,
-              podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)
-            type: string
-            value: TARGET
-            required: true
       registry:
         about: Add a registry with its connection (credentials by reference)
         parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
           target:
             help: |-
               the registry — oci://<registry> (oci://quay.io), or a
@@ -101,6 +92,15 @@ commands:
             type: string
             value: TARGET
             required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   apply:
     about: Bring a stack up
     compiled: true
@@ -110,15 +110,6 @@ commands:
           Bring a stack up from its compose file, quadlet directory or
           kube YAML
         parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
           source:
             help: |-
               the stack's definition — a compose file, a quadlet
@@ -133,6 +124,15 @@ commands:
               engine (vcft.engine.default)
             type: string
             value: TARGET
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   attach:
     about: Attach to a container's console
     compiled: true
@@ -168,6 +168,14 @@ commands:
           kind takes a snapshot, saves its image and exports its volumes
           through vcft, and packs them into the chain.
         parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
           chain:
             help: |-
               the prot chain of the backups (a local directory); empty
@@ -203,45 +211,11 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the container — <engine-uri>/<name>
-              (podman:///user/web, podman://h1/web), or its name on
-              the default engine
-            type: string
-            value: TARGET
-            required: true
       pod:
         about: |-
           Back up a pod, its containers and their volumes into a chain —
           a card whose steps call prot
         parameters:
-          chain:
-            help: |-
-              the prot chain of the backups (a local directory); empty
-              = one chain per object under prot's chains,
-              $AO_DATA/prot/chains/container/<name>
-            type: string
-            value: CHAIN
-          dry-run:
-            help: |-
-              true = change nothing: say what would be done (the
-              engine's calls, the state now); false (default) = do it
-            type: enum
-            value: DRY_RUN
-            default: 'false'
-            possible_values:
-            - 'true'
-            - 'false'
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
           target:
             help: |-
               the pod — <engine-uri>/pod/<name>
@@ -250,9 +224,6 @@ commands:
             type: string
             value: TARGET
             required: true
-      volume:
-        about: Back up a volume into a chain — a card whose steps call prot
-        parameters:
           chain:
             help: |-
               the prot chain of the backups (a local directory); empty
@@ -279,6 +250,9 @@ commands:
             possible_values:
             - text
             - json
+      volume:
+        about: Back up a volume into a chain — a card whose steps call prot
+        parameters:
           target:
             help: |-
               the volume — <engine-uri>/volume/<name>
@@ -287,19 +261,13 @@ commands:
             type: string
             value: TARGET
             required: true
-  build:
-    about: Build an image
-    compiled: true
-    commands:
-      image:
-        about: Build an image from a Containerfile directory
-        parameters:
-          build-arg:
+          chain:
             help: |-
-              a build argument K=V; repeatable
+              the prot chain of the backups (a local directory); empty
+              = one chain per object under prot's chains,
+              $AO_DATA/prot/chains/container/<name>
             type: string
-            value: BUILD_ARG
-            repeatable: true
+            value: CHAIN
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -310,18 +278,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          file:
-            help: |-
-              the Containerfile, relative to the context; empty =
-              Containerfile, else Dockerfile
-            type: string
-            value: FILE
-          label:
-            help: |-
-              a label k=v (env=prod, owner=team-a); repeatable
-            type: string
-            value: LABEL
-            repeatable: true
           output:
             help: |-
               text for a person, json for a program
@@ -331,6 +287,13 @@ commands:
             possible_values:
             - text
             - json
+  build:
+    about: Build an image
+    compiled: true
+    commands:
+      image:
+        about: Build an image from a Containerfile directory
+        parameters:
           source:
             help: |-
               the build context — a directory holding a
@@ -345,6 +308,43 @@ commands:
               localhost/<directory name>:latest
             type: string
             value: TARGET
+          file:
+            help: |-
+              the Containerfile, relative to the context; empty =
+              Containerfile, else Dockerfile
+            type: string
+            value: FILE
+          build-arg:
+            help: |-
+              a build argument K=V; repeatable
+            type: string
+            value: BUILD_ARG
+            repeatable: true
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   check:
     about: |-
       The self-test: the message catalogue, the settings and the
@@ -366,6 +366,20 @@ commands:
       container:
         about: Make an image of a container's filesystem
         parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          name:
+            help: |-
+              the image made — a reference; empty =
+              localhost/vcft/<container>:<time>
+            type: string
+            value: NAME
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -376,12 +390,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          name:
-            help: |-
-              the image made — a reference; empty =
-              localhost/vcft/<container>:<time>
-            type: string
-            value: NAME
           output:
             help: |-
               text for a person, json for a program
@@ -391,14 +399,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the container — <engine-uri>/<name>
-              (podman:///user/web, podman://h1/web), or its name on
-              the default engine
-            type: string
-            value: TARGET
-            required: true
   config:
     about: The settings of vcft and the value each has here
     parameters:
@@ -420,6 +420,14 @@ commands:
           Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs,
           to an Incus image
         parameters:
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true
           format:
             help: |-
               what it becomes: sif · enroot · incus; empty = sif
@@ -434,14 +442,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the image — <engine-uri>/image/<reference>
-              (podman:///user/image/docker.io/library/ubuntu:24.04),
-              or its reference or id on the default engine
-            type: string
-            value: TARGET
-            required: true
   copy:
     about: Copy an image between registries
     compiled: true
@@ -449,15 +449,6 @@ commands:
       image:
         about: Copy an image from one registry to another
         parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
           source:
             help: |-
               the image copied — oci://<registry>/<repository>:<tag>
@@ -471,6 +462,15 @@ commands:
             type: string
             value: TARGET
             required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   create:
     about: 'Create: container, pod, image, volume, network, snapshot'
     compiled: true
@@ -487,18 +487,95 @@ commands:
           image (ubuntu) keeps running once started and the console has a
           shell to join. --cpus 1 and --memory 1G unless given.
         parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          image:
+            help: |-
+              the image the container is made from — a reference
+              (docker.io/library/ubuntu:24.04) or an image id; a
+              reference the engine does not hold is pulled first,
+              verified by its digest
+            type: string
+            value: IMAGE
+            required: true
           command:
             help: |-
               the command the container runs, as a shell line; empty =
               the image's own
             type: string
             value: COMMAND
+          tty:
+            help: |-
+              true = a terminal and stdin kept open (a shell image
+              such as ubuntu keeps running, ready for the console);
+              false = the image's command runs detached
+            type: string
+            value: TTY
+            default: 'true'
+          runtime:
+            help: |-
+              the runtime class: crun · runc · youki · kata ·
+              gvisor · wasm; empty = the engine's default
+            type: string
+            value: RUNTIME
           cpus:
             help: |-
               the CPU limit (1.5 = one and a half CPUs; default 1)
             type: string
             value: CPUS
             default: '1'
+          memory:
+            help: |-
+              the memory limit, with its unit (512M, 2G; default 1G)
+            type: string
+            value: MEMORY
+            default: 1G
+          volume:
+            help: |-
+              a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
+            type: string
+            value: VOLUME
+            repeatable: true
+          network:
+            help: |-
+              a network the container joins; repeatable; none = the
+              engine's default network
+            type: string
+            value: NETWORK
+            repeatable: true
+          publish:
+            help: |-
+              a published port:
+              [<host-address>:]<host-port>:<container-port>[/tcp|udp];
+              repeatable
+            type: string
+            value: PUBLISH
+            repeatable: true
+          env:
+            help: |-
+              an environment variable K=V (a secret by reference,
+              never its value); repeatable
+            type: string
+            value: ENV
+            repeatable: true
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          pod:
+            help: |-
+              the pod the container joins — its name on the
+              container's engine; empty = none
+            type: string
+            value: POD
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -509,41 +586,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          env:
-            help: |-
-              an environment variable K=V (a secret by reference,
-              never its value); repeatable
-            type: string
-            value: ENV
-            repeatable: true
-          image:
-            help: |-
-              the image the container is made from — a reference
-              (docker.io/library/ubuntu:24.04) or an image id; a
-              reference the engine does not hold is pulled first,
-              verified by its digest
-            type: string
-            value: IMAGE
-            required: true
-          label:
-            help: |-
-              a label k=v (env=prod, owner=team-a); repeatable
-            type: string
-            value: LABEL
-            repeatable: true
-          memory:
-            help: |-
-              the memory limit, with its unit (512M, 2G; default 1G)
-            type: string
-            value: MEMORY
-            default: 1G
-          network:
-            help: |-
-              a network the container joins; repeatable; none = the
-              engine's default network
-            type: string
-            value: NETWORK
-            repeatable: true
           output:
             help: |-
               text for a person, json for a program
@@ -553,48 +595,6 @@ commands:
             possible_values:
             - text
             - json
-          pod:
-            help: |-
-              the pod the container joins — its name on the
-              container's engine; empty = none
-            type: string
-            value: POD
-          publish:
-            help: |-
-              a published port:
-              [<host-address>:]<host-port>:<container-port>[/tcp|udp];
-              repeatable
-            type: string
-            value: PUBLISH
-            repeatable: true
-          runtime:
-            help: |-
-              the runtime class: crun · runc · youki · kata ·
-              gvisor · wasm; empty = the engine's default
-            type: string
-            value: RUNTIME
-          target:
-            help: |-
-              the container — <engine-uri>/<name>
-              (podman:///user/web, podman://h1/web), or its name on
-              the default engine
-            type: string
-            value: TARGET
-            required: true
-          tty:
-            help: |-
-              true = a terminal and stdin kept open (a shell image
-              such as ubuntu keeps running, ready for the console);
-              false = the image's command runs detached
-            type: string
-            value: TTY
-            default: 'true'
-          volume:
-            help: |-
-              a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
-            type: string
-            value: VOLUME
-            repeatable: true
       image:
         about: |-
           Create an image: from the base-image catalogue, a registry, a
@@ -608,49 +608,6 @@ commands:
           archive:<path>. A pull is verified by its digest (the registry's
           index, or the one pinned). docs/md/images.md.
         parameters:
-          build-arg:
-            help: |-
-              a build argument K=V; repeatable
-            type: string
-            value: BUILD_ARG
-            repeatable: true
-          digest:
-            help: |-
-              the digest the image must have (sha256:…); empty = the
-              one the registry's index names for this host's platform
-            type: string
-            value: DIGEST
-          dry-run:
-            help: |-
-              true = change nothing: say what would be done (the
-              engine's calls, the state now); false (default) = do it
-            type: enum
-            value: DRY_RUN
-            default: 'false'
-            possible_values:
-            - 'true'
-            - 'false'
-          file:
-            help: |-
-              the Containerfile, relative to the context; empty =
-              Containerfile, else Dockerfile
-            type: string
-            value: FILE
-          label:
-            help: |-
-              a label k=v (env=prod, owner=team-a); repeatable
-            type: string
-            value: LABEL
-            repeatable: true
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
           source:
             help: |-
               what the image is made from: base:<name> (the catalogue,
@@ -670,9 +627,30 @@ commands:
               archive's name (load)
             type: string
             value: TARGET
-      network:
-        about: Create a network
-        parameters:
+          digest:
+            help: |-
+              the digest the image must have (sha256:…); empty = the
+              one the registry's index names for this host's platform
+            type: string
+            value: DIGEST
+          file:
+            help: |-
+              the Containerfile, relative to the context; empty =
+              Containerfile, else Dockerfile
+            type: string
+            value: FILE
+          build-arg:
+            help: |-
+              a build argument K=V; repeatable
+            type: string
+            value: BUILD_ARG
+            repeatable: true
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -683,6 +661,32 @@ commands:
             possible_values:
             - 'true'
             - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      network:
+        about: Create a network
+        parameters:
+          target:
+            help: |-
+              the network — <engine-uri>/network/<name>
+              (podman:///user/network/backend), or its name on the
+              default engine
+            type: string
+            value: TARGET
+            required: true
+          subnet:
+            help: |-
+              the network's subnet in CIDR (10.89.7.0/24); empty = the
+              engine's choice
+            type: string
+            value: SUBNET
           internal:
             help: |-
               a network with no route out of the host
@@ -692,32 +696,6 @@ commands:
             type: string
             value: LABEL
             repeatable: true
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          subnet:
-            help: |-
-              the network's subnet in CIDR (10.89.7.0/24); empty = the
-              engine's choice
-            type: string
-            value: SUBNET
-          target:
-            help: |-
-              the network — <engine-uri>/network/<name>
-              (podman:///user/network/backend), or its name on the
-              default engine
-            type: string
-            value: TARGET
-            required: true
-      pod:
-        about: Create a pod
-        parameters:
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -728,12 +706,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          label:
-            help: |-
-              a label k=v (env=prod, owner=team-a); repeatable
-            type: string
-            value: LABEL
-            repeatable: true
           output:
             help: |-
               text for a person, json for a program
@@ -743,14 +715,9 @@ commands:
             possible_values:
             - text
             - json
-          publish:
-            help: |-
-              a published port:
-              [<host-address>:]<host-port>:<container-port>[/tcp|udp];
-              repeatable
-            type: string
-            value: PUBLISH
-            repeatable: true
+      pod:
+        about: Create a pod
+        parameters:
           target:
             help: |-
               the pod — <engine-uri>/pod/<name>
@@ -759,6 +726,39 @@ commands:
             type: string
             value: TARGET
             required: true
+          publish:
+            help: |-
+              a published port:
+              [<host-address>:]<host-port>:<container-port>[/tcp|udp];
+              repeatable
+            type: string
+            value: PUBLISH
+            repeatable: true
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
       snapshot:
         about: |-
           Take a snapshot of a container: its filesystem as an image
@@ -775,16 +775,20 @@ commands:
           refuses it rootless). The snapshot is recorded as the
           operator's, with its retention.
         parameters:
-          dry-run:
+          target:
             help: |-
-              true = change nothing: say what would be done (the
-              engine's calls, the state now); false (default) = do it
-            type: enum
-            value: DRY_RUN
-            default: 'false'
-            possible_values:
-            - 'true'
-            - 'false'
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          name:
+            help: |-
+              the name of the snapshot (unique per container)
+            type: string
+            value: NAME
+            required: true
           kind:
             help: |-
               commit = the container's filesystem as an image (any
@@ -800,38 +804,12 @@ commands:
             type: string
             value: LEAVE_RUNNING
             default: 'true'
-          name:
-            help: |-
-              the name of the snapshot (unique per container)
-            type: string
-            value: NAME
-            required: true
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
           retention:
             help: |-
               how long the snapshot is kept (7d, 12h); empty = until
               deleted
             type: string
             value: RETENTION
-          target:
-            help: |-
-              the container — <engine-uri>/<name>
-              (podman:///user/web, podman://h1/web), or its name on
-              the default engine
-            type: string
-            value: TARGET
-            required: true
-      volume:
-        about: Create a volume
-        parameters:
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -842,12 +820,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          label:
-            help: |-
-              a label k=v (env=prod, owner=team-a); repeatable
-            type: string
-            value: LABEL
-            repeatable: true
           output:
             help: |-
               text for a person, json for a program
@@ -857,6 +829,9 @@ commands:
             possible_values:
             - text
             - json
+      volume:
+        about: Create a volume
+        parameters:
           target:
             help: |-
               the volume — <engine-uri>/volume/<name>
@@ -865,13 +840,12 @@ commands:
             type: string
             value: TARGET
             required: true
-  delete:
-    about: 'Delete: container, pod, image, volume, network, snapshot, stack'
-    compiled: true
-    commands:
-      container:
-        about: 'Delete a container (--force: a running one too)'
-        parameters:
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -882,10 +856,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          force:
-            help: |-
-              also a running one (stopped first; on env=prod with an
-              approval)
           output:
             help: |-
               text for a person, json for a program
@@ -895,6 +865,13 @@ commands:
             possible_values:
             - text
             - json
+  delete:
+    about: 'Delete: container, pod, image, volume, network, snapshot, stack'
+    compiled: true
+    commands:
+      container:
+        about: 'Delete a container (--force: a running one too)'
+        parameters:
           target:
             help: |-
               the container — <engine-uri>/<name>
@@ -903,9 +880,10 @@ commands:
             type: string
             value: TARGET
             required: true
-      image:
-        about: Delete an image from an engine
-        parameters:
+          force:
+            help: |-
+              also a running one (stopped first; on env=prod with an
+              approval)
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -916,10 +894,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          force:
-            help: |-
-              also an image containers are made from (they are deleted
-              with it)
           output:
             help: |-
               text for a person, json for a program
@@ -929,6 +903,9 @@ commands:
             possible_values:
             - text
             - json
+      image:
+        about: Delete an image from an engine
+        parameters:
           target:
             help: |-
               the image — <engine-uri>/image/<reference>
@@ -937,9 +914,10 @@ commands:
             type: string
             value: TARGET
             required: true
-      network:
-        about: Delete a network
-        parameters:
+          force:
+            help: |-
+              also an image containers are made from (they are deleted
+              with it)
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -950,10 +928,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          force:
-            help: |-
-              also a running one (stopped first; on env=prod with an
-              approval)
           output:
             help: |-
               text for a person, json for a program
@@ -963,6 +937,9 @@ commands:
             possible_values:
             - text
             - json
+      network:
+        about: Delete a network
+        parameters:
           target:
             help: |-
               the network — <engine-uri>/network/<name>
@@ -971,9 +948,10 @@ commands:
             type: string
             value: TARGET
             required: true
-      pod:
-        about: Delete a pod and its containers
-        parameters:
+          force:
+            help: |-
+              also a running one (stopped first; on env=prod with an
+              approval)
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -984,10 +962,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          force:
-            help: |-
-              also a running one (stopped first; on env=prod with an
-              approval)
           output:
             help: |-
               text for a person, json for a program
@@ -997,6 +971,9 @@ commands:
             possible_values:
             - text
             - json
+      pod:
+        about: Delete a pod and its containers
+        parameters:
           target:
             help: |-
               the pod — <engine-uri>/pod/<name>
@@ -1005,9 +982,10 @@ commands:
             type: string
             value: TARGET
             required: true
-      snapshot:
-        about: Delete a snapshot
-        parameters:
+          force:
+            help: |-
+              also a running one (stopped first; on env=prod with an
+              approval)
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -1018,12 +996,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          name:
-            help: |-
-              the name of the snapshot (unique per container)
-            type: string
-            value: NAME
-            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -1033,6 +1005,9 @@ commands:
             possible_values:
             - text
             - json
+      snapshot:
+        about: Delete a snapshot
+        parameters:
           target:
             help: |-
               the container — <engine-uri>/<name>
@@ -1041,31 +1016,12 @@ commands:
             type: string
             value: TARGET
             required: true
-      stack:
-        about: Delete a stack with its volumes
-        parameters:
-          force:
+          name:
             help: |-
-              also a running one (stopped first; on env=prod with an
-              approval)
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the stack — <engine-uri>/stack/<name>
+              the name of the snapshot (unique per container)
             type: string
-            value: TARGET
+            value: NAME
             required: true
-      volume:
-        about: Delete a volume (its data is lost)
-        parameters:
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -1076,6 +1032,24 @@ commands:
             possible_values:
             - 'true'
             - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      stack:
+        about: Delete a stack with its volumes
+        parameters:
+          target:
+            help: |-
+              the stack — <engine-uri>/stack/<name>
+            type: string
+            value: TARGET
+            required: true
           force:
             help: |-
               also a running one (stopped first; on env=prod with an
@@ -1089,6 +1063,9 @@ commands:
             possible_values:
             - text
             - json
+      volume:
+        about: Delete a volume (its data is lost)
+        parameters:
           target:
             help: |-
               the volume — <engine-uri>/volume/<name>
@@ -1097,6 +1074,29 @@ commands:
             type: string
             value: TARGET
             required: true
+          force:
+            help: |-
+              also a running one (stopped first; on env=prod with an
+              approval)
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   docs:
     about: The documents of vcft, or one of them
     parameters:
@@ -1124,6 +1124,12 @@ commands:
           Take a stack down (its containers stopped and removed, its
           volumes kept)
         parameters:
+          target:
+            help: |-
+              the stack — <engine-uri>/stack/<name>
+            type: string
+            value: TARGET
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -1133,12 +1139,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the stack — <engine-uri>/stack/<name>
-            type: string
-            value: TARGET
-            required: true
   exec:
     about: Run a command inside a container
     compiled: true
@@ -1156,12 +1156,6 @@ commands:
           session is recorded in vcft's events when it opens and when it
           closes (who, when, how it ended); what is typed is not recorded.
         parameters:
-          command:
-            help: |-
-              the command run inside, as a shell line; empty = a shell
-              (bash where the image has it, else sh)
-            type: string
-            value: COMMAND
           target:
             help: |-
               the container — <engine-uri>/<name>
@@ -1170,6 +1164,12 @@ commands:
             type: string
             value: TARGET
             required: true
+          command:
+            help: |-
+              the command run inside, as a shell line; empty = a shell
+              (bash where the image has it, else sh)
+            type: string
+            value: COMMAND
           tty:
             help: |-
               true = an interactive terminal (the console's session);
@@ -1184,6 +1184,14 @@ commands:
       volume:
         about: Export a volume's content to an archive
         parameters:
+          target:
+            help: |-
+              the volume — <engine-uri>/volume/<name>
+              (podman:///user/volume/data), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
           archive:
             help: |-
               the archive written (a .tar of this host); empty =
@@ -1209,14 +1217,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the volume — <engine-uri>/volume/<name>
-              (podman:///user/volume/data), or its name on the default
-              engine
-            type: string
-            value: TARGET
-            required: true
   get:
     about: Show the stored parameter policies (`get policy`)
     compiled: true
@@ -1230,6 +1230,14 @@ commands:
           the parameters it sets), or one with --name (`name`, or
           `name@version` for a kept version). None stored is an error.
         parameters:
+          name:
+            help: |-
+              One policy: `name`, or `name@version` for a kept version
+              (none = every stored policy; without --command every
+              command's of that name — `--name default` shows every
+              command's default policy, each named like its command)
+            type: string
+            value: NAME
           command:
             help: |-
               One command's policies (a policy is keyed by command and
@@ -1245,14 +1253,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          name:
-            help: |-
-              One policy: `name`, or `name@version` for a kept version
-              (none = every stored policy; without --command every
-              command's of that name — `--name default` shows every
-              command's default policy, each named like its command)
-            type: string
-            value: NAME
   import:
     about: Import into a volume
     compiled: true
@@ -1260,6 +1260,21 @@ commands:
       volume:
         about: Import an archive into a volume (made when it is not there)
         parameters:
+          target:
+            help: |-
+              the volume — <engine-uri>/volume/<name>
+              (podman:///user/volume/data), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+          source:
+            help: |-
+              the archive read — an OCI or docker archive (.tar) of
+              this host
+            type: string
+            value: SOURCE
+            required: true
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -1279,21 +1294,6 @@ commands:
             possible_values:
             - text
             - json
-          source:
-            help: |-
-              the archive read — an OCI or docker archive (.tar) of
-              this host
-            type: string
-            value: SOURCE
-            required: true
-          target:
-            help: |-
-              the volume — <engine-uri>/volume/<name>
-              (podman:///user/volume/data), or its name on the default
-              engine
-            type: string
-            value: TARGET
-            required: true
   info:
     about: What vcft is, and which of its commands are built
     parameters:
@@ -1315,6 +1315,21 @@ commands:
           Send a signal to a container's processes (KILL by default; on
           env=prod with an approval)
         parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          signal:
+            help: |-
+              the signal sent (KILL, TERM, HUP, INT, USR1 …; default
+              KILL)
+            type: string
+            value: SIGNAL
+            default: KILL
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -1334,21 +1349,6 @@ commands:
             possible_values:
             - text
             - json
-          signal:
-            help: |-
-              the signal sent (KILL, TERM, HUP, INT, USR1 …; default
-              KILL)
-            type: string
-            value: SIGNAL
-            default: KILL
-          target:
-            help: |-
-              the container — <engine-uri>/<name>
-              (podman:///user/web, podman://h1/web), or its name on
-              the default engine
-            type: string
-            value: TARGET
-            required: true
   list:
     about: |-
       List: containers, pods, images, base-images, volumes, networks,
@@ -1364,6 +1364,12 @@ commands:
           A card whose step is `aoex prot recovery list`
           (docs/md/backups.md).
         parameters:
+          target:
+            help: |-
+              the container, volume or pod whose backups — its
+              endpoint URI; empty = every one's
+            type: string
+            value: TARGET
           output:
             help: |-
               text for a person, json for a program
@@ -1373,12 +1379,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the container, volume or pod whose backups — its
-              endpoint URI; empty = every one's
-            type: string
-            value: TARGET
       base-images:
         about: |-
           List the catalogue of official base images (ubuntu, debian,
@@ -1391,6 +1391,13 @@ commands:
           it. `create image --source base:<name>` pulls one, verified by
           the digest its registry's index names.
         parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (vcft.engine.default)
+            type: string
+            value: TARGET
           output:
             help: |-
               text for a person, json for a program
@@ -1400,13 +1407,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = the default
-              engine (vcft.engine.default)
-            type: string
-            value: TARGET
       containers:
         about: |-
           List the containers of the registered engines, OCI and system
@@ -1422,6 +1422,13 @@ commands:
           A container labelled ao.owner belongs to an AO family and is
           shown with its owner.
         parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = every registered
+              engine (the local Podman when none is registered)
+            type: string
+            value: TARGET
           label:
             help: |-
               a label k=v (env=prod, owner=team-a); repeatable
@@ -1437,13 +1444,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = every registered
-              engine (the local Podman when none is registered)
-            type: string
-            value: TARGET
       engines:
         about: List the engines vcft manages and the state of each
         about_long: |-
@@ -1476,6 +1476,12 @@ commands:
           ($AO_DATA/vcft/events.jsonl). No event is ever changed or
           deleted.
         parameters:
+          target:
+            help: |-
+              a container, an engine or another object — its
+              endpoint URI; empty = every event
+            type: string
+            value: TARGET
           limit:
             help: |-
               at most this many events, the newest first; empty = 100
@@ -1490,15 +1496,16 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              a container, an engine or another object — its
-              endpoint URI; empty = every event
-            type: string
-            value: TARGET
       images:
         about: List the images of the registered engines
         parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = every registered
+              engine (the local Podman when none is registered)
+            type: string
+            value: TARGET
           output:
             help: |-
               text for a person, json for a program
@@ -1508,16 +1515,16 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = every registered
-              engine (the local Podman when none is registered)
-            type: string
-            value: TARGET
       networks:
         about: List the networks of the registered engines
         parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = every registered
+              engine (the local Podman when none is registered)
+            type: string
+            value: TARGET
           output:
             help: |-
               text for a person, json for a program
@@ -1527,16 +1534,16 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = every registered
-              engine (the local Podman when none is registered)
-            type: string
-            value: TARGET
       pods:
         about: List the pods of the registered engines
         parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = every registered
+              engine (the local Podman when none is registered)
+            type: string
+            value: TARGET
           output:
             help: |-
               text for a person, json for a program
@@ -1546,13 +1553,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = every registered
-              engine (the local Podman when none is registered)
-            type: string
-            value: TARGET
       registries:
         about: List the registries vcft knows
         parameters:
@@ -1568,15 +1568,6 @@ commands:
       repositories:
         about: The repositories a registry holds
         parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
           target:
             help: |-
               the registry — oci://<registry> (oci://quay.io), or a
@@ -1584,11 +1575,6 @@ commands:
             type: string
             value: TARGET
             required: true
-      runtimes:
-        about: |-
-          List the runtime classes registered in an engine (crun, runc,
-          kata, gvisor, wasm shims)
-        parameters:
           output:
             help: |-
               text for a person, json for a program
@@ -1598,6 +1584,11 @@ commands:
             possible_values:
             - text
             - json
+      runtimes:
+        about: |-
+          List the runtime classes registered in an engine (crun, runc,
+          kata, gvisor, wasm shims)
+        parameters:
           target:
             help: |-
               the engine — its endpoint URI (podman:///user,
@@ -1605,11 +1596,6 @@ commands:
               engine (the local Podman when none is registered)
             type: string
             value: TARGET
-      snapshots:
-        about: |-
-          List a container's snapshots (commit and checkpoint), with their
-          owner
-        parameters:
           output:
             help: |-
               text for a person, json for a program
@@ -1619,17 +1605,17 @@ commands:
             possible_values:
             - text
             - json
+      snapshots:
+        about: |-
+          List a container's snapshots (commit and checkpoint), with their
+          owner
+        parameters:
           target:
             help: |-
               the container whose snapshots — <engine-uri>/<name>;
               empty = every container's on the registered engines
             type: string
             value: TARGET
-      stacks:
-        about: |-
-          List the stacks an engine runs (compose projects, quadlet units,
-          kube plays)
-        parameters:
           output:
             help: |-
               text for a person, json for a program
@@ -1639,6 +1625,11 @@ commands:
             possible_values:
             - text
             - json
+      stacks:
+        about: |-
+          List the stacks an engine runs (compose projects, quadlet units,
+          kube plays)
+        parameters:
           target:
             help: |-
               the engine — its endpoint URI (podman:///user,
@@ -1646,9 +1637,6 @@ commands:
               engine (the local Podman when none is registered)
             type: string
             value: TARGET
-      tags:
-        about: The tags of one repository
-        parameters:
           output:
             help: |-
               text for a person, json for a program
@@ -1658,6 +1646,9 @@ commands:
             possible_values:
             - text
             - json
+      tags:
+        about: The tags of one repository
+        parameters:
           target:
             help: |-
               the registry — oci://<registry> (oci://quay.io), or a
@@ -1665,9 +1656,6 @@ commands:
             type: string
             value: TARGET
             required: true
-      volumes:
-        about: List the volumes of the registered engines
-        parameters:
           output:
             help: |-
               text for a person, json for a program
@@ -1677,6 +1665,9 @@ commands:
             possible_values:
             - text
             - json
+      volumes:
+        about: List the volumes of the registered engines
+        parameters:
           target:
             help: |-
               the engine — its endpoint URI (podman:///user,
@@ -1684,6 +1675,15 @@ commands:
               engine (the local Podman when none is registered)
             type: string
             value: TARGET
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   load:
     about: Load an image from an archive
     compiled: true
@@ -1691,25 +1691,6 @@ commands:
       image:
         about: Load an image from an archive (OCI or docker archive)
         parameters:
-          dry-run:
-            help: |-
-              true = change nothing: say what would be done (the
-              engine's calls, the state now); false (default) = do it
-            type: enum
-            value: DRY_RUN
-            default: 'false'
-            possible_values:
-            - 'true'
-            - 'false'
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
           source:
             help: |-
               the archive read — an OCI or docker archive (.tar) of
@@ -1724,47 +1705,6 @@ commands:
               engine (vcft.engine.default)
             type: string
             value: TARGET
-  logs:
-    about: A container's log
-    compiled: true
-    commands:
-      container:
-        about: 'A container''s log (--follow: as it comes)'
-        parameters:
-          follow:
-            help: |-
-              keep printing as it comes, until stopped
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          tail:
-            help: |-
-              the last this many lines (0 = the whole log; default
-              200)
-            type: string
-            value: TAIL
-            default: '200'
-          target:
-            help: |-
-              the container — <engine-uri>/<name>
-              (podman:///user/web, podman://h1/web), or its name on
-              the default engine
-            type: string
-            value: TARGET
-            required: true
-  pause:
-    about: Pause a container
-    compiled: true
-    commands:
-      container:
-        about: Pause a container's processes (they stay in memory)
-        parameters:
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -1784,6 +1724,13 @@ commands:
             possible_values:
             - text
             - json
+  logs:
+    about: A container's log
+    compiled: true
+    commands:
+      container:
+        about: 'A container''s log (--follow: as it comes)'
+        parameters:
           target:
             help: |-
               the container — <engine-uri>/<name>
@@ -1792,15 +1739,16 @@ commands:
             type: string
             value: TARGET
             required: true
-  probe:
-    about: 'Ask whether it runs: engine'
-    compiled: true
-    commands:
-      engine:
-        about: |-
-          Ask an engine whether it runs (running, stopped, not installed,
-          unknown)
-        parameters:
+          follow:
+            help: |-
+              keep printing as it comes, until stopped
+          tail:
+            help: |-
+              the last this many lines (0 = the whole log; default
+              200)
+            type: string
+            value: TAIL
+            default: '200'
           output:
             help: |-
               text for a person, json for a program
@@ -1810,6 +1758,49 @@ commands:
             possible_values:
             - text
             - json
+  pause:
+    about: Pause a container
+    compiled: true
+    commands:
+      container:
+        about: Pause a container's processes (they stay in memory)
+        parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+  probe:
+    about: 'Ask whether it runs: engine'
+    compiled: true
+    commands:
+      engine:
+        about: |-
+          Ask an engine whether it runs (running, stopped, not installed,
+          unknown)
+        parameters:
           target:
             help: |-
               the engine — its endpoint URI (podman:///user,
@@ -1817,6 +1808,15 @@ commands:
               engine (the local Podman when none is registered)
             type: string
             value: TARGET
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   prune:
     about: Delete the images no container uses
     compiled: true
@@ -1826,6 +1826,13 @@ commands:
           Delete the images no container uses (the untagged ones; --all
           every unused one; a snapshot's never)
         parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (vcft.engine.default)
+            type: string
+            value: TARGET
           all:
             help: |-
               every image no container uses, not only the untagged
@@ -1849,13 +1856,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = the default
-              engine (vcft.engine.default)
-            type: string
-            value: TARGET
   pull:
     about: Pull an image
     compiled: true
@@ -1871,6 +1871,21 @@ commands:
           difference refuses the pull and removes what was pulled. The tag
           is then set on the verified image.
         parameters:
+          source:
+            help: |-
+              the image's reference —
+              docker.io/library/ubuntu:24.04, oci://quay.io/…, with
+              @sha256:… to pin it
+            type: string
+            value: SOURCE
+            required: true
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (vcft.engine.default)
+            type: string
+            value: TARGET
           digest:
             help: |-
               the digest the image must have (sha256:…); empty = the
@@ -1896,21 +1911,6 @@ commands:
             possible_values:
             - text
             - json
-          source:
-            help: |-
-              the image's reference —
-              docker.io/library/ubuntu:24.04, oci://quay.io/…, with
-              @sha256:… to pin it
-            type: string
-            value: SOURCE
-            required: true
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = the default
-              engine (vcft.engine.default)
-            type: string
-            value: TARGET
   push:
     about: Push an image
     compiled: true
@@ -1918,6 +1918,20 @@ commands:
       image:
         about: Push an image to a registry (its credentials are the engine's)
         parameters:
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true
+          name:
+            help: |-
+              where it is pushed — a reference in a registry; empty
+              = the image's own name
+            type: string
+            value: NAME
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -1928,12 +1942,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          name:
-            help: |-
-              where it is pushed — a reference in a registry; empty
-              = the image's own name
-            type: string
-            value: NAME
           output:
             help: |-
               text for a person, json for a program
@@ -1943,14 +1951,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the image — <engine-uri>/image/<reference>
-              (podman:///user/image/docker.io/library/ubuntu:24.04),
-              or its reference or id on the default engine
-            type: string
-            value: TARGET
-            required: true
   register:
     about: Register a runtime class
     compiled: true
@@ -1958,6 +1958,13 @@ commands:
       runtime:
         about: Register a runtime class in an engine
         parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (vcft.engine.default)
+            type: string
+            value: TARGET
           name:
             help: |-
               the name of the runtime class
@@ -1973,13 +1980,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = the default
-              engine (vcft.engine.default)
-            type: string
-            value: TARGET
   remove:
     about: 'Take off: engine, registry'
     compiled: true
@@ -1987,25 +1987,6 @@ commands:
       engine:
         about: Take an engine off vcft's registry (its containers keep running)
         parameters:
-          dry-run:
-            help: |-
-              true = change nothing: say what would be done (the
-              engine's calls, the state now); false (default) = do it
-            type: enum
-            value: DRY_RUN
-            default: 'false'
-            possible_values:
-            - 'true'
-            - 'false'
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
           target:
             help: |-
               the engine — its endpoint URI (podman:///user,
@@ -2014,32 +1995,6 @@ commands:
             type: string
             value: TARGET
             required: true
-      registry:
-        about: Remove a registry
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the registry — oci://<registry> (oci://quay.io), or a
-              repository oci://<registry>/<repository>
-            type: string
-            value: TARGET
-            required: true
-  restart:
-    about: 'Restart: container, pod'
-    compiled: true
-    commands:
-      container:
-        about: Restart a container
-        parameters:
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -2059,6 +2014,32 @@ commands:
             possible_values:
             - text
             - json
+      registry:
+        about: Remove a registry
+        parameters:
+          target:
+            help: |-
+              the registry — oci://<registry> (oci://quay.io), or a
+              repository oci://<registry>/<repository>
+            type: string
+            value: TARGET
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+  restart:
+    about: 'Restart: container, pod'
+    compiled: true
+    commands:
+      container:
+        about: Restart a container
+        parameters:
           target:
             help: |-
               the container — <engine-uri>/<name>
@@ -2074,9 +2055,6 @@ commands:
             type: string
             value: TIMEOUT
             default: '10'
-      pod:
-        about: Restart a pod's containers
-        parameters:
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -2096,6 +2074,9 @@ commands:
             possible_values:
             - text
             - json
+      pod:
+        about: Restart a pod's containers
+        parameters:
           target:
             help: |-
               the pod — <engine-uri>/pod/<name>
@@ -2104,6 +2085,25 @@ commands:
             type: string
             value: TARGET
             required: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   restore:
     about: 'Restore from a backup through prot: container, volume, pod'
     compiled: true
@@ -2120,38 +2120,6 @@ commands:
           --source <chain> --target <container-uri>`; prot unpacks the
           package and makes the container again through vcft.
         parameters:
-          chain:
-            help: |-
-              the prot chain of the backups (a local directory); empty
-              = one chain per object under prot's chains,
-              $AO_DATA/prot/chains/container/<name>
-            type: string
-            value: CHAIN
-          dry-run:
-            help: |-
-              true = change nothing: say what would be done (the
-              engine's calls, the state now); false (default) = do it
-            type: enum
-            value: DRY_RUN
-            default: 'false'
-            possible_values:
-            - 'true'
-            - 'false'
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          package-id:
-            help: |-
-              the recovery point — a package of the chain; empty =
-              the newest
-            type: string
-            value: PACKAGE_ID
           target:
             help: |-
               the container — <engine-uri>/<name>
@@ -2160,9 +2128,6 @@ commands:
             type: string
             value: TARGET
             required: true
-      pod:
-        about: Restore a pod from a backup — a card whose steps call prot
-        parameters:
           chain:
             help: |-
               the prot chain of the backups (a local directory); empty
@@ -2170,6 +2135,12 @@ commands:
               $AO_DATA/prot/chains/container/<name>
             type: string
             value: CHAIN
+          package-id:
+            help: |-
+              the recovery point — a package of the chain; empty =
+              the newest
+            type: string
+            value: PACKAGE_ID
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -2189,12 +2160,9 @@ commands:
             possible_values:
             - text
             - json
-          package-id:
-            help: |-
-              the recovery point — a package of the chain; empty =
-              the newest
-            type: string
-            value: PACKAGE_ID
+      pod:
+        about: Restore a pod from a backup — a card whose steps call prot
+        parameters:
           target:
             help: |-
               the pod — <engine-uri>/pod/<name>
@@ -2203,9 +2171,6 @@ commands:
             type: string
             value: TARGET
             required: true
-      volume:
-        about: Restore a volume from a backup — a card whose steps call prot
-        parameters:
           chain:
             help: |-
               the prot chain of the backups (a local directory); empty
@@ -2213,6 +2178,12 @@ commands:
               $AO_DATA/prot/chains/container/<name>
             type: string
             value: CHAIN
+          package-id:
+            help: |-
+              the recovery point — a package of the chain; empty =
+              the newest
+            type: string
+            value: PACKAGE_ID
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -2232,12 +2203,9 @@ commands:
             possible_values:
             - text
             - json
-          package-id:
-            help: |-
-              the recovery point — a package of the chain; empty =
-              the newest
-            type: string
-            value: PACKAGE_ID
+      volume:
+        about: Restore a volume from a backup — a card whose steps call prot
+        parameters:
           target:
             help: |-
               the volume — <engine-uri>/volume/<name>
@@ -2246,6 +2214,38 @@ commands:
             type: string
             value: TARGET
             required: true
+          chain:
+            help: |-
+              the prot chain of the backups (a local directory); empty
+              = one chain per object under prot's chains,
+              $AO_DATA/prot/chains/container/<name>
+            type: string
+            value: CHAIN
+          package-id:
+            help: |-
+              the recovery point — a package of the chain; empty =
+              the newest
+            type: string
+            value: PACKAGE_ID
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   revert:
     about: Revert a container to a snapshot
     compiled: true
@@ -2260,6 +2260,20 @@ commands:
           running; checkpoint: restored from the archive, running where it
           was (a rootful engine). Its volumes are not touched.
         parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          name:
+            help: |-
+              the name of the snapshot (unique per container)
+            type: string
+            value: NAME
+            required: true
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -2270,12 +2284,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          name:
-            help: |-
-              the name of the snapshot (unique per container)
-            type: string
-            value: NAME
-            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -2285,14 +2293,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the container — <engine-uri>/<name>
-              (podman:///user/web, podman://h1/web), or its name on
-              the default engine
-            type: string
-            value: TARGET
-            required: true
   run:
     about: Create a container and start it
     compiled: true
@@ -2304,18 +2304,95 @@ commands:
 
           create container, then start container — the same flags.
         parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          image:
+            help: |-
+              the image the container is made from — a reference
+              (docker.io/library/ubuntu:24.04) or an image id; a
+              reference the engine does not hold is pulled first,
+              verified by its digest
+            type: string
+            value: IMAGE
+            required: true
           command:
             help: |-
               the command the container runs, as a shell line; empty =
               the image's own
             type: string
             value: COMMAND
+          tty:
+            help: |-
+              true = a terminal and stdin kept open (a shell image
+              such as ubuntu keeps running, ready for the console);
+              false = the image's command runs detached
+            type: string
+            value: TTY
+            default: 'true'
+          runtime:
+            help: |-
+              the runtime class: crun · runc · youki · kata ·
+              gvisor · wasm; empty = the engine's default
+            type: string
+            value: RUNTIME
           cpus:
             help: |-
               the CPU limit (1.5 = one and a half CPUs; default 1)
             type: string
             value: CPUS
             default: '1'
+          memory:
+            help: |-
+              the memory limit, with its unit (512M, 2G; default 1G)
+            type: string
+            value: MEMORY
+            default: 1G
+          volume:
+            help: |-
+              a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
+            type: string
+            value: VOLUME
+            repeatable: true
+          network:
+            help: |-
+              a network the container joins; repeatable; none = the
+              engine's default network
+            type: string
+            value: NETWORK
+            repeatable: true
+          publish:
+            help: |-
+              a published port:
+              [<host-address>:]<host-port>:<container-port>[/tcp|udp];
+              repeatable
+            type: string
+            value: PUBLISH
+            repeatable: true
+          env:
+            help: |-
+              an environment variable K=V (a secret by reference,
+              never its value); repeatable
+            type: string
+            value: ENV
+            repeatable: true
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          pod:
+            help: |-
+              the pod the container joins — its name on the
+              container's engine; empty = none
+            type: string
+            value: POD
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -2326,41 +2403,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          env:
-            help: |-
-              an environment variable K=V (a secret by reference,
-              never its value); repeatable
-            type: string
-            value: ENV
-            repeatable: true
-          image:
-            help: |-
-              the image the container is made from — a reference
-              (docker.io/library/ubuntu:24.04) or an image id; a
-              reference the engine does not hold is pulled first,
-              verified by its digest
-            type: string
-            value: IMAGE
-            required: true
-          label:
-            help: |-
-              a label k=v (env=prod, owner=team-a); repeatable
-            type: string
-            value: LABEL
-            repeatable: true
-          memory:
-            help: |-
-              the memory limit, with its unit (512M, 2G; default 1G)
-            type: string
-            value: MEMORY
-            default: 1G
-          network:
-            help: |-
-              a network the container joins; repeatable; none = the
-              engine's default network
-            type: string
-            value: NETWORK
-            repeatable: true
           output:
             help: |-
               text for a person, json for a program
@@ -2370,48 +2412,6 @@ commands:
             possible_values:
             - text
             - json
-          pod:
-            help: |-
-              the pod the container joins — its name on the
-              container's engine; empty = none
-            type: string
-            value: POD
-          publish:
-            help: |-
-              a published port:
-              [<host-address>:]<host-port>:<container-port>[/tcp|udp];
-              repeatable
-            type: string
-            value: PUBLISH
-            repeatable: true
-          runtime:
-            help: |-
-              the runtime class: crun · runc · youki · kata ·
-              gvisor · wasm; empty = the engine's default
-            type: string
-            value: RUNTIME
-          target:
-            help: |-
-              the container — <engine-uri>/<name>
-              (podman:///user/web, podman://h1/web), or its name on
-              the default engine
-            type: string
-            value: TARGET
-            required: true
-          tty:
-            help: |-
-              true = a terminal and stdin kept open (a shell image
-              such as ubuntu keeps running, ready for the console);
-              false = the image's command runs detached
-            type: string
-            value: TTY
-            default: 'true'
-          volume:
-            help: |-
-              a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
-            type: string
-            value: VOLUME
-            repeatable: true
   save:
     about: Save an image to an archive
     compiled: true
@@ -2419,6 +2419,14 @@ commands:
       image:
         about: Save an image to an archive (OCI archive)
         parameters:
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true
           archive:
             help: |-
               the archive written (a .tar of this host); empty =
@@ -2444,6 +2452,13 @@ commands:
             possible_values:
             - text
             - json
+  scan:
+    about: Scan an image
+    compiled: true
+    commands:
+      image:
+        about: Scan an image for known vulnerabilities
+        parameters:
           target:
             help: |-
               the image — <engine-uri>/image/<reference>
@@ -2452,13 +2467,12 @@ commands:
             type: string
             value: TARGET
             required: true
-  scan:
-    about: Scan an image
-    compiled: true
-    commands:
-      image:
-        about: Scan an image for known vulnerabilities
-        parameters:
+          scanner:
+            help: |-
+              the vulnerability scanner: trivy · grype; empty = the
+              first installed
+            type: string
+            value: SCANNER
           output:
             help: |-
               text for a person, json for a program
@@ -2468,20 +2482,6 @@ commands:
             possible_values:
             - text
             - json
-          scanner:
-            help: |-
-              the vulnerability scanner: trivy · grype; empty = the
-              first installed
-            type: string
-            value: SCANNER
-          target:
-            help: |-
-              the image — <engine-uri>/image/<reference>
-              (podman:///user/image/docker.io/library/ubuntu:24.04),
-              or its reference or id on the default engine
-            type: string
-            value: TARGET
-            required: true
   set:
     about: Set a parameter policy (`set policy`)
     compiled: true
@@ -2599,24 +2599,6 @@ commands:
             - docs
             - config
             - check
-          description:
-            help: |-
-              What the policy is for — kept with it, shown by `get
-              policy`
-            type: string
-            value: DESCRIPTION
-          dry-run:
-            help: |-
-              true = a DRY RUN: the policy checked as a set checks it,
-              the version it would write and every parameter it would
-              change reported — nothing written (`--dry-run`,
-              `--dry-run true|false`)
-            type: enum
-            value: DRY_RUN
-            default: 'false'
-            possible_values:
-            - 'true'
-            - 'false'
           name:
             help: |-
               The policy's name (the next version is written; a set
@@ -2629,6 +2611,24 @@ commands:
             type: string
             value: NAME
             required: true
+          dry-run:
+            help: |-
+              true = a DRY RUN: the policy checked as a set checks it,
+              the version it would write and every parameter it would
+              change reported — nothing written (`--dry-run`,
+              `--dry-run true|false`)
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          description:
+            help: |-
+              What the policy is for — kept with it, shown by `get
+              policy`
+            type: string
+            value: DESCRIPTION
         by_command:
           add engine:
             about: Register an engine vcft manages, by its endpoint URI
@@ -2673,8 +2673,8 @@ commands:
           build image:
             about: Build an image from a Containerfile directory
             parameters:
-            - build-arg
             - file
+            - build-arg
             - label
             - output
           check:
@@ -2705,41 +2705,41 @@ commands:
           create container:
             about: Create a container from an image, without starting it
             parameters:
-            - cpus
-            - env
             - image
-            - label
-            - memory
-            - network
-            - output
-            - pod
-            - publish
-            - runtime
             - tty
+            - runtime
+            - cpus
+            - memory
             - volume
+            - network
+            - publish
+            - env
+            - label
+            - pod
+            - output
           create image:
             about: |-
               Create an image: from the base-image catalogue, a registry, a
               Containerfile, a container or an archive
             parameters:
-            - build-arg
             - digest
             - file
+            - build-arg
             - label
             - output
           create network:
             about: Create a network
             parameters:
+            - subnet
             - internal
             - label
             - output
-            - subnet
           create pod:
             about: Create a pod
             parameters:
+            - publish
             - label
             - output
-            - publish
           create snapshot:
             about: |-
               Take a snapshot of a container: its filesystem as an image
@@ -2747,8 +2747,8 @@ commands:
             parameters:
             - kind
             - leave-running
-            - output
             - retention
+            - output
           create volume:
             about: Create a volume
             parameters:
@@ -2822,8 +2822,8 @@ commands:
               Send a signal to a container's processes (KILL by default; on
               env=prod with an approval)
             parameters:
-            - output
             - signal
+            - output
           list backups:
             about: List the backups prot holds of a container, a volume or a pod
             parameters:
@@ -2906,8 +2906,8 @@ commands:
             about: 'A container''s log (--follow: as it comes)'
             parameters:
             - follow
-            - output
             - tail
+            - output
           pause container:
             about: Pause a container's processes (they stay in memory)
             parameters:
@@ -2951,8 +2951,8 @@ commands:
           restart container:
             about: Restart a container
             parameters:
-            - output
             - timeout
+            - output
           restart pod:
             about: Restart a pod's containers
             parameters:
@@ -2963,21 +2963,21 @@ commands:
               prot
             parameters:
             - chain
-            - output
             - package-id
+            - output
           restore pod:
             about: Restore a pod from a backup — a card whose steps call prot
             parameters:
             - chain
-            - output
             - package-id
+            - output
           restore volume:
             about: |-
               Restore a volume from a backup — a card whose steps call prot
             parameters:
             - chain
-            - output
             - package-id
+            - output
           revert snapshot:
             about: |-
               Revert a container to a snapshot (on env=prod with an approval)
@@ -2986,18 +2986,18 @@ commands:
           run container:
             about: Create a container from an image and start it
             parameters:
-            - cpus
-            - env
             - image
-            - label
-            - memory
-            - network
-            - output
-            - pod
-            - publish
-            - runtime
             - tty
+            - runtime
+            - cpus
+            - memory
             - volume
+            - network
+            - publish
+            - env
+            - label
+            - pod
+            - output
           save image:
             about: Save an image to an archive (OCI archive)
             parameters:
@@ -3006,8 +3006,8 @@ commands:
           scan image:
             about: Scan an image for known vulnerabilities
             parameters:
-            - output
             - scanner
+            - output
           show container:
             about: |-
               One container: its image, state, command, limits, mounts, ports,
@@ -3096,8 +3096,8 @@ commands:
           stop container:
             about: Stop a container (SIGTERM, then SIGKILL after --timeout)
             parameters:
-            - output
             - timeout
+            - output
           stop pod:
             about: Stop a pod's containers
             parameters:
@@ -3150,15 +3150,6 @@ commands:
           One container: its image, state, command, limits, mounts, ports,
           networks, labels and owner
         parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
           target:
             help: |-
               the container — <engine-uri>/<name>
@@ -3167,11 +3158,6 @@ commands:
             type: string
             value: TARGET
             required: true
-      engine:
-        about: |-
-          One engine: its provider, its connection, its version, rootful
-          or rootless, its store
-        parameters:
           output:
             help: |-
               text for a person, json for a program
@@ -3181,6 +3167,11 @@ commands:
             possible_values:
             - text
             - json
+      engine:
+        about: |-
+          One engine: its provider, its connection, its version, rootful
+          or rootless, its store
+        parameters:
           target:
             help: |-
               the engine — its endpoint URI (podman:///user,
@@ -3188,11 +3179,6 @@ commands:
               engine (vcft.engine.default)
             type: string
             value: TARGET
-      image:
-        about: |-
-          One image: its digest, size, layers, labels, history, the
-          containers made from it
-        parameters:
           output:
             help: |-
               text for a person, json for a program
@@ -3202,6 +3188,11 @@ commands:
             possible_values:
             - text
             - json
+      image:
+        about: |-
+          One image: its digest, size, layers, labels, history, the
+          containers made from it
+        parameters:
           target:
             help: |-
               the image — <engine-uri>/image/<reference>
@@ -3210,9 +3201,6 @@ commands:
             type: string
             value: TARGET
             required: true
-      network:
-        about: 'One network: its driver, subnet and the containers on it'
-        parameters:
           output:
             help: |-
               text for a person, json for a program
@@ -3222,6 +3210,9 @@ commands:
             possible_values:
             - text
             - json
+      network:
+        about: 'One network: its driver, subnet and the containers on it'
+        parameters:
           target:
             help: |-
               the network — <engine-uri>/network/<name>
@@ -3230,9 +3221,6 @@ commands:
             type: string
             value: TARGET
             required: true
-      pod:
-        about: 'One pod: its containers, its network, its state'
-        parameters:
           output:
             help: |-
               text for a person, json for a program
@@ -3242,6 +3230,9 @@ commands:
             possible_values:
             - text
             - json
+      pod:
+        about: 'One pod: its containers, its network, its state'
+        parameters:
           target:
             help: |-
               the pod — <engine-uri>/pod/<name>
@@ -3250,11 +3241,6 @@ commands:
             type: string
             value: TARGET
             required: true
-      registry:
-        about: |-
-          One registry: its address, its connection, its kind (Harbor,
-          Quay, Zot, distribution …)
-        parameters:
           output:
             help: |-
               text for a person, json for a program
@@ -3264,6 +3250,11 @@ commands:
             possible_values:
             - text
             - json
+      registry:
+        about: |-
+          One registry: its address, its connection, its kind (Harbor,
+          Quay, Zot, distribution …)
+        parameters:
           target:
             help: |-
               the registry — oci://<registry> (oci://quay.io), or a
@@ -3271,9 +3262,25 @@ commands:
             type: string
             value: TARGET
             required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
       runtime:
         about: 'One runtime class: its binary, its isolation, its checks'
         parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (vcft.engine.default)
+            type: string
+            value: TARGET
           name:
             help: |-
               the name of the runtime class
@@ -3289,16 +3296,17 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = the default
-              engine (vcft.engine.default)
-            type: string
-            value: TARGET
       sbom:
         about: The software bill of materials of an image
         parameters:
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -3308,19 +3316,19 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the image — <engine-uri>/image/<reference>
-              (podman:///user/image/docker.io/library/ubuntu:24.04),
-              or its reference or id on the default engine
-            type: string
-            value: TARGET
-            required: true
       snapshot:
         about: |-
           One snapshot: its kind, when, what it holds, its owner and
           retention
         parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
           name:
             help: |-
               the name of the snapshot (unique per container)
@@ -3336,37 +3344,15 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the container — <engine-uri>/<name>
-              (podman:///user/web, podman://h1/web), or its name on
-              the default engine
-            type: string
-            value: TARGET
-            required: true
       stack:
         about: 'One stack: its file, its containers, their state'
         parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
           target:
             help: |-
               the stack — <engine-uri>/stack/<name>
             type: string
             value: TARGET
             required: true
-      volume:
-        about: |-
-          One volume: its driver, its mount point, the containers that
-          mount it
-        parameters:
           output:
             help: |-
               text for a person, json for a program
@@ -3376,6 +3362,11 @@ commands:
             possible_values:
             - text
             - json
+      volume:
+        about: |-
+          One volume: its driver, its mount point, the containers that
+          mount it
+        parameters:
           target:
             help: |-
               the volume — <engine-uri>/volume/<name>
@@ -3384,6 +3375,15 @@ commands:
             type: string
             value: TARGET
             required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   sign:
     about: Sign an image
     compiled: true
@@ -3391,6 +3391,14 @@ commands:
       image:
         about: Sign an image (cosign, Notation)
         parameters:
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true
           key:
             help: |-
               the signing or verification key (a key reference, never
@@ -3407,14 +3415,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the image — <engine-uri>/image/<reference>
-              (podman:///user/image/docker.io/library/ubuntu:24.04),
-              or its reference or id on the default engine
-            type: string
-            value: TARGET
-            required: true
   start:
     about: 'Start: container, pod'
     compiled: true
@@ -3422,25 +3422,6 @@ commands:
       container:
         about: Start a container
         parameters:
-          dry-run:
-            help: |-
-              true = change nothing: say what would be done (the
-              engine's calls, the state now); false (default) = do it
-            type: enum
-            value: DRY_RUN
-            default: 'false'
-            possible_values:
-            - 'true'
-            - 'false'
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
           target:
             help: |-
               the container — <engine-uri>/<name>
@@ -3449,9 +3430,6 @@ commands:
             type: string
             value: TARGET
             required: true
-      pod:
-        about: Start a pod's containers
-        parameters:
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -3471,6 +3449,9 @@ commands:
             possible_values:
             - text
             - json
+      pod:
+        about: Start a pod's containers
+        parameters:
           target:
             help: |-
               the pod — <engine-uri>/pod/<name>
@@ -3479,88 +3460,6 @@ commands:
             type: string
             value: TARGET
             required: true
-  stats:
-    about: 'Statistics: container, engine'
-    compiled: true
-    commands:
-      container:
-        about: A container's CPU, memory, I/O and network use
-        parameters:
-          follow:
-            help: |-
-              keep printing as it comes, until stopped
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — <engine-uri>/<name>
-              (podman:///user/web, podman://h1/web), or its name on
-              the default engine
-            type: string
-            value: TARGET
-            required: true
-      engine:
-        about: |-
-          The CPU, memory, I/O and network use of an engine's running
-          containers
-        parameters:
-          follow:
-            help: |-
-              keep printing as it comes, until stopped
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = every registered
-              engine (the local Podman when none is registered)
-            type: string
-            value: TARGET
-  status:
-    about: A container's state
-    compiled: true
-    commands:
-      container:
-        about: A container's state, its exit code and its health check
-        parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — <engine-uri>/<name>
-              (podman:///user/web, podman://h1/web), or its name on
-              the default engine
-            type: string
-            value: TARGET
-            required: true
-  stop:
-    about: 'Stop: container, pod'
-    compiled: true
-    commands:
-      container:
-        about: Stop a container (SIGTERM, then SIGKILL after --timeout)
-        parameters:
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -3580,6 +3479,88 @@ commands:
             possible_values:
             - text
             - json
+  stats:
+    about: 'Statistics: container, engine'
+    compiled: true
+    commands:
+      container:
+        about: A container's CPU, memory, I/O and network use
+        parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          follow:
+            help: |-
+              keep printing as it comes, until stopped
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      engine:
+        about: |-
+          The CPU, memory, I/O and network use of an engine's running
+          containers
+        parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = every registered
+              engine (the local Podman when none is registered)
+            type: string
+            value: TARGET
+          follow:
+            help: |-
+              keep printing as it comes, until stopped
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+  status:
+    about: A container's state
+    compiled: true
+    commands:
+      container:
+        about: A container's state, its exit code and its health check
+        parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+  stop:
+    about: 'Stop: container, pod'
+    compiled: true
+    commands:
+      container:
+        about: Stop a container (SIGTERM, then SIGKILL after --timeout)
+        parameters:
           target:
             help: |-
               the container — <engine-uri>/<name>
@@ -3595,9 +3576,6 @@ commands:
             type: string
             value: TIMEOUT
             default: '10'
-      pod:
-        about: Stop a pod's containers
-        parameters:
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -3617,6 +3595,9 @@ commands:
             possible_values:
             - text
             - json
+      pod:
+        about: Stop a pod's containers
+        parameters:
           target:
             help: |-
               the pod — <engine-uri>/pod/<name>
@@ -3625,13 +3606,6 @@ commands:
             type: string
             value: TARGET
             required: true
-  tag:
-    about: Give an image another name
-    compiled: true
-    commands:
-      image:
-        about: Give an image another name
-        parameters:
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -3642,13 +3616,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          name:
-            help: |-
-              the image's other name — a reference
-              (localhost/web:1.2, quay.io/team/web:1.2)
-            type: string
-            value: NAME
-            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -3658,6 +3625,13 @@ commands:
             possible_values:
             - text
             - json
+  tag:
+    about: Give an image another name
+    compiled: true
+    commands:
+      image:
+        about: Give an image another name
+        parameters:
           target:
             help: |-
               the image — <engine-uri>/image/<reference>
@@ -3666,37 +3640,13 @@ commands:
             type: string
             value: TARGET
             required: true
-  top:
-    about: The processes inside a container
-    compiled: true
-    commands:
-      container:
-        about: The processes inside a container
-        parameters:
-          output:
+          name:
             help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-          target:
-            help: |-
-              the container — <engine-uri>/<name>
-              (podman:///user/web, podman://h1/web), or its name on
-              the default engine
+              the image's other name — a reference
+              (localhost/web:1.2, quay.io/team/web:1.2)
             type: string
-            value: TARGET
+            value: NAME
             required: true
-  unpause:
-    about: Resume a paused container
-    compiled: true
-    commands:
-      container:
-        about: Resume a paused container
-        parameters:
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -3716,6 +3666,13 @@ commands:
             possible_values:
             - text
             - json
+  top:
+    about: The processes inside a container
+    compiled: true
+    commands:
+      container:
+        about: The processes inside a container
+        parameters:
           target:
             help: |-
               the container — <engine-uri>/<name>
@@ -3724,6 +3681,49 @@ commands:
             type: string
             value: TARGET
             required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+  unpause:
+    about: Resume a paused container
+    compiled: true
+    commands:
+      container:
+        about: Resume a paused container
+        parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   unregister:
     about: Unregister a runtime class
     compiled: true
@@ -3731,6 +3731,13 @@ commands:
       runtime:
         about: Unregister a runtime class from an engine
         parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (vcft.engine.default)
+            type: string
+            value: TARGET
           name:
             help: |-
               the name of the runtime class
@@ -3746,13 +3753,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = the default
-              engine (vcft.engine.default)
-            type: string
-            value: TARGET
   update:
     about: 'Change: container, registry'
     compiled: true
@@ -3762,12 +3762,26 @@ commands:
           Change a container's CPU and memory limits (at once, a running
           one too)
         parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
           cpus:
             help: |-
               the CPU limit (1.5 = one and a half CPUs); empty =
               unchanged
             type: string
             value: CPUS
+          memory:
+            help: |-
+              the memory limit, with its unit (512M, 2G); empty =
+              unchanged
+            type: string
+            value: MEMORY
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -3778,12 +3792,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          memory:
-            help: |-
-              the memory limit, with its unit (512M, 2G); empty =
-              unchanged
-            type: string
-            value: MEMORY
           output:
             help: |-
               text for a person, json for a program
@@ -3793,26 +3801,9 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the container — <engine-uri>/<name>
-              (podman:///user/web, podman://h1/web), or its name on
-              the default engine
-            type: string
-            value: TARGET
-            required: true
       registry:
         about: Change a registry's connection
         parameters:
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
           target:
             help: |-
               the registry — oci://<registry> (oci://quay.io), or a
@@ -3820,6 +3811,15 @@ commands:
             type: string
             value: TARGET
             required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   verify:
     about: 'Verify: engine, image'
     compiled: true
@@ -3832,6 +3832,13 @@ commands:
           It asks the engine for its version and its store; exit 1 when
           the engine is not reached, with the reason.
         parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (vcft.engine.default)
+            type: string
+            value: TARGET
           output:
             help: |-
               text for a person, json for a program
@@ -3841,16 +3848,17 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = the default
-              engine (vcft.engine.default)
-            type: string
-            value: TARGET
       image:
         about: Verify an image's signature against the trust policy
         parameters:
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true
           key:
             help: |-
               the signing or verification key (a key reference, never
@@ -3867,11 +3875,3 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the image — <engine-uri>/image/<reference>
-              (podman:///user/image/docker.io/library/ubuntu:24.04),
-              or its reference or id on the default engine
-            type: string
-            value: TARGET
-            required: true
