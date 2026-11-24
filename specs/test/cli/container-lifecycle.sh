@@ -15,7 +15,7 @@ grep -q -- '--image' "$work/noimage.txt"
 "$bin" create container --target "$e/c1" --image "$img" --env A=1 --publish 8081:80 --label env=test --command "sleep 60" --dry-run true > "$work/dry.txt" 2>&1
 grep -q 'DRY RUN: nothing changed' "$work/dry.txt"
 test ! -e "$STUB_DIR/c.c1"
-! calls | grep -q '^pull|'
+if calls | grep -q '^pull|'; then echo "container-lifecycle.sh:18: this must not have happened" >&2; exit 1; fi
 
 "$bin" create container --target "$e/c1" --image "$img" --memory 1G --label env=test --output json > "$work/create.json" 2> /dev/null
 test "$(jq -r '"\(.state)|\(.pulled.digest)|\(.pulled.verified)|\(.memory)"' "$work/create.json")" = "created|$digest|index|1G"
@@ -39,7 +39,7 @@ grep -q "docker.io/library/alpine:3 on podman:///user: $digest (verified: index)
 printf 'sha256:%064d' 9 > "$STUB_DIR/pull-digest"
 rc=0; "$bin" pull image --source docker.io/library/debian:12 > "$work/lies.txt" 2>&1 || rc=$?
 test "$rc" != 0
-! "$bin" list images 2> /dev/null | grep -q 'debian'
+if "$bin" list images 2> /dev/null | grep -q 'debian'; then echo "container-lifecycle.sh:42: this must not have happened" >&2; exit 1; fi
 rm "$STUB_DIR/pull-digest"
 # a digest given: pulled by it, the registry's index is not asked
 pinned="sha256:$(printf '%064d' 5)"

@@ -31,7 +31,7 @@ grep -q 'podman:///user/db: exited' "$work/status.txt"
 "$bin" start container --target "$e/db" --dry-run true > "$work/dry.txt" 2>&1
 grep -q 'DRY RUN: nothing changed' "$work/dry.txt"
 test "$(cstate db)" = exited
-! calls | grep -qx 'start|db'
+if calls | grep -qx 'start|db'; then echo "container-power.sh:34: this must not have happened" >&2; exit 1; fi
 "$bin" start container --target "$e/db" > "$work/start.txt" 2>&1
 grep -q 'podman:///user/db: exited → running' "$work/start.txt"
 test "$(cstate db)" = running

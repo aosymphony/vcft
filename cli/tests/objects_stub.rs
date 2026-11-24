@@ -148,7 +148,7 @@ fn an_image_is_built_committed_named_saved_loaded_pushed_and_deleted() {
     let o = e.run(&["push", "image", "--target", "localhost/built:1", "--name", "registry.example.org/team/built:2"]);
     assert!(!o.status.success() && text(&o).contains("unauthorized"), "{}", text(&o));
     assert!(e.ok(&["prune", "images"]).contains("pruned on podman:///user"));
-    assert!(e.calls().contains("image|prune|--force|--filter|label!=ao.vcft.snapshot"));
+    assert!(e.calls().contains("image|prune|--force|--filter|label!=ao.vcft.snapshot|--filter|label!=ao.csmg.snapshot"));
     let b = e.ok(&["list", "base-images"]);
     assert!(b.contains("ubuntu-24.04") && b.contains("docker.io/library/ubuntu:24.04"), "{b}");
 }

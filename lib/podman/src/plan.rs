@@ -179,9 +179,11 @@ pub fn load(archive: &str) -> Vec<String> {
 pub fn save(image: &str, archive: &str) -> Vec<String> {
     v(&["save", "--format", "oci-archive", "--output", archive, image])
 }
-/// the unused images; a snapshot's never
+/// the unused images; a snapshot's never — one taken before the family's
+/// rename (its old label) neither (label filters of podman are exclusive:
+/// an image is pruned only when it carries neither)
 pub fn prune(all: bool) -> Vec<String> {
-    let mut a = v(&["image", "prune", "--force", "--filter", "label!=ao.vcft.snapshot"]);
+    let mut a = v(&["image", "prune", "--force", "--filter", "label!=ao.vcft.snapshot", "--filter", "label!=ao.csmg.snapshot"]);
     if all {
         a.push("--all".into());
     }
@@ -357,7 +359,7 @@ mod tests {
         assert_eq!(commit("web", "localhost/vcft-snapshot/web:s1", &[("ao.vcft.snapshot".into(), "s1".into())]), v(&["commit", "--quiet", "--change", "LABEL ao.vcft.snapshot=s1", "web", "localhost/vcft-snapshot/web:s1"]));
         assert_eq!(checkpoint("web", "/a/c.tar.gz", true).last().unwrap(), "web");
         assert!(checkpoint("web", "/a/c.tar.gz", true).contains(&"--leave-running".to_string()));
-        assert_eq!(prune(false), v(&["image", "prune", "--force", "--filter", "label!=ao.vcft.snapshot"]));
+        assert_eq!(prune(false), v(&["image", "prune", "--force", "--filter", "label!=ao.vcft.snapshot", "--filter", "label!=ao.csmg.snapshot"]));
         assert_eq!(push("localhost/web:1", "quay.io/t/web:1"), v(&["push", "--quiet", "localhost/web:1", "docker://quay.io/t/web:1"]));
         assert!(is_long(&pull("alpine")) && is_long(&checkpoint("w", "a", true)) && !is_long(&start("w")));
     }
