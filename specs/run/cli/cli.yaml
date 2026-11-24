@@ -768,7 +768,7 @@ commands:
           (commit) or its whole state (checkpoint, CRIU).
 
           commit (the default) keeps the container's own filesystem as the
-          image localhost/csmg-snapshot/<container>:<name> — any engine,
+          image localhost/vcft-snapshot/<container>:<name> — any engine,
           rootless too; its volumes are not part of it. checkpoint keeps
           the running state through CRIU as an archive under
           $AO_DATA/vcft/checkpoints — a rootful engine only (Podman

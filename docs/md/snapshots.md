@@ -13,7 +13,7 @@ topic: snapshots
 
 | Kind | What it holds | Where it is kept | Needs |
 |---|---|---|---|
-| `commit` (the default) | the container's own filesystem (its writable layer on its image), not its volumes, not its memory | an image on the container's engine, `localhost/csmg-snapshot/<container>:<name>`, labelled `ao.csmg.snapshot.of=<container-uri>` | any engine, rootless too |
+| `commit` (the default) | the container's own filesystem (its writable layer on its image), not its volumes, not its memory | an image on the container's engine, `localhost/vcft-snapshot/<container>:<name>`, labelled `ao.vcft.snapshot.of=<container-uri>` | any engine, rootless too |
 | `checkpoint` | the running container's whole state through CRIU: its processes, their memory, its filesystem changes | an archive, `$AO_DATA/vcft/checkpoints/<engine>/<container>/<name>.tar.gz` (`vcft.checkpoints.dir`) | a rootful engine and CRIU on its host |
 
 - `create snapshot --kind commit|checkpoint` takes one; `--name` names it, unique per container.

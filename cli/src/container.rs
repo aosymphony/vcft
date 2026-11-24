@@ -412,7 +412,7 @@ pub fn commit(ctx: &Ctx, target: Option<&String>, name: Option<&String>) -> Done
         n if uri::is_reference(&n) => uri::full_reference(&n),
         n => return Err(bad("name", &n, "an image reference (localhost/web:1)")),
     };
-    let labels = vec![("ao.csmg.committed-from".to_string(), on.uri.clone())];
+    let labels = vec![("ao.vcft.committed-from".to_string(), on.uri.clone())];
     let calls = vec![plan::commit(&on.name, &image, &labels)];
     if ctx.dry {
         return preview(ctx, &on.engine, &on.uri, &calls, &d.state, &format!("the container's filesystem would become the image {image}"));

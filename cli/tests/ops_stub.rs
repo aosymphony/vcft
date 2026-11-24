@@ -191,14 +191,14 @@ fn snapshots_commit_and_revert_and_a_rootless_checkpoint_is_refused() {
     let e = Estate::new();
     e.container("web", "running", &[]);
     let v = e.json(&["create", "snapshot", "--target", "web", "--name", "before-patch"]);
-    assert_eq!((v["kind"].as_str(), v["image"].as_str()), (Some("commit"), Some("localhost/csmg-snapshot/web:before-patch")));
-    assert!(e.calls().contains("commit|--quiet|--change|LABEL ao.csmg.snapshot=before-patch|--change|LABEL ao.csmg.snapshot.of=podman:///user/web"), "{}", e.calls());
+    assert_eq!((v["kind"].as_str(), v["image"].as_str()), (Some("commit"), Some("localhost/vcft-snapshot/web:before-patch")));
+    assert!(e.calls().contains("commit|--quiet|--change|LABEL ao.vcft.snapshot=before-patch|--change|LABEL ao.vcft.snapshot.of=podman:///user/web"), "{}", e.calls());
     e.forget_calls();
     let v = e.json(&["revert", "snapshot", "--target", "web", "--name", "before-patch"]);
     assert_eq!(v["state"], "running", "{v}");
     let c = e.calls();
     let order: Vec<&str> = c.lines().filter(|l| ["tag|", "container|clone|", "rm|", "rename|", "start|"].iter().any(|p| l.starts_with(p))).collect();
-    assert_eq!(order, vec!["tag|localhost/csmg-snapshot/web:before-patch|localhost/vcft/web:reverted-before-patch", "container|clone|web|web-vcft-revert|localhost/vcft/web:reverted-before-patch", "rm|--force|--time|0|web", "rename|web-vcft-revert|web", "start|web"], "{c}");
+    assert_eq!(order, vec!["tag|localhost/vcft-snapshot/web:before-patch|localhost/vcft/web:reverted-before-patch", "container|clone|web|web-vcft-revert|localhost/vcft/web:reverted-before-patch", "rm|--force|--time|0|web", "rename|web-vcft-revert|web", "start|web"], "{c}");
     e.forget_calls();
     let o = e.run(&["create", "snapshot", "--target", "web", "--name", "cp1", "--kind", "checkpoint"]);
     assert_eq!(o.status.code(), Some(1));

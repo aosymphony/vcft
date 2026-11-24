@@ -181,7 +181,7 @@ pub fn save(image: &str, archive: &str) -> Vec<String> {
 }
 /// the unused images; a snapshot's never
 pub fn prune(all: bool) -> Vec<String> {
-    let mut a = v(&["image", "prune", "--force", "--filter", "label!=ao.csmg.snapshot"]);
+    let mut a = v(&["image", "prune", "--force", "--filter", "label!=ao.vcft.snapshot"]);
     if all {
         a.push("--all".into());
     }
@@ -354,10 +354,10 @@ mod tests {
         assert_eq!(rm("web", true), v(&["rm", "--force", "--time", "0", "web"]));
         assert_eq!(rm("web", false), v(&["rm", "web"]));
         assert_eq!(update("web", "", "2G"), v(&["update", "--memory", "2G", "web"]));
-        assert_eq!(commit("web", "localhost/csmg-snapshot/web:s1", &[("ao.csmg.snapshot".into(), "s1".into())]), v(&["commit", "--quiet", "--change", "LABEL ao.csmg.snapshot=s1", "web", "localhost/csmg-snapshot/web:s1"]));
+        assert_eq!(commit("web", "localhost/vcft-snapshot/web:s1", &[("ao.vcft.snapshot".into(), "s1".into())]), v(&["commit", "--quiet", "--change", "LABEL ao.vcft.snapshot=s1", "web", "localhost/vcft-snapshot/web:s1"]));
         assert_eq!(checkpoint("web", "/a/c.tar.gz", true).last().unwrap(), "web");
         assert!(checkpoint("web", "/a/c.tar.gz", true).contains(&"--leave-running".to_string()));
-        assert_eq!(prune(false), v(&["image", "prune", "--force", "--filter", "label!=ao.csmg.snapshot"]));
+        assert_eq!(prune(false), v(&["image", "prune", "--force", "--filter", "label!=ao.vcft.snapshot"]));
         assert_eq!(push("localhost/web:1", "quay.io/t/web:1"), v(&["push", "--quiet", "localhost/web:1", "docker://quay.io/t/web:1"]));
         assert!(is_long(&pull("alpine")) && is_long(&checkpoint("w", "a", true)) && !is_long(&start("w")));
     }

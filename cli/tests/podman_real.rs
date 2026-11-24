@@ -86,7 +86,7 @@ fn a_container_through_its_whole_life() {
     let _ = e.run(&["delete", "container", "--target", &t, "--force"]);
     let _ = e.run(&["delete", "network", "--target", &net, "--force"]);
     let _ = e.run(&["delete", "volume", "--target", &vol, "--force"]);
-    let _ = Command::new("podman").args(["rmi", "--force", &format!("localhost/csmg-snapshot/{ctr}:s1"), &format!("localhost/vcft/{ctr}:reverted-s1")]).output();
+    let _ = Command::new("podman").args(["rmi", "--force", &format!("localhost/vcft-snapshot/{ctr}:s1"), &format!("localhost/vcft/{ctr}:reverted-s1")]).output();
     if let Err(p) = result {
         std::panic::resume_unwind(p);
     }
