@@ -22,10 +22,11 @@
 <g id="node2" class="node">
 <title>vcft</title>
 <polygon fill="#3b82f6" stroke="#2563eb" stroke-width="0" points="495.04,-415 175,-415 175,-235 495.04,-235 495.04,-415"/>
-<text text-anchor="start" x="314.77" y="-352.3" font-family="Arial" font-size="26.00" fill="#eff6ff">vcft</text>
-<text text-anchor="start" x="282.89" y="-326.85" font-family="Arial" font-size="17.00" fill="#bfdbfe">FT containers</text>
-<text text-anchor="start" x="212.39" y="-300.5" font-family="Arial" font-size="20.00" fill="#bfdbfe">FT containers (a member of</text>
-<text text-anchor="start" x="211.64" y="-277.25" font-family="Arial" font-size="20.00" fill="#bfdbfe">vift; container management)</text>
+<text text-anchor="start" x="314.77" y="-363.93" font-family="Arial" font-size="26.00" fill="#eff6ff">vcft</text>
+<text text-anchor="start" x="235.27" y="-338.48" font-family="Arial" font-size="17.00" fill="#bfdbfe">FT Container virtualisation</text>
+<text text-anchor="start" x="218.77" y="-312.12" font-family="Arial" font-size="20.00" fill="#bfdbfe">FT Container virtualisation</text>
+<text text-anchor="start" x="214.27" y="-288.88" font-family="Arial" font-size="20.00" fill="#bfdbfe">(a member of vift; container</text>
+<text text-anchor="start" x="273.14" y="-265.62" font-family="Arial" font-size="20.00" fill="#bfdbfe">management)</text>
 </g>
 <!-- wfen -->
 <g id="node3" class="node">
