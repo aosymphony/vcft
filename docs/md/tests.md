@@ -18,15 +18,15 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 11 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 51 |
-| integration tests | `#[test]` in the crates' `tests/` | 22 |
+| unit tests | `#[test]` in the crates' `src/` | 52 |
+| integration tests | `#[test]` in the crates' `tests/` | 23 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 18 | 22 | 0 |
+| `aoex-vcft` | 19 | 23 | 0 |
 | `vcft-lib-core` | 12 | 0 | 0 |
 | `vcft-podman` | 21 | 0 | 0 |
 
@@ -53,6 +53,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `attach container` | cli | `sessions` | asserted | A session into a container is opened and closed by name and recorded: exec container runs a command and returns its exit code, attach container joins the main process |
 | `attach container` | unit | `aoex-vcft` `each_operation_needs_its_permission` | test | each operation needs its permission |
 | `attach container` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
+| `attach container` | integration | `aoex-vcft` `an_attach_ends_with_the_engines_exit_code` | test | an attach ends with the engines exit code |
 | `backup container` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `backup container` | integration | `aoex-vcft` `a_command_not_built_yet_is_refused_with_its_message` | test | a command not built yet is refused with its message |
 | `backup pod` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
@@ -415,7 +416,7 @@ None.
 | `copy image` | not built yet (phase P1) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `delete stack` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `down stack` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
-| `get policy` | the router's own commands (ao-clap, the same code in every family) — tested once, in the clap and aoex suites |
+| `get policy` | the router's own commands (ao-clap, the same code in every family) — tested once, by aoex's scenario policy-router |
 | `list backups` | not built yet (phase P4) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `list registries` | not built yet (phase P1) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `list repositories` | not built yet (phase P1) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
@@ -428,7 +429,7 @@ None.
 | `restore pod` | not built yet (phase P4) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `restore volume` | not built yet (phase P4) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `scan image` | not built yet (phase P4) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
-| `set policy` | the router's own commands (ao-clap, the same code in every family) — tested once, in the clap and aoex suites |
+| `set policy` | the router's own commands (ao-clap, the same code in every family) — tested once, by aoex's scenario policy-router |
 | `show registry` | not built yet (phase P1) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `show runtime` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `show sbom` | not built yet (phase P4) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
