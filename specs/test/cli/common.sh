@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Shared head for the vcft scenario cases: the checkout's aoex-vcft (built on
-# demand), an estate of the case's own (AO_HOME, AO_DATA, HOME under
+# Shared head for the vcft scenario cases: the checkout's aoex-vcft (built
+# once when missing), an estate of the case's own (AO_HOME, AO_DATA, HOME under
 # CASE_TMP) and a STAND-IN container engine: fixtures/podman-stand-in.sh is
 # the podman vcft calls (the setting vcft.podman.binary), its containers,
 # images, pods, volumes and networks are files under $STUB_DIR. No engine is
@@ -10,13 +10,37 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
 bin="${AO_VCFT_BIN:-}"
-if [ -z "$bin" ]; then
-    log="${TMPDIR:-/tmp}/vcft-build.$$"
-    (cd "$root" && cargo build -q -p aoex-vcft 2> "$log") || { cat "$log" >&2; exit 1; }
-    rm -f "$log"
+# BUILT ONCE, NEVER PER CASE: the suite's cases run in parallel (the gate's
+# cli-shards), and a `cargo build` re-links target/debug/aoex-vcft even when
+# nothing changed — a case starting the binary in that instant found no file
+# (rc 127). So a built
+# binary is taken as it is (the gate's prebuilt one, or the first
+# case's), and only a missing one is built — by one case, under a lock, the
+# others waiting for it. After a source edit: `cargo build` it before the
+# suite.
+find_bin() {
     for c in ${CARGO_TARGET_DIR:+"$CARGO_TARGET_DIR/debug/aoex-vcft"} "$root/target/debug/aoex-vcft"; do
-        [ -x "$c" ] && { bin="$c"; break; }
+        [ -x "$c" ] && { echo "$c"; return 0; }
     done
+    return 1
+}
+if [ -z "$bin" ]; then
+    bin="$(find_bin)" || bin=""
+    if [ -z "$bin" ]; then
+        lockdir="${CARGO_TARGET_DIR:-$root/target}"
+        mkdir -p "$lockdir"
+        exec 9> "$lockdir/.aoex-vcft-build.lock"
+        flock 9
+        bin="$(find_bin)" || bin=""
+        if [ -z "$bin" ]; then
+            log="${TMPDIR:-/tmp}/vcft-build.$$"
+            (cd "$root" && cargo build -q -p aoex-vcft 2> "$log") || { cat "$log" >&2; exit 1; }
+            rm -f "$log"
+            bin="$(find_bin)" || bin=""
+        fi
+        flock -u 9
+        exec 9>&-
+    fi
     [ -n "$bin" ] || { echo "common.sh: aoex-vcft not built" >&2; exit 1; }
 fi
 tmp="${CASE_TMP:-$(mktemp -d)}"
