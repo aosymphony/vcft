@@ -4,7 +4,7 @@ kind: architecture
 
 # ao-vcft architecture
 
-## AO FT containers — the place in the suite, the crates, the objects, the boundaries
+## AO FT Container virtualisation — the place in the suite, the crates, the objects, the boundaries
 
 *Consumers: engineers, architects, technical reviewers*
 
