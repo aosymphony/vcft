@@ -22,8 +22,8 @@
 <title>vcft</title>
 <polygon fill="#3b82f6" stroke="#2563eb" stroke-width="0" points="955.47,-180 577.11,-180 577.11,0 955.47,0 955.47,-180"/>
 <text text-anchor="start" x="751.29" y="-139.12" font-family="Arial" font-size="20.00" fill="#eff6ff">vcft</text>
-<text text-anchor="start" x="725.42" y="-118.53" font-family="Arial" font-size="13.00" fill="#bfdbfe">FT containers</text>
-<text text-anchor="start" x="625.67" y="-97.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">FT containers (a member of vift; container</text>
+<text text-anchor="start" x="725.42" y="-118.53" font-family="Arial" font-size="13.00" fill="#bfdbfe">FT Container virtualisation</text>
+<text text-anchor="start" x="625.67" y="-97.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">FT Container virtualisation (a member of vift; container</text>
 <text text-anchor="start" x="597.17" y="-79.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">management): OCI containers and pods (Podman,</text>
 <text text-anchor="start" x="609.92" y="-61.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">Docker, containerd, CRI&#45;O), system containers</text>
 <text text-anchor="start" x="645.17" y="-43.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">(LXC, Incus, LXD, systemd&#45;nspawn,</text>

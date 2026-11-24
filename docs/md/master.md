@@ -4,7 +4,7 @@ kind: overview
 
 # VCFT master
 
-## AO FT containers — Container management: OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images and registries.
+## AO FT Container virtualisation — Container management: OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images and registries.
 
 *Consumers: product management, sales engineering, operators, engineers new to vcft*
 

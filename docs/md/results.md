@@ -5,7 +5,7 @@ topic: results
 
 # VCFT results
 
-*What a run of AO FT containers leaves behind for a person, in the three classes of results: outputs, statuses and events. VCFT declares no results of its own (no `specs/run/results.yaml`): its outputs are the engines' objects and its answers.*
+*What a run of AO FT Container virtualisation leaves behind for a person, in the three classes of results: outputs, statuses and events. VCFT declares no results of its own (no `specs/run/results.yaml`): its outputs are the engines' objects and its answers.*
 
 ## Outputs
 

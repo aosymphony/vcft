@@ -5,7 +5,7 @@ topic: policies
 
 # VCFT policies
 
-*A policy of AO FT containers is a PARAMETER policy: a named set of one command's parameters with their values, stored and versioned — the fleet policy model (ao-clap `policy-lib`).*
+*A policy of AO FT Container virtualisation is a PARAMETER policy: a named set of one command's parameters with their values, stored and versioned — the fleet policy model (ao-clap `policy-lib`).*
 
 ## The default policy of every command
 
