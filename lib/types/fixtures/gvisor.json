@@ -1,0 +1,57 @@
+[
+ {
+  "argv": [
+   "podman",
+   "--cgroup-manager",
+   "cgroupfs",
+   "--version"
+  ],
+  "stdout": "podman version 6.1.4\n"
+ },
+ {
+  "argv": [
+   "podman",
+   "--cgroup-manager",
+   "cgroupfs",
+   "ps",
+   "--all",
+   "--format",
+   "json"
+  ],
+  "stdout": "[\n {\n  \"AutoRemove\": false,\n  \"Command\": [\n   \"sh\",\n   \"-c\",\n   \"echo hello from the sandbox; exec sleep 36000\"\n  ],\n  \"CreatedAt\": \"2 seconds ago\",\n  \"CIDFile\": \"\",\n  \"Exited\": false,\n  \"ExitedAt\": -62135596800,\n  \"ExitCode\": 0,\n  \"ExposedPorts\": null,\n  \"Id\": \"e29a1752654363eb2a916b29969bf554a9138de96d0be3f8358cc2d41d2265e4\",\n  \"Image\": \"docker.io/library/debian:trixie\",\n  \"ImageID\": \"28c78786d96ae39c25f486212a5cbfd48b2f9755c559a161a17e199ec3023d72\",\n  \"IsInfra\": false,\n  \"Labels\": {\n   \"vcft.lane\": \"v118-ctp-c\"\n  },\n  \"Mounts\": [],\n  \"Names\": [\n   \"vcft-gv1\"\n  ],\n  \"Namespaces\": {},\n  \"Networks\": [],\n  \"Pid\": 1256498,\n  \"Pod\": \"\",\n  \"PodName\": \"\",\n  \"Ports\": null,\n  \"Restarts\": 0,\n  \"Size\": null,\n  \"StartedAt\": 1795644517,\n  \"State\": \"running\",\n  \"Status\": \"Up 3 seconds\",\n  \"Created\": 1795644517\n },\n {\n  \"AutoRemove\": false,\n  \"Command\": [\n   \"true\"\n  ],\n  \"CreatedAt\": \"2 seconds ago\",\n  \"CIDFile\": \"\",\n  \"Exited\": true,\n  \"ExitedAt\": 1795644517,\n  \"ExitCode\": 0,\n  \"ExposedPorts\": null,\n  \"Id\": \"e7bb5637a633ab4f7c5e95c5406795640e3c8570209cd74fc4e2505314a4cb42\",\n  \"Image\": \"docker.io/library/debian:trixie\",\n  \"ImageID\": \"28c78786d96ae39c25f486212a5cbfd48b2f9755c559a161a17e199ec3023d72\",\n  \"IsInfra\": false,\n  \"Labels\": {\n   \"vcft.lane\": \"v118-ctp-c\"\n  },\n  \"Mounts\": [],\n  \"Names\": [\n   \"vcft-gv2\"\n  ],\n  \"Namespaces\": {},\n  \"Networks\": [],\n  \"Pid\": 0,\n  \"Pod\": \"\",\n  \"PodName\": \"\",\n  \"Ports\": null,\n  \"Restarts\": 0,\n  \"Size\": null,\n  \"StartedAt\": 1795644517,\n  \"State\": \"exited\",\n  \"Status\": \"Exited (0) 3 seconds ago\",\n  \"Created\": 1795644517\n },\n {\n  \"AutoRemove\": false,\n  \"Command\": [\n   \"sleep\",\n   \"36000\"\n  ],\n  \"CreatedAt\": \"2 seconds ago\",\n  \"CIDFile\": \"\",\n  \"Exited\": false,\n  \"ExitedAt\": -62135596800,\n  \"ExitCode\": 0,\n  \"ExposedPorts\": null,\n  \"Id\": \"0328ba1a2f3ffc26b4ffb367b750f8babbc2d5537fd75e3c3ad4db29f92aaee8\",\n  \"Image\": \"docker.io/library/debian:trixie\",\n  \"ImageID\": \"28c78786d96ae39c25f486212a5cbfd48b2f9755c559a161a17e199ec3023d72\",\n  \"IsInfra\": false,\n  \"Labels\": {\n   \"vcft.lane\": \"v118-ctp-c\"\n  },\n  \"Mounts\": [],\n  \"Names\": [\n   \"vcft-crun1\"\n  ],\n  \"Namespaces\": {},\n  \"Networks\": [],\n  \"Pid\": 1257269,\n  \"Pod\": \"\",\n  \"PodName\": \"\",\n  \"Ports\": null,\n  \"Restarts\": 0,\n  \"Size\": null,\n  \"StartedAt\": 1795644518,\n  \"State\": \"running\",\n  \"Status\": \"Up 2 seconds\",\n  \"Created\": 1795644518\n }\n]\n"
+ },
+ {
+  "argv": [
+   "runsc",
+   "--version"
+  ],
+  "stdout": "runsc version release-20261123.0\nspec: 1.2.1\n"
+ },
+ {
+  "argv": [
+   "podman",
+   "--cgroup-manager",
+   "cgroupfs",
+   "logs",
+   "--tail",
+   "5",
+   "vcft-gv1"
+  ],
+  "stdout": "hello from the sandbox\n"
+ },
+ {
+  "argv": [
+   "podman",
+   "--cgroup-manager",
+   "cgroupfs",
+   "container",
+   "inspect",
+   "--format",
+   "{{.Id}} {{.OCIRuntime}}",
+   "e29a1752654363eb2a916b29969bf554a9138de96d0be3f8358cc2d41d2265e4",
+   "e7bb5637a633ab4f7c5e95c5406795640e3c8570209cd74fc4e2505314a4cb42",
+   "0328ba1a2f3ffc26b4ffb367b750f8babbc2d5537fd75e3c3ad4db29f92aaee8"
+  ],
+  "stdout": "e29a1752654363eb2a916b29969bf554a9138de96d0be3f8358cc2d41d2265e4 /srv/ao-build/v118-ctp-c/tools/runsc/runsc\ne7bb5637a633ab4f7c5e95c5406795640e3c8570209cd74fc4e2505314a4cb42 /srv/ao-build/v118-ctp-c/tools/runsc/runsc\n0328ba1a2f3ffc26b4ffb367b750f8babbc2d5537fd75e3c3ad4db29f92aaee8 crun\n"
+ }
+]

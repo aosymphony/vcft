@@ -1,0 +1,6 @@
+[
+ {"argv": ["ssh", "-o", "BatchMode=yes", "login1", "--", "shifter", "--version"], "stdout": "22.02.1\n"},
+ {"argv": ["ssh", "-o", "BatchMode=yes", "login1", "--", "shifterimg", "images"], "stdout": "perlmutter docker     READY    ad9d66f5ac   2026-10-11T12:20:45 ubuntu:22.04\nperlmutter docker     READY    3f0c1b77de   2026-11-02T08:03:10 nersc/pytorch:2.3\nperlmutter docker     PULLING  0000000000   2026-11-25T21:58:02 lammps/lammps:stable\n"},
+ {"argv": ["ssh", "-o", "BatchMode=yes", "login1", "--", "munge", "-n"], "stdout": "MUNGE:AwQFAAD9xyz=:\n"},
+ {"argv": ["ssh", "-o", "BatchMode=yes", "login1", "--", "curl", "-sS", "--fail-with-body", "--max-time", "20", "-H", "'authentication: MUNGE:AwQFAAD9xyz=:'", "http://gw1:5000/api/list/perlmutter/"], "stdout": "{\"list\": [{\"ENTRY\": null, \"ENV\": [\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"], \"WORKDIR\": \"\", \"groupAcl\": [], \"id\": \"ad9d66f5ac\", \"itype\": \"docker\", \"last_pull\": 1791721245.0, \"status\": \"READY\", \"system\": \"perlmutter\", \"tag\": [\"ubuntu:22.04\", \"ubuntu:jammy\"], \"userAcl\": []}, {\"groupAcl\": [], \"id\": \"0000000000\", \"itype\": \"docker\", \"status\": \"PULLING\", \"system\": \"perlmutter\", \"tag\": [\"lammps/lammps:stable\"], \"userAcl\": []}]}\n"}
+]

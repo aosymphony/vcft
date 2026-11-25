@@ -1,0 +1,50 @@
+[
+ {
+  "argv": [
+   "ssh",
+   "-o",
+   "BatchMode=yes",
+   "root@bsd1",
+   "--",
+   "freebsd-version"
+  ],
+  "stdout": "14.1-RELEASE-p5\n"
+ },
+ {
+  "argv": [
+   "ssh",
+   "-o",
+   "BatchMode=yes",
+   "root@bsd1",
+   "--",
+   "jls",
+   "-n"
+  ],
+  "stdout": "devfs_ruleset=4 nodying enforce_statfs=2 host=new ip4=new ip6=disable jid=3 linux=new name=web osreldate=1401000 osrelease=14.1-RELEASE-p5 parent=0 path=/usr/local/jails/web persist securelevel=-1 sysvmsg=disable sysvsem=disable sysvshm=disable vnet=inherit allow.nochflags allow.nomount allow.raw_sockets children.cur=0 children.max=0 cpuset.id=4 host.domainname=\"\" host.hostid=0 host.hostname=web.example.org host.hostuuid=00000000-0000-0000-0000-000000000000 ip4.addr=192.0.2.10 ip4.saddrsel ip6.addr= ip6.saddrsel\ndevfs_ruleset=5 nodying enforce_statfs=2 host=new ip4=inherit ip6=inherit jid=7 linux=new name=mail osreldate=1401000 osrelease=14.1-RELEASE-p5 parent=0 path=/usr/local/jails/mail nopersist securelevel=-1 vnet=new allow.nochflags children.cur=0 children.max=0 cpuset.id=6 host.domainname=\"\" host.hostname=mail.example.org ip4.addr= ip6.addr=\n"
+ },
+ {
+  "argv": [
+   "ssh",
+   "-o",
+   "BatchMode=yes",
+   "root@bsd1",
+   "--",
+   "jail",
+   "-e",
+   "'\t'"
+  ],
+  "stdout": "name=web\tpath=/usr/local/jails/web\thost.hostname=web.example.org\tip4.addr=em0|192.0.2.10/24\texec.start=/bin/sh /etc/rc\texec.stop=/bin/sh /etc/rc.shutdown\tmount.devfs\tpersist\nname=mail\tpath=/usr/local/jails/mail\thost.hostname=mail.example.org\tvnet\tvnet.interface=epair7b\texec.start=/bin/sh /etc/rc\tmount.devfs\nname=db\tpath=/usr/local/jails/db\thost.hostname=db.example.org\tip4.addr=em0|192.0.2.20/24\texec.start=/bin/sh /etc/rc\tmount.devfs\n"
+ },
+ {
+  "argv": [
+   "ssh",
+   "-o",
+   "BatchMode=yes",
+   "root@bsd1",
+   "--",
+   "cat",
+   "/var/log/jail_web_console.log"
+  ],
+  "stdout": "ELF ldconfig path: /lib /usr/lib /usr/lib/compat\nStarting syslogd.\nStarting cron.\nStarting sshd.\n"
+ }
+]

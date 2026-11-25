@@ -1,0 +1,17 @@
+[package]
+name = "vcft-types"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+description = "vcft's clients of the container types beside the OCI and system engines: sandboxed (gVisor, Kata Containers, Firecracker), WebAssembly (WasmEdge, Spin), HPC (Shifter) and non-Linux (FreeBSD jails, Solaris/illumos zones, Windows containers) — list, power, logs, console; one module per engine, every one tested against recorded answers"
+publish = false
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
