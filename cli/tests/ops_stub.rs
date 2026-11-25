@@ -256,6 +256,10 @@ fn an_unreachable_engine_and_a_provider_not_built() {
     // every provider of the table has a client or is declared: a declared one is refused with its reason
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
     assert!(text(&o).contains("VCFT1029E") && text(&o).contains("declared only"), "{}", text(&o));
+    // verify engine on it: no client to reach — the provider is not built, exit 2 (not "not reached")
+    let o = e.run(&["verify", "engine", "--target", "openvz://n1"]);
+    assert_eq!(o.status.code(), Some(2), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1015E") && text(&o).contains("Enterprise edition") && !text(&o).contains("VCFT1012E"), "{}", text(&o));
     let o = e.run(&["start", "container", "--target", "web; rm -rf /"]);
     assert_eq!(o.status.code(), Some(1), "a name is a name: {}", text(&o));
     assert!(text(&o).contains("VCFT1014E"), "{}", text(&o));
