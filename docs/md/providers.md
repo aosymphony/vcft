@@ -5,7 +5,7 @@ topic: providers
 
 # VCFT providers
 
-*The platforms and engines AO FT Container virtualisation works with, how it reaches them and the phase that builds each client. Podman (the crate `vcft-podman`), Docker Engine (`vcft-docker`) and Proxmox LXC (`vcft-proxmox`) are built; every other provider is declared, not runnable.*
+*The platforms and engines AO FT Container virtualisation works with, how it reaches them and the phase that builds each client. Podman (the crate `vcft-podman`), Docker Engine (`vcft-docker`), Proxmox LXC (`vcft-proxmox`) and the sandboxed, WebAssembly, HPC and non-Linux engines of `vcft-types` are built; every other provider is declared, not runnable. [`container-types.md`](container-types.md) is the coverage by type.*
 
 ## The rules
 
@@ -29,15 +29,21 @@ topic: providers
 | systemd-nspawn / machinectl | D-Bus `org.freedesktop.machine1`, machinectl | open | P2 | — |
 | Proxmox LXC | Proxmox VE REST API (`/api2/json`) with vvft's transport and login (`vvft-remote`); the console over termproxy | open (AGPL) | built | vvft (Proxmox VMs) |
 | OpenVZ / Virtuozzo | `prlctl` / `vzctl` over ssh | open / commercial | P3 (profile only, then stub) | — |
-| Kata Containers | an OCI runtime of podman, containerd, CRI-O | open | P4 | — |
-| gVisor (runsc) | an OCI runtime | open | P4 | — |
-| firecracker-containerd | containerd snapshotter + runtime | open | P4 | — |
+| Kata Containers | the containers of containerd (or Docker) whose runtime is the Kata shim, through `nerdctl` (`docker`) | open | built | — |
+| gVisor (runsc) | the containers of Podman, containerd or Docker whose runtime is runsc, through the host engine's command | open | built | — |
+| Firecracker | the Firecracker API on each microVM's unix socket; firecracker-containerd's containers through `nerdctl` | open | built | vvft (Firecracker microVMs as VMs: its own client) |
 | Apptainer / SingularityCE | CLI | open | P2 | wlen runtime `apptainer` (batch) |
 | Enroot, Charliecloud | CLI | open | P3 | — |
-| Sarus, Shifter | CLI | open | P3 (profile only) | — |
+| Shifter | `shifterimg`, `shifter` over ssh; the image gateway's API | open | built | — |
+| Sarus | CLI | open | P3 (profile only) | — |
 | wasmtime | CLI (`wasmtime run|serve`) | open | P2 | — |
-| WasmEdge, Wasmer | CLI | open | P3 | — |
+| WasmEdge | `wasmedge` as a process vcft keeps; the runwasi shim's containers through `nerdctl` | open | built | — |
+| Spin | `spin up` as a process vcft keeps; the Spin shim's containers through `nerdctl` | open | built | — |
+| Wasmer | CLI | open | P3 | — |
 | runwasi | containerd runtime class | open | P4 | — |
+| FreeBSD jails | `jls`, `jail`, `jexec` over ssh or on the host | open | built | — |
+| Solaris / illumos zones | `zoneadm`, `zlogin` over ssh or on the host | commercial (Solaris) / open (illumos) | built | — |
+| Windows containers | the Docker Engine of a Windows host (TCP, TLS, ssh) through the `docker` client | commercial | built | — |
 | OCI registries | OCI distribution API (+ Harbor and Quay APIs for projects and robots) — the client is the suite's | open / commercial | P1 | vvft (KubeVirt containerDisk) |
 | Skopeo, Buildah | CLI | open | P1 | — |
 | CRIU | through Podman's checkpoint and restore (rootful engines) | open | built | — |
@@ -113,6 +119,13 @@ topic: providers
 - Built: the containers (`/cluster/resources`, type lxc; templates left out), one container's state, start, stop (a clean shutdown, stopped hard after `--timeout`), kill (stopped at once), restart (reboot), and the console (termproxy over a websocket; Ctrl-] leaves it).
 - A power act is a Proxmox task; vcft waits for its end and reports what it says.
 - vcft never creates, changes or deletes a Proxmox container; a container's log stays inside it, and its templates are no images of vcft's.
+
+## Sandboxed, WebAssembly, HPC and non-Linux engines
+
+- The crate `vcft-types` has one client per engine: gVisor, Kata Containers, Firecracker, WasmEdge, Spin, Shifter, FreeBSD jails, Solaris / illumos zones, Windows containers.
+- Each is added, verified and removed as a platform and takes no credentials of vcft's: it is reached with the caller's own programs and keys (the host engine's command, ssh, the docker client's certificates).
+- Built on them: the list, one container and its state, start, stop, restart where the engine has the act, the log and the session; an act an engine does not have is refused with the engine's reason.
+- Their URIs, what each engine lists and how far each is proven: [`container-types.md`](container-types.md).
 
 ## The base-image catalogue
 

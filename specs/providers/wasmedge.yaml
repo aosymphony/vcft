@@ -1,0 +1,32 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the engine as a platform under management; the
+# client is lib/types). Checked by `aoex prvd check`. `version` is this
+# PART's own version; `supports` names the PRODUCT versions — ` (tested)` =
+# a real run proved it, the rest are written for from the vendor's
+# documentation. `subclass` is the engine's type in vcft's engine table
+# (lib/core/src/providers.rs).
+provider: wasmedge
+title: WasmEdge
+vendor: CNCF (WasmEdge Runtime)
+what: "the WebAssembly runtime — Wasm modules run as processes vcft keeps, and the containers of containerd's runwasi WasmEdge shim"
+class: container
+subclass: wasm
+version: 0.1.0
+supports:
+  - "WasmEdge 0.18 (tested)"
+  - "WasmEdge 0.13–0.17"
+state: partial
+licence: Proprietary
+requires:
+  tools: [wasmedge]
+contributes:
+  - point: vcft.engine@1
+    name: wasmedge
+    load: builtin
+    crate: vcft-types
+    operations: [verify, list, show, start, stop, restart, logs]
+    edition: tiny
+    state: partial
+    note: "scheme wasmedge:///user (lib/types/src/wasmedge.rs over kept.rs: WasmEdge has no daemon — vcft starts `wasmedge <module> [args]` detached with its output in a log and keeps a record ($AO_DATA/vcft/wasmedge/<name>.json: the module, the pid, the process's start time); a module runs while that very process lives; stop = SIGTERM to it, SIGKILL after the limit; start = the recorded module again; a first run names the file (…/<name>?module=<file.wasm>&args=<a>+<b>)). A session is refused with the reason: a module has no shell. Live on ao01: WasmEdge 0.18.1, a WASI module — run, list, logs, restart, stop, start through `aoex vcft`. ?via=containerd (runtime io.containerd.wasmedge.v1 through nerdctl): calls built and unit-tested, NOT run. Not built: WASI capabilities and plugins per module, AOT compilation"
+docs: [docs/md/container-types.md, docs/md/providers.md]

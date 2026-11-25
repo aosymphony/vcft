@@ -1,0 +1,32 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the engine as a platform under management; the
+# client is lib/types). Checked by `aoex prvd check`. `version` is this
+# PART's own version; `supports` names the PRODUCT versions — ` (tested)` =
+# a real run proved it, the rest are written for from the vendor's
+# documentation. `subclass` is the engine's type in vcft's engine table
+# (lib/core/src/providers.rs).
+provider: shifter
+title: Shifter
+vendor: NERSC
+what: "the HPC container runtime of batch systems — the images of its image gateway listed, a session run as a container of an image; a running container is a process of its job"
+class: container
+subclass: hpc
+version: 0.1.0
+supports:
+  - "Shifter 18.03"
+  - "Shifter 22.02"
+state: partial
+licence: Proprietary
+requires:
+  tools: [shifterimg, shifter, ssh]
+contributes:
+  - point: vcft.engine@1
+    name: shifter
+    load: builtin
+    crate: vcft-types
+    operations: [verify, list, show, exec]
+    edition: tiny
+    state: partial
+    note: "scheme shifter://<login-node> (over ssh) | shifter:///system (lib/types/src/shifter.rs: `shifterimg images` — or the image gateway's API with ?gateway=http://<host>:5000&system=<name>, GET /api/list/<system>/ authenticated with `munge -n` — gives the images, each listed of kind image with the gateway's status; exec container runs `shifter --image=<type>:<tag>` — a container of the image for the length of the session). Refused with the reason: start, stop, restart (a Shifter container starts and ends with its batch job; nothing lists the running ones) and logs (the job's output). NOT run against Shifter: no site in the lab — tested on answers written from the documented output of shifterimg and of the gateway API (lib/types/fixtures/shifter.json) and through the CLI with stand-in programs. Not built: shifterimg pull, lookup, the gateway's ACLs"
+docs: [docs/md/container-types.md, docs/md/providers.md]

@@ -1,0 +1,33 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the engine as a platform under management; the
+# client is lib/types). Checked by `aoex prvd check`. `version` is this
+# PART's own version; `supports` names the PRODUCT versions — ` (tested)` =
+# a real run proved it, the rest are written for from the vendor's
+# documentation. `subclass` is the engine's type in vcft's engine table
+# (lib/core/src/providers.rs).
+provider: freebsd-jails
+title: FreeBSD jails
+vendor: The FreeBSD Project
+what: "the jails of a FreeBSD host — listed running and configured, started, stopped and restarted from their configuration, a session opened in them"
+class: container
+subclass: non-linux
+version: 0.1.0
+supports:
+  - "FreeBSD 13"
+  - "FreeBSD 14"
+  - "FreeBSD 15"
+state: partial
+licence: Proprietary
+requires:
+  tools: [ssh]
+contributes:
+  - point: vcft.engine@1
+    name: jail
+    load: builtin
+    crate: vcft-types
+    operations: [verify, list, show, start, stop, restart, logs, exec]
+    edition: tiny
+    state: partial
+    note: "scheme jail://<[user@]host> (over ssh) | jail:///system (lib/types/src/jail.rs: `jls -n` gives the running jails with every parameter, `jail -e` the configured ones — one that does not run is listed stopped; start = jail -c <name>, stop = jail -r <name>, restart = jail -rc <name>; a session = jexec -l <name>; logs = the console log of its start; ?as=doas|sudo before the commands that need root). NOT run against FreeBSD: no such host in the lab — the parser and the calls are tested on answers written from the documented output of jls and jail on FreeBSD 14 (lib/types/fixtures/jail.json) and through the CLI with stand-in programs. Not built: creating a jail (its root, its jail.conf entry), resource limits (rctl), the managers on top (iocage, bastille, pot)"
+docs: [docs/md/container-types.md, docs/md/providers.md]

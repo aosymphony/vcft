@@ -68,6 +68,7 @@ scripts/aoex.sh vcft generate man           # cli/man
 - [`docs/md/configs.md`](docs/md/configs.md)
 - [`docs/md/policies.md`](docs/md/policies.md)
 - [`docs/md/providers.md`](docs/md/providers.md)
+- [`docs/md/container-types.md`](docs/md/container-types.md)
 - [`docs/md/images.md`](docs/md/images.md)
 - [`docs/md/snapshots.md`](docs/md/snapshots.md)
 - [`docs/md/console.md`](docs/md/console.md)
