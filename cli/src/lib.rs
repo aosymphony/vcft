@@ -221,6 +221,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
     let spec = || container::Spec {
         image: one(sm, "image"),
         command: one(sm, "command"),
+        args: one(sm, "args"),
         tty: one(sm, "tty"),
         runtime: one(sm, "runtime"),
         cpus: one(sm, "cpus"),

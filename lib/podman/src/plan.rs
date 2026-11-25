@@ -13,6 +13,8 @@ pub struct NewContainer {
     pub image: String,
     /// a shell line (`sh -c`); empty = the image's own command
     pub command: String,
+    /// the arguments of the image's own entrypoint; empty = the image's own
+    pub args: Vec<String>,
     pub tty: bool,
     pub runtime: String,
     /// empty = no limit set (the engine has no cpu controller)
@@ -61,8 +63,43 @@ pub fn create(c: &NewContainer) -> Vec<String> {
     a.push(c.image.clone());
     if !c.command.is_empty() {
         a.extend(v(&["sh", "-c", &c.command]));
+    } else {
+        a.extend(c.args.iter().cloned());
     }
     a
+}
+
+/// A line as words: blanks part them, single or double quotes group (and
+/// are taken off); an open quote is an error.
+pub fn words(line: &str) -> Result<Vec<String>, String> {
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let mut open: Option<char> = None;
+    let mut any = false;
+    for ch in line.chars() {
+        match open {
+            Some(q) if ch == q => open = None,
+            Some(_) => cur.push(ch),
+            None if ch == '\'' || ch == '"' => {
+                open = Some(ch);
+                any = true;
+            }
+            None if ch.is_whitespace() => {
+                if any || !cur.is_empty() {
+                    out.push(std::mem::take(&mut cur));
+                    any = false;
+                }
+            }
+            None => cur.push(ch),
+        }
+    }
+    if open.is_some() {
+        return Err("words, quotes closed".into());
+    }
+    if any || !cur.is_empty() {
+        out.push(cur);
+    }
+    Ok(out)
 }
 
 pub fn start(name: &str) -> Vec<String> {
@@ -289,6 +326,11 @@ mod tests {
         );
         let c2 = NewContainer { name: "x".into(), image: "alpine".into(), command: "sleep 60".into(), ..NewContainer::default() };
         assert_eq!(create(&c2), v(&["create", "--name", "x", "alpine", "sh", "-c", "sleep 60"]), "no limit where none is given; the command as a shell line");
+        // the entrypoint's own arguments: words after the image, no shell
+        let c3 = NewContainer { name: "db".into(), image: "greptime/greptimedb:1".into(), args: words("standalone start --http-addr 0.0.0.0:4000").unwrap(), ..NewContainer::default() };
+        assert_eq!(create(&c3), v(&["create", "--name", "db", "greptime/greptimedb:1", "standalone", "start", "--http-addr", "0.0.0.0:4000"]));
+        assert_eq!(words("a 'b c'  \"d e\" ''").unwrap(), v(&["a", "b c", "d e", ""]));
+        assert!(words("a 'b").is_err() && words("  ").unwrap().is_empty());
     }
 
     // tests: delete container, update container, commit container, create snapshot, prune images, push image

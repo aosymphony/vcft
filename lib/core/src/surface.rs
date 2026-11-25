@@ -47,6 +47,7 @@ const BUILD_TARGET: Flag = Flag { long: "target", value: "TARGET", takes: Takes:
 const DIGEST: Flag = Flag { long: "digest", value: "DIGEST", takes: Takes::One, help: "the digest the image must have (sha256:…); empty = the one the registry's index names for this host's platform" };
 const IMAGE: Flag = Flag { long: "image", value: "IMAGE", takes: Takes::Must, help: "the image the container is made from — a reference (docker.io/library/ubuntu:24.04) or an image id; a reference the engine does not hold is pulled first, verified by its digest" };
 const COMMAND: Flag = Flag { long: "command", value: "COMMAND", takes: Takes::One, help: "the command the container runs, as a shell line; empty = the image's own" };
+const ARGS: Flag = Flag { long: "args", value: "ARGS", takes: Takes::One, help: "the arguments handed to the image's own entrypoint, as words (quotes group: standalone start --http-addr 0.0.0.0:4000) — for an image whose entrypoint is its program, where --command (a shell line) cannot be used; empty = the image's own; not with --command" };
 const TTY: Flag = Flag { long: "tty", value: "TTY", takes: Takes::Default("true"), help: "true = a terminal and stdin kept open (a shell image such as ubuntu keeps running, ready for the console); false = the image's command runs detached" };
 const RUNTIME: Flag = Flag { long: "runtime", value: "RUNTIME", takes: Takes::One, help: "the runtime class: crun · runc · youki · kata · gvisor · wasm; empty = the engine's default" };
 const CPUS_CREATE: Flag = Flag { long: "cpus", value: "CPUS", takes: Takes::Default("1"), help: "the CPU limit (1.5 = one and a half CPUs; default 1)" };
@@ -92,7 +93,7 @@ const CHAIN: Flag = Flag { long: "chain", value: "CHAIN", takes: Takes::One, hel
 const CONSISTENCY: Flag = Flag { long: "consistency", value: "CONSISTENCY", takes: Takes::Default("auto"), help: "auto (a checkpoint of the running state where the engine is rootful, else its filesystem committed with the container paused) · checkpoint (refused rootless) · commit" };
 const PACKAGE_ID: Flag = Flag { long: "package-id", value: "PACKAGE_ID", takes: Takes::One, help: "the recovery point — a package of the chain; empty = the newest" };
 
-const CT_CREATE: &[Flag] = &[CONTAINER, IMAGE, COMMAND, TTY, RUNTIME, CPUS_CREATE, MEMORY_CREATE, VOLUME, NETWORK, PUBLISH, ENV, LABEL, IN_POD, DRY_RUN, OUTPUT];
+const CT_CREATE: &[Flag] = &[CONTAINER, IMAGE, COMMAND, ARGS, TTY, RUNTIME, CPUS_CREATE, MEMORY_CREATE, VOLUME, NETWORK, PUBLISH, ENV, LABEL, IN_POD, DRY_RUN, OUTPUT];
 const CT_ONE: &[Flag] = &[CONTAINER, OUTPUT];
 const CT_ACT: &[Flag] = &[CONTAINER, DRY_RUN, OUTPUT];
 const SNAPSHOT_ACT: &[Flag] = &[CONTAINER, SNAPSHOT_NAME, DRY_RUN, OUTPUT];

@@ -154,6 +154,8 @@ pub fn status_container(ctx: &Ctx, target: Option<&String>) -> Done {
 pub struct Spec<'a> {
     pub image: Option<&'a String>,
     pub command: Option<&'a String>,
+    /// the entrypoint's arguments, as words
+    pub args: Option<&'a String>,
     pub tty: Option<&'a String>,
     pub runtime: Option<&'a String>,
     pub cpus: Option<&'a String>,
@@ -235,6 +237,11 @@ pub fn create(ctx: &Ctx, target: Option<&String>, spec: &Spec, start: bool) -> D
     if let Some(v) = spec.env.iter().find(|v| !v.contains('=')) {
         return Err(bad("env", v, "K=V"));
     }
+    let args = match plan::words(&text(spec.args)) {
+        Ok(w) if !w.is_empty() && !text(spec.command).is_empty() => return Err(bad("args", &text(spec.args), "the entrypoint's arguments, or --command (a shell line) — not both")),
+        Ok(w) => w,
+        Err(e) => return Err(bad("args", &text(spec.args), &e)),
+    };
     if on.engine.container_exists(&on.name) {
         return Err(refuse(ctx, &on.uri, "a container of this name exists already"));
     }
@@ -243,6 +250,7 @@ pub fn create(ctx: &Ctx, target: Option<&String>, spec: &Spec, start: bool) -> D
         name: on.name.clone(),
         image: img.clone(),
         command: text(spec.command),
+        args,
         tty,
         runtime: text(spec.runtime),
         cpus: c.clone(),
