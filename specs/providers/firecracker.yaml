@@ -5,13 +5,16 @@
 # PART's own version; `supports` names the PRODUCT versions — ` (tested)` =
 # a real run proved it, the rest are written for from the vendor's
 # documentation. `subclass` is the engine's type in vcft's engine table
-# (lib/core/src/providers.rs).
+# (lib/core/src/providers.rs). Firecracker is ONE provider of the fleet: its
+# class is vvft's (virtualization, hypervisors), `also: [container]` — its vcft
+# type (sandboxed) is in the engine table and the contribution's note.
 provider: firecracker
 title: Firecracker
 vendor: Amazon Web Services
 what: "the microVM monitor — the microVMs behind its API sockets seen as the sandboxes containers run in, and the containers of firecracker-containerd"
-class: container
-subclass: sandboxed
+class: virtualization
+subclass: hypervisors
+also: [container]
 version: 0.1.0
 supports:
   - "Firecracker 1.18 (tested)"
