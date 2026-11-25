@@ -1,0 +1,68 @@
+[
+ {
+  "argv": [
+   "crictl",
+   "--runtime-endpoint",
+   "unix:///var/run/crio/crio.sock",
+   "version"
+  ],
+  "code": 0,
+  "stdout": "Version:  0.1.0\nRuntimeName:  cri-o\nRuntimeVersion:  1.33.4\nRuntimeApiVersion:  v1\n",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "crictl",
+   "--runtime-endpoint",
+   "unix:///var/run/crio/crio.sock",
+   "pods",
+   "-o",
+   "json"
+  ],
+  "code": 0,
+  "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"1f0e9a4cabababababababababababababababababababababababababababab\",\n      \"metadata\": {\n        \"name\": \"coredns-7d764666f9-x2x9k\",\n        \"uid\": \"0b7b0a2e-6f1c-4d55-9a37-0c0f2d1d7a11\",\n        \"namespace\": \"kube-system\",\n        \"attempt\": 0\n      },\n      \"state\": \"SANDBOX_READY\",\n      \"createdAt\": \"1795640000000000000\",\n      \"labels\": {\n        \"io.kubernetes.pod.name\": \"coredns-7d764666f9-x2x9k\",\n        \"io.kubernetes.pod.namespace\": \"kube-system\",\n        \"k8s-app\": \"kube-dns\"\n      },\n      \"annotations\": {},\n      \"runtimeHandler\": \"\"\n    },\n    {\n      \"id\": \"2a7d3c5ecdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\",\n      \"metadata\": {\n        \"name\": \"web-0\",\n        \"uid\": \"5d1e7c44-0c1d-4f0e-8f0a-9f3d6f0a2b22\",\n        \"namespace\": \"default\",\n        \"attempt\": 0\n      },\n      \"state\": \"SANDBOX_NOTREADY\",\n      \"createdAt\": \"1795640100000000000\",\n      \"labels\": {\n        \"io.kubernetes.pod.name\": \"web-0\",\n        \"io.kubernetes.pod.namespace\": \"default\",\n        \"app\": \"web\"\n      },\n      \"annotations\": {},\n      \"runtimeHandler\": \"runc\"\n    }\n  ]\n}",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "crictl",
+   "--runtime-endpoint",
+   "unix:///var/run/crio/crio.sock",
+   "ps",
+   "-a",
+   "-o",
+   "json"
+  ],
+  "code": 0,
+  "stdout": "{\n  \"containers\": [\n    {\n      \"id\": \"4c1f0e9a1e7a4b5c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e\",\n      \"podSandboxId\": \"2a7d3c5ecdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\",\n      \"metadata\": {\n        \"name\": \"nginx\",\n        \"attempt\": 0\n      },\n      \"image\": {\n        \"image\": \"docker.io/library/nginx:1.29\",\n        \"annotations\": {}\n      },\n      \"imageRef\": \"docker.io/library/nginx:1.29@sha256:efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef\",\n      \"state\": \"CONTAINER_EXITED\",\n      \"createdAt\": \"1795640110000000000\",\n      \"labels\": {\n        \"io.kubernetes.container.name\": \"nginx\",\n        \"io.kubernetes.pod.name\": \"web-0\",\n        \"io.kubernetes.pod.namespace\": \"default\",\n        \"io.kubernetes.pod.uid\": \"x\"\n      },\n      \"annotations\": {\n        \"io.kubernetes.container.restartCount\": \"0\"\n      }\n    },\n    {\n      \"id\": \"9b2f6c0d1e7a4b5c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e\",\n      \"podSandboxId\": \"2a7d3c5ecdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\",\n      \"metadata\": {\n        \"name\": \"nginx\",\n        \"attempt\": 1\n      },\n      \"image\": {\n        \"image\": \"docker.io/library/nginx:1.29\",\n        \"annotations\": {}\n      },\n      \"imageRef\": \"docker.io/library/nginx:1.29@sha256:efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef\",\n      \"state\": \"CONTAINER_RUNNING\",\n      \"createdAt\": \"1795640400000000000\",\n      \"labels\": {\n        \"io.kubernetes.container.name\": \"nginx\",\n        \"io.kubernetes.pod.name\": \"web-0\",\n        \"io.kubernetes.pod.namespace\": \"default\",\n        \"io.kubernetes.pod.uid\": \"x\"\n      },\n      \"annotations\": {\n        \"io.kubernetes.container.restartCount\": \"1\"\n      }\n    },\n    {\n      \"id\": \"77aa6c0d1e7a4b5c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e\",\n      \"podSandboxId\": \"2a7d3c5ecdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\",\n      \"metadata\": {\n        \"name\": \"init\",\n        \"attempt\": 0\n      },\n      \"image\": {\n        \"image\": \"docker.io/library/busybox:1.37\",\n        \"annotations\": {}\n      },\n      \"imageRef\": \"docker.io/library/busybox:1.37@sha256:efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef\",\n      \"state\": \"CONTAINER_CREATED\",\n      \"createdAt\": \"1795640105000000000\",\n      \"labels\": {\n        \"io.kubernetes.container.name\": \"init\",\n        \"io.kubernetes.pod.name\": \"web-0\",\n        \"io.kubernetes.pod.namespace\": \"default\",\n        \"io.kubernetes.pod.uid\": \"x\"\n      },\n      \"annotations\": {\n        \"io.kubernetes.container.restartCount\": \"0\"\n      }\n    },\n    {\n      \"id\": \"c0ffee0d1e7a4b5c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e\",\n      \"podSandboxId\": \"1f0e9a4cabababababababababababababababababababababababababababab\",\n      \"metadata\": {\n        \"name\": \"coredns\",\n        \"attempt\": 0\n      },\n      \"image\": {\n        \"image\": \"registry.k8s.io/coredns/coredns:v1.12.1\",\n        \"annotations\": {}\n      },\n      \"imageRef\": \"registry.k8s.io/coredns/coredns:v1.12.1@sha256:efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef\",\n      \"state\": \"CONTAINER_RUNNING\",\n      \"createdAt\": \"1795640001000000000\",\n      \"labels\": {\n        \"io.kubernetes.container.name\": \"coredns\",\n        \"io.kubernetes.pod.name\": \"coredns-7d764666f9-x2x9k\",\n        \"io.kubernetes.pod.namespace\": \"kube-system\",\n        \"io.kubernetes.pod.uid\": \"x\"\n      },\n      \"annotations\": {\n        \"io.kubernetes.container.restartCount\": \"0\"\n      }\n    }\n  ]\n}",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "crictl",
+   "--runtime-endpoint",
+   "unix:///var/run/crio/crio.sock",
+   "stop",
+   "--timeout",
+   "30",
+   "9b2f6c0d1e7a4b5c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e"
+  ],
+  "code": 0,
+  "stdout": "9b2f6c0d1e7a4b5c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e\n",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "crictl",
+   "--runtime-endpoint",
+   "unix:///var/run/crio/crio.sock",
+   "logs",
+   "--tail",
+   "2",
+   "9b2f6c0d1e7a4b5c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e"
+  ],
+  "code": 0,
+  "stdout": "",
+  "stderr": "2026/11/25 20:11:02 [notice] 1#1: start worker processes\n2026/11/25 20:11:02 [notice] 1#1: start worker process 29\n"
+ }
+]

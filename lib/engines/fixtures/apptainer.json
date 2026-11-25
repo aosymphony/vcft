@@ -1,0 +1,57 @@
+[
+ {
+  "argv": [
+   "apptainer",
+   "--version"
+  ],
+  "code": 0,
+  "stdout": "apptainer version 1.5.5-1.el9\n",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "apptainer",
+   "instance",
+   "list",
+   "--json"
+  ],
+  "code": 0,
+  "stdout": "{\n\t\"instances\": [\n\t\t{\n\t\t\t\"instance\": \"web1\",\n\t\t\t\"pid\": 269310,\n\t\t\t\"img\": \"/srv/ao-build/v118-ctp-b/tools/sif/alpine.sif\",\n\t\t\t\"ip\": \"\",\n\t\t\t\"logErrPath\": \"/home/op1/.apptainer/instances/logs/node1/op1/web1.err\",\n\t\t\t\"logOutPath\": \"/home/op1/.apptainer/instances/logs/node1/op1/web1.out\"\n\t\t}\n\t]\n}\n",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "apptainer",
+   "instance",
+   "stop",
+   "--timeout",
+   "10",
+   "nosuch"
+  ],
+  "code": 1,
+  "stdout": "Usage:\n  apptainer [global options...] instance stop [stop options...] [instance]\n\nRun 'apptainer --help' for more detailed usage information.\n",
+  "stderr": "Error for command \"stop\": no instance found\n\n"
+ },
+ {
+  "argv": [
+   "tail",
+   "-n",
+   "5",
+   "/home/op1/.apptainer/instances/logs/node1/op1/web1.out"
+  ],
+  "code": 0,
+  "stdout": "",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "tail",
+   "-n",
+   "5",
+   "/home/op1/.apptainer/instances/logs/node1/op1/web1.err"
+  ],
+  "code": 0,
+  "stdout": "",
+  "stderr": ""
+ }
+]

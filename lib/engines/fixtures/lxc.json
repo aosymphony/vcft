@@ -1,0 +1,54 @@
+[
+ {
+  "argv": [
+   "lxc-ls",
+   "--version"
+  ],
+  "code": 0,
+  "stdout": "6.0.4\n",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "lxc-ls",
+   "--fancy",
+   "--fancy-format",
+   "NAME,STATE,PID,IPV4,IPV6,UNPRIVILEGED"
+  ],
+  "code": 0,
+  "stdout": "NAME  STATE   PID   IPV4                 IPV6       UNPRIVILEGED \nbuild FROZEN  30211 10.0.3.20            -          true         \ndb    STOPPED -     -                    -          true         \nweb   RUNNING 28114 10.0.3.15, 10.0.3.99 fd42:1::15 true         \n",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "lxc-stop",
+   "-n",
+   "web",
+   "-t",
+   "20"
+  ],
+  "code": 0,
+  "stdout": "",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "lxc-start",
+   "-n",
+   "web"
+  ],
+  "code": 0,
+  "stdout": "",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "lxc-start",
+   "-n",
+   "db"
+  ],
+  "code": 1,
+  "stdout": "",
+  "stderr": "lxc-start: db: ../src/lxc/lxccontainer.c: wait_on_daemonized_start: 878 Received container state \"ABORTING\" instead of \"RUNNING\"\nlxc-start: db: ../src/lxc/tools/lxc_start.c: main: 307 The container failed to start\nlxc-start: db: ../src/lxc/tools/lxc_start.c: main: 310 To get more details, run the container in foreground mode\n"
+ }
+]

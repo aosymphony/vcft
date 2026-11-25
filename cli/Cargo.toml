@@ -25,6 +25,8 @@ path = "src/main.rs"
 vcft-lib-core = { path = "../lib/core" }
 # the Podman provider (podman)
 vcft-podman   = { path = "../lib/podman" }
+# the engines beside Podman: containerd, CRI-O, Incus, LXD, LXC, systemd-nspawn, Apptainer, wasmtime
+vcft-engines  = { path = "../lib/engines" }
 # THE FLEET POLICY (set | get policy, --policy P) and the REST API
 # (`aoex vcft serve`, the shared activity API of ao-clap)
 command-spec = { workspace = true, features = ["rest"] }

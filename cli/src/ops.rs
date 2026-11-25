@@ -86,13 +86,15 @@ pub fn not_built(e: &Entry, p: &Provider) -> u8 {
 /// An engine as vcft reaches it.
 pub enum Eng {
     Podman(Entry, Engine),
+    /// one of the engines beside Podman (crate::engines has its client)
+    Other(Entry, &'static Provider),
     NotBuilt(Entry, &'static Provider),
 }
 
 impl Eng {
     pub fn entry(&self) -> &Entry {
         match self {
-            Eng::Podman(e, _) | Eng::NotBuilt(e, _) => e,
+            Eng::Podman(e, _) | Eng::Other(e, _) | Eng::NotBuilt(e, _) => e,
         }
     }
 }
@@ -108,6 +110,13 @@ pub fn engine(reg: &Registry, uri_: &str) -> Result<Eng, u8> {
     if p.phase > 0 {
         return Ok(Eng::NotBuilt(e, p));
     }
+    if crate::engines::ours(uri_) {
+        if vcft_engines::uri::engine(uri_).is_none() {
+            say(msgs::NOT_A_URI, &[("target", uri_), ("what", &format!("{} engine", p.title)), ("form", crate::engines::FORM)]);
+            return Err(1);
+        }
+        return Ok(Eng::Other(e, p));
+    }
     match Engine::new(uri_, tools()) {
         Some(x) => Ok(Eng::Podman(e, x)),
         None => {
@@ -119,10 +128,19 @@ pub fn engine(reg: &Registry, uri_: &str) -> Result<Eng, u8> {
 
 pub const ENGINE_FORM: &str = "podman:///user, podman:///system, podman://<host>, podman://<host>?url=<connection-url>";
 
+/// What vcft does on an engine beside Podman — the answer of every other command.
+pub fn other_only(p: &Provider) -> String {
+    format!("on {} vcft lists the containers (and the CRI's pods), shows one and its state, starts, stops and restarts it, reads its logs and opens a session (exec container); this command is built for Podman engines", p.title)
+}
+
 /// The Podman engine of a URI, or the exit code after the refusal.
 pub fn podman(reg: &Registry, uri_: &str) -> Result<(Entry, Engine), u8> {
     match engine(reg, uri_)? {
         Eng::Podman(e, x) => Ok((e, x)),
+        Eng::Other(e, p) => {
+            say(msgs::REFUSED, &[("target", &e.uri), ("reason", &other_only(p))]);
+            Err(1)
+        }
         Eng::NotBuilt(e, p) => Err(not_built(&e, p)),
     }
 }
@@ -233,6 +251,7 @@ pub fn gather<R: Send>(entries: &[Entry], read: impl Fn(&Engine) -> pm::Result<V
     let answers = each(entries, |e| match engine(&reg, &e.uri) {
         Ok(Eng::Podman(en, x)) => Ok((en, read(&x).map_err(|er| er.message))),
         Ok(Eng::NotBuilt(en, p)) => Ok((en, Err(format!("the {} client comes in phase {}", p.title, core::phase_name(p.phase).0)))),
+        Ok(Eng::Other(en, p)) => Ok((en, Err(other_only(p)))),
         Err(c) => Err(c),
     });
     let mut got = Vec::new();
@@ -360,7 +379,15 @@ pub fn stamp() -> String {
 /// What a probe says of an engine: (state, reason, info).
 pub fn probe(eng: &Eng) -> (String, String, Option<pm::json::Info>) {
     match eng {
-        Eng::NotBuilt(_, p) => ("not built".into(), format!("the {} client comes in phase {}", p.title, core::phase_name(p.phase).0), None),
+        Eng::NotBuilt(e, p) => match crate::engines::probe(&e.uri) {
+            // a declared engine says why it has no client
+            (state, reason) if state == "declared" => (state, reason, None),
+            _ => ("not built".into(), format!("the {} client comes in phase {}", p.title, core::phase_name(p.phase).0), None),
+        },
+        Eng::Other(e, _) => {
+            let (state, reason) = crate::engines::probe(&e.uri);
+            (state, reason, None)
+        }
         Eng::Podman(_, x) => match x.info() {
             Ok(i) => ("running".into(), format!("Podman {}, {}", i.version, if i.rootless { "rootless" } else { "rootful" }), Some(i)),
             Err(e) => {
@@ -385,7 +412,7 @@ pub fn engine_row(reg: &Registry, e: &Entry) -> Value {
         Ok(eng) => {
             let conn = match &eng {
                 Eng::Podman(_, x) => x.conn.join(" "),
-                Eng::NotBuilt(..) => String::new(),
+                Eng::Other(..) | Eng::NotBuilt(..) => String::new(),
             };
             let (s, r, i) = probe(&eng);
             (s, r, i, conn)
@@ -500,7 +527,11 @@ pub fn add_engine(ctx: &Ctx, target: Option<&String>, name: Option<&String>, lab
         say(msgs::NO_SCHEME, &[("target", &t), ("scheme", &scheme), ("schemes", &vcft_lib_core::providers::schemes().join(", "))]);
         1u8
     })?;
-    if p.phase == 0 && vcft_podman::uri::engine(&t).is_none() {
+    if p.phase == 0 && crate::engines::ours(&t) && vcft_engines::uri::engine(&t).is_none() {
+        say(msgs::NOT_A_URI, &[("target", &t), ("what", &format!("{} engine", p.title)), ("form", crate::engines::FORM)]);
+        return Err(1);
+    }
+    if p.phase == 0 && !crate::engines::ours(&t) && vcft_podman::uri::engine(&t).is_none() {
         say(msgs::NOT_A_URI, &[("target", &t), ("what", "Podman engine"), ("form", ENGINE_FORM)]);
         return Err(1);
     }
@@ -559,6 +590,9 @@ pub fn remove_engine(ctx: &Ctx, target: Option<&String>) -> Done {
 }
 
 pub fn verify_engine(ctx: &Ctx, target: Option<&String>) -> Done {
+    if let Some(r) = crate::engines::verify(ctx, target) {
+        return r;
+    }
     let reg = registry()?;
     let (e, x) = engine_of(&reg, target)?;
     match x.info() {
@@ -818,8 +852,9 @@ pub fn delete_network(ctx: &Ctx, target: Option<&String>, force: bool) -> Done {
 
 pub fn list_pods(ctx: &Ctx, target: Option<&String>) -> Done {
     let reg = registry()?;
-    let entries = engines_of(&reg, target)?;
-    let (got, unreached) = gather(&entries, |x| x.pods())?;
+    // the CRI's pod sandboxes come from the engines beside Podman
+    let (entries, others) = crate::engines::partition(engines_of(&reg, target)?);
+    let (got, mut unreached) = gather(&entries, |x| x.pods())?;
     let mut rows = Vec::new();
     for (e, ps) in &got {
         for p in ps {
@@ -830,7 +865,10 @@ pub fn list_pods(ctx: &Ctx, target: Option<&String>) -> Done {
             }));
         }
     }
-    say(msgs::PODS, &[("count", &rows.len().to_string()), ("reached", &got.len().to_string()), ("unreached", &unreached_note(&unreached))]);
+    let (more, reached, unreached_others) = crate::engines::rows(&others, &[], true);
+    rows.extend(more);
+    unreached.extend(unreached_others);
+    say(msgs::PODS, &[("count", &rows.len().to_string()), ("reached", &(got.len() + reached).to_string()), ("unreached", &unreached_note(&unreached))]);
     let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let n = |v: &Value| v.get("containers").and_then(Value::as_array).map(|a| a.len()).unwrap_or(0).to_string();
     let text = out::table(&["NAME", "ENGINE", "STATUS", "CONTAINERS"], &rows.iter().map(|r| vec![s(r, "name"), s(r, "engine"), s(r, "status"), n(r)]).collect::<Vec<_>>());

@@ -18,15 +18,15 @@ pub struct Provider {
 pub const PROVIDERS: &[Provider] = &[
     Provider { id: "podman", title: "Podman", schemes: &["podman", "podman+ssh"], phase: 0 },
     Provider { id: "docker", title: "Docker Engine", schemes: &["docker"], phase: 1 },
-    Provider { id: "containerd", title: "containerd", schemes: &["containerd"], phase: 2 },
-    Provider { id: "crio", title: "CRI-O", schemes: &["crio"], phase: 2 },
-    Provider { id: "incus", title: "Incus", schemes: &["incus"], phase: 2 },
-    Provider { id: "lxd", title: "LXD", schemes: &["lxd"], phase: 2 },
-    Provider { id: "lxc", title: "LXC", schemes: &["lxc"], phase: 2 },
-    Provider { id: "nspawn", title: "systemd-nspawn", schemes: &["nspawn"], phase: 2 },
+    Provider { id: "containerd", title: "containerd", schemes: &["containerd", "containerd+cri"], phase: 0 },
+    Provider { id: "crio", title: "CRI-O", schemes: &["crio"], phase: 0 },
+    Provider { id: "incus", title: "Incus", schemes: &["incus"], phase: 0 },
+    Provider { id: "lxd", title: "LXD", schemes: &["lxd"], phase: 0 },
+    Provider { id: "lxc", title: "LXC", schemes: &["lxc"], phase: 0 },
+    Provider { id: "nspawn", title: "systemd-nspawn", schemes: &["nspawn"], phase: 0 },
     Provider { id: "proxmox-lxc", title: "Proxmox LXC", schemes: &["proxmox"], phase: 2 },
-    Provider { id: "apptainer", title: "Apptainer / SingularityCE", schemes: &["apptainer", "sif"], phase: 2 },
-    Provider { id: "wasmtime", title: "wasmtime", schemes: &["wasm"], phase: 2 },
+    Provider { id: "apptainer", title: "Apptainer / SingularityCE", schemes: &["apptainer", "sif"], phase: 0 },
+    Provider { id: "wasmtime", title: "wasmtime", schemes: &["wasm"], phase: 0 },
     Provider { id: "openvz", title: "OpenVZ / Virtuozzo", schemes: &["openvz"], phase: 3 },
     Provider { id: "enroot", title: "Enroot, Charliecloud", schemes: &["enroot", "charliecloud"], phase: 3 },
 ];
@@ -51,7 +51,9 @@ mod tests {
         assert_eq!(of("podman:///user/web").map(|p| (p.id, p.phase)), Some(("podman", 0)));
         assert_eq!(of("podman://h1/web").map(|p| p.id), Some("podman"));
         assert_eq!(of("docker://h1/web").map(|p| (p.id, p.phase)), Some(("docker", 1)));
-        assert_eq!(of("incus://h2/default/db1").map(|p| p.phase), Some(2));
+        assert_eq!(of("incus://h2/default/db1").map(|p| p.phase), Some(0));
+        assert_eq!(of("containerd+cri:///system").map(|p| p.id), Some("containerd"));
+        assert_eq!(of("openvz://n1/101").map(|p| p.phase), Some(3), "declared: no client");
         assert_eq!(of("nosuch://x/y"), None);
         assert_eq!(of("web"), None);
         let all = schemes();

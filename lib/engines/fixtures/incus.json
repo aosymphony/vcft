@@ -1,0 +1,148 @@
+[
+ {
+  "argv": [
+   "curl",
+   "-sS",
+   "--max-time",
+   "60",
+   "--unix-socket",
+   "/var/lib/incus/unix.socket",
+   "http://localhost/1.0"
+  ],
+  "code": 0,
+  "stdout": "{\"type\": \"sync\", \"status\": \"Success\", \"status_code\": 200, \"operation\": \"\", \"error_code\": 0, \"error\": \"\", \"metadata\": {\"api_version\": \"1.0\", \"api_status\": \"stable\", \"auth\": \"trusted\", \"public\": false, \"environment\": {\"server\": \"incus\", \"server_version\": \"6.0.4\", \"server_name\": \"h1\", \"kernel\": \"Linux\", \"driver\": \"lxc | qemu\", \"driver_version\": \"6.0.4 | 9.0.4\"}}}",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "curl",
+   "-sS",
+   "--max-time",
+   "60",
+   "--unix-socket",
+   "/var/lib/incus/unix.socket",
+   "http://localhost/1.0/instances?recursion=2&all-projects=true"
+  ],
+  "code": 0,
+  "stdout": "{\"type\": \"sync\", \"status\": \"Success\", \"status_code\": 200, \"operation\": \"\", \"error_code\": 0, \"error\": \"\", \"metadata\": [{\"architecture\": \"x86_64\", \"config\": {\"image.description\": \"Debian bookworm amd64 (20261120_05:24)\", \"image.os\": \"Debian\", \"image.release\": \"bookworm\", \"user.owner\": \"team-a\", \"volatile.eth0.hwaddr\": \"00:16:3e:8b:1d:02\"}, \"created_at\": \"2026-11-20T09:14:03.118Z\", \"description\": \"\", \"ephemeral\": false, \"location\": \"none\", \"name\": \"web1\", \"profiles\": [\"default\"], \"project\": \"default\", \"stateful\": false, \"status\": \"Running\", \"status_code\": 103, \"type\": \"container\", \"state\": {\"status\": \"Running\", \"status_code\": 103, \"pid\": 4411, \"processes\": 12, \"network\": {\"eth0\": {\"addresses\": [{\"family\": \"inet\", \"address\": \"10.158.33.21\", \"netmask\": \"24\", \"scope\": \"global\"}, {\"family\": \"inet6\", \"address\": \"fd42:9d1a:3c6e:8c2f:216:3eff:fe8b:1d02\", \"netmask\": \"64\", \"scope\": \"global\"}, {\"family\": \"inet6\", \"address\": \"fe80::216:3eff:fe8b:1d02\", \"netmask\": \"64\", \"scope\": \"link\"}], \"state\": \"up\", \"type\": \"broadcast\"}, \"lo\": {\"addresses\": [{\"family\": \"inet\", \"address\": \"127.0.0.1\", \"netmask\": \"8\", \"scope\": \"local\"}], \"state\": \"up\", \"type\": \"loopback\"}}}}, {\"architecture\": \"x86_64\", \"config\": {\"image.os\": \"Alpine\", \"image.release\": \"3.20\"}, \"created_at\": \"2026-11-20T09:14:03.118Z\", \"description\": \"\", \"ephemeral\": false, \"location\": \"none\", \"name\": \"db1\", \"profiles\": [\"default\"], \"project\": \"default\", \"stateful\": false, \"status\": \"Stopped\", \"status_code\": 102, \"type\": \"container\", \"state\": {\"status\": \"Stopped\", \"status_code\": 103, \"pid\": 0, \"processes\": 0, \"network\": null}}, {\"architecture\": \"x86_64\", \"config\": {}, \"created_at\": \"2026-11-20T09:14:03.118Z\", \"description\": \"\", \"ephemeral\": false, \"location\": \"none\", \"name\": \"cold\", \"profiles\": [\"default\"], \"project\": \"default\", \"stateful\": false, \"status\": \"Frozen\", \"status_code\": 110, \"type\": \"container\", \"state\": {\"status\": \"Frozen\", \"status_code\": 103, \"pid\": 5100, \"processes\": 12, \"network\": null}}, {\"architecture\": \"x86_64\", \"config\": {}, \"created_at\": \"2026-11-20T09:14:03.118Z\", \"description\": \"\", \"ephemeral\": false, \"location\": \"none\", \"name\": \"vm1\", \"profiles\": [\"default\"], \"project\": \"default\", \"stateful\": false, \"status\": \"Running\", \"status_code\": 103, \"type\": \"virtual-machine\", \"state\": {\"status\": \"Running\", \"status_code\": 103, \"pid\": 6100, \"processes\": 12, \"network\": null}}, {\"architecture\": \"x86_64\", \"config\": {}, \"created_at\": \"2026-11-20T09:14:03.118Z\", \"description\": \"\", \"ephemeral\": false, \"location\": \"none\", \"name\": \"build7\", \"profiles\": [\"default\"], \"project\": \"lab\", \"stateful\": false, \"status\": \"Running\", \"status_code\": 103, \"type\": \"container\", \"state\": {\"status\": \"Running\", \"status_code\": 103, \"pid\": 7100, \"processes\": 12, \"network\": null}}]}",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "curl",
+   "-sS",
+   "--max-time",
+   "60",
+   "--unix-socket",
+   "/var/lib/incus/unix.socket",
+   "-X",
+   "PUT",
+   "-H",
+   "Content-Type: application/json",
+   "-d",
+   "{\"action\":\"stop\",\"force\":false,\"timeout\":30}",
+   "http://localhost/1.0/instances/web1/state?project=default"
+  ],
+  "code": 0,
+  "stdout": "{\"type\": \"async\", \"status\": \"Operation created\", \"status_code\": 100, \"operation\": \"/1.0/operations/5b0a1b6e-7f0a-4e2f-9d6b-2f3c1a4d5e6f\", \"error_code\": 0, \"error\": \"\", \"metadata\": {\"id\": \"5b0a1b6e-7f0a-4e2f-9d6b-2f3c1a4d5e6f\", \"class\": \"task\", \"description\": \"Changing instance state\", \"status\": \"Running\", \"status_code\": 103, \"resources\": {\"instances\": [\"/1.0/instances/x\"]}, \"may_cancel\": false, \"err\": \"\"}}",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "curl",
+   "-sS",
+   "--max-time",
+   "60",
+   "--unix-socket",
+   "/var/lib/incus/unix.socket",
+   "http://localhost/1.0/operations/5b0a1b6e-7f0a-4e2f-9d6b-2f3c1a4d5e6f/wait?timeout=60"
+  ],
+  "code": 0,
+  "stdout": "{\"type\": \"sync\", \"status\": \"Success\", \"status_code\": 200, \"operation\": \"\", \"error_code\": 0, \"error\": \"\", \"metadata\": {\"id\": \"5b0a1b6e-7f0a-4e2f-9d6b-2f3c1a4d5e6f\", \"class\": \"task\", \"description\": \"Changing instance state\", \"status\": \"Success\", \"status_code\": 200, \"resources\": {\"instances\": [\"/1.0/instances/x\"]}, \"may_cancel\": false, \"err\": \"\"}}",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "curl",
+   "-sS",
+   "--max-time",
+   "60",
+   "--unix-socket",
+   "/var/lib/incus/unix.socket",
+   "-X",
+   "PUT",
+   "-H",
+   "Content-Type: application/json",
+   "-d",
+   "{\"action\":\"start\",\"force\":false,\"timeout\":30}",
+   "http://localhost/1.0/instances/db1/state?project=default"
+  ],
+  "code": 0,
+  "stdout": "{\"type\": \"async\", \"status\": \"Operation created\", \"status_code\": 100, \"operation\": \"/1.0/operations/6c1b2c7f-8a1b-4f3a-8e7c-3a4d2b5e6f7a\", \"error_code\": 0, \"error\": \"\", \"metadata\": {\"id\": \"6c1b2c7f-8a1b-4f3a-8e7c-3a4d2b5e6f7a\", \"class\": \"task\", \"description\": \"Changing instance state\", \"status\": \"Running\", \"status_code\": 103, \"resources\": {\"instances\": [\"/1.0/instances/x\"]}, \"may_cancel\": false, \"err\": \"\"}}",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "curl",
+   "-sS",
+   "--max-time",
+   "60",
+   "--unix-socket",
+   "/var/lib/incus/unix.socket",
+   "http://localhost/1.0/operations/6c1b2c7f-8a1b-4f3a-8e7c-3a4d2b5e6f7a/wait?timeout=60"
+  ],
+  "code": 0,
+  "stdout": "{\"type\": \"sync\", \"status\": \"Success\", \"status_code\": 200, \"operation\": \"\", \"error_code\": 0, \"error\": \"\", \"metadata\": {\"id\": \"6c1b2c7f-8a1b-4f3a-8e7c-3a4d2b5e6f7a\", \"class\": \"task\", \"description\": \"Changing instance state\", \"status\": \"Failure\", \"status_code\": 400, \"resources\": {\"instances\": [\"/1.0/instances/x\"]}, \"may_cancel\": false, \"err\": \"Failed to start device \\\"eth0\\\": network \\\"incusbr0\\\" unavailable\"}}",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "curl",
+   "-sS",
+   "--max-time",
+   "60",
+   "--unix-socket",
+   "/var/lib/incus/unix.socket",
+   "-X",
+   "PUT",
+   "-H",
+   "Content-Type: application/json",
+   "-d",
+   "{\"action\":\"stop\",\"force\":false,\"timeout\":30}",
+   "http://localhost/1.0/instances/gone/state?project=default"
+  ],
+  "code": 0,
+  "stdout": "{\"type\": \"error\", \"status\": \"\", \"status_code\": 0, \"operation\": \"\", \"error_code\": 404, \"error\": \"Instance not found\", \"metadata\": null}",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "curl",
+   "-sS",
+   "--max-time",
+   "60",
+   "--unix-socket",
+   "/var/lib/incus/unix.socket",
+   "http://localhost/1.0/instances/web1/console?project=default"
+  ],
+  "code": 0,
+  "stdout": "Debian GNU/Linux 12 web1 console\n\nweb1 login: \n",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "curl",
+   "-sS",
+   "--max-time",
+   "60",
+   "--cert",
+   "/appl/ao/config/vcft/credentials/lxd/client.crt",
+   "--key",
+   "/appl/ao/config/vcft/credentials/lxd/client.key",
+   "https://h2:8443/1.0"
+  ],
+  "code": 0,
+  "stdout": "{\"type\": \"sync\", \"status\": \"Success\", \"status_code\": 200, \"operation\": \"\", \"error_code\": 0, \"error\": \"\", \"metadata\": {\"api_version\": \"1.0\", \"api_status\": \"stable\", \"auth\": \"untrusted\", \"public\": false, \"auth_methods\": [\"tls\"]}}",
+  "stderr": ""
+ }
+]

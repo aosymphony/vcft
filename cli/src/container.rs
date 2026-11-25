@@ -33,9 +33,10 @@ fn row(engine_uri: &str, c: &pm::json::Container) -> Value {
 
 pub fn list_containers(ctx: &Ctx, target: Option<&String>, labels_: &[String]) -> Done {
     let reg = registry()?;
-    let entries = engines_of(&reg, target)?;
+    // the engines beside Podman answer through their own clients
+    let (entries, others) = crate::engines::partition(engines_of(&reg, target)?);
     let want = labels(labels_)?;
-    let (got, unreached) = gather(&entries, |x| x.containers())?;
+    let (got, mut unreached) = gather(&entries, |x| x.containers())?;
     let mut rows = Vec::new();
     for (e, cs) in &got {
         for c in cs.iter().filter(|c| !c.infra) {
@@ -44,7 +45,10 @@ pub fn list_containers(ctx: &Ctx, target: Option<&String>, labels_: &[String]) -
             }
         }
     }
-    say(msgs::CONTAINERS, &[("count", &rows.len().to_string()), ("reached", &got.len().to_string()), ("unreached", &unreached_note(&unreached))]);
+    let (more, reached, unreached_others) = crate::engines::rows(&others, &want, false);
+    rows.extend(more);
+    unreached.extend(unreached_others);
+    say(msgs::CONTAINERS, &[("count", &rows.len().to_string()), ("reached", &(got.len() + reached).to_string()), ("unreached", &unreached_note(&unreached))]);
     let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let ports = |v: &Value| v.get("ports").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(",")).unwrap_or_default();
     let text = if rows.is_empty() {
@@ -69,6 +73,9 @@ fn detail_json(on: &On, d: &Detail) -> Value {
 }
 
 pub fn show_container(ctx: &Ctx, target: Option<&String>) -> Done {
+    if let Some(r) = crate::engines::show(ctx, target) {
+        return r;
+    }
     let reg = registry()?;
     let on = resolve(&reg, target, "container")?;
     let d = read(ctx, &on)?;
@@ -99,6 +106,9 @@ pub fn show_container(ctx: &Ctx, target: Option<&String>) -> Done {
 }
 
 pub fn status_container(ctx: &Ctx, target: Option<&String>) -> Done {
+    if let Some(r) = crate::engines::status(ctx, target) {
+        return r;
+    }
     let reg = registry()?;
     let on = resolve(&reg, target, "container")?;
     let d = read(ctx, &on)?;
@@ -315,6 +325,9 @@ fn signal_ok(s: &str) -> bool {
 }
 
 pub fn power(ctx: &Ctx, target: Option<&String>, op: Power, timeout: Option<&String>, signal: Option<&String>) -> Done {
+    if let Some(r) = crate::engines::power(ctx, target, op, timeout) {
+        return r;
+    }
     let reg = registry()?;
     let on = resolve(&reg, target, "container")?;
     let t = match text(timeout) {
@@ -427,6 +440,9 @@ pub fn commit(ctx: &Ctx, target: Option<&String>, name: Option<&String>) -> Done
 // ── logs, top, stats ───────────────────────────────────────────────────
 
 pub fn logs(ctx: &Ctx, target: Option<&String>, follow: bool, tail: Option<&String>) -> Done {
+    if let Some(r) = crate::engines::logs(ctx, target, follow, tail) {
+        return r;
+    }
     let reg = registry()?;
     let on = resolve(&reg, target, "container")?;
     let n = match text(tail) {
@@ -490,20 +506,20 @@ pub fn stats(ctx: &Ctx, target: Option<&String>, follow: bool) -> Done {
 const SHELL: &str = "if command -v bash >/dev/null 2>&1; then exec bash; else exec sh; fi";
 
 /// Is stdin a terminal?
-fn stdin_is_tty() -> bool {
+pub(crate) fn stdin_is_tty() -> bool {
     // SAFETY: isatty only reads the descriptor's state
     unsafe { libc::isatty(0) == 1 }
 }
 
 /// A session's id: the time and the process.
-fn session_id() -> String {
+pub(crate) fn session_id() -> String {
     format!("{}-{}", ops::stamp(), std::process::id())
 }
 
 /// A session's message, said where its terminal is not: under the GUI's
 /// console (AO_VCFT_CONSOLE=1) stderr IS the terminal the person types in,
 /// so the message goes to the family's message file only.
-fn say_session(n: u16, params: &[(&str, &str)]) {
+pub(crate) fn say_session(n: u16, params: &[(&str, &str)]) {
     if std::env::var("AO_VCFT_CONSOLE").as_deref() != Ok("1") {
         say(n, params);
         return;
@@ -527,7 +543,7 @@ fn say_session(n: u16, params: &[(&str, &str)]) {
 }
 
 /// The session ran: its length, said and recorded with how it ended.
-fn closed(command: &str, uri: &str, session: &str, started: std::time::Instant, how: &str) {
+pub(crate) fn closed(command: &str, uri: &str, session: &str, started: std::time::Instant, how: &str) {
     let secs = started.elapsed().as_secs();
     let dur = format!("{}m{:02}s", secs / 60, secs % 60);
     say_session(msgs::SESSION_CLOSED, &[("session", session), ("target", uri), ("duration", &dur), ("how", how)]);
@@ -535,6 +551,9 @@ fn closed(command: &str, uri: &str, session: &str, started: std::time::Instant, 
 }
 
 pub fn exec(ctx: &Ctx, target: Option<&String>, command: Option<&String>, tty: Option<&String>) -> Done {
+    if let Some(r) = crate::engines::exec(ctx, target, command, tty) {
+        return r;
+    }
     let reg = registry()?;
     let on = resolve(&reg, target, "container")?;
     let cmd = text(command);
