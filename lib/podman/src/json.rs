@@ -629,6 +629,28 @@ mod tests {
 
     // tests: show container, status container
     #[test]
+    fn a_stopped_container_in_detail_is_not_running() {
+        let mut v: Value = serde_json::from_str(&fx("inspect-container.json")).unwrap();
+        let c = if v.is_array() { &mut v[0] } else { &mut v };
+        c["State"]["Running"] = Value::Bool(false);
+        c["State"]["Status"] = Value::String("exited".into());
+        c["State"]["ExitCode"] = Value::from(137);
+        let d = detail(&v.to_string()).unwrap();
+        assert!(!d.running, "an exited container is not running");
+        assert_eq!((d.state.as_str(), d.exit_code), ("exited", 137));
+        // no State at all (an engine that sends none): not running, never assumed
+        c_without_state(&mut v);
+        let d = detail(&v.to_string()).unwrap();
+        assert!(!d.running && !d.paused, "no state: not running");
+        assert_eq!(d.state, "");
+    }
+
+    fn c_without_state(v: &mut Value) {
+        let c = if v.is_array() { &mut v[0] } else { v };
+        c.as_object_mut().unwrap().remove("State");
+    }
+
+    #[test]
     fn a_container_in_detail() {
         let d = detail(&fx("inspect-container.json")).unwrap();
         assert_eq!((d.name.as_str(), d.state.as_str(), d.running, d.tty), ("csfx-web", "running", true, true));
