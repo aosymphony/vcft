@@ -21,8 +21,8 @@ authors      = ["AOmation GmbH <info@aomation.de>"]
 readme       = "README.md"
 
 [workspace.dependencies]
-command-spec = { git = "https://github.com/aosymphony/clap.git", tag = "v1.1.0", features = ["clap-bridge"] }
-msgh-lib     = { git = "https://github.com/aosymphony/msgh.git", tag = "v1.1.0" }
+command-spec = { git = "https://github.com/aosymphony/clap.git", tag = "v1.1.1", features = ["clap-bridge"] }
+msgh-lib     = { git = "https://github.com/aosymphony/msgh.git", tag = "v1.1.1" }
 clap         = { version = "4", features = ["derive", "env", "string"] }
 clap_mangen  = "0.2"
 serde        = { version = "1", features = ["derive"] }
