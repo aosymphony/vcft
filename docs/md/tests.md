@@ -18,19 +18,20 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 12 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 68 |
-| integration tests | `#[test]` in the crates' `tests/` | 27 |
+| unit tests | `#[test]` in the crates' `src/` | 101 |
+| integration tests | `#[test]` in the crates' `tests/` | 35 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 22 | 27 | 0 |
+| `aoex-vcft` | 24 | 35 | 0 |
 | `vcft-docker` | 5 | 0 | 0 |
 | `vcft-lib-core` | 13 | 0 | 0 |
 | `vcft-podman` | 22 | 0 | 0 |
 | `vcft-proxmox` | 3 | 0 | 0 |
+| `vcft-types` | 31 | 0 | 0 |
 | `vcft-wire` | 3 | 0 | 0 |
 
 ## 2. The commands and their tests
@@ -56,6 +57,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `add platform` | unit | `aoex-vcft` `credentials_are_checked_by_their_keys_never_said_by_value` | test | credentials are checked by their keys never said by value |
 | `add platform` | integration | `aoex-vcft` `a_platform_is_added_with_its_credentials_listed_edited_and_removed` | test | a platform is added with its credentials listed edited and removed |
 | `add platform` | integration | `aoex-vcft` `credentials_are_refused_by_their_keys_and_never_said` | test | credentials are refused by their keys and never said |
+| `add platform` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
 | `add registry` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `apply stack` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `attach container` | cli | `sessions` | asserted | A session into a container is opened and closed by name and recorded: exec container runs a command and returns its exit code, attach container joins the main process |
@@ -150,8 +152,13 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `exec container` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `exec container` | cli | `sessions` | asserted | A session into a container is opened and closed by name and recorded: exec container runs a command and returns its exit code, attach container joins the main process |
 | `exec container` | unit | `aoex-vcft` `each_operation_needs_its_permission` | test | each operation needs its permission |
+| `exec container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `exec container` | integration | `aoex-vcft` `a_docker_platform_is_verified_and_its_containers_listed_started_and_entered` | test | a docker platform is verified and its containers listed started and entered |
 | `exec container` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
+| `exec container` | integration | `aoex-vcft` `a_firecracker_process_is_a_microvm_behind_its_socket` | test | a firecracker process is a microvm behind its socket |
+| `exec container` | integration | `aoex-vcft` `a_sandbox_runs_on_the_real_gvisor` | test | a sandbox runs on the real gvisor |
+| `exec container` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
+| `exec container` | integration | `aoex-vcft` `shifter_lists_the_gateways_images_and_a_session_is_a_container_of_one` | test | shifter lists the gateways images and a session is a container of one |
 | `exec container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `export volume` | cli | `volumes` | asserted | A volume is created, listed, shown, exported to an archive, imported from one (the bytes that come back are the bytes that went in) and deleted |
 | `export volume` | unit | `vcft-podman` `the_volume_and_network_calls` | test | the volume and network calls |
@@ -179,8 +186,14 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list containers` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `list containers` | unit | `vcft-lib-core` `a_must_has_no_default_and_create_container_needs_its_image` | test | a must has no default and create container needs its image |
 | `list containers` | unit | `vcft-podman` `ps_rows_are_read` | test | ps rows are read |
+| `list containers` | unit | `vcft-types` `a_windows_engine_lists_its_containers_with_their_isolation` | test | a windows engine lists its containers with their isolation |
 | `list containers` | integration | `aoex-vcft` `an_unreachable_engine_and_a_provider_not_built` | test | an unreachable engine and a provider not built |
 | `list containers` | integration | `aoex-vcft` `a_docker_platform_is_verified_and_its_containers_listed_started_and_entered` | test | a docker platform is verified and its containers listed started and entered |
+| `list containers` | integration | `aoex-vcft` `a_wasm_module_runs_on_the_real_wasmedge` | test | a wasm module runs on the real wasmedge |
+| `list containers` | integration | `aoex-vcft` `a_firecracker_process_is_a_microvm_behind_its_socket` | test | a firecracker process is a microvm behind its socket |
+| `list containers` | integration | `aoex-vcft` `a_spin_application_runs_and_answers` | test | a spin application runs and answers |
+| `list containers` | integration | `aoex-vcft` `a_sandbox_runs_on_the_real_gvisor` | test | a sandbox runs on the real gvisor |
+| `list containers` | integration | 4 more in `aoex-vcft` | test | |
 | `list containers` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `list containers` | stress | policy many-containers (volume, load) | policy | 500 containers on one engine, 300 of them labelled — the list names exactly the labelled ones, within the time limit |
 | `list containers` | failure | policy engine-gone (failure) | policy | the engine's socket is gone — the list is empty, the engine is named with its reason |
@@ -189,6 +202,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list engines` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list engines` | unit | `aoex-vcft` `the_registry_is_found_by_uri_and_reads_back_as_written` | test | the registry is found by uri and reads back as written |
 | `list engines` | unit | `aoex-vcft` `default_names_are_the_host_or_the_mode` | test | default names are the host or the mode |
+| `list engines` | unit | `aoex-vcft` `every_type_is_named_and_lists_keep_to_these_engines` | test | every type is named and lists keep to these engines |
+| `list engines` | unit | `vcft-types` `a_windows_engine_lists_its_containers_with_their_isolation` | test | a windows engine lists its containers with their isolation |
 | `list engines` | integration | `aoex-vcft` `the_engine_registry` | test | the engine registry |
 | `list engines` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `list engines` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
@@ -214,6 +229,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list platforms` | unit | `aoex-vcft` `a_platform_is_an_api_engine_split_from_its_container` | test | a platform is an api engine split from its container |
 | `list platforms` | unit | `aoex-vcft` `every_provider_is_offered_built_or_with_its_phase` | test | every provider is offered built or with its phase |
 | `list platforms` | integration | `aoex-vcft` `a_platform_is_added_with_its_credentials_listed_edited_and_removed` | test | a platform is added with its credentials listed edited and removed |
+| `list platforms` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
 | `list pods` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted |
 | `list pods` | unit | `vcft-podman` `images_volumes_networks_pods` | test | images volumes networks pods |
 | `list pods` | integration | `aoex-vcft` `a_pod_is_started_stopped_restarted_and_deleted_only_stopped_or_forced` | test | a pod is started stopped restarted and deleted only stopped or forced |
@@ -242,9 +258,14 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `load image` | integration | `aoex-vcft` `an_image_is_built_committed_named_saved_loaded_pushed_and_deleted` | test | an image is built committed named saved loaded pushed and deleted |
 | `logs container` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `logs container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
+| `logs container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `logs container` | unit | `vcft-podman` `logs_container_asks_for_the_tail_and_joins_stdout_and_stderr` | test | logs container asks for the tail and joins stdout and stderr |
 | `logs container` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
 | `logs container` | integration | `aoex-vcft` `a_docker_platform_is_verified_and_its_containers_listed_started_and_entered` | test | a docker platform is verified and its containers listed started and entered |
+| `logs container` | integration | `aoex-vcft` `a_wasm_module_runs_on_the_real_wasmedge` | test | a wasm module runs on the real wasmedge |
+| `logs container` | integration | `aoex-vcft` `a_firecracker_process_is_a_microvm_behind_its_socket` | test | a firecracker process is a microvm behind its socket |
+| `logs container` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
+| `logs container` | integration | `aoex-vcft` `shifter_lists_the_gateways_images_and_a_session_is_a_container_of_one` | test | shifter lists the gateways images and a session is a container of one |
 | `logs container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `pause container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `pause container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
@@ -253,6 +274,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `pause container` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
 | `pause container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `probe engine` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
+| `probe engine` | unit | `aoex-vcft` `every_type_is_named_and_lists_keep_to_these_engines` | test | every type is named and lists keep to these engines |
 | `probe engine` | unit | `vcft-podman` `stats_top_info` | test | stats top info |
 | `probe engine` | integration | `aoex-vcft` `the_engine_is_shown_probed_verified_and_its_containers_measured` | test | the engine is shown probed verified and its containers measured |
 | `probe engine` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
@@ -283,8 +305,12 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `restart container` | cli | `platforms` | exit | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `restart container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `restart container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
+| `restart container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `restart container` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
 | `restart container` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
+| `restart container` | integration | `aoex-vcft` `a_wasm_module_runs_on_the_real_wasmedge` | test | a wasm module runs on the real wasmedge |
+| `restart container` | integration | `aoex-vcft` `a_firecracker_process_is_a_microvm_behind_its_socket` | test | a firecracker process is a microvm behind its socket |
+| `restart container` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
 | `restart container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `restart pod` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted |
 | `restart pod` | unit | `vcft-podman` `the_pod_calls` | test | the pod calls |
@@ -308,9 +334,12 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `set policy` | — | — | — | excluded by the test plan |
 | `show container` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `show container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
+| `show container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `show container` | unit | `vcft-podman` `a_stopped_container_in_detail_is_not_running` | test | a stopped container in detail is not running |
 | `show container` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
 | `show container` | integration | `aoex-vcft` `a_docker_platform_is_verified_and_its_containers_listed_started_and_entered` | test | a docker platform is verified and its containers listed started and entered |
+| `show container` | integration | `aoex-vcft` `a_firecracker_process_is_a_microvm_behind_its_socket` | test | a firecracker process is a microvm behind its socket |
+| `show container` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
 | `show engine` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
 | `show engine` | unit | `aoex-vcft` `the_registry_is_found_by_uri_and_reads_back_as_written` | test | the registry is found by uri and reads back as written |
 | `show engine` | unit | `vcft-podman` `stats_top_info` | test | stats top info |
@@ -341,10 +370,15 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `start container` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `start container` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `start container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
+| `start container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `start container` | unit | `vcft-lib-core` `a_released_form_whose_words_changed_runs_as_its_new_form` | test | a released form whose words changed runs as its new form |
 | `start container` | integration | `aoex-vcft` `the_power_acts_from_each_state` | test | the power acts from each state |
 | `start container` | integration | `aoex-vcft` `an_unreachable_engine_and_a_provider_not_built` | test | an unreachable engine and a provider not built |
 | `start container` | integration | `aoex-vcft` `a_docker_platform_is_verified_and_its_containers_listed_started_and_entered` | test | a docker platform is verified and its containers listed started and entered |
+| `start container` | integration | `aoex-vcft` `a_wasm_module_runs_on_the_real_wasmedge` | test | a wasm module runs on the real wasmedge |
+| `start container` | integration | `aoex-vcft` `a_spin_application_runs_and_answers` | test | a spin application runs and answers |
+| `start container` | integration | `aoex-vcft` `a_sandbox_runs_on_the_real_gvisor` | test | a sandbox runs on the real gvisor |
+| `start container` | integration | 3 more in `aoex-vcft` | test | |
 | `start container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `start container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `start container` | failure | policy refused-by-engine (failure) | policy | the engine refuses the start — exit 1 with its reason, the container stays exited, the event says failed |
@@ -362,19 +396,27 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `stats engine` | integration | `aoex-vcft` `the_engine_is_shown_probed_verified_and_its_containers_measured` | test | the engine is shown probed verified and its containers measured |
 | `status container` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `status container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
+| `status container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `status container` | unit | `vcft-podman` `a_stopped_container_in_detail_is_not_running` | test | a stopped container in detail is not running |
 | `status container` | integration | `aoex-vcft` `a_docker_platform_is_verified_and_its_containers_listed_started_and_entered` | test | a docker platform is verified and its containers listed started and entered |
 | `status container` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
+| `status container` | integration | `aoex-vcft` `a_wasm_module_runs_on_the_real_wasmedge` | test | a wasm module runs on the real wasmedge |
+| `status container` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
 | `status container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `stop container` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `stop container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `stop container` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `stop container` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `stop container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
+| `stop container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `stop container` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
 | `stop container` | integration | `aoex-vcft` `the_power_acts_from_each_state` | test | the power acts from each state |
 | `stop container` | integration | `aoex-vcft` `an_ao_workload_is_refused_and_a_dry_run_changes_nothing` | test | an ao workload is refused and a dry run changes nothing |
 | `stop container` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
+| `stop container` | integration | `aoex-vcft` `a_wasm_module_runs_on_the_real_wasmedge` | test | a wasm module runs on the real wasmedge |
+| `stop container` | integration | `aoex-vcft` `a_spin_application_runs_and_answers` | test | a spin application runs and answers |
+| `stop container` | integration | `aoex-vcft` `a_sandbox_runs_on_the_real_gvisor` | test | a sandbox runs on the real gvisor |
+| `stop container` | integration | 3 more in `aoex-vcft` | test | |
 | `stop container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `stop container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `stop container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
@@ -403,15 +445,21 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `verify engine` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
 | `verify engine` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `verify engine` | unit | `aoex-vcft` `four_eyes_are_the_editions_rule_and_the_other_order_is_the_command` | test | four eyes are the editions rule and the other order is the command |
+| `verify engine` | unit | `aoex-vcft` `every_type_is_named_and_lists_keep_to_these_engines` | test | every type is named and lists keep to these engines |
 | `verify engine` | unit | `vcft-lib-core` `a_released_form_whose_words_changed_runs_as_its_new_form` | test | a released form whose words changed runs as its new form |
 | `verify engine` | unit | `vcft-podman` `stats_top_info` | test | stats top info |
 | `verify engine` | integration | `aoex-vcft` `the_engine_is_shown_probed_verified_and_its_containers_measured` | test | the engine is shown probed verified and its containers measured |
+| `verify engine` | integration | `aoex-vcft` `a_wasm_module_runs_on_the_real_wasmedge` | test | a wasm module runs on the real wasmedge |
+| `verify engine` | integration | `aoex-vcft` `a_firecracker_process_is_a_microvm_behind_its_socket` | test | a firecracker process is a microvm behind its socket |
+| `verify engine` | integration | `aoex-vcft` `the_jails_of_a_host_are_listed_running_and_configured` | test | the jails of a host are listed running and configured |
+| `verify engine` | integration | `aoex-vcft` `kata_and_windows_containers_are_their_host_engines_own` | test | kata and windows containers are their host engines own |
 | `verify engine` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `verify engine` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `verify image` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `verify platform` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `verify platform` | unit | `aoex-vcft` `a_platform_is_an_api_engine_split_from_its_container` | test | a platform is an api engine split from its container |
 | `verify platform` | integration | `aoex-vcft` `a_docker_platform_is_verified_and_its_containers_listed_started_and_entered` | test | a docker platform is verified and its containers listed started and entered |
+| `verify platform` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
 
 ## 3. The test plan and its policies
 
