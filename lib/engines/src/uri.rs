@@ -48,11 +48,15 @@ pub fn engine(uri: &str) -> Option<Conn> {
         return None;
     }
     let (place, query) = rest.split_once('?').unwrap_or((rest, ""));
-    let options = query.split('&').filter(|kv| !kv.is_empty()).map(|kv| kv.split_once('=').unwrap_or((kv, ""))).map(|(k, v)| (k.to_string(), v.to_string())).collect();
+    let options: BTreeMap<String, String> = query.split('&').filter(|kv| !kv.is_empty()).map(|kv| kv.split_once('=').unwrap_or((kv, ""))).map(|(k, v)| (k.to_string(), v.to_string())).collect();
+    // an option's value becomes an argument of the engine's client: never one that reads as its option
+    if options.values().any(|v| v.starts_with('-') || v.chars().any(char::is_control)) {
+        return None;
+    }
     let (mode, host) = match place {
         "/user" => (Mode::User, String::new()),
         "/system" => (Mode::System, String::new()),
-        h if !h.is_empty() && !h.contains('/') => (Mode::Remote, h.to_string()),
+        h if is_host(h) => (Mode::Remote, h.to_string()),
         _ => return None,
     };
     Some(Conn { uri: uri.to_string(), scheme: scheme.to_string(), mode, host, options })
@@ -76,6 +80,12 @@ pub fn split(target: &str) -> Option<(String, String)> {
     (!host.is_empty()).then(|| (format!("{scheme}://{host}"), path.to_string()))
 }
 
+/// A host as ssh and an HTTPS URL take it (`[user@]host[:port]`): never an
+/// option of ssh, never more than a host.
+pub fn is_host(h: &str) -> bool {
+    !h.is_empty() && h.len() <= 253 && !h.starts_with(['-', '.', '@', ':']) && h.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | '@' | ':' | '[' | ']'))
+}
+
 /// A name an engine may be asked about as one argument (never an option,
 /// never a path): letters, digits, `_ . - : @ /` inside, not starting with `-`.
 pub fn is_name(n: &str) -> bool {
@@ -96,6 +106,9 @@ mod tests {
         assert!(engine("nspawn:///elsewhere").is_none());
         assert!(engine("podman:///user").is_none(), "Podman's are its own crate's");
         assert!(engine("lxc://").is_none());
+        assert!(engine("lxc://-oProxyCommand=id").is_none(), "a host is never ssh's option");
+        assert!(engine("lxc://h1;id").is_none() && engine("lxc://op@h1").is_some() && engine("incus://[fd42::1]:8443").is_some());
+        assert!(engine("incus://h2?remote=--help").is_none(), "an option's value is never the client's option");
     }
 
     #[test]

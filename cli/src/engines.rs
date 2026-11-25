@@ -156,7 +156,9 @@ pub fn at(ctx: &Ctx, reg: &Registry, target: Option<&String>) -> Option<Result<A
     };
     let (name, query) = path.split_once('?').unwrap_or((&path, ""));
     let options: BTreeMap<String, String> = query.split('&').filter(|kv| !kv.is_empty()).map(|kv| kv.split_once('=').unwrap_or((kv, ""))).map(|(k, v)| (k.to_string(), v.to_string())).collect();
-    if !en::uri::is_name(name) {
+    // a project's container (<project>/<name>) is Incus's and LXD's alone
+    let nested = name.contains('/') && !(entry.uri.starts_with("incus:") || entry.uri.starts_with("lxd:"));
+    if !en::uri::is_name(name) || nested || name.matches('/').count() > 1 {
         say(msgs::NOT_A_URI, &[("target", &t), ("what", "container"), ("form", &format!("<engine-uri>/<name> — {FORM}"))]);
         return Some(Err(1));
     }
@@ -470,6 +472,7 @@ mod tests {
         assert!(t("podman:///user/web").is_none(), "Podman's flow goes on");
         assert!(t("web").is_none(), "a bare name is the default engine's");
         assert_eq!(t("nspawn:///system/-rf").unwrap().err(), Some(1), "an option is no name");
+        assert_eq!(t("wasm:///user/a/b").unwrap().err(), Some(1), "only Incus and LXD have <project>/<name>");
         assert_eq!(t("enroot:///user/job1").unwrap().err(), Some(1), "a declared engine answers why");
         assert_eq!(t("nspawn:///elsewhere/web").unwrap().err(), Some(1));
     }
