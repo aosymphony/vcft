@@ -10,7 +10,7 @@
 # gitignored .cargo/config.toml [patch] blocks.
 [workspace]
 resolver = "2"
-members = ["lib/core", "lib/podman", "cli"]
+members = ["lib/core", "lib/podman", "lib/wire", "lib/docker", "lib/proxmox", "cli"]
 
 [workspace.package]
 version      = "1.0.0"
@@ -23,6 +23,7 @@ readme       = "README.md"
 [workspace.dependencies]
 command-spec = { git = "https://github.com/aosymphony/clap.git", tag = "v1.1.4", features = ["clap-bridge"] }
 msgh-lib     = { git = "https://github.com/aosymphony/msgh.git", tag = "v1.1.4" }
+vvft-remote  = { git = "https://github.com/aosymphony/vvft.git", tag = "v1.1.4" }
 clap         = { version = "4", features = ["derive", "env", "string"] }
 clap_mangen  = "0.2"
 serde        = { version = "1", features = ["derive"] }

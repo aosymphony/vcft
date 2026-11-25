@@ -1,0 +1,18 @@
+[package]
+name = "vcft-docker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+description = "vcft's Docker Engine provider: the Engine API over a unix socket, TCP with TLS (client certificates) or ssh — the engine's version, its containers and images, the power acts, a container's log and a shell inside it (exec, the console)"
+publish = false
+
+[dependencies]
+vcft-wire = { path = "../wire" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

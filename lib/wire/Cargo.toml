@@ -1,0 +1,15 @@
+[package]
+name = "vcft-wire"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+description = "vcft's wire to an engine's API: a byte stream to it (a unix socket, TCP, TLS, ssh), HTTP/1.1 over that stream with streamed bodies and upgrades, and a websocket client — what the Docker Engine and Proxmox LXC clients share"
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+tempfile.workspace = true

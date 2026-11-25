@@ -1,0 +1,19 @@
+[package]
+name = "vcft-proxmox"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+description = "vcft's Proxmox LXC provider: the containers of a Proxmox VE cluster over its API (vvft's Proxmox transport and login) — list, state, start, shutdown, stop, reboot and the console (termproxy)"
+publish = false
+
+[dependencies]
+vcft-wire = { path = "../wire" }
+vvft-remote.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

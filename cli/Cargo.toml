@@ -25,6 +25,10 @@ path = "src/main.rs"
 vcft-lib-core = { path = "../lib/core" }
 # the Podman provider (podman)
 vcft-podman   = { path = "../lib/podman" }
+vcft-wire     = { path = "../lib/wire" }
+vcft-docker   = { path = "../lib/docker" }
+vcft-proxmox  = { path = "../lib/proxmox" }
+vvft-remote.workspace = true
 # THE FLEET POLICY (set | get policy, --policy P) and the REST API
 # (`aoex vcft serve`, the shared activity API of ao-clap)
 command-spec = { workspace = true, features = ["rest"] }

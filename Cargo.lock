@@ -89,8 +89,12 @@ dependencies = [
  "serde_json",
  "serde_yaml",
  "tempfile",
+ "vcft-docker",
  "vcft-lib-core",
  "vcft-podman",
+ "vcft-proxmox",
+ "vcft-wire",
+ "vvft-remote",
 ]
 
 [[package]]
@@ -1179,6 +1183,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821"
 
 [[package]]
+name = "vcft-docker"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+ "vcft-wire",
+]
+
+[[package]]
 name = "vcft-lib-core"
 version = "1.0.0"
 dependencies = [
@@ -1198,10 +1212,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "vcft-proxmox"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+ "vcft-wire",
+ "vvft-remote",
+]
+
+[[package]]
+name = "vcft-wire"
+version = "1.0.0"
+dependencies = [
+ "tempfile",
+]
+
+[[package]]
 name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "vvft-remote"
+version = "1.0.0"
+source = "git+https://github.com/aosymphony/vvft.git?tag=v1.1.4#7be3754d9881b4dc1c15f15274028d31227dc8a3"
+dependencies = [
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "wasi"
