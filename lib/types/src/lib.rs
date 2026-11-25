@@ -213,6 +213,12 @@ impl Base {
         name.to_string()
     }
 
+    /// A program of this host whatever the engine's host is (a client that
+    /// reaches the other host itself): the settings' directories, else PATH.
+    pub fn local_bin(&self, name: &str) -> String {
+        self.set.path.iter().map(|d| d.join(name)).find(|p| p.is_file()).map(|p| p.display().to_string()).unwrap_or_else(|| name.to_string())
+    }
+
     /// The call as run from here: on another host through ssh (`tty` for a session).
     pub fn wrap(&self, argv: Call, tty: bool) -> Call {
         if self.conn.mode != Mode::Remote {
@@ -283,6 +289,16 @@ pub trait Client: Send + Sync {
     /// The command line of a session in the container: `command` through its
     /// shell (empty = the shell itself), on a terminal or not.
     fn console(&self, i: &Instance, command: &str, tty: bool) -> Result<Call>;
+    /// The command line that follows a container's output from its last
+    /// `tail` lines on, until the container or the caller ends it.
+    fn follow(&self, _i: &Instance, _tail: u64) -> Result<Call> {
+        Err(refused("this engine's log is read, not followed: logs container --tail <lines>"))
+    }
+    /// Is the session's shell a POSIX one in the container that can note its
+    /// pid there (so that a hung-up terminal's shell is ended by it)?
+    fn shell_notes_pid(&self) -> bool {
+        false
+    }
     /// Does a session need the container running? (No where the session
     /// itself starts a container of the image — Shifter.)
     fn session_needs_running(&self) -> bool {

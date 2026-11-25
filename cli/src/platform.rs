@@ -44,7 +44,7 @@ pub fn form(provider: &str) -> &'static str {
         "podman" => ops::ENGINE_FORM,
         "docker" => dk::uri::FORM,
         "proxmox-lxc" => lxc::FORM,
-        _ => "",
+        other => crate::types::form(other),
     }
 }
 

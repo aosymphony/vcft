@@ -200,6 +200,22 @@ impl Client for Firecracker {
         }
     }
 
+    /// The API's calls; what Firecracker says of a refused one (its
+    /// `fault_message`) is the failure's reason.
+    fn run(&self, calls: &[Call]) -> Result<()> {
+        for c in calls {
+            let (code, out, err) = self.base.out(c)?;
+            if code != Some(0) {
+                let fault = serde_json::from_str::<Value>(out.trim()).ok().and_then(|v| v["fault_message"].as_str().map(str::to_string));
+                return Err(match fault {
+                    Some(f) => failed(ErrorKind::Failed, format!("Firecracker: {f}")),
+                    None => crate::classify("curl", &err, code),
+                });
+            }
+        }
+        Ok(())
+    }
+
     fn logs(&self, i: &Instance, _tail: u64) -> Result<String> {
         Err(refused(format!("the log of the microVM {} is the file its launcher named (--log-path) and its console the launcher's own standard output: vcft has neither — firecracker-containerd's containers have logs (firecracker://…?via=containerd)", i.name)))
     }
@@ -239,6 +255,18 @@ mod tests {
         assert_eq!(c.plan(&l[1], Act::Restart, 10).unwrap_err().kind, ErrorKind::Refused);
         assert!(c.console(&l[1], "", true).unwrap_err().message.contains("serial console"));
         assert_eq!(c.logs(&l[1], 0).unwrap_err().kind, ErrorKind::Refused);
+    }
+
+    #[test]
+    fn what_firecracker_says_of_a_refused_call_is_the_reason() {
+        // recorded on ao01: InstanceStart on a microVM without a kernel
+        let (c, _) = replay(
+            "firecracker:///user?socket=/srv/fc/x.socket",
+            r#"[{"argv":["curl","-sS","--fail-with-body","--max-time","5","--unix-socket","/srv/fc/x.socket","-X","PUT","-H","Content-Type: application/json","-d","{\"action_type\":\"InstanceStart\"}","http://localhost/actions"],"code":22,"stdout":"{\"fault_message\":\"Start microvm error: Cannot start microvm without kernel configuration.\"}","stderr":"curl: (22) The requested URL returned error: 400\n"}]"#,
+        );
+        let i = Instance { name: "x".into(), state: "created".into(), labels: [("socket".to_string(), "/srv/fc/x.socket".to_string())].into_iter().collect(), ..Instance::default() };
+        let e = c.run(&c.plan(&i, Act::Start, 10).unwrap()).unwrap_err();
+        assert_eq!(e.message, "Firecracker: Start microvm error: Cannot start microvm without kernel configuration.");
     }
 
     #[test]

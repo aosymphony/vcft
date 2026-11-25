@@ -25,6 +25,8 @@ path = "src/main.rs"
 vcft-lib-core = { path = "../lib/core" }
 # the Podman provider (podman)
 vcft-podman   = { path = "../lib/podman" }
+# the container types beside the OCI and system engines: gVisor, Kata, Firecracker, WasmEdge, Spin, Shifter, FreeBSD jails, zones, Windows containers
+vcft-types    = { path = "../lib/types" }
 vcft-wire     = { path = "../lib/wire" }
 vcft-docker   = { path = "../lib/docker" }
 vcft-proxmox  = { path = "../lib/proxmox" }

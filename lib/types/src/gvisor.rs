@@ -10,8 +10,9 @@
 //!
 //! Rootless (`gvisor:///user`): runsc cannot ask systemd for a cgroup nor
 //! apply an SELinux label, so Podman is called with `--cgroup-manager
-//! cgroupfs` and a new sandbox with `--runtime-flag ignore-cgroups
-//! --security-opt label=disable`.
+//! cgroupfs --runtime-flag ignore-cgroups` (every call: Podman does not
+//! keep a runtime flag with the container, and a start needs it again) and
+//! a new sandbox is run with `--security-opt label=disable`.
 
 use serde_json::Value;
 
@@ -64,11 +65,8 @@ pub fn client(base: Base) -> Result<Box<dyn Client>> {
     let rootless = base.conn.mode == Mode::User;
     let (conn, run_flags) = match tool {
         "podman" => {
-            let mut flags = call(&["--runtime", &runsc, "--security-opt", "label=disable"]);
-            if rootless {
-                flags.extend(call(&["--runtime-flag", "ignore-cgroups"]));
-            }
-            (if rootless { call(&["--cgroup-manager", "cgroupfs"]) } else { vec![] }, flags)
+            // runsc's own flag goes with every call: Podman does not keep it with the container
+            (if rootless { call(&["--cgroup-manager", "cgroupfs", "--runtime-flag", "ignore-cgroups"]) } else { vec![] }, call(&["--runtime", &runsc, "--security-opt", "label=disable"]))
         }
         "nerdctl" => (hosted::nerdctl_conn(&base, None), call(&["--runtime", "io.containerd.runsc.v1"])),
         _ => (vec![], call(&["--runtime", "runsc"])),
@@ -105,7 +103,7 @@ mod tests {
         assert_eq!(l.iter().map(|i| (i.name.as_str(), i.state.as_str())).collect::<Vec<_>>(),  [("vcft-gv1", "running"), ("vcft-gv2", "exited")], "the crun container is Podman's, not gVisor's");
         assert_eq!(l[0].labels.get("runtime").map(String::as_str), Some("/srv/ao-build/v118-ctp-c/tools/runsc/runsc"));
         assert_eq!(l[0].labels.get("vcft.lane").map(String::as_str), Some("v118-ctp-c"));
-        assert!(r.asked().iter().all(|a| a.starts_with("podman --cgroup-manager cgroupfs ") || a.starts_with("runsc ")), "{:?}", r.asked());
+        assert!(r.asked().iter().all(|a| a.starts_with("podman --cgroup-manager cgroupfs --runtime-flag ignore-cgroups ") || a.starts_with("runsc ")), "{:?}", r.asked());
     }
 
     #[test]
@@ -113,15 +111,15 @@ mod tests {
         let (c, _) = replay("gvisor:///user", REC);
         let l = c.list().unwrap();
         assert!(c.plan(&l[0], Act::Start, 10).unwrap().is_empty(), "already running");
-        assert_eq!(c.plan(&l[0], Act::Stop, 7).unwrap()[0].join(" "), "podman --cgroup-manager cgroupfs stop -t 7 vcft-gv1");
-        assert_eq!(c.plan(&l[1], Act::Start, 10).unwrap()[0].join(" "), "podman --cgroup-manager cgroupfs start vcft-gv2");
-        assert_eq!(c.console(&l[0], "dmesg", false).unwrap().join(" "), "podman --cgroup-manager cgroupfs exec -i vcft-gv1 sh -c dmesg");
+        assert_eq!(c.plan(&l[0], Act::Stop, 7).unwrap()[0].join(" "), "podman --cgroup-manager cgroupfs --runtime-flag ignore-cgroups stop -t 7 vcft-gv1");
+        assert_eq!(c.plan(&l[1], Act::Start, 10).unwrap()[0].join(" "), "podman --cgroup-manager cgroupfs --runtime-flag ignore-cgroups start vcft-gv2");
+        assert_eq!(c.console(&l[0], "dmesg", false).unwrap().join(" "), "podman --cgroup-manager cgroupfs --runtime-flag ignore-cgroups exec -i vcft-gv1 sh -c dmesg");
         assert_eq!(c.logs(&l[0], 5).unwrap(), "hello from the sandbox\n");
         // a sandbox that is not there is run from its image, with the runtime
         let e = c.plan_absent("sb9", &Default::default()).unwrap_err();
         assert!(e.kind == ErrorKind::Refused && e.message.contains("gvisor:///user/sb9?image=<reference>"), "{}", e.message);
         let opts = [("image".to_string(), "docker.io/library/debian:trixie".to_string()), ("command".to_string(), "sleep+600".to_string())].into_iter().collect();
-        assert_eq!(c.plan_absent("sb9", &opts).unwrap()[0].join(" "), "podman --cgroup-manager cgroupfs run -d --name sb9 --runtime runsc --security-opt label=disable --runtime-flag ignore-cgroups docker.io/library/debian:trixie sleep 600");
+        assert_eq!(c.plan_absent("sb9", &opts).unwrap()[0].join(" "), "podman --cgroup-manager cgroupfs --runtime-flag ignore-cgroups run -d --name sb9 --runtime runsc --security-opt label=disable docker.io/library/debian:trixie sleep 600");
     }
 
     #[test]

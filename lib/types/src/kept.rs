@@ -206,7 +206,11 @@ impl Client for Kept {
     }
 
     fn version(&self) -> Result<String> {
-        Ok(self.base.ask(&[self.base.bin(self.kind.tool), "--version".to_string()])?.lines().next().unwrap_or("").trim().to_string())
+        // (WasmEdge names itself by the path it was called with)
+        let out = self.base.ask(&[self.base.bin(self.kind.tool), "--version".to_string()])?;
+        let line = out.lines().next().unwrap_or("").trim();
+        let (first, rest) = line.split_once(' ').unwrap_or((line, ""));
+        Ok(format!("{} {rest}", first.rsplit('/').next().unwrap_or(first)).trim().to_string())
     }
 
     fn list(&self) -> Result<Vec<Instance>> {

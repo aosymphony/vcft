@@ -86,6 +86,10 @@ impl Client for Windows {
         self.0.logs(i, tail)
     }
 
+    fn follow(&self, i: &Instance, tail: u64) -> Result<crate::Call> {
+        self.0.follow(i, tail)
+    }
+
     fn console(&self, i: &Instance, command: &str, tty: bool) -> Result<crate::Call> {
         self.0.console(i, command, tty)
     }

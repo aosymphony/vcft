@@ -99,7 +99,7 @@ impl Jail {
         if root {
             a.extend(self.elevate.clone());
         }
-        a.extend(words.iter().map(|w| w.to_string()));
+        a.extend(words.split_first().map(|(tool, rest)| std::iter::once(self.base.bin(tool)).chain(rest.iter().map(|w| w.to_string())).collect::<Vec<_>>()).unwrap_or_default());
         self.base.wrap(a, tty)
     }
 }

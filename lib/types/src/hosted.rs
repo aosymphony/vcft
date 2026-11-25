@@ -142,7 +142,7 @@ pub fn columns(text: &str) -> BTreeMap<String, String> {
 impl Hosted {
     /// The host engine's command line of a call, as run from here.
     pub fn argv(&self, words: &[&str], tty: bool) -> Call {
-        let mut a = vec![self.base.bin(self.tool)];
+        let mut a = vec![if self.over_ssh { self.base.bin(self.tool) } else { self.base.local_bin(self.tool) }];
         a.extend(self.conn.iter().cloned());
         a.extend(call(words));
         if self.over_ssh {
@@ -241,6 +241,15 @@ impl Client for Hosted {
         } else {
             Err(crate::classify(self.tool, &err, code))
         }
+    }
+
+    fn follow(&self, i: &Instance, tail: u64) -> Result<Call> {
+        let t = if tail > 0 { tail.to_string() } else { "all".into() };
+        Ok(self.argv(&["logs", "--follow", "--tail", &t, &i.name], false))
+    }
+
+    fn shell_notes_pid(&self) -> bool {
+        self.shell == Shell::Posix
     }
 
     fn console(&self, i: &Instance, command: &str, tty: bool) -> Result<Call> {

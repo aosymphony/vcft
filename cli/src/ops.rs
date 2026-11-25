@@ -88,13 +88,15 @@ pub enum Eng {
     Podman(Entry, Engine),
     /// reached over its API (Docker Engine, Proxmox LXC): `crate::platform`
     Api(Entry, &'static Provider),
+    /// a sandboxed, Wasm, HPC or non-Linux engine: `crate::types` has its client
+    Typed(Entry),
     NotBuilt(Entry, &'static Provider),
 }
 
 impl Eng {
     pub fn entry(&self) -> &Entry {
         match self {
-            Eng::Podman(e, _) | Eng::Api(e, _) | Eng::NotBuilt(e, _) => e,
+            Eng::Podman(e, _) | Eng::Api(e, _) | Eng::Typed(e) | Eng::NotBuilt(e, _) => e,
         }
     }
 }
@@ -113,6 +115,13 @@ pub fn engine(reg: &Registry, uri_: &str) -> Result<Eng, u8> {
     if crate::platform::is_api(uri_) {
         return Ok(Eng::Api(e, p));
     }
+    if crate::types::ours(uri_) {
+        if vcft_types::uri::engine(&e.uri).is_none() {
+            say(msgs::NOT_A_URI, &[("target", uri_), ("what", &format!("{} engine", p.title)), ("form", crate::types::form(p.id))]);
+            return Err(1);
+        }
+        return Ok(Eng::Typed(e));
+    }
     match Engine::new(uri_, tools()) {
         Some(x) => Ok(Eng::Podman(e, x)),
         None => {
@@ -129,6 +138,7 @@ pub fn podman(reg: &Registry, uri_: &str) -> Result<(Entry, Engine), u8> {
     match engine(reg, uri_)? {
         Eng::Podman(e, x) => Ok((e, x)),
         Eng::Api(e, _) => Err(crate::platform::not_offered(&e.uri, "this command")),
+        Eng::Typed(e) => Err(crate::types::not_offered(&e.uri, "this command")),
         Eng::NotBuilt(e, p) => Err(not_built(&e, p)),
     }
 }
@@ -244,6 +254,8 @@ pub fn gather<R: Send>(entries: &[Entry], read: impl Fn(&Engine) -> pm::Result<V
         // an API platform's containers and images join the list from
         // crate::platform; its other objects are none of vcft's
         Ok(Eng::Api(en, _)) => Ok((en, Ok(Vec::new()))),
+        // so do the containers of the sandboxed, Wasm, HPC and non-Linux engines, from crate::types
+        Ok(Eng::Typed(en)) => Ok((en, Ok(Vec::new()))),
         Ok(Eng::NotBuilt(en, p)) => Ok((en, Err(format!("the {} client comes in phase {}", p.title, core::phase_name(p.phase).0)))),
         Err(c) => Err(c),
     });
@@ -377,6 +389,10 @@ pub fn probe(eng: &Eng) -> (String, String, Option<pm::json::Info>) {
             let row = crate::platform::row(e);
             (row["state"].as_str().unwrap_or("unknown").to_string(), format!("{} over {} — `verify platform` reaches it", p.title, row["transport"].as_str().filter(|t| !t.is_empty()).unwrap_or("its API")), None)
         }
+        Eng::Typed(e) => {
+            let (s, r) = crate::types::probe(&e.uri);
+            (s, r, None)
+        }
         Eng::Podman(_, x) => match x.info() {
             Ok(i) => ("running".into(), format!("Podman {}, {}", i.version, if i.rootless { "rootless" } else { "rootful" }), Some(i)),
             Err(e) => {
@@ -401,7 +417,7 @@ pub fn engine_row(reg: &Registry, e: &Entry) -> Value {
         Ok(eng) => {
             let conn = match &eng {
                 Eng::Podman(_, x) => x.conn.join(" "),
-                Eng::Api(..) | Eng::NotBuilt(..) => String::new(),
+                Eng::Api(..) | Eng::Typed(..) | Eng::NotBuilt(..) => String::new(),
             };
             let (s, r, i) = probe(&eng);
             (s, r, i, conn)
@@ -516,7 +532,16 @@ pub fn add_engine(ctx: &Ctx, target: Option<&String>, name: Option<&String>, lab
         say(msgs::NO_SCHEME, &[("target", &t), ("scheme", &scheme), ("schemes", &vcft_lib_core::providers::schemes().join(", "))]);
         1u8
     })?;
-    if p.phase == 0 && vcft_podman::uri::engine(&t).is_none() {
+    if p.phase == 0 && crate::types::ours(&t) {
+        if vcft_types::uri::engine(&t).is_none() {
+            say(msgs::NOT_A_URI, &[("target", &t), ("what", &format!("{} engine", p.title)), ("form", crate::types::form(p.id))]);
+            return Err(1);
+        }
+        // an engine that is not reached in this form says so before it is registered
+        if let Some(Err(e)) = crate::types::client(&t) {
+            return Err(refuse(ctx, &t, &e.message));
+        }
+    } else if p.phase == 0 && vcft_podman::uri::engine(&t).is_none() {
         say(msgs::NOT_A_URI, &[("target", &t), ("what", "Podman engine"), ("form", ENGINE_FORM)]);
         return Err(1);
     }
