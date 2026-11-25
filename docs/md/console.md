@@ -24,6 +24,14 @@ topic: console
 - A container that is not running has no terminal: the tab says so and offers Start.
 - Closing the window, the tab or the browser closes the session: the terminal hangs up, and vcft ends the shell inside the container (HUP, then KILL after a second) — an exec session outlives its client in Podman (conmon holds it), so the shell notes its pid in `/tmp/.vcft-session-<id>` of the container, and the file goes with the session.
 
+## A container on a platform reached over its API
+
+- The same window and the same command serve a container on a Docker Engine or a Proxmox LXC platform (`providers.md`, Platforms): `aoex vcft exec container --target <platform-uri>/<container> --tty true`.
+- Docker Engine: vcft makes an exec in the container and the connection to the engine becomes the terminal; the window's size follows through the exec's resize; a hung-up session is ended inside the container by the pid its shell noted.
+- Proxmox LXC: the container's own console (`termproxy`, a one-time ticket, then a websocket carrying Proxmox's terminal protocol) — a login prompt, as `pct console` shows it; Ctrl-] leaves it from a terminal, closing the window does in the GUI.
+- Proxmox VE 8 refuses API tokens at the terminal's websocket: the platform's credentials carry `USER` and `PASSWORD` for it, beside or instead of the token.
+- The Logs tab follows a Docker container's log; a Proxmox container keeps its log inside, and the tab says that logs are not offered there.
+
 ## The audit
 
 - Every session is recorded twice, append-only: in vcft's events (`list events`, `VCFT1070I` opened, `VCFT1071I` closed) and in the fgui daemon's audit lines of the family's messages.

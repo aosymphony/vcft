@@ -22,6 +22,9 @@ kind: architecture
 |---|---|---|
 | `vcft-lib-core` | `lib/core` | the command table (`surface.rs`: every command, verb first, its help, flags and phase; the released forms renamed), the providers (`providers.rs`) and the verbs every VIFT family shares — `info`, `docs`, `config`, `check` and the catalogued answer of a command not built yet |
 | `vcft-podman` | `lib/podman` | the Podman provider: the engine reached through `podman` (rootless, rootful, remote), its containers, pods, images, volumes, networks, statistics and checkpoints read from its JSON answers; the calls a change makes, built apart so a dry run shows them; the base-image catalogue |
+| `vcft-wire` | `lib/wire` | the wire to an engine's API: a byte stream to it (a unix socket, TCP, TLS through `openssl s_client`, ssh), HTTP/1.1 over that stream with streamed bodies and the upgrade to a raw stream, a websocket client |
+| `vcft-docker` | `lib/docker` | the Docker Engine provider: the Engine API — version, containers, images, the power acts, the log, exec (a command, or a shell in a terminal) |
+| `vcft-proxmox` | `lib/proxmox` | the Proxmox LXC provider: a Proxmox VE cluster's containers over its API with vvft's transport and login (`vvft-remote`) — list, state, the power tasks, the console (termproxy) |
 | `aoex-vcft` | `cli` | the command, a library and its binary: the clap tree built from the table, the two syntax orders (ao-clap `command_spec::syntax_order`), the access check (`rights.rs`), the engine registry, vcft's events, the operations; `serve` through ao-clap `command_spec::rest` |
 
 - The table is the one definition: the man pages (`cli/man`), the CLI spec (`specs/run/cli/cli.yaml`) and the atomic cards (`specs/run/wf/atomic`) are generated from it.

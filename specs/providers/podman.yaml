@@ -1,0 +1,30 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the engine as a platform under management).
+# Checked by `aoex prvd check`. `version` is this PART's own version;
+# `supports` names the PRODUCT versions — ` (tested)` = a real run proved it,
+# the rest are written for from the vendor's documentation.
+provider: podman
+title: Podman
+vendor: Red Hat
+what: "the daemonless OCI container engine — managed as a platform: its containers, pods, images, volumes, networks and snapshots, rootless, rootful or remote"
+class: container
+subclass: oci
+version: 1.0.0
+supports:
+  - "Podman 6.1 (tested)"
+  - "Podman 5.x"
+  - "Podman 4.9"
+state: live
+licence: Proprietary
+requires:
+  tools: [podman]
+contributes:
+  - point: vcft.engine@1
+    name: podman
+    load: builtin
+    crate: vcft-podman
+    operations: [verify, list, show, start, stop, restart, kill, pause, unpause, logs, exec, create, delete, update, commit, images, volumes, networks, pods, snapshots]
+    edition: tiny
+    state: live
+    note: "lib/podman runs the podman command (podman:///user, podman:///system through the system socket, podman://<host> over podman's ssh connection URL), LC_ALL=C, stdin closed, a time limit per call; a checkpoint needs a rootful engine. Live: Podman 6.1.4 rootless on ao01 — `verify platform --target podman:///user` (16 containers, 77 images); the operations run against the real podman in a store of the test's own (cli/tests/podman_real.rs, AO_VCFT_LIVE=1) and against a stand-in in the scenario suite"

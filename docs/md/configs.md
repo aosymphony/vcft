@@ -21,6 +21,7 @@ topic: configs
 | `vcft.checkpoints.dir` | `AO_VCFT_CHECKPOINTS` | `$AO_HOME/config/vcft/vcft.env` | `vcft/checkpoints` | where checkpoint snapshots are kept (under `$AO_DATA` when relative) |
 | `vcft.exports.dir` | `AO_VCFT_EXPORTS` | `$AO_HOME/config/vcft/vcft.env` | `vcft/exports` | where `save image` and `export volume` write when no `--archive` is given (under `$AO_DATA` when relative) |
 | `vcft.podman.binary` | `AO_VCFT_PODMAN` | `$AO_HOME/config/vcft/vcft.env` | `podman` | the podman command |
+| `vcft.api.timeout` | `AO_VCFT_API_TIMEOUT` | `$AO_HOME/config/vcft/vcft.env` | `30` | seconds a call of a platform's API may take (Docker Engine, Proxmox LXC) |
 | `vcft.podman.timeout` | `AO_VCFT_PODMAN_TIMEOUT` | `$AO_HOME/config/vcft/vcft.env` | `60` | seconds a podman call may take |
 | `vcft.podman.pull-timeout` | `AO_VCFT_PODMAN_PULL_TIMEOUT` | `$AO_HOME/config/vcft/vcft.env` | `1800` | seconds a pull, build, push, load or save may take |
 

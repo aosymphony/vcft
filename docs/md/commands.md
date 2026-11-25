@@ -28,6 +28,7 @@ topic: commands
 | `list` | `base-images` | execute | List the catalogue of official base images (ubuntu, debian, alpine, fedora, rockylinux, almalinux, opensuse) | built |
 | `list` | `volumes` | execute | List the volumes of the registered engines | built |
 | `list` | `networks` | execute | List the networks of the registered engines | built |
+| `list` | `platforms` | execute | List the platforms — the container engines under management — and every provider vcft offers | built |
 | `list` | `engines` | execute | List the engines vcft manages and the state of each | built |
 | `list` | `snapshots` | execute | List a container's snapshots (commit and checkpoint), with their owner | built |
 | `list` | `events` | execute | List vcft's own events: every change it made or refused, every console session, who asked, how it ended | built |
@@ -93,10 +94,13 @@ topic: commands
 | `scan` | `image` | execute | Scan an image for known vulnerabilities | P4 |
 | `export` | `volume` | execute | Export a volume's content to an archive | built |
 | `import` | `volume` | execute | Import an archive into a volume | built |
+| `add` | `platform` | execute | Put a container engine under management: register it, with its credentials | built |
 | `add` | `engine` | execute | Register an engine vcft manages, by its endpoint URI | built |
 | `add` | `registry` | execute | Add a registry with its connection (credentials by reference) | P1 |
+| `remove` | `platform` | execute | Take a platform off vcft's registry and forget its credentials (its containers keep running) | built |
 | `remove` | `engine` | execute | Take an engine off vcft's registry (its containers keep running) | built |
 | `remove` | `registry` | execute | Remove a registry | P1 |
+| `verify` | `platform` | execute | Test a platform's connection: its version, its nodes, its containers and images (read-only) | built |
 | `verify` | `engine` | execute | Check that vcft reaches an engine with its connection | built |
 | `probe` | `engine` | execute | Ask an engine whether it runs (running, stopped, not installed, unknown) | built |
 | `apply` | `stack` | execute | Bring a stack up from its compose file, quadlet directory or kube YAML | P2 |

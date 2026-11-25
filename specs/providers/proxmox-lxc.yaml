@@ -1,0 +1,30 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the engine as a platform under management).
+# Checked by `aoex prvd check`. `version` is this PART's own version;
+# `supports` names the PRODUCT versions — ` (tested)` = a real run proved it,
+# the rest are written for from the vendor's documentation.
+provider: proxmox-lxc
+title: Proxmox LXC
+vendor: Proxmox Server Solutions
+what: "the Proxmox virtualization platform — its LXC system containers managed over the Proxmox VE API: listed, started, stopped, restarted, their console opened"
+class: container
+subclass: system
+version: 0.1.0
+supports:
+  - "Proxmox VE 8.4 (tested)"
+  - "Proxmox VE 8.x"
+  - "Proxmox VE 9.x"
+state: partial
+licence: Proprietary
+requires:
+  tools: [curl, openssl]
+contributes:
+  - point: vcft.engine@1
+    name: proxmox-lxc
+    load: builtin
+    crate: vcft-proxmox
+    operations: [verify, list, show, start, stop, restart, kill, exec]
+    edition: tiny
+    state: partial
+    note: "lib/proxmox over vvft's Proxmox transport and login (vvft-remote: curl, the request on its standard input; an API token, or a user's ticket): /cluster/resources (type lxc), /nodes/{node}/lxc/{vmid}/status/current, status/start · shutdown · stop · reboot as tasks waited for, and the console (termproxy + the vncwebsocket, Proxmox's terminal protocol) — exec is that console, a session, not a command. vcft never creates, changes or deletes a Proxmox container; no log, no images (VCFT1077E). Live: Proxmox VE 8.4.0 (the nested lab on ao01), container 200 — verify platform (1 node, 1 container), list, show, status, stop (shutdown), start, restart (reboot), the console to its login prompt with keys, resize and detach; Proxmox VE 8 refuses API tokens at the terminal's websocket, the console used the user's ticket. Proxmox VE 9 not run"

@@ -35,7 +35,7 @@ kind: overview
 
 | Phase | What it brings | Commands |
 |---|---|---|
-| P0 | the skeleton and the first live slice on Podman — built | 65 |
+| P0 | the skeleton and the first live slice on Podman; the platforms, with Docker Engine and Proxmox LXC reached over their APIs — built | 69 |
 | P1 | the rest of the first slice: registries, copy | 8 |
 | P2 | the open breadth: stacks, runtimes, convert | 10 |
 | P4 | the integration: backup and restore through prot, signing, scanning | 11 |

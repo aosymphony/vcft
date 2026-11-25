@@ -1,0 +1,16 @@
+# The extension points vcft HOSTS (ao-ao/docs/md/provider-concept.md §2.3).
+# vcft's purpose is to MANAGE the customer's containers: a container engine
+# it drives is a provider of the point vcft.engine. A part in
+# specs/providers/<p>.yaml names the point as vcft.engine@<contract>;
+# `aoex prvd check` refuses an undeclared point or a contract that does not
+# match. The engine table itself is lib/core/src/providers.rs (the scheme of
+# an endpoint URI names its provider, its `ty` the type of container).
+family: vcft
+points:
+  - id: vcft.engine
+    contract: 1
+    what: a container engine vcft manages as a platform — its containers listed and shown, started, stopped and restarted, a session opened in them; where the client carries them also created, changed and deleted, with their images, volumes, networks, pods and snapshots
+    rust: vcft_lib_core::providers
+    protocol: {operations: [verify, list, show, start, stop, restart, kill, pause, unpause, logs, exec, create, delete, update, commit, images, volumes, networks, pods, snapshots]}
+    selection: "the scheme of the --target endpoint URI (podman://, docker://, docker+ssh://, proxmox:// …); `aoex vcft add platform` registers an engine, `aoex vcft list platforms` lists every provider"
+    external: false

@@ -1,0 +1,32 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the engine as a platform under management).
+# Checked by `aoex prvd check`. `version` is this PART's own version;
+# `supports` names the PRODUCT versions — ` (tested)` = a real run proved it,
+# the rest are written for from the vendor's documentation.
+provider: docker
+title: Docker Engine
+vendor: Docker Inc.
+what: "the container engine — managed as a platform over the Docker Engine API (its unix socket, TCP with TLS and a client certificate, or ssh)"
+class: container
+subclass: oci
+version: 0.1.0
+supports:
+  - "Docker Engine 24"
+  - "Docker Engine 25"
+  - "Docker Engine 26"
+  - "Docker Engine 27"
+  - "Docker Engine 28"
+state: partial
+licence: Proprietary
+requires:
+  tools: [openssl, ssh]
+contributes:
+  - point: vcft.engine@1
+    name: docker
+    load: builtin
+    crate: vcft-docker
+    operations: [verify, list, show, start, stop, restart, kill, pause, unpause, logs, exec, images]
+    edition: tiny
+    state: partial
+    note: "lib/docker speaks the Engine API (HTTP/1.1 over lib/wire's stream: a unix socket; TLS through openssl s_client with CA and client certificate; ssh with `docker system dial-stdio`): /version, /containers/json, /images/json, the power acts, /logs demultiplexed, exec with the connection upgraded to the terminal (the console). Not built here: create, delete, update, commit, the image changes, volumes, networks, pods, snapshots (VCFT1077E). No Docker Engine on this host — NOT run against Docker itself. Live against the same API as Podman 6.1.4 serves it (`podman system service`, its Docker-compatible API 1.44): over the unix socket and over TLS with a client certificate (a TLS front of that socket) — verify, list containers and images, start, stop, restart, logs, exec a command and an interactive shell with resize and hang-up. ssh: the endpoint is built and an unreachable host is named; no engine was reached over ssh. Unit and integration tests run against a recorded engine on a unix socket (lib/docker, cli/tests/platform_api.rs, scenario platforms)"

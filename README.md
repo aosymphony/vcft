@@ -9,7 +9,8 @@
 ## Where it stands
 
 - The first live slice is built on Podman (`lib/podman`): containers, images (pull verified by digest, build, commit, load, save, the base-image catalogue), volumes, networks, pods, snapshots (commit; CRIU checkpoint on a rootful engine), the engine registry and vcft's events.
-- 65 of 94 commands are built; every other one answers `VCFT1001E` "not built yet (phase Pn …)" and exits 2.
+- Platforms: `add|verify|remove platform` puts a container engine under management with its credentials (0600, written by vcft); Docker Engine (`lib/docker`: the Engine API over a unix socket, TCP with TLS or ssh) and Proxmox LXC (`lib/proxmox`: the Proxmox VE API) list their containers, start, stop and restart them and open a session in them; every other engine of the provider table is offered with its phase.
+- 69 of 98 commands are built; every other one answers `VCFT1001E` "not built yet (phase Pn …)" and exits 2.
 - `aoex vcft info` lists every command with its phase; [`docs/md/commands.md`](docs/md/commands.md) is the same table.
 - The GUI has the Containers, Images, Volumes, Networks, Pods and Events views, the container console and the image wizard.
 
@@ -18,7 +19,7 @@
 - Verb first, the object after it; the other order (`aoex vcft container start`) is the same command.
 
 ```
-aoex vcft list containers|pods|images|base-images|volumes|networks|engines|snapshots|events
+aoex vcft list containers|pods|images|base-images|volumes|networks|platforms|engines|snapshots|events
 aoex vcft show container|pod|image|volume|network|engine|snapshot
 aoex vcft create container|pod|image|volume|network|snapshot
 aoex vcft run container
@@ -30,6 +31,7 @@ aoex vcft revert snapshot
 aoex vcft pull|build|tag|push|load|save image
 aoex vcft prune images
 aoex vcft export|import volume
+aoex vcft add|verify|remove platform                # an engine under management, with its credentials
 aoex vcft add|remove|verify|probe engine
 aoex vcft backup|restore container|volume|pod        # P4: cards calling prot
 aoex vcft info | docs | config | check
