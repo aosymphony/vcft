@@ -53,7 +53,11 @@ pub fn list_containers(ctx: &Ctx, target: Option<&String>, labels_: &[String]) -
     let (more, reached, unreached_others) = crate::engines::rows(&others, &want, false);
     rows.extend(more);
     unreached.extend(unreached_others);
-    say(msgs::CONTAINERS, &[("count", &rows.len().to_string()), ("reached", &(podman_engines + api_reached + reached).to_string()), ("unreached", &unreached_note(&unreached))]);
+    // the containers inside the pods of the Kubernetes platforms
+    let (kube_rows, kube_reached, kube_unreached) = crate::kube::container_rows(&entries, &want);
+    rows.extend(kube_rows);
+    unreached.extend(kube_unreached);
+    say(msgs::CONTAINERS, &[("count", &rows.len().to_string()), ("reached", &(podman_engines + api_reached + reached + kube_reached).to_string()), ("unreached", &unreached_note(&unreached))]);
     let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let ports = |v: &Value| v.get("ports").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(",")).unwrap_or_default();
     let text = if rows.is_empty() {

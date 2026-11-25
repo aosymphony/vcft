@@ -44,6 +44,7 @@ pub fn form(provider: &str) -> &'static str {
         "podman" => ops::ENGINE_FORM,
         "docker" => dk::uri::FORM,
         "proxmox-lxc" => lxc::FORM,
+        "kubernetes" => vcft_kube::PLATFORM_FORM,
         _ => "",
     }
 }
@@ -53,8 +54,15 @@ pub fn keys(provider: &str) -> &'static [&'static str] {
     match provider {
         "docker" => dk::CRED_KEYS,
         "proxmox-lxc" => lxc::CRED_KEYS,
+        "kubernetes" => vcft_kube::cred::KEYS,
         _ => &[],
     }
+}
+
+/// Does the platform keep credentials of its own in vcft's store (an API
+/// platform, a Kubernetes cluster)?
+pub fn keeps_cred(uri: &str) -> bool {
+    is_api(uri) || vcft_kube::is(uri)
 }
 
 /// An API platform's URI split from what follows it.
@@ -131,6 +139,7 @@ pub fn check_cred(provider: &str, engine_uri: &str, values: &BTreeMap<String, St
         }
     }
     match provider {
+        "kubernetes" => crate::kube::check_cred(values),
         "docker" => dk::uri::endpoint(engine_uri, values, Some("/run/user/0")).map(|_| ()),
         _ => {
             vr::check_cred(vr::Kind::Proxmox, values)?;
@@ -325,6 +334,8 @@ pub fn row(e: &Entry) -> Value {
         ("unknown", String::new())
     } else if phase > 0 {
         ("not built", String::new())
+    } else if vcft_kube::is(&e.uri) {
+        (if has { "configured" } else { "no credentials" }, "https".to_string())
     } else if !is_api(&e.uri) {
         ("local", if e.uri.contains("://") && !e.uri.contains(":///") { "ssh".to_string() } else { "local".to_string() })
     } else {
@@ -394,7 +405,7 @@ pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credential
         1u8
     })?;
     let cred_given = credentials.map(|c| c.trim()).filter(|c| !c.is_empty());
-    if !is_api(&t) {
+    if !keeps_cred(&t) {
         // Podman (its connection is the caller's own) and a provider not
         // built yet: registered as an engine, no credentials to keep
         if cred_given.is_some() {
@@ -402,7 +413,7 @@ pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credential
         }
         return ops::add_engine(ctx, target, name, labels_);
     }
-    let whole = split(&Registry::default(), &t).filter(|(e, rest)| rest.is_empty() && *e == t).is_some();
+    let whole = if vcft_kube::is(&t) { matches!(vcft_kube::split(&t), Ok((_, path)) if path.is_empty()) } else { split(&Registry::default(), &t).filter(|(e, rest)| rest.is_empty() && *e == t).is_some() };
     if !whole {
         say(msgs::NOT_A_URI, &[("target", &t), ("what", &format!("{} platform", p.title)), ("form", form(p.id))]);
         return Err(1);
@@ -470,7 +481,7 @@ pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credential
 
 pub fn remove(ctx: &Ctx, target: Option<&String>) -> Done {
     let t = ops::need(target, "the platform", "its endpoint URI (`aoex vcft list platforms`)")?.trim_end_matches('/').to_string();
-    if !is_api(&t) {
+    if !keeps_cred(&t) {
         return ops::remove_engine(ctx, target);
     }
     let _held = registry::hold().map_err(|r| registry_failed(&r))?;

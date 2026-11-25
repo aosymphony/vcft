@@ -1,0 +1,1 @@
+{"kind":"SelfSubjectAccessReview","apiVersion":"authorization.k8s.io/v1","metadata":{},"spec":{"resourceAttributes":{"verb":"list","resource":"pods"}},"status":{"allowed":true,"reason":"RBAC: allowed by ClusterRoleBinding \"vcft-reader\" of ClusterRole \"vcft-reader\" to ServiceAccount \"vcft-reader/vcft-test\""}}

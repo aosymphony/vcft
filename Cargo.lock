@@ -91,6 +91,7 @@ dependencies = [
  "tempfile",
  "vcft-docker",
  "vcft-engines",
+ "vcft-kube",
  "vcft-lib-core",
  "vcft-podman",
  "vcft-proxmox",
@@ -1193,6 +1194,16 @@ version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "vcft-kube"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "serde_yaml",
  "tempfile",
 ]
 

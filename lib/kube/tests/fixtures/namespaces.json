@@ -1,0 +1,129 @@
+{
+  "kind": "NamespaceList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "1400"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "default",
+        "uid": "ee2425b1-330d-437a-9c6b-3814398a6782",
+        "resourceVersion": "26",
+        "creationTimestamp": "2026-11-25T21:43:03Z",
+        "labels": {
+          "kubernetes.io/metadata.name": "default"
+        }
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-node-lease",
+        "uid": "fa22bc67-b71e-49d5-80bb-99ae87b92184",
+        "resourceVersion": "33",
+        "creationTimestamp": "2026-11-25T21:43:03Z",
+        "labels": {
+          "kubernetes.io/metadata.name": "kube-node-lease"
+        }
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-public",
+        "uid": "4988c181-aea8-441b-a087-c551ad9c40c8",
+        "resourceVersion": "15",
+        "creationTimestamp": "2026-11-25T21:43:03Z",
+        "labels": {
+          "kubernetes.io/metadata.name": "kube-public"
+        }
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-system",
+        "uid": "4befcb3c-baae-4b46-811b-ecfc7feb3803",
+        "resourceVersion": "7",
+        "creationTimestamp": "2026-11-25T21:43:03Z",
+        "labels": {
+          "kubernetes.io/metadata.name": "kube-system"
+        }
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "local-path-storage",
+        "uid": "65d955f5-1d0d-4600-9b31-6ac9f202ee59",
+        "resourceVersion": "342",
+        "creationTimestamp": "2026-11-25T21:43:07Z",
+        "labels": {
+          "kubernetes.io/metadata.name": "local-path-storage"
+        },
+        "annotations": {
+          "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Namespace\",\"metadata\":{\"annotations\":{},\"name\":\"local-path-storage\"}}\n"
+        }
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "vcft-test",
+        "uid": "d3928d10-d9e6-4951-9f24-4e83f32a3bb0",
+        "resourceVersion": "1299",
+        "creationTimestamp": "2026-11-25T21:52:22Z",
+        "labels": {
+          "kubernetes.io/metadata.name": "vcft-test"
+        },
+        "annotations": {
+          "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Namespace\",\"metadata\":{\"annotations\":{},\"name\":\"vcft-test\"}}\n"
+        }
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    }
+  ]
+}

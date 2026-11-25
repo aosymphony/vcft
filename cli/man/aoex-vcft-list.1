@@ -2,11 +2,11 @@
 .el .ds Aq '
 .TH aoex-vcft-list 1  "aoex-vcft-list " 
 .SH NAME
-aoex\-vcft\-list \- List: containers, pods, images, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
+aoex\-vcft\-list \- List: containers, pods, workloads, images, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
 .SH SYNOPSIS
 \fBaoex\-vcft\-list\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-List: containers, pods, images, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
+List: containers, pods, workloads, images, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
@@ -18,6 +18,9 @@ List the containers of the registered engines, OCI and system ones together: sta
 .TP
 aoex\-vcft\-list\-pods(1)
 List the pods of the registered engines
+.TP
+aoex\-vcft\-list\-workloads(1)
+List the workloads of the Kubernetes platforms: Deployments, StatefulSets and DaemonSets, their replicas wanted and ready, their images
 .TP
 aoex\-vcft\-list\-images(1)
 List the images of the registered engines

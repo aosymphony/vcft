@@ -20,6 +20,10 @@ const CONTAINER: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Mu
 const ENGINES: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = every registered engine (the local Podman when none is registered)" };
 const ENGINE: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)" };
 const ENGINE_MUST: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the engine — its endpoint URI (podman:///user, podman:///system, podman://h1, podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)" };
+const WORKLOAD: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the workload — <platform-uri>/<namespace>/deployment/<name> (also statefulset, daemonset), e.g. kubernetes://api.k8s:6443/shop/deployment/web" };
+const WORKLOAD_OR_ITS_POD: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the workload — <platform-uri>/<namespace>/deployment/<name> (also statefulset, daemonset) — or a pod or container of it (<platform-uri>/<namespace>/<pod>[/<container>]): its workload is restarted" };
+const PLATFORMS_K8S: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the Kubernetes platform — kubernetes://<api-server>[:6443] (also k8s://, openshift://, okd://, k3s://), or one namespace of it (<platform-uri>/<namespace>); empty = every registered one" };
+const REPLICAS: Flag = Flag { long: "replicas", value: "REPLICAS", takes: Takes::Must, help: "the number of replicas the workload shall have (0 = none running)" };
 const POD: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the pod — <engine-uri>/pod/<name> (podman:///user/pod/web), or its name on the default engine" };
 const IMAGE_OBJ: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the image — <engine-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine" };
 const VOLUME_OBJ: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the volume — <engine-uri>/volume/<name> (podman:///user/volume/data), or its name on the default engine" };
@@ -108,6 +112,7 @@ const fn of(name: &'static str, about: &'static str, long: &'static str, phase: 
 const LIST_SUBS: &[Cmd] = &[
     of("containers", "List the containers of the registered engines, OCI and system ones together: state, image, ports, labels, owner", "Every container of every registered engine (or of the one --target names), running or not, live from its engine; an engine that is not reached is named with the reason, never left out silently. --label k=v keeps the containers that carry the label. A container labelled ao.owner belongs to an AO family and is shown with its owner.", 0, &[ENGINES, LABEL, OUTPUT]),
     of("pods", "List the pods of the registered engines", "", 0, &[ENGINES, OUTPUT]),
+    of("workloads", "List the workloads of the Kubernetes platforms: Deployments, StatefulSets and DaemonSets, their replicas wanted and ready, their images", "", 0, &[PLATFORMS_K8S, OUTPUT]),
     of("images", "List the images of the registered engines", "", 0, &[ENGINES, OUTPUT]),
     of("base-images", "List the catalogue of official base images (ubuntu, debian, alpine, fedora, rockylinux, almalinux, opensuse)", "Each with its registry reference and whether the engine holds it. `create image --source base:<name>` pulls one, verified by the digest its registry's index names.", 0, &[ENGINE, OUTPUT]),
     of("volumes", "List the volumes of the registered engines", "", 0, &[ENGINES, OUTPUT]),
@@ -162,13 +167,14 @@ const fn on(name: &'static str, about: &'static str, flags: &'static [Flag]) -> 
 }
 
 const COMMANDS: &[Cmd] = &[
-    Cmd { name: "list", about: "List: containers, pods, images, base-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes", long: "", phase: 0, flags: &[], subs: LIST_SUBS },
+    Cmd { name: "list", about: "List: containers, pods, workloads, images, base-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes", long: "", phase: 0, flags: &[], subs: LIST_SUBS },
     Cmd { name: "show", about: "Show one: container, pod, image, volume, network, engine, snapshot, stack, registry, runtime, sbom", long: "", phase: 0, flags: &[], subs: SHOW_SUBS },
     Cmd { name: "create", about: "Create: container, pod, image, volume, network, snapshot", long: "", phase: 0, flags: &[], subs: CREATE_SUBS },
     Cmd { name: "run", about: "Create a container and start it", long: "", phase: 0, flags: &[], subs: &[of("container", "Create a container from an image and start it", "create container, then start container — the same flags.", 0, CT_CREATE)] },
     Cmd { name: "start", about: "Start: container, pod", long: "", phase: 0, flags: &[], subs: &[on("container", "Start a container", CT_ACT), on("pod", "Start a pod's containers", &[POD, DRY_RUN, OUTPUT])] },
     Cmd { name: "stop", about: "Stop: container, pod", long: "", phase: 0, flags: &[], subs: &[on("container", "Stop a container (SIGTERM, then SIGKILL after --timeout)", &[CONTAINER, TIMEOUT, DRY_RUN, OUTPUT]), on("pod", "Stop a pod's containers", &[POD, DRY_RUN, OUTPUT])] },
-    Cmd { name: "restart", about: "Restart: container, pod", long: "", phase: 0, flags: &[], subs: &[on("container", "Restart a container", &[CONTAINER, TIMEOUT, DRY_RUN, OUTPUT]), on("pod", "Restart a pod's containers", &[POD, DRY_RUN, OUTPUT])] },
+    Cmd { name: "restart", about: "Restart: container, pod, workload", long: "", phase: 0, flags: &[], subs: &[on("container", "Restart a container", &[CONTAINER, TIMEOUT, DRY_RUN, OUTPUT]), on("pod", "Restart a pod's containers", &[POD, DRY_RUN, OUTPUT]), of("workload", "Restart a workload of a Kubernetes platform — the rollout restart", "The pod template's annotation kubectl.kubernetes.io/restartedAt is set (as kubectl rollout restart does); the controller replaces the pods in its own order. Given a pod or a container, its workload is restarted; a bare pod is refused.", 0, &[WORKLOAD_OR_ITS_POD, DRY_RUN, OUTPUT])] },
+    Cmd { name: "scale", about: "Scale a workload", long: "", phase: 0, flags: &[], subs: &[of("workload", "Scale a Deployment or a StatefulSet of a Kubernetes platform to a number of replicas", "The workload's scale subresource is patched; a DaemonSet has no replicas and is refused.", 0, &[WORKLOAD, REPLICAS, DRY_RUN, OUTPUT])] },
     Cmd { name: "kill", about: "Send a signal to a container", long: "", phase: 0, flags: &[], subs: &[on("container", "Send a signal to a container's processes (KILL by default; on env=prod with an approval)", &[CONTAINER, SIGNAL, DRY_RUN, OUTPUT])] },
     Cmd { name: "pause", about: "Pause a container", long: "", phase: 0, flags: &[], subs: &[on("container", "Pause a container's processes (they stay in memory)", CT_ACT)] },
     Cmd { name: "unpause", about: "Resume a paused container", long: "", phase: 0, flags: &[], subs: &[on("container", "Resume a paused container", CT_ACT)] },
@@ -272,7 +278,7 @@ pub static FAMILY: Family = Family {
     class: "product · application · member of vift · container",
     suite: Some("vift"),
     members: &[],
-    community: "Podman, Docker, containerd, CRI-O (read), runc/crun/youki, LXC, Incus, LXD, systemd-nspawn, Apptainer, wasmtime; images (build, pull, push, copy), OCI registries, stacks (compose, quadlet, kube)",
+    community: "Podman, Docker, Kubernetes (OpenShift, OKD, K3s — a cluster as a container platform), containerd, CRI-O (read), runc/crun/youki, LXC, Incus, LXD, systemd-nspawn, Apptainer, wasmtime; images (build, pull, push, copy), OCI registries, stacks (compose, quadlet, kube)",
     enterprise: "sandbox-runtime governance (Kata, gVisor, firecracker-containerd), signing enforcement and attestation, scanning gates and SBOM reporting, vendor registry APIs (Harbor, Quay, Artifactory projects, robots, replication), four-eyes flows on prod, OpenVZ/Virtuozzo, Enroot, Sarus, Shifter",
     commands: COMMANDS,
     catalog: include_str!("../../../specs/msgs/messages.yaml"),

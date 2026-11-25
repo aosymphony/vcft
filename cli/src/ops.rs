@@ -90,13 +90,15 @@ pub enum Eng {
     Api(Entry, &'static Provider),
     /// one of the engines beside Podman (crate::engines has its client)
     Other(Entry, &'static Provider),
+    /// a Kubernetes platform (cli/src/kube.rs reaches it over its API)
+    Kube(Entry),
     NotBuilt(Entry, &'static Provider),
 }
 
 impl Eng {
     pub fn entry(&self) -> &Entry {
         match self {
-            Eng::Podman(e, _) | Eng::Api(e, _) | Eng::Other(e, _) | Eng::NotBuilt(e, _) => e,
+            Eng::Podman(e, _) | Eng::Api(e, _) | Eng::Other(e, _) | Eng::NotBuilt(e, _) | Eng::Kube(e) => e,
         }
     }
 }
@@ -111,6 +113,15 @@ pub fn engine(reg: &Registry, uri_: &str) -> Result<Eng, u8> {
     let e = reg.entry(uri_);
     if p.phase > 0 {
         return Ok(Eng::NotBuilt(e, p));
+    }
+    if vcft_kube::is(uri_) {
+        return match vcft_kube::split(uri_) {
+            Ok(_) => Ok(Eng::Kube(e)),
+            Err(_) => {
+                say(msgs::NOT_A_URI, &[("target", uri_), ("what", "Kubernetes platform"), ("form", vcft_kube::PLATFORM_FORM)]);
+                Err(1)
+            }
+        };
     }
     if crate::platform::is_api(uri_) {
         return Ok(Eng::Api(e, p));
@@ -142,6 +153,10 @@ pub fn other_only(p: &Provider) -> String {
 pub fn podman(reg: &Registry, uri_: &str) -> Result<(Entry, Engine), u8> {
     match engine(reg, uri_)? {
         Eng::Podman(e, x) => Ok((e, x)),
+        Eng::Kube(e) => {
+            say(msgs::REFUSED, &[("target", &e.uri), ("reason", "this is an engine's command — a Kubernetes platform has no images, volumes, networks or snapshots of its own through vcft")]);
+            Err(1)
+        }
         Eng::Api(e, _) => Err(crate::platform::not_offered(&e.uri, "this command")),
         Eng::Other(e, p) => {
             say(msgs::REFUSED, &[("target", &e.uri), ("reason", &other_only(p))]);
@@ -257,7 +272,10 @@ pub type Gathered<R> = (Vec<(Entry, Vec<R>)>, Vec<Value>);
 
 pub fn gather<R: Send>(entries: &[Entry], read: impl Fn(&Engine) -> pm::Result<Vec<R>> + Sync) -> Result<Gathered<R>, u8> {
     let reg = registry()?;
-    let answers = each(entries, |e| match engine(&reg, &e.uri) {
+    // a Kubernetes platform's rows are read by its own client (cli/src/kube.rs)
+    let entries: Vec<Entry> = entries.iter().filter(|e| !vcft_kube::is(&e.uri)).cloned().collect();
+    let answers = each(&entries, |e| match engine(&reg, &e.uri) {
+        Ok(Eng::Kube(en)) => Ok((en, Ok(Vec::new()))),
         Ok(Eng::Podman(en, x)) => Ok((en, read(&x).map_err(|er| er.message))),
         // an API platform's containers and images join the list from
         // crate::platform; its other objects are none of vcft's
@@ -404,6 +422,10 @@ pub fn probe(eng: &Eng) -> (String, String, Option<pm::json::Info>) {
             let (state, reason) = crate::engines::probe(&e.uri);
             (state, reason, None)
         }
+        Eng::Kube(e) => {
+            let (state, reason, _) = crate::kube::probe(&e.uri);
+            (state, reason, None)
+        }
         Eng::Podman(_, x) => match x.info() {
             Ok(i) => ("running".into(), format!("Podman {}, {}", i.version, if i.rootless { "rootless" } else { "rootful" }), Some(i)),
             Err(e) => {
@@ -428,6 +450,7 @@ pub fn engine_row(reg: &Registry, e: &Entry) -> Value {
         Ok(eng) => {
             let conn = match &eng {
                 Eng::Podman(_, x) => x.conn.join(" "),
+                Eng::Kube(_) => "the cluster's API".to_string(),
                 Eng::Api(..) | Eng::Other(..) | Eng::NotBuilt(..) => String::new(),
             };
             let (s, r, i) = probe(&eng);
@@ -543,11 +566,17 @@ pub fn add_engine(ctx: &Ctx, target: Option<&String>, name: Option<&String>, lab
         say(msgs::NO_SCHEME, &[("target", &t), ("scheme", &scheme), ("schemes", &vcft_lib_core::providers::schemes().join(", "))]);
         1u8
     })?;
+    if vcft_kube::is(&t) {
+        if !matches!(vcft_kube::split(&t), Ok((_, path)) if path.is_empty()) {
+            say(msgs::NOT_A_URI, &[("target", &t), ("what", "Kubernetes platform"), ("form", vcft_kube::PLATFORM_FORM)]);
+            return Err(1);
+        }
+    }
     if p.phase == 0 && crate::engines::ours(&t) && vcft_engines::uri::engine(&t).is_none() {
         say(msgs::NOT_A_URI, &[("target", &t), ("what", &format!("{} engine", p.title)), ("form", crate::engines::FORM)]);
         return Err(1);
     }
-    if p.phase == 0 && !crate::engines::ours(&t) && vcft_podman::uri::engine(&t).is_none() {
+    if p.phase == 0 && !crate::engines::ours(&t) && !vcft_kube::is(&t) && vcft_podman::uri::engine(&t).is_none() {
         say(msgs::NOT_A_URI, &[("target", &t), ("what", "Podman engine"), ("form", ENGINE_FORM)]);
         return Err(1);
     }
@@ -884,7 +913,10 @@ pub fn list_pods(ctx: &Ctx, target: Option<&String>) -> Done {
     let (more, reached, unreached_others) = crate::engines::rows(&others, &[], true);
     rows.extend(more);
     unreached.extend(unreached_others);
-    say(msgs::PODS, &[("count", &rows.len().to_string()), ("reached", &(got.len() + reached).to_string()), ("unreached", &unreached_note(&unreached))]);
+    let (kube_rows, kube_reached, kube_unreached) = crate::kube::pod_rows(&entries);
+    rows.extend(kube_rows);
+    unreached.extend(kube_unreached);
+    say(msgs::PODS, &[("count", &rows.len().to_string()), ("reached", &(got.len() + reached + kube_reached).to_string()), ("unreached", &unreached_note(&unreached))]);
     let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let n = |v: &Value| v.get("containers").and_then(Value::as_array).map(|a| a.len()).unwrap_or(0).to_string();
     let text = out::table(&["NAME", "ENGINE", "STATUS", "CONTAINERS"], &rows.iter().map(|r| vec![s(r, "name"), s(r, "engine"), s(r, "status"), n(r)]).collect::<Vec<_>>());

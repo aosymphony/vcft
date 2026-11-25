@@ -1422,9 +1422,9 @@ commands:
             - json
   list:
     about: |-
-      List: containers, pods, images, base-images, volumes, networks,
-      platforms, engines, snapshots, events, backups, stacks,
-      registries, repositories, tags, runtimes
+      List: containers, pods, workloads, images, base-images, volumes,
+      networks, platforms, engines, snapshots, events, backups,
+      stacks, registries, repositories, tags, runtimes
     compiled: true
     commands:
       backups:
@@ -1767,6 +1767,30 @@ commands:
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = every registered
               engine (the local Podman when none is registered)
+            type: string
+            value: TARGET
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      workloads:
+        about: |-
+          List the workloads of the Kubernetes platforms: Deployments,
+          StatefulSets and DaemonSets, their replicas wanted and ready,
+          their images
+        parameters:
+          target:
+            help: |-
+              the Kubernetes platform —
+              kubernetes://<api-server>[:6443] (also k8s://,
+              openshift://, okd://, k3s://), or one namespace of it
+              (<platform-uri>/<namespace>); empty = every registered
+              one
             type: string
             value: TARGET
           output:
@@ -2160,7 +2184,7 @@ commands:
             - text
             - json
   restart:
-    about: 'Restart: container, pod'
+    about: 'Restart: container, pod, workload'
     compiled: true
     commands:
       container:
@@ -2208,6 +2232,48 @@ commands:
               the pod — <engine-uri>/pod/<name>
               (podman:///user/pod/web), or its name on the default
               engine
+            type: string
+            value: TARGET
+            required: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      workload:
+        about: |-
+          Restart a workload of a Kubernetes platform — the rollout
+          restart
+        about_long: |-
+          Restart a workload of a Kubernetes platform — the rollout
+          restart.
+
+          The pod template's annotation kubectl.kubernetes.io/restartedAt
+          is set (as kubectl rollout restart does); the controller
+          replaces the pods in its own order. Given a pod or a container,
+          its workload is restarted; a bare pod is refused.
+        parameters:
+          target:
+            help: |-
+              the workload —
+              <platform-uri>/<namespace>/deployment/<name> (also
+              statefulset, daemonset) — or a pod or container of it
+              (<platform-uri>/<namespace>/<pod>[/<container>]): its
+              workload is restarted
             type: string
             value: TARGET
             required: true
@@ -2578,6 +2644,56 @@ commands:
             possible_values:
             - text
             - json
+  scale:
+    about: Scale a workload
+    compiled: true
+    commands:
+      workload:
+        about: |-
+          Scale a Deployment or a StatefulSet of a Kubernetes platform to
+          a number of replicas
+        about_long: |-
+          Scale a Deployment or a StatefulSet of a Kubernetes platform to
+          a number of replicas.
+
+          The workload's scale subresource is patched; a DaemonSet has no
+          replicas and is refused.
+        parameters:
+          target:
+            help: |-
+              the workload —
+              <platform-uri>/<namespace>/deployment/<name> (also
+              statefulset, daemonset), e.g.
+              kubernetes://api.k8s:6443/shop/deployment/web
+            type: string
+            value: TARGET
+            required: true
+          replicas:
+            help: |-
+              the number of replicas the workload shall have (0 = none
+              running)
+            type: string
+            value: REPLICAS
+            required: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   scan:
     about: Scan an image
     compiled: true
@@ -2633,6 +2749,7 @@ commands:
             possible_values:
             - list containers
             - list pods
+            - list workloads
             - list images
             - list base-images
             - list volumes
@@ -2671,6 +2788,8 @@ commands:
             - stop pod
             - restart container
             - restart pod
+            - restart workload
+            - scale workload
             - kill container
             - pause container
             - unpause container
@@ -3042,6 +3161,13 @@ commands:
             about: List the volumes of the registered engines
             parameters:
             - output
+          list workloads:
+            about: |-
+              List the workloads of the Kubernetes platforms: Deployments,
+              StatefulSets and DaemonSets, their replicas wanted and ready,
+              their images
+            parameters:
+            - output
           load image:
             about: Load an image from an archive (OCI or docker archive)
             parameters:
@@ -3107,6 +3233,12 @@ commands:
             about: Restart a pod's containers
             parameters:
             - output
+          restart workload:
+            about: |-
+              Restart a workload of a Kubernetes platform — the rollout
+              restart
+            parameters:
+            - output
           restore container:
             about: |-
               Restore a container from a backup — a card whose steps call
@@ -3152,6 +3284,13 @@ commands:
             about: Save an image to an archive (OCI archive)
             parameters:
             - archive
+            - output
+          scale workload:
+            about: |-
+              Scale a Deployment or a StatefulSet of a Kubernetes platform to
+              a number of replicas
+            parameters:
+            - replicas
             - output
           scan image:
             about: Scan an image for known vulnerabilities

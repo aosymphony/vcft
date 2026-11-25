@@ -232,6 +232,16 @@ messages:
   1077:
     severity: E
     text: "{command} is not offered on a {provider} platform ({target}) — there vcft lists, shows, starts, stops and restarts containers and opens a session in them (Docker Engine: also kill, pause, unpause and logs); nothing was done"
+  # ── the Kubernetes platforms (cli/src/kube.rs) ──────────────────────
+  1090:
+    severity: S
+    text: "platform {engine} reached: {distribution} {version}, by {auth}, for {scope}; the levels its credentials hold: {levels}"
+  1091:
+    severity: W
+    text: "platform {engine}: the credentials may not {verb} {resource} in {scope} — `{what}` will be refused; the missing grant: {grant}"
+  1092:
+    severity: I
+    text: "{count} workload(s) on {reached} platform(s){unreached}"
 
   # ── the shared policy command (ao-clap policy-lib; block 8000-8099 in
   # every family) ─────────────────────────────────────────────────
