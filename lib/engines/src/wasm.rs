@@ -244,6 +244,18 @@ impl Client for Wasm {
         }
     }
 
+    fn follow(&self, i: &Instance, tail: u64) -> Result<Call> {
+        let Some(log) = i.labels.get("log") else { return Err(refused(format!("no log of {} is kept", i.name))) };
+        let n = if tail > 0 { tail.to_string() } else { "+1".into() };
+        let mut w = vec!["tail".to_string(), "-n".into(), n, "-F".into()];
+        if i.pid > 0 {
+            // until the module's process ends
+            w.push(format!("--pid={}", i.pid));
+        }
+        w.push(log.clone());
+        Ok(w)
+    }
+
     fn console(&self, i: &Instance, _command: &str, _tty: bool) -> Result<Call> {
         Err(refused(format!("a Wasm module has no shell and nothing to exec in: {} is one process of this host with the capabilities wasmtime gave it — its output is logs container", i.name)))
     }
@@ -293,6 +305,7 @@ mod tests {
         }
         assert_eq!(w.logs(&l[0], 1).unwrap(), format!("module {} runs\n", module.display()));
         assert!(w.plan(&l[0], Act::Start, 10).unwrap().is_empty(), "already running");
+        assert_eq!(w.follow(&l[0], 0).unwrap()[..5].join(" "), format!("tail -n +1 -F --pid={pid}"));
         assert_eq!(w.console(&l[0], "", true).unwrap_err().kind, ErrorKind::Refused);
         // stop: that very process, by its pid
         let stop = w.plan(&l[0], Act::Stop, 10).unwrap();

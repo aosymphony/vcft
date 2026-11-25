@@ -270,6 +270,11 @@ pub trait Client: Send + Sync {
     }
     /// The last `tail` lines of a container's output (0 = all).
     fn logs(&self, i: &Instance, tail: u64) -> Result<String>;
+    /// The command line that follows a container's output from its last
+    /// `tail` lines on, until the container or the caller ends it.
+    fn follow(&self, _i: &Instance, _tail: u64) -> Result<Call> {
+        Err(refused("this engine's log is read, not followed: logs container --tail <lines>"))
+    }
     /// The command line of a session in the container: `command` through its
     /// shell (empty = the shell itself), on a terminal or not.
     fn console(&self, i: &Instance, command: &str, tty: bool) -> Result<Call>;

@@ -124,6 +124,11 @@ impl Client for Containerd {
         }
     }
 
+    fn follow(&self, i: &Instance, tail: u64) -> Result<Call> {
+        let t = if tail > 0 { tail.to_string() } else { "all".into() };
+        Ok(self.0.wrap(self.argv(&["logs", "--follow", "--tail", &t, &i.name]), false))
+    }
+
     fn console(&self, i: &Instance, command: &str, tty: bool) -> Result<Call> {
         let line = shell_line(command);
         let mut w = vec!["exec"];
@@ -169,6 +174,7 @@ mod tests {
         web.state = "paused".into();
         assert_eq!(c.plan(&web, Act::Restart, 10).unwrap_err().kind, ErrorKind::Refused);
         assert_eq!(c.console(&web, "id", false).unwrap().join(" "), "nerdctl --namespace lab exec web sh -c id");
+        assert_eq!(c.follow(&web, 50).unwrap().join(" "), "nerdctl --namespace lab logs --follow --tail 50 web");
         let (r, _) = replay("containerd://h1", REC);
         assert_eq!(r.console(&web, "", true).unwrap()[..10].join(" "), "ssh -o BatchMode=yes -t h1 -- nerdctl exec --interactive --tty");
     }

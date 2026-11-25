@@ -68,6 +68,9 @@ topic: providers
 - What an engine does not have is refused with the engine's reason, never imitated.
 - The client programs are looked up in the directories of `vcft.engines.path` first, then on PATH; a call has the time limit `vcft.podman.timeout`.
 - Every call runs with `LC_ALL=C` and stdin closed; `--dry-run` shows the calls a power act would make.
+- `logs container --follow` is the engine's own stream: `nerdctl logs --follow`, `crictl logs --follow`, `journalctl --follow`, `tail -F` of an Apptainer instance's or a Wasm module's log until its process ends; the console log of Incus and LXD is read, not followed (the answer says so).
+- A session is audited as on Podman (`VCFT1070I` opened, `VCFT1071I` closed, both in the events); its shell notes its pid in `/tmp/.vcft-session-<id>` of the container, and a terminal that hangs up ends that shell (HUP, then KILL) before the session is recorded as closed.
+- An AO workload (label `ao.owner`; on Incus and LXD the instance's `user.ao.owner`) is changed by its owner only, as on Podman.
 
 | Engine URI | What it reaches |
 |---|---|
@@ -96,6 +99,7 @@ topic: providers
 
 - The recorded answers are `lib/engines/fixtures/<engine>.json`: containerd's and Apptainer's were recorded from the real engines, the CRI's, Incus's and LXD's, LXC's and nspawn's containers follow the documented answers of their API or tools.
 - The live test is `cli/tests/engines_real.rs` (`AO_VCFT_LIVE_ENGINES=<directories of the engines' programs>`).
+- The command on stand-in programs (a `machinectl`, a `journalctl`, a `curl` answering as the Incus API, an `incus`): `cli/tests/engines_stub.rs`.
 
 ## The base-image catalogue
 

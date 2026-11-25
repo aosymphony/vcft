@@ -85,6 +85,22 @@ impl Client for Apptainer {
         Ok(text)
     }
 
+    fn follow(&self, i: &Instance, tail: u64) -> Result<Call> {
+        let files: Vec<&str> = ["log.out", "log.err"].iter().filter_map(|k| i.labels.get(*k).map(String::as_str)).collect();
+        if files.is_empty() {
+            return Err(refused(format!("apptainer names no log file of {}", i.name)));
+        }
+        let n = if tail > 0 { tail.to_string() } else { "+1".into() };
+        let pid = format!("--pid={}", i.pid);
+        // the instance's two files, until its process ends
+        let mut w = vec!["tail", "-q", "-n", &n, "-F"];
+        if i.pid > 0 {
+            w.push(&pid);
+        }
+        w.extend(files);
+        Ok(self.0.wrap(call(&w), false))
+    }
+
     fn console(&self, i: &Instance, command: &str, _tty: bool) -> Result<Call> {
         let mut a = self.argv(&["exec", &format!("instance://{}", i.name), "sh", "-c", &shell_line(command)]);
         if _tty && a.first().is_some_and(|w| w == "ssh") {
@@ -128,6 +144,7 @@ mod tests {
         assert_eq!(c.run(&c.plan(&gone, Act::Stop, 10).unwrap()).unwrap_err().kind, ErrorKind::NotFound);
         assert_eq!(c.console(&l[0], "id", false).unwrap().join(" "), "apptainer exec instance://web1 sh -c id");
         assert!(c.logs(&l[0], 5).is_ok());
+        assert!(c.follow(&l[0], 5).unwrap().join(" ").starts_with(&format!("tail -q -n 5 -F --pid={} /home/", l[0].pid)));
         assert!(r.asked().iter().any(|a| a.starts_with("tail -n 5 /home/")));
         let (s, _) = replay("apptainer://hpc1?client=singularity", REC);
         assert_eq!(s.console(&l[0], "", true).unwrap()[..8].join(" "), "ssh -o BatchMode=yes -t hpc1 -- singularity exec");

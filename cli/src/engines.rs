@@ -325,14 +325,23 @@ pub fn logs(ctx: &Ctx, target: Option<&String>, follow: bool, tail: Option<&Stri
         Err(c) => return Some(Err(c)),
     };
     Some((|| {
-        if follow {
-            return Err(refuse(ctx, &at.uri, "following a log is built for Podman engines; on this engine logs container reads its last lines (--tail)"));
-        }
         let n = match tail.map(|t| t.trim().to_string()).unwrap_or_default() {
             s if s.is_empty() => 200,
             s => s.parse::<u64>().map_err(|_| bad("tail", &s, "a number of lines (0 = the whole log)"))?,
         };
         let i = find(ctx, &at)?;
+        if follow {
+            // following: the engine's own stream, as it comes, until stopped
+            let argv = at.client.follow(&i, n).map_err(|e| failed(ctx, &at, &e))?;
+            return match std::process::Command::new(&argv[0]).args(&argv[1..]).env("LC_ALL", "C").stdin(Stdio::null()).status() {
+                Ok(s) if s.success() => Ok(()),
+                Ok(s) => Err(s.code().map(|c| c.clamp(1, 255) as u8).unwrap_or(1)),
+                Err(e) => {
+                    say(msgs::NOT_REACHED, &[("engine", &at.entry.uri), ("reason", &format!("{}: {e}", argv[0]))]);
+                    Err(1)
+                }
+            };
+        }
         let text = at.client.logs(&i, n).map_err(|e| failed(ctx, &at, &e))?;
         if ctx.json() {
             ctx.report(&json!({ "target": at.uri, "lines": text.lines().collect::<Vec<_>>() }), "");
@@ -364,25 +373,53 @@ pub fn exec(ctx: &Ctx, target: Option<&String>, command: Option<&String>, tty: O
         if !i.running() {
             return Err(refuse(ctx, &at.uri, &format!("the container is {} — a session needs it running (start container)", i.state)));
         }
-        let argv = at.client.console(&i, &cmd, interactive).map_err(|e| failed(ctx, &at, &e))?;
         let session = crate::container::session_id();
+        // THE SESSION'S SHELL NOTES ITS PID in the container: a hung-up
+        // terminal (the browser gone, ssh dropped) does not end a shell an
+        // engine's client started inside, so vcft ends it by that pid
+        let pidfile = format!("/tmp/.vcft-session-{session}");
+        let line = if cmd.is_empty() { format!("echo $$ > {pidfile} 2>/dev/null; {}", en::SHELL) } else { cmd.clone() };
+        let argv = at.client.console(&i, &line, interactive).map_err(|e| failed(ctx, &at, &e))?;
         let user = events::caller();
         crate::container::say_session(msgs::SESSION_OPENED, &[("session", &session), ("target", &at.uri), ("user", &user)]);
         events::record_with(&ctx.command, &at.uri, "opened", if interactive { "an interactive session" } else { "a command" }, json!({ "session": session, "interactive": interactive }));
         let started = std::time::Instant::now();
+        crate::container::hangup::watch();
         let mut c = std::process::Command::new(&argv[0]);
         c.args(&argv[1..]).env("TERM", std::env::var("TERM").unwrap_or_else(|_| "xterm-256color".into()));
         if !interactive {
             c.stdin(Stdio::null());
         }
-        let (how, code) = match c.status() {
+        let hung = crate::container::hangup::seen;
+        let (how, code) = match c.spawn() {
             Err(e) => (format!("not started: {}: {e}", argv[0]), 1u8),
-            Ok(s) => match s.code() {
-                Some(0) => ("exit 0".to_string(), 0u8),
-                Some(n) => (format!("exit {n}"), n.clamp(1, 255) as u8),
-                None => ("ended by a signal".to_string(), 1),
+            Ok(mut child) => loop {
+                match child.try_wait() {
+                    Ok(Some(_)) if hung() => break ("the terminal hung up".to_string(), 0u8),
+                    Ok(Some(s)) => {
+                        break match s.code() {
+                            Some(0) => ("exit 0".to_string(), 0u8),
+                            Some(n) => (format!("exit {n}"), n.clamp(1, 255) as u8),
+                            None => ("ended by a signal".to_string(), 1),
+                        };
+                    }
+                    Ok(None) if hung() => {
+                        let _ = child.kill();
+                        let _ = child.wait();
+                        break ("the terminal hung up".to_string(), 0u8);
+                    }
+                    Ok(None) => std::thread::sleep(std::time::Duration::from_millis(100)),
+                    Err(e) => break (format!("lost: {e}"), 1u8),
+                }
             },
         };
+        if cmd.is_empty() {
+            // hung up: the shell ends inside the container (HUP, then KILL); either way its pid file goes
+            let end = if hung() { format!("kill -HUP $(cat {pidfile} 2>/dev/null) 2>/dev/null; sleep 1; kill -KILL $(cat {pidfile} 2>/dev/null) 2>/dev/null; rm -f {pidfile}") } else { format!("rm -f {pidfile}") };
+            if let Ok(a) = at.client.console(&i, &end, false) {
+                let _ = std::process::Command::new(&a[0]).args(&a[1..]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+            }
+        }
         crate::container::closed(&ctx.command, &at.uri, &session, started, &how);
         if code == 0 {
             Ok(())

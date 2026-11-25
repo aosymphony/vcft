@@ -99,6 +99,12 @@ impl Client for Nspawn {
         self.0.ask(&self.0.wrap(self.argv("journalctl", &w), false))
     }
 
+    fn follow(&self, i: &Instance, tail: u64) -> Result<Call> {
+        let t = if tail > 0 { tail.to_string() } else { "all".into() };
+        let unit = format!("systemd-nspawn@{}.service", i.name);
+        Ok(self.0.wrap(self.argv("journalctl", &["--unit", &unit, "--no-pager", "--output", "cat", "--lines", &t, "--follow"]), false))
+    }
+
     fn console(&self, i: &Instance, command: &str, tty: bool) -> Result<Call> {
         if !i.running() {
             return Err(refused(format!("the machine is {}; a shell needs it running (start container)", i.state)));
@@ -141,5 +147,6 @@ mod tests {
         assert_eq!(c.logs(&l[0], 2).unwrap(), "Debian GNU/Linux 13 web console\n\n");
         assert_eq!(c.console(&l[0], "", true).unwrap()[..6].join(" "), "machinectl --no-ask-password --quiet shell web /bin/sh");
         assert_eq!(c.console(&l[1], "", true).unwrap_err().kind, ErrorKind::Refused);
+        assert_eq!(c.follow(&l[0], 200).unwrap().join(" "), "journalctl --unit systemd-nspawn@web.service --no-pager --output cat --lines 200 --follow");
     }
 }

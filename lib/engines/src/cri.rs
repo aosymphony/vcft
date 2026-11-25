@@ -190,6 +190,16 @@ impl Client for Cri {
         }
     }
 
+    fn follow(&self, i: &Instance, tail: u64) -> Result<Call> {
+        let t = tail.to_string();
+        let mut w = vec!["logs", "--follow"];
+        if tail > 0 {
+            w.extend(["--tail", &t]);
+        }
+        w.push(&i.id);
+        self.argv(&w)
+    }
+
     fn console(&self, i: &Instance, command: &str, tty: bool) -> Result<Call> {
         if !i.running() {
             return Err(refused(format!("the container is {}; the CRI execs in a running one", i.state)));
@@ -247,6 +257,7 @@ mod tests {
         assert_eq!(c.logs(by("web-0.nginx"), 2).unwrap(), "2026/11/25 20:11:02 [notice] 1#1: start worker processes\n2026/11/25 20:11:02 [notice] 1#1: start worker process 29\n");
         assert_eq!(c.console(by("web-0.nginx"), "", true).unwrap()[3..6].join(" "), "exec --interactive --tty");
         assert_eq!(c.console(by("web-0.init"), "", true).unwrap_err().kind, ErrorKind::Refused);
+        assert_eq!(c.follow(by("web-0.nginx"), 200).unwrap()[3..6].join(" "), "logs --follow --tail");
     }
 
     #[test]

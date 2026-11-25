@@ -629,7 +629,7 @@ pub fn exec(ctx: &Ctx, target: Option<&String>, command: Option<&String>, tty: O
 
 /// A HANGUP (SIGHUP, or SIGTERM from a closing console) noted, not obeyed:
 /// the session is ended and recorded first.
-mod hangup {
+pub(crate) mod hangup {
     use std::sync::atomic::{AtomicBool, Ordering};
 
     static SEEN: AtomicBool = AtomicBool::new(false);
