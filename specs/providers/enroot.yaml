@@ -1,0 +1,29 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (the
+# container engines it works with: their containers, power acts, logs and
+# sessions — the client is lib/engines). Checked by `aoex prvd check`.
+# `version` is this PART's own version; `supports` names the PRODUCT
+# versions — ` (tested)` = a real run proved it, the rest are written for
+# from the vendor's documentation. `subclass` is the engine's type in
+# vcft's engine table (lib/core/src/providers.rs).
+provider: enroot
+title: Enroot
+vendor: NVIDIA
+what: "NVIDIA's unprivileged HPC container tool — declared: Enroot has no engine and no list of running containers"
+class: container
+subclass: hpc
+version: 0.1.0
+supports:
+  - "Enroot 3.5"
+state: planned
+licence: Proprietary
+contributes:
+  - point: vcft.engine@1
+    name: enroot
+    load: builtin
+    crate: vcft-engines
+    operations: [list, power, session]
+    edition: enterprise
+    state: planned
+    note: "scheme enroot:// is declared (lib/engines/src/declared.rs): a container is a process of its job (enroot start) and ends with it — nothing lists running ones, nothing is powered; an engine is registered and listed as declared and every command answers that. A list of the unpacked root filesystems (enroot list): not built"
+docs: [docs/md/providers.md]

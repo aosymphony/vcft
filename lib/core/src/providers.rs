@@ -4,6 +4,49 @@
 //! built is registered and listed, greyed, with no containers: vcft never
 //! pretends to manage what it cannot reach.
 
+/// THE TYPE of a container engine — what kind of container it runs. The
+/// platform list and the GUI group the engines by it; a provider's manifest
+/// part names it as its subclass (class container).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Type {
+    Oci,
+    Orchestrator,
+    System,
+    Hpc,
+    Sandboxed,
+    Wasm,
+    NonLinux,
+}
+
+impl Type {
+    /// Every type, in the order they are shown.
+    pub const ALL: &'static [Type] = &[Type::Oci, Type::Orchestrator, Type::System, Type::Hpc, Type::Sandboxed, Type::Wasm, Type::NonLinux];
+    /// oci · orchestrator · system · hpc · sandboxed · wasm · non-linux
+    pub fn key(self) -> &'static str {
+        match self {
+            Type::Oci => "oci",
+            Type::Orchestrator => "orchestrator",
+            Type::System => "system",
+            Type::Hpc => "hpc",
+            Type::Sandboxed => "sandboxed",
+            Type::Wasm => "wasm",
+            Type::NonLinux => "non-linux",
+        }
+    }
+    /// The heading of its group.
+    pub fn title(self) -> &'static str {
+        match self {
+            Type::Oci => "OCI containers",
+            Type::Orchestrator => "Container orchestrators",
+            Type::System => "System containers",
+            Type::Hpc => "HPC and scientific",
+            Type::Sandboxed => "Sandboxed",
+            Type::Wasm => "WebAssembly",
+            Type::NonLinux => "Non-Linux",
+        }
+    }
+}
+
 /// One provider.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Provider {
@@ -13,22 +56,24 @@ pub struct Provider {
     pub schemes: &'static [&'static str],
     /// 0 = its client is built; 1..=5 = the phase that builds it
     pub phase: u8,
+    /// the type of container its engines run (JSON `type`)
+    pub ty: Type,
 }
 
 pub const PROVIDERS: &[Provider] = &[
-    Provider { id: "podman", title: "Podman", schemes: &["podman", "podman+ssh"], phase: 0 },
-    Provider { id: "docker", title: "Docker Engine", schemes: &["docker"], phase: 1 },
-    Provider { id: "containerd", title: "containerd", schemes: &["containerd", "containerd+cri"], phase: 0 },
-    Provider { id: "crio", title: "CRI-O", schemes: &["crio"], phase: 0 },
-    Provider { id: "incus", title: "Incus", schemes: &["incus"], phase: 0 },
-    Provider { id: "lxd", title: "LXD", schemes: &["lxd"], phase: 0 },
-    Provider { id: "lxc", title: "LXC", schemes: &["lxc"], phase: 0 },
-    Provider { id: "nspawn", title: "systemd-nspawn", schemes: &["nspawn"], phase: 0 },
-    Provider { id: "proxmox-lxc", title: "Proxmox LXC", schemes: &["proxmox"], phase: 2 },
-    Provider { id: "apptainer", title: "Apptainer / SingularityCE", schemes: &["apptainer", "sif"], phase: 0 },
-    Provider { id: "wasmtime", title: "wasmtime", schemes: &["wasm"], phase: 0 },
-    Provider { id: "openvz", title: "OpenVZ / Virtuozzo", schemes: &["openvz"], phase: 3 },
-    Provider { id: "enroot", title: "Enroot, Charliecloud", schemes: &["enroot", "charliecloud"], phase: 3 },
+    Provider { id: "podman", title: "Podman", schemes: &["podman", "podman+ssh"], phase: 0, ty: Type::Oci },
+    Provider { id: "docker", title: "Docker Engine", schemes: &["docker"], phase: 1, ty: Type::Oci },
+    Provider { id: "containerd", title: "containerd", schemes: &["containerd", "containerd+cri"], phase: 0, ty: Type::Oci },
+    Provider { id: "crio", title: "CRI-O", schemes: &["crio"], phase: 0, ty: Type::Oci },
+    Provider { id: "incus", title: "Incus", schemes: &["incus"], phase: 0, ty: Type::System },
+    Provider { id: "lxd", title: "LXD", schemes: &["lxd"], phase: 0, ty: Type::System },
+    Provider { id: "lxc", title: "LXC", schemes: &["lxc"], phase: 0, ty: Type::System },
+    Provider { id: "nspawn", title: "systemd-nspawn", schemes: &["nspawn"], phase: 0, ty: Type::System },
+    Provider { id: "proxmox-lxc", title: "Proxmox LXC", schemes: &["proxmox"], phase: 2, ty: Type::System },
+    Provider { id: "apptainer", title: "Apptainer / SingularityCE", schemes: &["apptainer", "sif"], phase: 0, ty: Type::Hpc },
+    Provider { id: "wasmtime", title: "wasmtime", schemes: &["wasm"], phase: 0, ty: Type::Wasm },
+    Provider { id: "openvz", title: "OpenVZ / Virtuozzo", schemes: &["openvz"], phase: 3, ty: Type::System },
+    Provider { id: "enroot", title: "Enroot, Charliecloud", schemes: &["enroot", "charliecloud"], phase: 3, ty: Type::Hpc },
 ];
 
 /// The provider of an endpoint URI, by its scheme.
@@ -61,6 +106,14 @@ mod tests {
         uniq.sort();
         uniq.dedup();
         assert_eq!(all.len(), uniq.len(), "a scheme names one provider");
+    }
+
+    #[test]
+    fn the_engines_beside_podman_have_their_type() {
+        let ty = |u: &str| of(u).map(|p| p.ty.key());
+        assert_eq!((ty("containerd:///user"), ty("containerd+cri:///system"), ty("crio:///system")), (Some("oci"), Some("oci"), Some("oci")));
+        assert_eq!((ty("incus://h"), ty("lxd://h"), ty("lxc:///user"), ty("nspawn:///system"), ty("openvz://n")), (Some("system"), Some("system"), Some("system"), Some("system"), Some("system")));
+        assert_eq!((ty("apptainer:///user"), ty("enroot:///user"), ty("charliecloud:///user"), ty("wasm:///user")), (Some("hpc"), Some("hpc"), Some("hpc"), Some("wasm")));
     }
 
     #[test]

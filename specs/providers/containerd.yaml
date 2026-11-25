@@ -1,0 +1,41 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (the
+# container engines it works with: their containers, power acts, logs and
+# sessions — the client is lib/engines). Checked by `aoex prvd check`.
+# `version` is this PART's own version; `supports` names the PRODUCT
+# versions — ` (tested)` = a real run proved it, the rest are written for
+# from the vendor's documentation. `subclass` is the engine's type in
+# vcft's engine table (lib/core/src/providers.rs).
+provider: containerd
+title: containerd
+vendor: CNCF (the containerd project)
+what: "the container runtime under Kubernetes and nerdctl — a namespace's containers listed, started, stopped and restarted, their logs read and a session opened through nerdctl; the CRI's pod sandboxes and containers through crictl"
+class: container
+subclass: oci
+version: 0.1.0
+supports:
+  - "containerd 2.4 (tested)"
+  - "containerd 2.x"
+  - "containerd 1.7"
+state: partial
+licence: Proprietary
+requires:
+  tools: [nerdctl, crictl]
+contributes:
+  - point: vcft.engine@1
+    name: containerd
+    load: builtin
+    crate: vcft-engines
+    operations: [verify, list, power, logs, session]
+    edition: tiny
+    state: partial
+    note: "scheme containerd:// (lib/engines/src/containerd.rs: nerdctl [--address] [--namespace] — ps + container inspect, start · stop --time · restart --time, logs --tail, exec; :///user the caller's rootless containerd, :///system the host's, ://<host> over ssh). Live on ao01: rootless containerd v2.4.2 with nerdctl v2.4.2 — list, show, status, stop, restart, logs, exec through `aoex vcft` (cli/tests/engines_real.rs, AO_VCFT_LIVE_ENGINES); the unit tests replay answers recorded there. Kill, pause, create, images, volumes, networks: not built for this engine"
+  - point: vcft.engine@1
+    name: containerd+cri
+    load: builtin
+    crate: vcft-engines
+    operations: [verify, list, pods, power, logs, session]
+    edition: tiny
+    state: partial
+    note: "scheme containerd+cri:// (lib/engines/src/cri.rs: crictl --runtime-endpoint unix:///run/containerd/containerd.sock — pods, ps -a, start (a created container), stop --timeout, logs --tail, exec; no restart: the CRI has none, the answer says the kubelet restarts). Live on ao01: crictl v1.37.0 on the CRI of rootless containerd v2.4.2 — version, the pod and container lists (empty: a rootless CRI cannot make a sandbox's cgroup there); pods, containers and the acts are tested against recordings only"
+docs: [docs/md/providers.md]

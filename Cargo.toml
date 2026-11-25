@@ -4,7 +4,8 @@
 # that is ctnr).
 # The family's library (lib/core, crate `vcft-lib-core`: the command table and
 # the verbs every VIFT family shares), its Podman provider (lib/podman, crate
-# `vcft-podman`) and its command (cli/, binary `aoex-vcft`). The suite vift (ao-vift) installs it.
+# `vcft-podman`), the clients of the other engines (lib/engines, crate
+# `vcft-engines`) and its command (cli/, binary `aoex-vcft`). The suite vift (ao-vift) installs it.
 #
 # Cross-repo deps resolve via git tags; local co-dev overrides live in the
 # gitignored .cargo/config.toml [patch] blocks.

@@ -1,0 +1,33 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (the
+# container engines it works with: their containers, power acts, logs and
+# sessions — the client is lib/engines). Checked by `aoex prvd check`.
+# `version` is this PART's own version; `supports` names the PRODUCT
+# versions — ` (tested)` = a real run proved it, the rest are written for
+# from the vendor's documentation. `subclass` is the engine's type in
+# vcft's engine table (lib/core/src/providers.rs).
+provider: lxd
+title: LXD
+vendor: Canonical
+what: "Canonical's system-container and VM manager — a server's system containers listed, started, stopped and restarted over its REST API, their console log read, a session opened with lxc exec"
+class: virtualization
+subclass: hypervisors
+also: [container]
+version: 0.1.0
+supports:
+  - "LXD 5.21 LTS"
+  - "LXD 6.x"
+state: partial
+licence: Proprietary
+requires:
+  tools: [curl, lxc]
+contributes:
+  - point: vcft.engine@1
+    name: lxd
+    load: builtin
+    crate: vcft-engines
+    operations: [verify, list, power, logs, session]
+    edition: tiny
+    state: partial
+    note: "scheme lxd:// (lib/engines/src/incus.rs, the client Incus shares: the REST API /1.0 with curl on the daemon's unix socket (:///system, :///user) or over HTTPS with vcft's client certificate (://<host>[:8443]; $AO_HOME/config/vcft/credentials/<scheme>/client.crt|key, the server's pinned <host>.crt) — GET /1.0/instances?recursion=2 (the containers of every project, or ?project=; virtual machines are vvft's), PUT …/state (start · stop · restart, the operation waited for), GET …/console (the console log); a session is the exec websocket spoken by the engine's own client (lxc exec; a remote server by ?remote=). The socket is the snap's (/var/snap/lxd/common/lxd/unix.socket) or /var/lib/lxd/unix.socket. vcft's type of this engine: system. Tested against recordings only"
+docs: [docs/md/providers.md]

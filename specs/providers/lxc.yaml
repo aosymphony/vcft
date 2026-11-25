@@ -1,0 +1,32 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (the
+# container engines it works with: their containers, power acts, logs and
+# sessions — the client is lib/engines). Checked by `aoex prvd check`.
+# `version` is this PART's own version; `supports` names the PRODUCT
+# versions — ` (tested)` = a real run proved it, the rest are written for
+# from the vendor's documentation. `subclass` is the engine's type in
+# vcft's engine table (lib/core/src/providers.rs).
+provider: lxc
+title: LXC
+vendor: Linux Containers (the LXC project)
+what: "system containers without a daemon — a host's LXC containers listed, started, stopped and restarted with the liblxc tools, a session opened with lxc-attach"
+class: container
+subclass: system
+version: 0.1.0
+supports:
+  - "LXC 6.0"
+  - "LXC 5.0"
+state: partial
+licence: Proprietary
+requires:
+  tools: [lxc-ls, lxc-start, lxc-stop, lxc-attach]
+contributes:
+  - point: vcft.engine@1
+    name: lxc
+    load: builtin
+    crate: vcft-engines
+    operations: [verify, list, power, session]
+    edition: tiny
+    state: partial
+    note: "scheme lxc:// (lib/engines/src/lxc.rs: lxc-ls --fancy read by its columns, lxc-start -n, lxc-stop -n -t, restart = both, lxc-attach -n --clear-env; :///user the caller's unprivileged containers, :///system the host's (the tools run as the caller), ://<host> over ssh, ?lxcpath=). Logs are refused with the reason: LXC keeps a container's output only when it was started with a log file. Tested against recordings only (lxc-ls as LXC 6.0 prints it; no LXC on ao01)"
+docs: [docs/md/providers.md]

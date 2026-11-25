@@ -1,0 +1,32 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (the
+# container engines it works with: their containers, power acts, logs and
+# sessions — the client is lib/engines). Checked by `aoex prvd check`.
+# `version` is this PART's own version; `supports` names the PRODUCT
+# versions — ` (tested)` = a real run proved it, the rest are written for
+# from the vendor's documentation. `subclass` is the engine's type in
+# vcft's engine table (lib/core/src/providers.rs).
+provider: cri-o
+title: CRI-O
+vendor: CNCF (the CRI-O project)
+what: "the Kubernetes container runtime — a node's pod sandboxes and containers listed over the CRI, a created container started, a running one stopped, its log read and a session opened, through crictl"
+class: container
+subclass: oci
+version: 0.1.0
+supports:
+  - "CRI-O 1.33"
+  - "CRI-O 1.3x"
+state: partial
+licence: Proprietary
+requires:
+  tools: [crictl]
+contributes:
+  - point: vcft.engine@1
+    name: crio
+    load: builtin
+    crate: vcft-engines
+    operations: [verify, list, pods, power, logs, session]
+    edition: tiny
+    state: partial
+    note: "scheme crio:// (lib/engines/src/cri.rs: crictl --runtime-endpoint unix:///var/run/crio/crio.sock, ?socket= another; ://<host> over ssh — pods, ps -a, start (a created container only), stop --timeout, logs --tail, exec; restart is refused: the CRI has none, the kubelet restarts by the pod's policy). Tested against recordings only (the documented cri-api v1 answers of crictl; no CRI-O on ao01)"
+docs: [docs/md/providers.md]

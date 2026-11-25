@@ -1,0 +1,32 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (the
+# container engines it works with: their containers, power acts, logs and
+# sessions — the client is lib/engines). Checked by `aoex prvd check`.
+# `version` is this PART's own version; `supports` names the PRODUCT
+# versions — ` (tested)` = a real run proved it, the rest are written for
+# from the vendor's documentation. `subclass` is the engine's type in
+# vcft's engine table (lib/core/src/providers.rs).
+provider: wasmtime
+title: wasmtime
+vendor: Bytecode Alliance
+what: "the WebAssembly runtime — Wasm modules run as processes vcft keeps: run from a module file, listed with their state, stopped and started again, their output read"
+class: container
+subclass: wasm
+version: 0.1.0
+supports:
+  - "wasmtime 51 (tested)"
+  - "wasmtime 2x–5x"
+state: partial
+licence: Proprietary
+requires:
+  tools: [wasmtime]
+contributes:
+  - point: vcft.engine@1
+    name: wasm
+    load: builtin
+    crate: vcft-engines
+    operations: [verify, list, power, logs]
+    edition: tiny
+    state: partial
+    note: "scheme wasm:///user (lib/engines/src/wasm.rs: wasmtime has no daemon — vcft starts `wasmtime run <module>` detached with its output in a log and keeps a record ($AO_DATA/vcft/wasm/<name>.json: the module, the pid, the process's start time); a module runs while that very process lives; stop = SIGTERM to it, SIGKILL after the limit; start = the recorded module again; a first run names the file (…/<name>?module=<file.wasm>)). A session is refused with the reason: a module has no shell. Live on ao01: wasmtime 51.0.0, a WASI module — run, list, logs, stop, restart through `aoex vcft` (cli/tests/engines_real.rs). `wasmtime serve`, arguments and WASI capabilities per module: not built"
+docs: [docs/md/providers.md]

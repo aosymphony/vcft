@@ -9,6 +9,7 @@
 ## Where it stands
 
 - The first live slice is built on Podman (`lib/podman`): containers, images (pull verified by digest, build, commit, load, save, the base-image catalogue), volumes, networks, pods, snapshots (commit; CRIU checkpoint on a rootful engine), the engine registry and vcft's events.
+- The engines beside Podman have their clients in `lib/engines`: containerd (and its CRI), CRI-O, Incus, LXD, LXC, systemd-nspawn, Apptainer and wasmtime — containers listed, started, stopped and restarted where the engine has the act, their logs read, the audited session opened; OpenVZ / Virtuozzo, Enroot and Charliecloud are declared and answer why ([`docs/md/providers.md`](docs/md/providers.md)).
 - 65 of 94 commands are built; every other one answers `VCFT1001E` "not built yet (phase Pn …)" and exits 2.
 - `aoex vcft info` lists every command with its phase; [`docs/md/commands.md`](docs/md/commands.md) is the same table.
 - The GUI has the Containers, Images, Volumes, Networks, Pods and Events views, the container console and the image wizard.
@@ -49,11 +50,12 @@ aoex vcft serve
 cargo build
 cargo test
 AO_VCFT_LIVE=1 CONTAINERS_STORAGE_CONF=… CONTAINERS_CONF=… cargo test -p aoex-vcft --test podman_real   # the real podman, in a store of its own
+AO_VCFT_LIVE_ENGINES=<dirs of nerdctl, crictl, apptainer, wasmtime> cargo test -p aoex-vcft --test engines_real   # the real engines beside Podman
 scripts/aoex.sh vcft generate specs-cli     # specs/run/cli/cli.yaml from the command table
 scripts/aoex.sh vcft generate man           # cli/man
 ```
 
-- The command table is `lib/core/src/surface.rs`, the Podman provider `lib/podman`, the operations `cli/src`; after a change regenerate the spec, the man pages and the atomic cards (`ao/scripts/build/gen-atomic-cards.py`, `gen-wf-scripts.py`).
+- The command table is `lib/core/src/surface.rs`, the Podman provider `lib/podman`, the other engines' clients `lib/engines`, the operations `cli/src`; after a change regenerate the spec, the man pages and the atomic cards (`ao/scripts/build/gen-atomic-cards.py`, `gen-wf-scripts.py`).
 - Local co-development builds against the sibling checkouts through a gitignored `.cargo/config.toml` `[patch]`.
 
 ## Documents

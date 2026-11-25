@@ -1,0 +1,15 @@
+# The extension points vcft HOSTS (ao-ao/docs/md/provider-concept.md §2.3).
+# vcft works with container engines: an engine is registered by its endpoint
+# URI, whose scheme names the provider (lib/core/src/providers.rs). A part
+# in specs/providers/<p>.yaml names a point here as vcft.<point>@<contract>;
+# `aoex prvd check` refuses an undeclared point or a contract that does not
+# match.
+family: vcft
+points:
+  - id: vcft.engine
+    contract: 1
+    what: a container engine vcft reaches — its containers (and pods) listed with their state, the power acts the engine has, a container's output, the audited session in it
+    rust: vcft_engines::Client
+    protocol: {operations: [verify, list, pods, power, logs, session]}
+    selection: "the scheme of an engine's endpoint URI: `aoex vcft add engine --target <scheme>:///user | <scheme>:///system | <scheme>://<host>`; a container is `<engine-uri>/<name>`"
+    external: false
