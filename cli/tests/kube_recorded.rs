@@ -36,6 +36,8 @@ fn answer(method: &str, path: &str, body: &str, reader: bool) -> (u16, String) {
         ("GET", p) if p == format!("{ns}/pods") => ok(fixture!("pods.json")),
         ("GET", p) if p == format!("{ns}/pods/{POD}") => ok(fixture!("pod-web.json")),
         ("GET", p) if p == format!("{ns}/pods/bare") => ok(fixture!("pod-bare.json")),
+        // a pod whose one container never started (the image is not pulled): not running, not ready
+        ("GET", p) if p == format!("{ns}/pods/stuck") => ok(r#"{"kind":"Pod","metadata":{"namespace":"vcft-test","name":"stuck"},"spec":{"nodeName":"vcft-k8s-control-plane","containers":[{"name":"app","image":"registry.invalid/none:1"}]},"status":{"phase":"Pending","containerStatuses":[{"name":"app","ready":false,"restartCount":0,"state":{"waiting":{"reason":"ImagePullBackOff"}}}]}}"#),
         ("GET", p) if p == format!("{ns}/pods/{POD}/log") => ok(fixture!("log-web.txt")),
         ("DELETE", p) if p == format!("{ns}/pods/{POD}") && !reader => ok(fixture!("pod-web.json")),
         ("GET", "/apis/apps/v1/deployments") => ok(fixture!("deployments.json")),
@@ -282,6 +284,18 @@ fn a_cluster_is_a_platform_with_its_credentials_in_the_platforms_store() {
     let (code, _, err) = e.run(&["verify", "platform", "--target", &e.k]);
     assert_eq!(code, 1);
     assert!(err.contains("the platform has no credentials"), "{err}");
+}
+
+// tests: show container, status container
+#[test]
+fn a_container_that_never_started_is_not_running_and_not_ready() {
+    let e = Estate::new(true);
+    let c = format!("{}/vcft-test/stuck/app", e.k);
+    // show_container: running is false and the health "not ready" where the container waits (its state: created)
+    let v = e.json(&["show", "container", "--target", &c]);
+    assert_eq!((v["running"].as_bool(), v["state"].as_str()), (Some(false), Some("created")), "{v}");
+    let v = e.json(&["status", "container", "--target", &c]);
+    assert_eq!((v["running"].as_bool(), v["health"].as_str()), (Some(false), Some("not ready")), "{v}");
 }
 
 // tests: show container, status container, show pod, logs container

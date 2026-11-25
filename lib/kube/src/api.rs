@@ -590,6 +590,15 @@ mod tests {
 
     // tests: list containers, list pods, show container, status container
     #[test]
+    fn a_container_without_a_status_is_not_ready() {
+        // ctr: ready is false where the pod reports no status of the container yet, and where it says so
+        assert!(!ctr(&json!({ "name": "app", "image": "app:1" }), None, "container").ready);
+        let waiting = json!({ "name": "app", "ready": false, "state": { "waiting": { "reason": "ContainerCreating" } } });
+        let c = ctr(&json!({ "name": "app", "image": "app:1" }), Some(&waiting), "container");
+        assert_eq!((c.ready, c.state.as_str(), c.reason.as_str()), (false, "created", "ContainerCreating"));
+    }
+
+    #[test]
     fn a_pods_status_is_the_reason_that_explains_its_phase() {
         let p = pod_of(&json!({
             "metadata": { "namespace": "shop", "name": "web-5d4f8c7b9-x2x4q", "labels": { "pod-template-hash": "5d4f8c7b9" }, "ownerReferences": [{ "kind": "ReplicaSet", "name": "web-5d4f8c7b9", "controller": true }] },

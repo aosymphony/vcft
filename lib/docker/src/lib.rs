@@ -457,6 +457,15 @@ mod tests {
     }
 
     #[test]
+    fn a_container_the_engine_calls_not_running_is_not_running() {
+        // detail_of: running is false where the engine says so, and where its answer names no Running at all
+        let d = detail_of(&json!({ "Id": "abc", "Name": "/web", "State": { "Status": "exited", "Running": false, "ExitCode": 3 } }));
+        assert_eq!((d.running, d.state.as_str(), d.exit_code), (false, "exited", 3));
+        assert!(!detail_of(&json!({ "Id": "abc", "Name": "/web", "State": { "Status": "created" } })).running);
+        assert!(!detail_of(&json!({ "Id": "abc" })).running, "detail_of: running absent is not running");
+    }
+
+    #[test]
     fn the_engine_is_read_over_its_socket() {
         let list = r#"[{"Id":"abc123","Names":["/web"],"Image":"nginx:1.27","State":"running","Status":"Up 2 hours","Created":1764000000,"Command":"nginx -g 'daemon off;'","Ports":[{"IP":"0.0.0.0","PrivatePort":80,"PublicPort":8080,"Type":"tcp"},{"PrivatePort":443,"Type":"tcp"}],"Labels":{"tier":"web"},"NetworkSettings":{"Networks":{"bridge":{}}}}]"#;
         let (_d, e, _rx) = engine(vec![
