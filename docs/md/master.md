@@ -54,6 +54,7 @@ kind: overview
 - [`configs.md`](configs.md) — the settings and the files.
 - [`policies.md`](policies.md) — the parameter policies — sizes, image trust.
 - [`providers.md`](providers.md) — the platforms and engines, their reach and phase; the base-image catalogue.
+- [`container-types.md`](container-types.md) — the container types engine by engine: list, power, console, logs, how far each is proven, how it is reached.
 - [`images.md`](images.md) — where an image comes from, the pull verified by digest, the image wizard.
 - [`snapshots.md`](snapshots.md) — a container's points in time: commit and checkpoint.
 - [`console.md`](console.md) — the container console in the GUI: terminal, log, power, full screen, the audit.

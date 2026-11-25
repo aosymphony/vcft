@@ -18,21 +18,22 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 13 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 117 |
-| integration tests | `#[test]` in the crates' `tests/` | 56 |
+| unit tests | `#[test]` in the crates' `src/` | 150 |
+| integration tests | `#[test]` in the crates' `tests/` | 64 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 24 | 45 | 0 |
+| `aoex-vcft` | 26 | 53 | 0 |
 | `vcft-docker` | 6 | 0 | 0 |
 | `vcft-engines` | 23 | 0 | 0 |
 | `vcft-kube` | 22 | 11 | 0 |
 | `vcft-lib-core` | 14 | 0 | 0 |
 | `vcft-podman` | 22 | 0 | 0 |
 | `vcft-proxmox` | 3 | 0 | 0 |
+| `vcft-types` | 31 | 0 | 0 |
 | `vcft-wire` | 3 | 0 | 0 |
 
 ## 2. The commands and their tests
@@ -62,6 +63,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `add platform` | integration | `aoex-vcft` `a_cluster_is_a_platform_with_its_credentials_in_the_platforms_store` | test | a cluster is a platform with its credentials in the platforms store |
 | `add platform` | integration | `aoex-vcft` `a_platform_is_added_with_its_credentials_listed_edited_and_removed` | test | a platform is added with its credentials listed edited and removed |
 | `add platform` | integration | `aoex-vcft` `credentials_are_refused_by_their_keys_and_never_said` | test | credentials are refused by their keys and never said |
+| `add platform` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
 | `add platform` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `add registry` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `apply stack` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
@@ -165,13 +167,14 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `exec container` | cli | `sessions` | asserted | A session into a container is opened and closed by name and recorded: exec container runs a command and returns its exit code, attach container joins the main process |
 | `exec container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `exec container` | unit | `aoex-vcft` `each_operation_needs_its_permission` | test | each operation needs its permission |
+| `exec container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `exec container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `exec container` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `exec container` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
 | `exec container` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
 | `exec container` | integration | `aoex-vcft` `an_incus_server_through_the_command` | test | an incus server through the command |
 | `exec container` | integration | `aoex-vcft` `an_engines_verb_a_cluster_has_none_of_is_refused_and_asks_nothing` | test | an engines verb a cluster has none of is refused and asks nothing |
-| `exec container` | integration | 2 more in `aoex-vcft` | test | |
+| `exec container` | integration | 6 more in `aoex-vcft` | test | |
 | `exec container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `exec container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `export volume` | cli | `volumes` | asserted | A volume is created, listed, shown, exported to an archive, imported from one (the bytes that come back are the bytes that went in) and deleted |
@@ -202,13 +205,14 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list containers` | unit | `vcft-lib-core` `a_must_has_no_default_and_create_container_needs_its_image` | test | a must has no default and create container needs its image |
 | `list containers` | unit | `vcft-kube` `a_container_without_a_status_is_not_ready` | test | a container without a status is not ready |
 | `list containers` | unit | `vcft-podman` `ps_rows_are_read` | test | ps rows are read |
+| `list containers` | unit | `vcft-types` `a_windows_engine_lists_its_containers_with_their_isolation` | test | a windows engine lists its containers with their isolation |
 | `list containers` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `list containers` | integration | `aoex-vcft` `the_cri_of_rootless_containerd_through_crictl` | test | the cri of rootless containerd through crictl |
 | `list containers` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `list containers` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
 | `list containers` | integration | `aoex-vcft` `systemd_nspawn_through_machinectl` | test | systemd nspawn through machinectl |
 | `list containers` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
-| `list containers` | integration | 5 more in `aoex-vcft` | test | |
+| `list containers` | integration | 13 more in `aoex-vcft` | test | |
 | `list containers` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `list containers` | stress | policy many-containers (volume, load) | policy | 500 containers on one engine, 300 of them labelled — the list names exactly the labelled ones, within the time limit |
 | `list containers` | failure | policy engine-gone (failure) | policy | the engine's socket is gone — the list is empty, the engine is named with its reason |
@@ -220,6 +224,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list engines` | unit | `aoex-vcft` `a_declared_engine_is_probed_as_declared_and_lists_keep_to_built_engines` | test | a declared engine is probed as declared and lists keep to built engines |
 | `list engines` | unit | `aoex-vcft` `the_registry_is_found_by_uri_and_reads_back_as_written` | test | the registry is found by uri and reads back as written |
 | `list engines` | unit | `aoex-vcft` `default_names_are_the_host_or_the_mode` | test | default names are the host or the mode |
+| `list engines` | unit | `aoex-vcft` `every_type_is_named_and_lists_keep_to_these_engines` | test | every type is named and lists keep to these engines |
+| `list engines` | unit | `vcft-types` `a_windows_engine_lists_its_containers_with_their_isolation` | test | a windows engine lists its containers with their isolation |
 | `list engines` | integration | `aoex-vcft` `declared_and_absent_engines_answer_what_they_are` | test | declared and absent engines answer what they are |
 | `list engines` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
 | `list engines` | integration | `aoex-vcft` `a_registered_cluster_joins_the_lists_of_every_engine` | test | a registered cluster joins the lists of every engine |
@@ -254,6 +260,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list platforms` | unit | `aoex-vcft` `every_provider_is_offered_built_or_with_its_phase` | test | every provider is offered built or with its phase |
 | `list platforms` | integration | `aoex-vcft` `a_cluster_is_a_platform_with_its_credentials_in_the_platforms_store` | test | a cluster is a platform with its credentials in the platforms store |
 | `list platforms` | integration | `aoex-vcft` `a_platform_is_added_with_its_credentials_listed_edited_and_removed` | test | a platform is added with its credentials listed edited and removed |
+| `list platforms` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
 | `list platforms` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `list pods` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted |
 | `list pods` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
@@ -294,6 +301,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `logs container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `logs container` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `logs container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
+| `logs container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `logs container` | unit | `vcft-podman` `logs_container_asks_for_the_tail_and_joins_stdout_and_stderr` | test | logs container asks for the tail and joins stdout and stderr |
 | `logs container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `logs container` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
@@ -301,7 +309,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `logs container` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
 | `logs container` | integration | `aoex-vcft` `an_incus_server_through_the_command` | test | an incus server through the command |
 | `logs container` | integration | `aoex-vcft` `a_container_is_shown_and_its_log_read` | test | a container is shown and its log read |
-| `logs container` | integration | 2 more in `aoex-vcft` | test | |
+| `logs container` | integration | 6 more in `aoex-vcft` | test | |
 | `logs container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `logs container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `pause container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
@@ -316,6 +324,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `probe engine` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
 | `probe engine` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `probe engine` | unit | `aoex-vcft` `a_declared_engine_is_probed_as_declared_and_lists_keep_to_built_engines` | test | a declared engine is probed as declared and lists keep to built engines |
+| `probe engine` | unit | `aoex-vcft` `every_type_is_named_and_lists_keep_to_these_engines` | test | every type is named and lists keep to these engines |
 | `probe engine` | unit | `vcft-podman` `stats_top_info` | test | stats top info |
 | `probe engine` | integration | `aoex-vcft` `declared_and_absent_engines_answer_what_they_are` | test | declared and absent engines answer what they are |
 | `probe engine` | integration | `aoex-vcft` `a_platform_without_credentials_or_not_listening_says_why` | test | a platform without credentials or not listening says why |
@@ -354,6 +363,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `restart container` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `restart container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
 | `restart container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
+| `restart container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `restart container` | unit | `vcft-engines` `the_cri_starts_a_created_container_stops_a_running_one_and_has_no_restart` | test | the cri starts a created container stops a running one and has no restart |
 | `restart container` | unit | `vcft-kube` `the_rollout_restart_is_one_patch_of_the_pod_templates_annotation` | test | the rollout restart is one patch of the pod templates annotation |
 | `restart container` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
@@ -363,6 +373,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `restart container` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
 | `restart container` | integration | `aoex-vcft` `a_restart_is_the_workloads_rollout_restart` | test | a restart is the workloads rollout restart |
 | `restart container` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
+| `restart container` | integration | 3 more in `aoex-vcft` | test | |
 | `restart container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `restart container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `restart pod` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted |
@@ -399,6 +410,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `show container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `show container` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `show container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
+| `show container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `show container` | unit | `vcft-kube` `a_container_without_a_status_is_not_ready` | test | a container without a status is not ready |
 | `show container` | unit | `vcft-podman` `a_stopped_container_in_detail_is_not_running` | test | a stopped container in detail is not running |
 | `show container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
@@ -407,6 +419,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `show container` | integration | `aoex-vcft` `a_container_is_shown_and_its_log_read` | test | a container is shown and its log read |
 | `show container` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
 | `show container` | integration | `aoex-vcft` `a_docker_platform_is_verified_and_its_containers_listed_started_and_entered` | test | a docker platform is verified and its containers listed started and entered |
+| `show container` | integration | 2 more in `aoex-vcft` | test | |
 | `show container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `show engine` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
 | `show engine` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
@@ -442,6 +455,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `start container` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `start container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
 | `start container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
+| `start container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `start container` | unit | `vcft-lib-core` `a_released_form_whose_words_changed_runs_as_its_new_form` | test | a released form whose words changed runs as its new form |
 | `start container` | unit | `vcft-engines` `the_cri_starts_a_created_container_stops_a_running_one_and_has_no_restart` | test | the cri starts a created container stops a running one and has no restart |
 | `start container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
@@ -450,7 +464,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `start container` | integration | `aoex-vcft` `systemd_nspawn_through_machinectl` | test | systemd nspawn through machinectl |
 | `start container` | integration | `aoex-vcft` `declared_and_absent_engines_answer_what_they_are` | test | declared and absent engines answer what they are |
 | `start container` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
-| `start container` | integration | 4 more in `aoex-vcft` | test | |
+| `start container` | integration | 10 more in `aoex-vcft` | test | |
 | `start container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `start container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `start container` | failure | policy refused-by-engine (failure) | policy | the engine refuses the start — exit 1 with its reason, the container stays exited, the event says failed |
@@ -470,6 +484,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `status container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `status container` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `status container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
+| `status container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `status container` | unit | `vcft-kube` `a_container_without_a_status_is_not_ready` | test | a container without a status is not ready |
 | `status container` | unit | `vcft-podman` `a_stopped_container_in_detail_is_not_running` | test | a stopped container in detail is not running |
 | `status container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
@@ -478,7 +493,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `status container` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
 | `status container` | integration | `aoex-vcft` `an_incus_server_through_the_command` | test | an incus server through the command |
 | `status container` | integration | `aoex-vcft` `a_container_that_never_started_is_not_running_and_not_ready` | test | a container that never started is not running and not ready |
-| `status container` | integration | 3 more in `aoex-vcft` | test | |
+| `status container` | integration | 5 more in `aoex-vcft` | test | |
 | `status container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `status container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `stop container` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
@@ -486,6 +501,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `stop container` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `stop container` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `stop container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
+| `stop container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `stop container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `stop container` | unit | `vcft-engines` `the_cri_starts_a_created_container_stops_a_running_one_and_has_no_restart` | test | the cri starts a created container stops a running one and has no restart |
 | `stop container` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
@@ -495,7 +511,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `stop container` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
 | `stop container` | integration | `aoex-vcft` `an_incus_server_through_the_command` | test | an incus server through the command |
 | `stop container` | integration | `aoex-vcft` `the_power_acts_from_each_state` | test | the power acts from each state |
-| `stop container` | integration | 2 more in `aoex-vcft` | test | |
+| `stop container` | integration | 8 more in `aoex-vcft` | test | |
 | `stop container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `stop container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `stop container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
@@ -526,6 +542,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `verify engine` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `verify engine` | unit | `aoex-vcft` `a_declared_engine_is_probed_as_declared_and_lists_keep_to_built_engines` | test | a declared engine is probed as declared and lists keep to built engines |
 | `verify engine` | unit | `aoex-vcft` `four_eyes_are_the_editions_rule_and_the_other_order_is_the_command` | test | four eyes are the editions rule and the other order is the command |
+| `verify engine` | unit | `aoex-vcft` `every_type_is_named_and_lists_keep_to_these_engines` | test | every type is named and lists keep to these engines |
 | `verify engine` | unit | `vcft-lib-core` `a_released_form_whose_words_changed_runs_as_its_new_form` | test | a released form whose words changed runs as its new form |
 | `verify engine` | unit | `vcft-kube` `a_right_names_the_rule_that_grants_it` | test | a right names the rule that grants it |
 | `verify engine` | unit | `vcft-podman` `stats_top_info` | test | stats top info |
@@ -535,7 +552,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `verify engine` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
 | `verify engine` | integration | `aoex-vcft` `systemd_nspawn_through_machinectl` | test | systemd nspawn through machinectl |
 | `verify engine` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
-| `verify engine` | integration | 4 more in `aoex-vcft` | test | |
+| `verify engine` | integration | 8 more in `aoex-vcft` | test | |
 | `verify engine` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `verify engine` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `verify image` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
@@ -544,6 +561,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `verify platform` | unit | `aoex-vcft` `a_platform_is_an_api_engine_split_from_its_container` | test | a platform is an api engine split from its container |
 | `verify platform` | integration | `aoex-vcft` `a_cluster_is_a_platform_with_its_credentials_in_the_platforms_store` | test | a cluster is a platform with its credentials in the platforms store |
 | `verify platform` | integration | `aoex-vcft` `a_docker_platform_is_verified_and_its_containers_listed_started_and_entered` | test | a docker platform is verified and its containers listed started and entered |
+| `verify platform` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
 | `verify platform` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 
 ## 3. The test plan and its policies

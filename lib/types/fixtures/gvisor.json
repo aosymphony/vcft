@@ -1,0 +1,65 @@
+[
+ {
+  "argv": [
+   "podman",
+   "--cgroup-manager",
+   "cgroupfs",
+   "--runtime-flag",
+   "ignore-cgroups",
+   "--version"
+  ],
+  "stdout": "podman version 6.1.4\n"
+ },
+ {
+  "argv": [
+   "podman",
+   "--cgroup-manager",
+   "cgroupfs",
+   "--runtime-flag",
+   "ignore-cgroups",
+   "ps",
+   "--all",
+   "--format",
+   "json"
+  ],
+  "stdout": "[\n {\n  \"AutoRemove\": false,\n  \"Command\": [\n   \"sleep\",\n   \"36000\"\n  ],\n  \"CreatedAt\": \"7 minutes ago\",\n  \"CIDFile\": \"\",\n  \"Exited\": false,\n  \"ExitedAt\": -62135596800,\n  \"ExitCode\": 0,\n  \"ExposedPorts\": null,\n  \"Id\": \"0328ba1a2f3ffc26b4ffb367b750f8babbc2d5537fd75e3c3ad4db29f92aaee8\",\n  \"Image\": \"docker.io/library/debian:trixie\",\n  \"ImageID\": \"28c78786d96ae39c25f486212a5cbfd48b2f9755c559a161a17e199ec3023d72\",\n  \"IsInfra\": false,\n  \"Labels\": {\n   \"vcft.lane\": \"v118-ctp-c\"\n  },\n  \"Mounts\": [],\n  \"Names\": [\n   \"vcft-crun1\"\n  ],\n  \"Namespaces\": {},\n  \"Networks\": [],\n  \"Pid\": 1257269,\n  \"Pod\": \"\",\n  \"PodName\": \"\",\n  \"Ports\": null,\n  \"Restarts\": 0,\n  \"Size\": null,\n  \"StartedAt\": 1795644518,\n  \"State\": \"running\",\n  \"Status\": \"Up 7 minutes\",\n  \"Created\": 1795644518\n },\n {\n  \"AutoRemove\": false,\n  \"Command\": [\n   \"sh\",\n   \"-c\",\n   \"echo hello from the sandbox; exec sleep 36000\"\n  ],\n  \"CreatedAt\": \"15 seconds ago\",\n  \"CIDFile\": \"\",\n  \"Exited\": false,\n  \"ExitedAt\": -62135596800,\n  \"ExitCode\": 0,\n  \"ExposedPorts\": null,\n  \"Id\": \"f8835d9bc090ee65713908a4f9408e5a3f36819c5c2f2e594e1c1d2d9bfa8bf4\",\n  \"Image\": \"docker.io/library/debian:trixie\",\n  \"ImageID\": \"28c78786d96ae39c25f486212a5cbfd48b2f9755c559a161a17e199ec3023d72\",\n  \"IsInfra\": false,\n  \"Labels\": {\n   \"vcft.lane\": \"v118-ctp-c\"\n  },\n  \"Mounts\": [],\n  \"Names\": [\n   \"vcft-gv1\"\n  ],\n  \"Namespaces\": {},\n  \"Networks\": [],\n  \"Pid\": 1516470,\n  \"Pod\": \"\",\n  \"PodName\": \"\",\n  \"Ports\": null,\n  \"Restarts\": 0,\n  \"Size\": null,\n  \"StartedAt\": 1795644976,\n  \"State\": \"running\",\n  \"Status\": \"Up 15 seconds\",\n  \"Created\": 1795644976\n },\n {\n  \"AutoRemove\": false,\n  \"Command\": [\n   \"true\"\n  ],\n  \"CreatedAt\": \"15 seconds ago\",\n  \"CIDFile\": \"\",\n  \"Exited\": true,\n  \"ExitedAt\": 1795644976,\n  \"ExitCode\": 0,\n  \"ExposedPorts\": null,\n  \"Id\": \"b395b501c68483177213882a3e6e147f63c523b8626d8ad0925d9c47ed0c2b85\",\n  \"Image\": \"docker.io/library/debian:trixie\",\n  \"ImageID\": \"28c78786d96ae39c25f486212a5cbfd48b2f9755c559a161a17e199ec3023d72\",\n  \"IsInfra\": false,\n  \"Labels\": {\n   \"vcft.lane\": \"v118-ctp-c\"\n  },\n  \"Mounts\": [],\n  \"Names\": [\n   \"vcft-gv2\"\n  ],\n  \"Namespaces\": {},\n  \"Networks\": [],\n  \"Pid\": 0,\n  \"Pod\": \"\",\n  \"PodName\": \"\",\n  \"Ports\": null,\n  \"Restarts\": 0,\n  \"Size\": null,\n  \"StartedAt\": 1795644976,\n  \"State\": \"exited\",\n  \"Status\": \"Exited (0) 15 seconds ago\",\n  \"Created\": 1795644976\n }\n]\n"
+ },
+ {
+  "argv": [
+   "runsc",
+   "--version"
+  ],
+  "stdout": "runsc version release-20261123.0\nspec: 1.2.1\n"
+ },
+ {
+  "argv": [
+   "podman",
+   "--cgroup-manager",
+   "cgroupfs",
+   "--runtime-flag",
+   "ignore-cgroups",
+   "logs",
+   "--tail",
+   "5",
+   "vcft-gv1"
+  ],
+  "stdout": "hello from the sandbox\n"
+ },
+ {
+  "argv": [
+   "podman",
+   "--cgroup-manager",
+   "cgroupfs",
+   "--runtime-flag",
+   "ignore-cgroups",
+   "container",
+   "inspect",
+   "--format",
+   "{{.Id}} {{.OCIRuntime}}",
+   "0328ba1a2f3ffc26b4ffb367b750f8babbc2d5537fd75e3c3ad4db29f92aaee8",
+   "f8835d9bc090ee65713908a4f9408e5a3f36819c5c2f2e594e1c1d2d9bfa8bf4",
+   "b395b501c68483177213882a3e6e147f63c523b8626d8ad0925d9c47ed0c2b85"
+  ],
+  "stdout": "0328ba1a2f3ffc26b4ffb367b750f8babbc2d5537fd75e3c3ad4db29f92aaee8 crun\nf8835d9bc090ee65713908a4f9408e5a3f36819c5c2f2e594e1c1d2d9bfa8bf4 /srv/ao-build/v118-ctp-c/tools/runsc/runsc\nb395b501c68483177213882a3e6e147f63c523b8626d8ad0925d9c47ed0c2b85 /srv/ao-build/v118-ctp-c/tools/runsc/runsc\n"
+ }
+]

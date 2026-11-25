@@ -1,0 +1,32 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the engine as a platform under management; the
+# client is lib/types). Checked by `aoex prvd check`. `version` is this
+# PART's own version; `supports` names the PRODUCT versions — ` (tested)` =
+# a real run proved it, the rest are written for from the vendor's
+# documentation. `subclass` is the engine's type in vcft's engine table
+# (lib/core/src/providers.rs).
+provider: solaris-zones
+title: Solaris / illumos zones
+vendor: Oracle / illumos
+what: "the non-global zones of a Solaris or illumos host (OmniOS, SmartOS, OpenIndiana) — listed with state and brand, booted, halted and rebooted, a session opened in them"
+class: container
+subclass: non-linux
+version: 0.1.0
+supports:
+  - "Oracle Solaris 11.4"
+  - "illumos (OmniOS r151050)"
+state: partial
+licence: Proprietary
+requires:
+  tools: [ssh]
+contributes:
+  - point: vcft.engine@1
+    name: zone
+    load: builtin
+    crate: vcft-types
+    operations: [verify, list, show, start, stop, restart, logs, exec]
+    edition: tiny
+    state: partial
+    note: "scheme zone://<[user@]host> (over ssh) | zone:///system (lib/types/src/zone.rs: `zoneadm list -cp` gives every configured zone with its state, path, uuid, brand and IP type, the global zone left out; start = zoneadm -z <name> boot, stop = halt (the zone's own orderly shutdown with ?stop=shutdown), restart = reboot; a session = zlogin <name> — the login itself, or a command through its shell; logs = the zone's /var/adm/messages; ?as=pfexec|sudo). A zone that is only configured is refused with the reason (not installed). NOT run against Solaris or illumos: no such host in the lab — the parser and the calls are tested on answers written from the documented output of zoneadm (lib/types/fixtures/zone.json) and through the CLI with stand-in programs. Not built: zonecfg, install, clone, the zone console (zlogin -C), kernel zones as VMs (those would be vvft's)"
+docs: [docs/md/container-types.md, docs/md/providers.md]

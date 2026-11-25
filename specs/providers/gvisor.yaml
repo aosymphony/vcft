@@ -1,0 +1,32 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the engine as a platform under management; the
+# client is lib/types). Checked by `aoex prvd check`. `version` is this
+# PART's own version; `supports` names the PRODUCT versions — ` (tested)` =
+# a real run proved it, the rest are written for from the vendor's
+# documentation. `subclass` is the engine's type in vcft's engine table
+# (lib/core/src/providers.rs).
+provider: gvisor
+title: gVisor
+vendor: Google
+what: "the sandboxed container runtime (runsc, a user-space kernel) — the containers of Podman, containerd or Docker that run with it, managed through their host engine"
+class: container
+subclass: sandboxed
+version: 0.1.0
+supports:
+  - "gVisor release-20261123 (tested)"
+  - "gVisor 2024–2026 releases"
+state: partial
+licence: Proprietary
+requires:
+  tools: [runsc, podman]
+contributes:
+  - point: vcft.engine@1
+    name: gvisor
+    load: builtin
+    crate: vcft-types
+    operations: [verify, list, show, start, stop, restart, logs, exec]
+    edition: tiny
+    state: partial
+    note: "scheme gvisor:///user | gvisor:///system | gvisor://<host> (lib/types/src/gvisor.rs over hosted.rs: gVisor is no engine — vcft lists the host engine's containers whose OCI runtime is runsc, powers them with the host engine's start/stop/restart, reads their log, opens a session with exec, and runs a new one from …/<name>?image=<ref> with --runtime runsc; `runsc list` is parsed too). Live on ao01: runsc release-20261123.0 under rootless Podman 6.1.4 (--cgroup-manager cgroupfs --runtime-flag ignore-cgroups, --security-opt label=disable) — verify, list (a crun container beside is left out), run from an image, stop, start, restart, logs, exec, dry run through `aoex vcft`; the unit tests replay answers recorded there. ?via=containerd (io.containerd.runsc.v1 through nerdctl) and ?via=docker: the calls are built and unit-tested, NOT run against such an engine. Not built: create with a spec, delete, checkpoint (runsc checkpoint), the sandbox's own metrics"
+docs: [docs/md/container-types.md, docs/md/providers.md]

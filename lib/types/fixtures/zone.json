@@ -1,0 +1,44 @@
+[
+ {
+  "argv": [
+   "ssh",
+   "-o",
+   "BatchMode=yes",
+   "admin@omni1",
+   "--",
+   "uname",
+   "-sv"
+  ],
+  "stdout": "SunOS omnios-r151050-b3e8b04a7c\n"
+ },
+ {
+  "argv": [
+   "ssh",
+   "-o",
+   "BatchMode=yes",
+   "admin@omni1",
+   "--",
+   "pfexec",
+   "zoneadm",
+   "list",
+   "-cp"
+  ],
+  "stdout": "0:global:running:/::ipkg:shared:0\n3:web:running:/zones/web:6f0c2e1a-0000-4000-8000-00144ff8c1a3:lipkg:excl:0\n-:db:installed:/zones/db:0b8f6c52-0000-4000-8000-00144ff8c1a4:pkgsrc:excl:0\n5:lx-build:running:/zones/lx-build:c2a1d9e0-0000-4000-8000-00144ff8c1a5:lx:excl:0\n-:draft:configured:/zones/draft::sparse:excl:0\n"
+ },
+ {
+  "argv": [
+   "ssh",
+   "-o",
+   "BatchMode=yes",
+   "admin@omni1",
+   "--",
+   "pfexec",
+   "zlogin",
+   "web",
+   "tail",
+   "-2",
+   "/var/adm/messages"
+  ],
+  "stdout": "Nov 25 21:02:11 web sshd[812]: [ID 800047 auth.info] Server listening on :: port 22.\n"
+ }
+]

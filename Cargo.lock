@@ -95,6 +95,7 @@ dependencies = [
  "vcft-lib-core",
  "vcft-podman",
  "vcft-proxmox",
+ "vcft-types",
  "vcft-wire",
  "vvft-remote",
 ]
@@ -1235,6 +1236,15 @@ dependencies = [
  "tempfile",
  "vcft-wire",
  "vvft-remote",
+]
+
+[[package]]
+name = "vcft-types"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

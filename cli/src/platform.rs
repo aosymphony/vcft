@@ -45,7 +45,7 @@ pub fn form(provider: &str) -> &'static str {
         "docker" => dk::uri::FORM,
         "proxmox-lxc" => lxc::FORM,
         "kubernetes" => vcft_kube::PLATFORM_FORM,
-        _ => "",
+        other => crate::types::form(other),
     }
 }
 

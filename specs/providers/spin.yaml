@@ -1,0 +1,32 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the engine as a platform under management; the
+# client is lib/types). Checked by `aoex prvd check`. `version` is this
+# PART's own version; `supports` names the PRODUCT versions — ` (tested)` =
+# a real run proved it, the rest are written for from the vendor's
+# documentation. `subclass` is the engine's type in vcft's engine table
+# (lib/core/src/providers.rs).
+provider: spin
+title: Spin
+vendor: Fermyon / CNCF (Spin framework)
+what: "the WebAssembly application framework — applications run by `spin up` as processes vcft keeps, and the containers of containerd's Spin shim"
+class: container
+subclass: wasm
+version: 0.1.0
+supports:
+  - "Spin 4.3 (tested)"
+  - "Spin 2.x–4.x"
+state: partial
+licence: Proprietary
+requires:
+  tools: [spin]
+contributes:
+  - point: vcft.engine@1
+    name: spin
+    load: builtin
+    crate: vcft-types
+    operations: [verify, list, show, start, stop, restart, logs]
+    edition: tiny
+    state: partial
+    note: "scheme spin:///user (lib/types/src/spin.rs over kept.rs: `spin up --from <app> --listen <ip:port>` detached with its output in a log and a record ($AO_DATA/vcft/spin/<name>.json); a first run names the application — its directory, its spin.toml or a registry reference (…/<name>?from=<app>&listen=<ip:port>, default 127.0.0.1:3000); the address is listed; stop = SIGTERM to that process; start = the recorded application again). A session is refused with the reason. Live on ao01: Spin 4.3.0, a static file-server application — run, answered over HTTP, list, logs, stop (the port closed), start again through `aoex vcft`. ?via=containerd (runtime io.containerd.spin.v2 through nerdctl): calls built and unit-tested, NOT run. Not listed: what `spin deploy` published to Fermyon Cloud (a service of its own); the SpinApps of a Kubernetes cluster are the Kubernetes platform's"
+docs: [docs/md/container-types.md, docs/md/providers.md]

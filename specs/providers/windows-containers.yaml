@@ -1,0 +1,34 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the engine as a platform under management; the
+# client is lib/types). Checked by `aoex prvd check`. `version` is this
+# PART's own version; `supports` names the PRODUCT versions — ` (tested)` =
+# a real run proved it, the rest are written for from the vendor's
+# documentation. `subclass` is the engine's type in vcft's engine table
+# (lib/core/src/providers.rs).
+provider: windows-containers
+title: Windows containers
+vendor: Microsoft
+what: "the containers of a Windows host — process-isolated or Hyper-V-isolated — managed through that host's Docker Engine"
+class: container
+subclass: non-linux
+version: 0.1.0
+supports:
+  - "Windows Server 2019"
+  - "Windows Server 2022"
+  - "Windows Server 2025"
+  - "Docker Engine 27 (Windows)"
+state: partial
+licence: Proprietary
+requires:
+  tools: [docker]
+contributes:
+  - point: vcft.engine@1
+    name: windows
+    load: builtin
+    crate: vcft-types
+    operations: [verify, list, show, start, stop, restart, logs, exec]
+    edition: tiny
+    state: partial
+    note: "scheme windows://<host>[:2375] | windows://<host>:2376?tls=1 | windows://<host>?via=ssh (lib/types/src/windows.rs over hosted.rs: the Docker Engine of a Windows host, asked with the docker client — verify refuses an engine whose OS is not windows (that one is the docker provider's); every container is listed with its isolation, process or hyperv; start, stop, restart, logs; a session is cmd in the container; a new one is run from …/<name>?image=<ref>, isolated as ?isolation= says). NOT run against Windows: no Windows host in the lab — tested on answers written from the documented output of Docker Engine 27 on Windows Server 2022 (lib/types/fixtures/windows.json) and through the CLI with a stand-in docker. The engine drives the Host Compute Service; containerd on Windows (hcsshim, for Kubernetes nodes) is the CRI's. Once the Docker Engine client of lib/docker takes a platform field, this provider moves onto it (no docker program needed)"
+docs: [docs/md/container-types.md, docs/md/providers.md]

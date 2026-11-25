@@ -1,0 +1,31 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the engine as a platform under management; the
+# client is lib/types). Checked by `aoex prvd check`. `version` is this
+# PART's own version; `supports` names the PRODUCT versions — ` (tested)` =
+# a real run proved it, the rest are written for from the vendor's
+# documentation. `subclass` is the engine's type in vcft's engine table
+# (lib/core/src/providers.rs).
+provider: kata-containers
+title: Kata Containers
+vendor: OpenInfra Foundation
+what: "the sandboxed container runtime that gives each container or pod a lightweight VM — the containers of containerd or Docker that run with the Kata shim, managed through their host engine"
+class: container
+subclass: sandboxed
+version: 0.1.0
+supports:
+  - "Kata Containers 3.x"
+state: partial
+licence: Proprietary
+requires:
+  tools: [nerdctl, kata-runtime]
+contributes:
+  - point: vcft.engine@1
+    name: kata
+    load: builtin
+    crate: vcft-types
+    operations: [verify, list, show, start, stop, restart, logs, exec]
+    edition: tiny
+    state: partial
+    note: "scheme kata:///system | kata://<host> (lib/types/src/kata.rs over hosted.rs: the containers of containerd whose runtime is io.containerd.kata*.v2, through nerdctl — list, start, stop, restart, logs, exec, a new one with --runtime io.containerd.kata.v2; ?via=docker for a Docker Engine with the shim). NOT run against Kata: ao01 has no containerd with the Kata shim and its hypervisor configured — tested on answers written from the documented output of nerdctl 2 and kata-runtime 3 (lib/types/fixtures/kata.json) and through the CLI with stand-in programs (cli/tests/types_stub.rs). The pods of a Kubernetes RuntimeClass kata are the CRI's and the Kubernetes platform's; the VM behind a sandbox is Kata's own, no VM of vvft"
+docs: [docs/md/container-types.md, docs/md/providers.md]

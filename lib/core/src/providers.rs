@@ -75,6 +75,15 @@ pub const PROVIDERS: &[Provider] = &[
     Provider { id: "wasmtime", title: "wasmtime", schemes: &["wasm"], phase: 0, ty: Type::Wasm },
     Provider { id: "openvz", title: "OpenVZ / Virtuozzo", schemes: &["openvz"], phase: 3, ty: Type::System },
     Provider { id: "enroot", title: "Enroot, Charliecloud", schemes: &["enroot", "charliecloud"], phase: 3, ty: Type::Hpc },
+    Provider { id: "shifter", title: "Shifter", schemes: &["shifter"], phase: 0, ty: Type::Hpc },
+    Provider { id: "gvisor", title: "gVisor", schemes: &["gvisor"], phase: 0, ty: Type::Sandboxed },
+    Provider { id: "kata-containers", title: "Kata Containers", schemes: &["kata"], phase: 0, ty: Type::Sandboxed },
+    Provider { id: "firecracker", title: "Firecracker", schemes: &["firecracker"], phase: 0, ty: Type::Sandboxed },
+    Provider { id: "wasmedge", title: "WasmEdge", schemes: &["wasmedge"], phase: 0, ty: Type::Wasm },
+    Provider { id: "spin", title: "Spin", schemes: &["spin"], phase: 0, ty: Type::Wasm },
+    Provider { id: "freebsd-jails", title: "FreeBSD jails", schemes: &["jail"], phase: 0, ty: Type::NonLinux },
+    Provider { id: "solaris-zones", title: "Solaris / illumos zones", schemes: &["zone"], phase: 0, ty: Type::NonLinux },
+    Provider { id: "windows-containers", title: "Windows containers", schemes: &["windows"], phase: 0, ty: Type::NonLinux },
 ];
 
 /// The provider of an endpoint URI, by its scheme.
@@ -106,6 +115,9 @@ mod tests {
         for scheme in ["k8s", "openshift", "okd", "k3s"] {
             assert_eq!(of(&format!("{scheme}://api")).map(|p| p.id), Some("kubernetes"), "{scheme}");
         }
+        assert_eq!(of("jail://bsd1/web").map(|p| (p.id, p.phase, p.ty)), Some(("freebsd-jails", 0, Type::NonLinux)));
+        assert_eq!(of("gvisor:///user/sb1").map(|p| p.ty.key()), Some("sandboxed"));
+        assert_eq!(of("spin:///user/shop").map(|p| p.ty.key()), Some("wasm"));
         assert_eq!(of("nosuch://x/y"), None);
         assert_eq!(of("web"), None);
         let all = schemes();

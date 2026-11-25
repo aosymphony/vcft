@@ -46,6 +46,7 @@ mod registry;
 mod session;
 pub mod rights;
 mod snapshot;
+mod types;
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -238,6 +239,10 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
     // a container command on a platform reached over its API (Docker
     // Engine, Proxmox LXC)
     if let Some(r) = platform::route(&ctx, &path, t, &|k| one(sm, k).cloned(), &|k| many(sm, k), switch(sm, "follow")) {
+        return r;
+    }
+    // a container command on a sandboxed, Wasm, HPC or non-Linux engine
+    if let Some(r) = types::route(&ctx, &path, t, &|k| one(sm, k).cloned(), switch(sm, "follow")) {
         return r;
     }
     match path.as_str() {

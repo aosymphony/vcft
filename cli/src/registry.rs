@@ -125,8 +125,8 @@ impl Registry {
         if let Some(e) = self.find(uri.trim_end_matches('/')) {
             return Some((e.clone(), String::new()));
         }
-        // an engine beside Podman: its own URIs (<scheme>:///user|system, <scheme>://<host>)
-        if let Some((e, p)) = vcft_engines::uri::split(uri) {
+        // an engine beside Podman, or a sandboxed, Wasm, HPC or non-Linux engine: its own URIs (<scheme>:///user|system, <scheme>://<host>)
+        if let Some((e, p)) = vcft_engines::uri::split(uri).or_else(|| vcft_types::uri::split(uri)) {
             return Some((self.entry(&e), p));
         }
         // another provider's scheme: its engine is the scheme and authority
