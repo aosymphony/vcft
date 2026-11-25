@@ -18,7 +18,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 11 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 52 |
+| unit tests | `#[test]` in the crates' `src/` | 53 |
 | integration tests | `#[test]` in the crates' `tests/` | 23 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
@@ -28,7 +28,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 |---|---|---|---|
 | `aoex-vcft` | 19 | 23 | 0 |
 | `vcft-lib-core` | 12 | 0 | 0 |
-| `vcft-podman` | 21 | 0 | 0 |
+| `vcft-podman` | 22 | 0 | 0 |
 
 ## 2. The commands and their tests
 
@@ -282,7 +282,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `scan image` | cli | `not-built-yet` | asserted | The commands of the phases P1, P2 and P4 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `set policy` | — | — | — | excluded by the test plan |
 | `show container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
-| `show container` | unit | `vcft-podman` `a_container_in_detail` | test | a container in detail |
+| `show container` | unit | `vcft-podman` `a_stopped_container_in_detail_is_not_running` | test | a stopped container in detail is not running |
 | `show container` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
 | `show engine` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
 | `show engine` | unit | `aoex-vcft` `the_registry_is_found_by_uri_and_reads_back_as_written` | test | the registry is found by uri and reads back as written |
@@ -332,7 +332,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `stats engine` | unit | `vcft-podman` `stats_top_info` | test | stats top info |
 | `stats engine` | integration | `aoex-vcft` `the_engine_is_shown_probed_verified_and_its_containers_measured` | test | the engine is shown probed verified and its containers measured |
 | `status container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
-| `status container` | unit | `vcft-podman` `a_container_in_detail` | test | a container in detail |
+| `status container` | unit | `vcft-podman` `a_stopped_container_in_detail_is_not_running` | test | a stopped container in detail is not running |
 | `status container` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
 | `status container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `stop container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
