@@ -1,0 +1,18 @@
+[package]
+name = "vcft-kube"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+description = "vcft's Kubernetes provider (Kubernetes, OpenShift / OKD, K3s): a cluster reached over its API with a bearer token or a kubeconfig — its namespaces, pods and their containers, Deployments, StatefulSets and DaemonSets, the rollout restart, scale and delete pod, the logs, the exec terminal over the API's websocket, and the rights the credentials hold (SelfSubjectAccessReview)"
+publish = false
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

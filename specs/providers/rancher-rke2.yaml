@@ -1,0 +1,34 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the cluster as a container platform under
+# management). Checked by `aoex prvd check`. `version` is this PART's own
+# version; `supports` names the PRODUCT versions — ` (tested)` = a real run
+# proved it, the rest are written for from the vendor's documentation.
+# `subclass` is the engine's type in vcft's engine table
+# (lib/core/src/providers.rs): a container orchestrator.
+provider: rancher-rke2
+title: SUSE Rancher (RKE2 / K3s)
+vendor: SUSE
+what: "SUSE's Kubernetes distributions K3s and RKE2 — a cluster managed as a container platform over its Kubernetes API: its pods and the containers inside, its Deployments, StatefulSets and DaemonSets; rollout restart, scale, delete pod, logs and the exec terminal"
+class: container
+subclass: orchestrator
+also: [workload]
+version: 0.1.0
+supports:
+  - "K3s 1.36 (tested)"
+  - "K3s 1.30–1.35"
+  - "RKE2 1.30–1.36"
+state: partial
+licence: Proprietary
+requires:
+  tools: [curl, openssl]
+contributes:
+  - point: vcft.engine@1
+    name: k3s
+    load: builtin
+    crate: vcft-kube
+    operations: [verify, list, show, restart, logs, exec, pods]
+    edition: tiny
+    state: partial
+    note: "scheme k3s:// (an RKE2 cluster: kubernetes://). lib/kube speaks the cluster's API with a bearer token (TOKEN, TOKEN_FILE) or a kubeconfig (its token or client certificate) and the cluster's CA — curl for the calls (the request read from its standard input: no secret on a command line), a websocket of its own over `openssl s_client` for the terminal (v5.channel.k8s.io, else v4, channel.k8s.io): /version, the namespaces, the pods with the containers inside, Deployments, StatefulSets and DaemonSets; the rollout restart (the restartedAt annotation), the scale subresource, a pod's delete; a container's log (also followed); exec — a command with its exit code, and the console's terminal with resize and hang-up; `verify engine` asks a SelfSubjectAccessReview for each of the 16 rights vcft uses and names the Role rule of every missing one. Not done on a cluster through vcft: create, start, stop, pause, kill, commit, images, volumes, networks, snapshots (refused, VCFT1029E). The same client as for Kubernetes (the provider kubernetes), which is proved live read and write on kind. Live READ ONLY against the lab's K3s v1.36.6+k3s1 with its KubeVirt reader token and the cluster's CA: the cluster reached and named K3s, its node and namespaces counted, all 16 rights asked — that token holds none of vcft's read level beyond namespaces and nodes, so the 14 missing grants are named and the pods are refused (HTTP 403) and reported as not reached, nothing made up; nothing was changed in that cluster. Rancher's own API (the cluster manager) is not used"
+docs: [docs/md/providers.md, docs/md/console.md]

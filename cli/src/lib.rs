@@ -36,6 +36,7 @@ mod container;
 mod events;
 pub mod ext;
 mod image;
+mod kube;
 mod msgs;
 mod ops;
 mod out;
@@ -109,6 +110,9 @@ fn inside_wlen() -> bool {
 /// A container's labels for the access check's four eyes (read from its engine).
 fn labels_of(target: &str) -> Option<std::collections::BTreeMap<String, String>> {
     let reg = registry::load().ok()?;
+    if vcft_kube::is(target) {
+        return kube::labels_of(target);
+    }
     let on = ops::resolve_quiet(&reg, target)?;
     on.engine.container(&on.name).ok().map(|d| d.labels)
 }
@@ -224,6 +228,10 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         labels: many(sm, "label"),
         pod: one(sm, "pod"),
     };
+    // a Kubernetes platform's objects are reached by its own client
+    if let Some(done) = kube::route(&ctx, &path, t, sm) {
+        return done;
+    }
     match path.as_str() {
         "info" => {
             core::info(&FAMILY, command_spec::release::get().unwrap_or(env!("AO_RELEASE")), &ctx.output);
@@ -300,6 +308,10 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "stop pod" => ops::pod_act(&ctx, t, "stop", false),
         "restart pod" => ops::pod_act(&ctx, t, "restart", false),
         "delete pod" => ops::pod_act(&ctx, t, "rm", switch(sm, "force")),
+        // a Kubernetes platform's workloads (kube::route takes a Kubernetes target before this)
+        "list workloads" => kube::list_workloads(&ctx, t),
+        "restart workload" => kube::no_workload(t),
+        "scale workload" => kube::no_workload(t),
         other => match core::unbuilt(&FAMILY, &other.split(' ').collect::<Vec<_>>()) {
             Some((p, c)) => core::refuse_unbuilt(&FAMILY, &p, c),
             None => {

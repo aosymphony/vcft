@@ -1,0 +1,83 @@
+{
+  "kind": "StatefulSetList",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "resourceVersion": "1400"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "db",
+        "namespace": "vcft-test",
+        "uid": "1439fd6d-bc70-4efb-9819-9bf91dd73520",
+        "resourceVersion": "1360",
+        "generation": 1,
+        "creationTimestamp": "2026-11-25T21:52:22Z",
+        "annotations": {
+          "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"StatefulSet\",\"metadata\":{\"annotations\":{},\"name\":\"db\",\"namespace\":\"vcft-test\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"db\"}},\"serviceName\":\"db\",\"template\":{\"metadata\":{\"labels\":{\"app\":\"db\"}},\"spec\":{\"containers\":[{\"command\":[\"sleep\",\"86400\"],\"image\":\"docker.io/library/alpine:3.20\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"db\"}],\"terminationGracePeriodSeconds\":2}}}}\n"
+        }
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "db"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "db"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "db",
+                "image": "docker.io/library/alpine:3.20",
+                "command": [
+                  "sleep",
+                  "86400"
+                ],
+                "resources": {},
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File",
+                "imagePullPolicy": "IfNotPresent"
+              }
+            ],
+            "restartPolicy": "Always",
+            "terminationGracePeriodSeconds": 2,
+            "dnsPolicy": "ClusterFirst",
+            "securityContext": {},
+            "schedulerName": "default-scheduler"
+          }
+        },
+        "serviceName": "db",
+        "podManagementPolicy": "OrderedReady",
+        "updateStrategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "partition": 0,
+            "maxUnavailable": 1
+          }
+        },
+        "revisionHistoryLimit": 10,
+        "persistentVolumeClaimRetentionPolicy": {
+          "whenDeleted": "Retain",
+          "whenScaled": "Retain"
+        }
+      },
+      "status": {
+        "observedGeneration": 1,
+        "replicas": 1,
+        "readyReplicas": 1,
+        "currentReplicas": 1,
+        "updatedReplicas": 1,
+        "currentRevision": "db-5c8668545c",
+        "updateRevision": "db-5c8668545c",
+        "collisionCount": 0,
+        "availableReplicas": 1
+      }
+    }
+  ]
+}

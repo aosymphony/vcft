@@ -24,6 +24,7 @@ topic: commands
 |---|---|---|---|---|
 | `list` | `containers` | execute | List the containers of the registered engines, OCI and system ones together: state, image, ports, labels, owner | built |
 | `list` | `pods` | execute | List the pods of the registered engines | built |
+| `list` | `workloads` | execute | List the workloads of the Kubernetes platforms: Deployments, StatefulSets and DaemonSets, their replicas wanted and ready, their images | built |
 | `list` | `images` | execute | List the images of the registered engines | built |
 | `list` | `base-images` | execute | List the catalogue of official base images (ubuntu, debian, alpine, fedora, rockylinux, almalinux, opensuse) | built |
 | `list` | `volumes` | execute | List the volumes of the registered engines | built |
@@ -57,7 +58,8 @@ topic: commands
 | `run` | `container` | execute | Create a container from an image and start it | built |
 | `start` | `container`, `pod` | execute | Start a container, a pod's containers | built |
 | `stop` | `container`, `pod` | execute | Stop a container, a pod's containers | built |
-| `restart` | `container`, `pod` | execute | Restart a container, a pod's containers | built |
+| `restart` | `container`, `pod`, `workload` | execute | Restart a container, a pod's containers, a workload of a Kubernetes platform (the rollout restart) | built |
+| `scale` | `workload` | execute | Scale a Deployment or a StatefulSet of a Kubernetes platform to a number of replicas | built |
 | `kill` | `container` | execute | Send a signal to a container's processes (KILL by default) | built |
 | `pause` | `container` | execute | Pause a container's processes | built |
 | `unpause` | `container` | execute | Resume a paused container | built |
@@ -119,6 +121,8 @@ topic: commands
 | `create container`, `run container` | `--target` (the container: `<engine-uri>/<name>`), `--image` | `--cpus 1`, `--memory 1G`, `--tty true` (a shell image keeps running), `--command` empty = the image's own, `--runtime` empty = the engine's |
 | `start`, `stop`, `restart`, `pause`, `unpause`, `kill`, `delete`, `show`, `status`, `top`, `logs`, `stats`, `exec`, `attach`, `commit` `container` | `--target` | `stop --timeout 10`, `kill --signal KILL`, `logs --tail 200`, `exec --command` empty = a shell, `commit --name` empty = `localhost/vcft/<container>:<time>` |
 | `update container` | `--target` | `--cpus`, `--memory` empty = unchanged |
+| `restart workload`, `scale workload` | `--target` (the workload: `<platform-uri>/<namespace>/deployment/<name>`; a restart also takes a pod or a container of it), `scale`: `--replicas` | — |
+| `list workloads` | — | `--target` empty = every registered Kubernetes platform |
 | `pull image` | `--source` (the reference) | `--target` empty = the default engine, `--digest` empty = the digest the registry's index names for this host's platform |
 | `create image` | `--source` (`base:<name>`, a registry reference, `dir:<path>`, `container:<uri>`, `archive:<path>`) | `--target` empty = the source's own name (base and registry), `localhost/<dir>:latest` (build), `localhost/vcft/<container>:<time>` (commit), the archive's name (load) |
 | `create snapshot` | `--target` (the container), `--name` | `--kind commit`, `--leave-running true` (checkpoint), `--retention` empty = until deleted |

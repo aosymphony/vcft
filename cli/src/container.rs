@@ -44,7 +44,11 @@ pub fn list_containers(ctx: &Ctx, target: Option<&String>, labels_: &[String]) -
             }
         }
     }
-    say(msgs::CONTAINERS, &[("count", &rows.len().to_string()), ("reached", &got.len().to_string()), ("unreached", &unreached_note(&unreached))]);
+    // the containers inside the pods of the Kubernetes platforms
+    let (kube_rows, kube_reached, kube_unreached) = crate::kube::container_rows(&entries, &want);
+    rows.extend(kube_rows);
+    let unreached: Vec<Value> = unreached.into_iter().chain(kube_unreached).collect();
+    say(msgs::CONTAINERS, &[("count", &rows.len().to_string()), ("reached", &(got.len() + kube_reached).to_string()), ("unreached", &unreached_note(&unreached))]);
     let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let ports = |v: &Value| v.get("ports").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(",")).unwrap_or_default();
     let text = if rows.is_empty() {
@@ -487,23 +491,23 @@ pub fn stats(ctx: &Ctx, target: Option<&String>, follow: bool) -> Done {
 // ── exec, attach: the audited sessions ─────────────────────────────────
 
 /// The shell a session opens: bash where the image has it, else sh.
-const SHELL: &str = "if command -v bash >/dev/null 2>&1; then exec bash; else exec sh; fi";
+pub(crate) const SHELL: &str = "if command -v bash >/dev/null 2>&1; then exec bash; else exec sh; fi";
 
 /// Is stdin a terminal?
-fn stdin_is_tty() -> bool {
+pub(crate) fn stdin_is_tty() -> bool {
     // SAFETY: isatty only reads the descriptor's state
     unsafe { libc::isatty(0) == 1 }
 }
 
 /// A session's id: the time and the process.
-fn session_id() -> String {
+pub(crate) fn session_id() -> String {
     format!("{}-{}", ops::stamp(), std::process::id())
 }
 
 /// A session's message, said where its terminal is not: under the GUI's
 /// console (AO_VCFT_CONSOLE=1) stderr IS the terminal the person types in,
 /// so the message goes to the family's message file only.
-fn say_session(n: u16, params: &[(&str, &str)]) {
+pub(crate) fn say_session(n: u16, params: &[(&str, &str)]) {
     if std::env::var("AO_VCFT_CONSOLE").as_deref() != Ok("1") {
         say(n, params);
         return;
@@ -527,7 +531,7 @@ fn say_session(n: u16, params: &[(&str, &str)]) {
 }
 
 /// The session ran: its length, said and recorded with how it ended.
-fn closed(command: &str, uri: &str, session: &str, started: std::time::Instant, how: &str) {
+pub(crate) fn closed(command: &str, uri: &str, session: &str, started: std::time::Instant, how: &str) {
     let secs = started.elapsed().as_secs();
     let dur = format!("{}m{:02}s", secs / 60, secs % 60);
     say_session(msgs::SESSION_CLOSED, &[("session", session), ("target", uri), ("duration", &dur), ("how", how)]);
@@ -610,7 +614,7 @@ pub fn exec(ctx: &Ctx, target: Option<&String>, command: Option<&String>, tty: O
 
 /// A HANGUP (SIGHUP, or SIGTERM from a closing console) noted, not obeyed:
 /// the session is ended and recorded first.
-mod hangup {
+pub(crate) mod hangup {
     use std::sync::atomic::{AtomicBool, Ordering};
 
     static SEEN: AtomicBool = AtomicBool::new(false);

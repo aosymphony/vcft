@@ -1,0 +1,99 @@
+{
+  "kind": "ReplicaSet",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "name": "web-d7d9dff85",
+    "namespace": "vcft-test",
+    "uid": "98539570-19f8-4e65-83cc-304e0c15b01e",
+    "resourceVersion": "2548",
+    "generation": 4,
+    "creationTimestamp": "2026-11-25T22:02:44Z",
+    "labels": {
+      "app": "web",
+      "pod-template-hash": "d7d9dff85"
+    },
+    "annotations": {
+      "deployment.kubernetes.io/desired-replicas": "2",
+      "deployment.kubernetes.io/max-replicas": "3",
+      "deployment.kubernetes.io/revision": "4"
+    },
+    "ownerReferences": [
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "name": "web",
+        "uid": "c309f9ab-244c-44f5-8a69-fff6a653c4b3",
+        "controller": true,
+        "blockOwnerDeletion": true
+      }
+    ]
+  },
+  "spec": {
+    "replicas": 2,
+    "selector": {
+      "matchLabels": {
+        "app": "web",
+        "pod-template-hash": "d7d9dff85"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "web",
+          "pod-template-hash": "d7d9dff85"
+        },
+        "annotations": {
+          "kubectl.kubernetes.io/restartedAt": "2026-11-25T22:02:44Z"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "app",
+            "image": "docker.io/library/alpine:3.20",
+            "command": [
+              "sh",
+              "-c",
+              "i=0; while true; do i=$((i+1)); echo \"web line $i\"; sleep 2; done"
+            ],
+            "ports": [
+              {
+                "containerPort": 8080,
+                "protocol": "TCP"
+              }
+            ],
+            "resources": {},
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File",
+            "imagePullPolicy": "IfNotPresent"
+          },
+          {
+            "name": "side",
+            "image": "docker.io/library/alpine:3.20",
+            "command": [
+              "sleep",
+              "86400"
+            ],
+            "resources": {},
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File",
+            "imagePullPolicy": "IfNotPresent"
+          }
+        ],
+        "restartPolicy": "Always",
+        "terminationGracePeriodSeconds": 2,
+        "dnsPolicy": "ClusterFirst",
+        "securityContext": {},
+        "schedulerName": "default-scheduler"
+      }
+    }
+  },
+  "status": {
+    "replicas": 2,
+    "fullyLabeledReplicas": 2,
+    "readyReplicas": 2,
+    "availableReplicas": 2,
+    "terminatingReplicas": 0,
+    "observedGeneration": 4
+  }
+}

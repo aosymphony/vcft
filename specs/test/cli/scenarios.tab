@@ -16,7 +16,9 @@ volumes              journey-fake  volumes.sh
 networks             journey-fake  networks.sh
 pods                 journey-fake  pods.sh
 snapshots            journey-fake  snapshots.sh
+kubernetes           journey-fake  kubernetes.sh
 not-built-yet        single-fake   not-built-yet.sh
 podman-live          journey       podman-live.sh
+kubernetes-live      journey       kubernetes-live.sh
 parallel-operations  journey-fake  parallel-operations.sh
 engine-failures      journey-fake  engine-failures.sh

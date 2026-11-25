@@ -18,6 +18,7 @@ pub struct Provider {
 pub const PROVIDERS: &[Provider] = &[
     Provider { id: "podman", title: "Podman", schemes: &["podman", "podman+ssh"], phase: 0 },
     Provider { id: "docker", title: "Docker Engine", schemes: &["docker"], phase: 1 },
+    Provider { id: "kubernetes", title: "Kubernetes (OpenShift, OKD, K3s)", schemes: &["kubernetes", "k8s", "openshift", "okd", "k3s"], phase: 0 },
     Provider { id: "containerd", title: "containerd", schemes: &["containerd"], phase: 2 },
     Provider { id: "crio", title: "CRI-O", schemes: &["crio"], phase: 2 },
     Provider { id: "incus", title: "Incus", schemes: &["incus"], phase: 2 },
@@ -52,6 +53,10 @@ mod tests {
         assert_eq!(of("podman://h1/web").map(|p| p.id), Some("podman"));
         assert_eq!(of("docker://h1/web").map(|p| (p.id, p.phase)), Some(("docker", 1)));
         assert_eq!(of("incus://h2/default/db1").map(|p| p.phase), Some(2));
+        assert_eq!(of("kubernetes://api.k8s:6443/shop/web-1/nginx").map(|p| (p.id, p.phase)), Some(("kubernetes", 0)));
+        for scheme in ["k8s", "openshift", "okd", "k3s"] {
+            assert_eq!(of(&format!("{scheme}://api")).map(|p| p.id), Some("kubernetes"), "{scheme}");
+        }
         assert_eq!(of("nosuch://x/y"), None);
         assert_eq!(of("web"), None);
         let all = schemes();

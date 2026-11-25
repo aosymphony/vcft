@@ -1,0 +1,1 @@
+{"kind":"Scale","apiVersion":"autoscaling/v1","metadata":{"name":"web","namespace":"vcft-test","uid":"c309f9ab-244c-44f5-8a69-fff6a653c4b3","resourceVersion":"2549","creationTimestamp":"2026-11-25T21:52:22Z"},"spec":{"replicas":2},"status":{"replicas":2,"selector":"app=web"}}

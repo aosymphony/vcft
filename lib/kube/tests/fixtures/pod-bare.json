@@ -1,0 +1,207 @@
+{
+  "kind": "Pod",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "bare",
+    "namespace": "vcft-test",
+    "uid": "066d5f08-d050-4046-bc4d-31e5f6ccf2a9",
+    "resourceVersion": "1353",
+    "generation": 1,
+    "creationTimestamp": "2026-11-25T21:52:22Z",
+    "labels": {
+      "app": "bare"
+    },
+    "annotations": {
+      "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{},\"labels\":{\"app\":\"bare\"},\"name\":\"bare\",\"namespace\":\"vcft-test\"},\"spec\":{\"containers\":[{\"command\":[\"sleep\",\"86400\"],\"image\":\"docker.io/library/alpine:3.20\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"main\"}],\"terminationGracePeriodSeconds\":2}}\n"
+    }
+  },
+  "spec": {
+    "volumes": [
+      {
+        "name": "kube-api-access-bct62",
+        "projected": {
+          "sources": [
+            {
+              "serviceAccountToken": {
+                "expirationSeconds": 3607,
+                "path": "token"
+              }
+            },
+            {
+              "configMap": {
+                "name": "kube-root-ca.crt",
+                "items": [
+                  {
+                    "key": "ca.crt",
+                    "path": "ca.crt"
+                  }
+                ]
+              }
+            },
+            {
+              "downwardAPI": {
+                "items": [
+                  {
+                    "path": "namespace",
+                    "fieldRef": {
+                      "apiVersion": "v1",
+                      "fieldPath": "metadata.namespace"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "defaultMode": 420
+        }
+      }
+    ],
+    "containers": [
+      {
+        "name": "main",
+        "image": "docker.io/library/alpine:3.20",
+        "command": [
+          "sleep",
+          "86400"
+        ],
+        "resources": {},
+        "volumeMounts": [
+          {
+            "name": "kube-api-access-bct62",
+            "readOnly": true,
+            "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount"
+          }
+        ],
+        "terminationMessagePath": "/dev/termination-log",
+        "terminationMessagePolicy": "File",
+        "imagePullPolicy": "IfNotPresent"
+      }
+    ],
+    "restartPolicy": "Always",
+    "terminationGracePeriodSeconds": 2,
+    "dnsPolicy": "ClusterFirst",
+    "serviceAccountName": "default",
+    "serviceAccount": "default",
+    "nodeName": "vcft-k8s-control-plane",
+    "securityContext": {},
+    "schedulerName": "default-scheduler",
+    "tolerations": [
+      {
+        "key": "node.kubernetes.io/not-ready",
+        "operator": "Exists",
+        "effect": "NoExecute",
+        "tolerationSeconds": 300
+      },
+      {
+        "key": "node.kubernetes.io/unreachable",
+        "operator": "Exists",
+        "effect": "NoExecute",
+        "tolerationSeconds": 300
+      }
+    ],
+    "priority": 0,
+    "enableServiceLinks": true,
+    "preemptionPolicy": "PreemptLowerPriority"
+  },
+  "status": {
+    "observedGeneration": 1,
+    "phase": "Running",
+    "conditions": [
+      {
+        "type": "PodReadyToStartContainers",
+        "observedGeneration": 1,
+        "status": "True",
+        "lastProbeTime": null,
+        "lastTransitionTime": "2026-11-25T21:52:22Z"
+      },
+      {
+        "type": "Initialized",
+        "observedGeneration": 1,
+        "status": "True",
+        "lastProbeTime": null,
+        "lastTransitionTime": "2026-11-25T21:52:22Z"
+      },
+      {
+        "type": "Ready",
+        "observedGeneration": 1,
+        "status": "True",
+        "lastProbeTime": null,
+        "lastTransitionTime": "2026-11-25T21:52:22Z"
+      },
+      {
+        "type": "ContainersReady",
+        "observedGeneration": 1,
+        "status": "True",
+        "lastProbeTime": null,
+        "lastTransitionTime": "2026-11-25T21:52:22Z"
+      },
+      {
+        "type": "PodScheduled",
+        "observedGeneration": 1,
+        "status": "True",
+        "lastProbeTime": null,
+        "lastTransitionTime": "2026-11-25T21:52:22Z"
+      }
+    ],
+    "hostIP": "10.89.0.5",
+    "hostIPs": [
+      {
+        "ip": "10.89.0.5"
+      }
+    ],
+    "podIP": "10.244.0.7",
+    "podIPs": [
+      {
+        "ip": "10.244.0.7"
+      }
+    ],
+    "startTime": "2026-11-25T21:52:22Z",
+    "containerStatuses": [
+      {
+        "name": "main",
+        "state": {
+          "running": {
+            "startedAt": "2026-11-25T21:52:22Z"
+          }
+        },
+        "lastState": {},
+        "ready": true,
+        "restartCount": 0,
+        "image": "docker.io/library/alpine:3.20",
+        "imageID": "docker.io/library/import-2026-11-25@sha256:8f5973350ae64ef3e6a1cf11c0ef162d76c216e5218749ef94461e6f258ded55",
+        "containerID": "containerd://626d50e96850cadbb1ce1aef2b5f5605f30a5780b27fff3f775bd6915d73bb72",
+        "started": true,
+        "resources": {},
+        "volumeMounts": [
+          {
+            "name": "kube-api-access-bct62",
+            "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+            "readOnly": true,
+            "recursiveReadOnly": "Disabled"
+          }
+        ],
+        "user": {
+          "linux": {
+            "uid": 0,
+            "gid": 0,
+            "supplementalGroups": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              6,
+              10,
+              11,
+              20,
+              26,
+              27
+            ]
+          }
+        }
+      }
+    ],
+    "qosClass": "BestEffort",
+    "resources": {}
+  }
+}

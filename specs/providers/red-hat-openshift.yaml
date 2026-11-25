@@ -1,0 +1,36 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the cluster as a container platform under
+# management). Checked by `aoex prvd check`. `version` is this PART's own
+# version; `supports` names the PRODUCT versions — ` (tested)` = a real run
+# proved it, the rest are written for from the vendor's documentation.
+# `subclass` is the engine's type in vcft's engine table
+# (lib/core/src/providers.rs): a container orchestrator.
+provider: red-hat-openshift
+title: Red Hat OpenShift
+vendor: Red Hat
+what: "Red Hat's Kubernetes platform (and OKD) — a cluster managed as a container platform over its Kubernetes API: its pods and the containers inside, its Deployments, StatefulSets and DaemonSets; rollout restart, scale, delete pod, logs and the exec terminal"
+class: container
+subclass: orchestrator
+also: [workload]
+version: 0.1.0
+supports:
+  - "OpenShift 4.14"
+  - "OpenShift 4.16"
+  - "OpenShift 4.18"
+  - "OpenShift 4.19"
+  - "OKD 4.14–4.19"
+state: partial
+licence: Proprietary
+requires:
+  tools: [curl, openssl]
+contributes:
+  - point: vcft.engine@1
+    name: red-hat-openshift
+    load: builtin
+    crate: vcft-kube
+    operations: [verify, list, show, restart, logs, exec, pods]
+    edition: tiny
+    state: partial
+    note: "scheme openshift:// (also okd://). lib/kube speaks the cluster's API with a bearer token (TOKEN, TOKEN_FILE) or a kubeconfig (its token or client certificate) and the cluster's CA — curl for the calls (the request read from its standard input: no secret on a command line), a websocket of its own over `openssl s_client` for the terminal (v5.channel.k8s.io, else v4, channel.k8s.io): /version, the namespaces, the pods with the containers inside, Deployments, StatefulSets and DaemonSets; the rollout restart (the restartedAt annotation), the scale subresource, a pod's delete; a container's log (also followed); exec — a command with its exit code, and the console's terminal with resize and hang-up; `verify engine` asks a SelfSubjectAccessReview for each of the 16 rights vcft uses and names the Role rule of every missing one. Not done on a cluster through vcft: create, start, stop, pause, kill, commit, images, volumes, networks, snapshots (refused, VCFT1029E). The same client as for Kubernetes (the provider kubernetes), which is proved live on kind; NOT run against an OpenShift or OKD cluster — no such cluster in the lab. DeploymentConfigs, Routes and projects' own API (project.openshift.io) are not read: a project is its namespace"
+docs: [docs/md/providers.md, docs/md/console.md]

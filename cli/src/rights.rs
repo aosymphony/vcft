@@ -5,7 +5,7 @@
 //! | operations | permission |
 //! |---|---|
 //! | list, show, status, logs, top, stats, verify, probe, info, docs, config, check | read |
-//! | start, stop, restart, kill, pause, unpause, exec, attach (the console) | operate |
+//! | start, stop, restart, scale, kill, pause, unpause, exec, attach (the console) | operate |
 //! | create, run, update, delete, commit, revert, pull, build, tag, push, load, save, prune, export, import, backup, restore | change |
 //! | add engine, remove engine | configure |
 //!
@@ -26,7 +26,7 @@ pub fn permission(path: &[String]) -> &'static str {
     let object = path.get(1).map(String::as_str).unwrap_or("");
     match verb {
         "list" | "show" | "status" | "logs" | "top" | "stats" | "verify" | "probe" | "info" | "docs" | "config" | "check" | "help" | "" => "read",
-        "start" | "stop" | "restart" | "kill" | "pause" | "unpause" | "exec" | "attach" => "operate",
+        "start" | "stop" | "restart" | "scale" | "kill" | "pause" | "unpause" | "exec" | "attach" => "operate",
         "add" | "remove" if object == "engine" => "configure",
         _ => "change",
     }

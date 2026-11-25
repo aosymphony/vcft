@@ -10,7 +10,7 @@
 # gitignored .cargo/config.toml [patch] blocks.
 [workspace]
 resolver = "2"
-members = ["lib/core", "lib/podman", "cli"]
+members = ["lib/core", "lib/podman", "lib/kube", "cli"]
 
 [workspace.package]
 version      = "1.0.0"

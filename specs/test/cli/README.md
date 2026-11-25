@@ -22,8 +22,10 @@ Its containers, images, volumes, networks and pods are files under `$STUB_DIR`, 
 | `networks` | `create network`, `list networks`, `show network`, `delete network` |
 | `pods` | `create pod`, `list pods`, `show pod`, `start pod`, `stop pod`, `restart pod`, `delete pod` |
 | `snapshots` | `create snapshot`, `list snapshots`, `show snapshot`, `revert snapshot`, `delete snapshot` |
+| `kubernetes` | a Kubernetes cluster behind a stand-in API (`fixtures/kubernetes-stand-in.py`, the recorded answers of `lib/kube/tests/fixtures`): `verify engine`, `add engine`, `list engines`, `probe engine`, `show engine`, `list containers`, `list pods`, `list workloads`, `show container`, `status container`, `show pod`, `logs container`, `restart workload`, `restart container`, `scale workload`, `delete pod` |
 | `not-built-yet` | the 29 commands of the phases P1, P2 and P4: refused with VCFT1001E, exit 2, nothing done (excluded in `specs/test/plan.yaml` until built) |
 | `podman-live` | LIVE: a container's whole life on the real podman — runs only with `AO_VCFT_LIVE=1` and a store of the test's own (`CONTAINERS_STORAGE_CONF`, `CONTAINERS_CONF`) |
+| `kubernetes-live` | LIVE: a Kubernetes cluster over its API — `verify engine` (the rights asked, the missing grants named), `list containers`, `list pods`, `list workloads`, `show container`, `status container`, `logs container`; with a namespace of the test's own (`fixtures/kubernetes-workloads.yaml`) also `exec container` (a command and a terminal session), `restart workload`, `restart container`, `scale workload`, `delete pod` — runs only with `AO_VCFT_KUBE_LIVE=1`, `AO_VCFT_KUBE_TARGET`, `AO_VCFT_KUBE_CREDENTIALS` (`AO_VCFT_KUBE_NAMESPACE` for the changes; read only without it) |
 | `parallel-operations` | stress: 24 containers started, snapshotted and stopped in parallel while 8 engines are added — no lost registry update, every event whole (`VCFT_STRESS_CONTAINERS`, `VCFT_STRESS_ENGINES`) |
 | `engine-failures` | failure: the engine refuses a start, does not answer (time limit), a refused pull, a failed snapshot commit, a socket that is gone, an unwritable events file, a registry that does not parse |
 

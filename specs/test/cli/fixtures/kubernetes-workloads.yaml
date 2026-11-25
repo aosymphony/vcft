@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: Namespace
+metadata: {name: vcft-test}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web, namespace: vcft-test, labels: {app: web}}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+      - name: app
+        image: docker.io/library/alpine:3.20
+        imagePullPolicy: IfNotPresent
+        command: ["sh", "-c", "i=0; while true; do i=$((i+1)); echo \"web line $i\"; sleep 2; done"]
+        ports: [{containerPort: 8080}]
+      - name: side
+        image: docker.io/library/alpine:3.20
+        imagePullPolicy: IfNotPresent
+        command: ["sleep", "86400"]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: db, namespace: vcft-test}
+spec:
+  serviceName: db
+  replicas: 1
+  selector: {matchLabels: {app: db}}
+  template:
+    metadata: {labels: {app: db}}
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+      - name: db
+        image: docker.io/library/alpine:3.20
+        imagePullPolicy: IfNotPresent
+        command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: bare, namespace: vcft-test, labels: {app: bare}}
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+  - name: main
+    image: docker.io/library/alpine:3.20
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: vcft-reader, namespace: vcft-test}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: vcft-reader}
+rules:
+- {apiGroups: [""], resources: ["namespaces", "nodes", "pods", "pods/log"], verbs: ["get", "list"]}
+- {apiGroups: ["apps"], resources: ["deployments", "statefulsets", "daemonsets"], verbs: ["get", "list"]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: vcft-reader}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: vcft-reader}
+subjects: [{kind: ServiceAccount, name: vcft-reader, namespace: vcft-test}]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: vcft-operator, namespace: vcft-test}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: vcft-operator}
+rules:
+- {apiGroups: [""], resources: ["namespaces", "nodes", "pods", "pods/log"], verbs: ["get", "list"]}
+- {apiGroups: [""], resources: ["pods"], verbs: ["delete"]}
+- {apiGroups: [""], resources: ["pods/exec"], verbs: ["get", "create"]}
+- {apiGroups: ["apps"], resources: ["deployments", "statefulsets", "daemonsets", "replicasets"], verbs: ["get", "list", "patch"]}
+- {apiGroups: ["apps"], resources: ["deployments/scale", "statefulsets/scale"], verbs: ["get", "patch"]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: vcft-operator}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: vcft-operator}
+subjects: [{kind: ServiceAccount, name: vcft-operator, namespace: vcft-test}]

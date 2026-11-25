@@ -25,6 +25,8 @@ path = "src/main.rs"
 vcft-lib-core = { path = "../lib/core" }
 # the Podman provider (podman)
 vcft-podman   = { path = "../lib/podman" }
+# the Kubernetes provider (kubernetes, k8s, openshift, okd, k3s)
+vcft-kube     = { path = "../lib/kube" }
 # THE FLEET POLICY (set | get policy, --policy P) and the REST API
 # (`aoex vcft serve`, the shared activity API of ao-clap)
 command-spec = { workspace = true, features = ["rest"] }
