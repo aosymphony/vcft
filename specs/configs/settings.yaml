@@ -155,6 +155,26 @@ settings:
     examples:
       - { value: vcft/exports, gives: "$AO_DATA/vcft/exports" }
     applies: [next-command]
+  - key: vcft.engines.path
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_ENGINES_PATH
+    label: engine clients
+    type: string
+    default: ""
+    help: >-
+      Directories searched before PATH for the client programs of the
+      engines beside Podman (nerdctl, crictl, incus, lxc, lxc-ls, lxc-start,
+      lxc-stop, lxc-attach, machinectl, journalctl, apptainer, singularity,
+      wasmtime, curl), separated by `:`. Empty: PATH alone. Read from the
+      environment (AO_VCFT_ENGINES_PATH), then from
+      $AO_HOME/config/vcft/vcft.env.
+    examples:
+      - { value: "", gives: "the programs on PATH" }
+      - { value: /opt/nerdctl/bin:/opt/wasmtime, gives: "these two first" }
+    applies: [next-command]
   - key: vcft.podman.binary
     group: connections
     scope: estate

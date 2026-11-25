@@ -1,0 +1,32 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (the
+# container engines it works with: their containers, power acts, logs and
+# sessions — the client is lib/engines). Checked by `aoex prvd check`.
+# `version` is this PART's own version; `supports` names the PRODUCT
+# versions — ` (tested)` = a real run proved it, the rest are written for
+# from the vendor's documentation. `subclass` is the engine's type in
+# vcft's engine table (lib/core/src/providers.rs).
+provider: systemd-nspawn
+title: systemd-nspawn
+vendor: systemd
+what: "systemd's system containers — the machines systemd-machined registers listed with the images that rest, started, powered off and rebooted with machinectl, their journal read, a shell opened through machined"
+class: container
+subclass: system
+version: 0.1.0
+supports:
+  - "systemd 257"
+  - "systemd 252–259"
+state: partial
+licence: Proprietary
+requires:
+  tools: [machinectl, journalctl]
+contributes:
+  - point: vcft.engine@1
+    name: nspawn
+    load: builtin
+    crate: vcft-engines
+    operations: [verify, list, power, logs, session]
+    edition: tiny
+    state: partial
+    note: "scheme nspawn:// (lib/engines/src/nspawn.rs: machinectl list / list-images --output json — class container only, the registered VMs are vvft's; --no-ask-password start · poweroff · reboot (machined's refusal is the answer, never a prompt); journalctl --unit systemd-nspawn@<name>; machinectl shell; :///system, ://<host> over ssh). Live on ao01 (systemd 257): verify and the list — its libvirt VMs left out, no nspawn container there; the containers, the acts, the journal and the shell are tested against recordings only"
+docs: [docs/md/providers.md]

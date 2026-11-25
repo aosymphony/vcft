@@ -29,6 +29,8 @@ vcft-wire     = { path = "../lib/wire" }
 vcft-docker   = { path = "../lib/docker" }
 vcft-proxmox  = { path = "../lib/proxmox" }
 vvft-remote.workspace = true
+# the engines beside Podman: containerd, CRI-O, Incus, LXD, LXC, systemd-nspawn, Apptainer, wasmtime
+vcft-engines  = { path = "../lib/engines" }
 # THE FLEET POLICY (set | get policy, --policy P) and the REST API
 # (`aoex vcft serve`, the shared activity API of ao-clap)
 command-spec = { workspace = true, features = ["rest"] }

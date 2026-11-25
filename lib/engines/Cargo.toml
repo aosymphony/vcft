@@ -1,0 +1,17 @@
+[package]
+name = "vcft-engines"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+description = "vcft's clients of the container engines beside Podman and Docker: containerd (nerdctl) and the CRI of containerd and CRI-O (crictl), Incus and LXD (REST), LXC, systemd-nspawn, Apptainer, wasmtime — list, power, logs, console; one module per engine, every one tested against recorded answers"
+publish = false
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

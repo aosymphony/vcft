@@ -63,15 +63,15 @@ pub struct Provider {
 pub const PROVIDERS: &[Provider] = &[
     Provider { id: "podman", title: "Podman", schemes: &["podman", "podman+ssh"], phase: 0, ty: Type::Oci },
     Provider { id: "docker", title: "Docker Engine", schemes: &["docker", "docker+ssh"], phase: 0, ty: Type::Oci },
-    Provider { id: "containerd", title: "containerd", schemes: &["containerd"], phase: 2, ty: Type::Oci },
-    Provider { id: "crio", title: "CRI-O", schemes: &["crio"], phase: 2, ty: Type::Oci },
-    Provider { id: "incus", title: "Incus", schemes: &["incus"], phase: 2, ty: Type::System },
-    Provider { id: "lxd", title: "LXD", schemes: &["lxd"], phase: 2, ty: Type::System },
-    Provider { id: "lxc", title: "LXC", schemes: &["lxc"], phase: 2, ty: Type::System },
-    Provider { id: "nspawn", title: "systemd-nspawn", schemes: &["nspawn"], phase: 2, ty: Type::System },
+    Provider { id: "containerd", title: "containerd", schemes: &["containerd", "containerd+cri"], phase: 0, ty: Type::Oci },
+    Provider { id: "crio", title: "CRI-O", schemes: &["crio"], phase: 0, ty: Type::Oci },
+    Provider { id: "incus", title: "Incus", schemes: &["incus"], phase: 0, ty: Type::System },
+    Provider { id: "lxd", title: "LXD", schemes: &["lxd"], phase: 0, ty: Type::System },
+    Provider { id: "lxc", title: "LXC", schemes: &["lxc"], phase: 0, ty: Type::System },
+    Provider { id: "nspawn", title: "systemd-nspawn", schemes: &["nspawn"], phase: 0, ty: Type::System },
     Provider { id: "proxmox-lxc", title: "Proxmox LXC", schemes: &["proxmox"], phase: 0, ty: Type::System },
-    Provider { id: "apptainer", title: "Apptainer / SingularityCE", schemes: &["apptainer", "sif"], phase: 2, ty: Type::Hpc },
-    Provider { id: "wasmtime", title: "wasmtime", schemes: &["wasm"], phase: 2, ty: Type::Wasm },
+    Provider { id: "apptainer", title: "Apptainer / SingularityCE", schemes: &["apptainer", "sif"], phase: 0, ty: Type::Hpc },
+    Provider { id: "wasmtime", title: "wasmtime", schemes: &["wasm"], phase: 0, ty: Type::Wasm },
     Provider { id: "openvz", title: "OpenVZ / Virtuozzo", schemes: &["openvz"], phase: 3, ty: Type::System },
     Provider { id: "enroot", title: "Enroot, Charliecloud", schemes: &["enroot", "charliecloud"], phase: 3, ty: Type::Hpc },
 ];
@@ -98,7 +98,9 @@ mod tests {
         assert_eq!(of("docker://h1/web").map(|p| (p.id, p.phase)), Some(("docker", 0)));
         assert_eq!(of("docker+ssh://app@h1/web").map(|p| p.id), Some("docker"));
         assert_eq!(of("proxmox://pve1/pve/200").map(|p| (p.id, p.phase)), Some(("proxmox-lxc", 0)));
-        assert_eq!(of("incus://h2/default/db1").map(|p| p.phase), Some(2));
+        assert_eq!(of("incus://h2/default/db1").map(|p| p.phase), Some(0));
+        assert_eq!(of("containerd+cri:///system").map(|p| p.id), Some("containerd"));
+        assert_eq!(of("openvz://n1/101").map(|p| p.phase), Some(3), "declared: no client");
         assert_eq!(of("nosuch://x/y"), None);
         assert_eq!(of("web"), None);
         let all = schemes();
@@ -114,6 +116,14 @@ mod tests {
         assert_eq!(of("proxmox://pve1").map(|p| p.ty.key()), Some("system"));
         assert_eq!(of("apptainer://h/x").map(|p| p.ty.title()), Some("HPC and scientific"));
         assert_eq!(Type::ALL.iter().map(|t| t.key()).collect::<Vec<_>>(), ["oci", "orchestrator", "system", "hpc", "sandboxed", "wasm", "non-linux"]);
+    }
+
+    #[test]
+    fn the_engines_beside_podman_have_their_type() {
+        let ty = |u: &str| of(u).map(|p| p.ty.key());
+        assert_eq!((ty("containerd:///user"), ty("containerd+cri:///system"), ty("crio:///system")), (Some("oci"), Some("oci"), Some("oci")));
+        assert_eq!((ty("incus://h"), ty("lxd://h"), ty("lxc:///user"), ty("nspawn:///system"), ty("openvz://n")), (Some("system"), Some("system"), Some("system"), Some("system"), Some("system")));
+        assert_eq!((ty("apptainer:///user"), ty("enroot:///user"), ty("charliecloud:///user"), ty("wasm:///user")), (Some("hpc"), Some("hpc"), Some("hpc"), Some("wasm")));
     }
 
     #[test]

@@ -1,0 +1,33 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (the
+# container engines it works with: their containers, power acts, logs and
+# sessions — the client is lib/engines). Checked by `aoex prvd check`.
+# `version` is this PART's own version; `supports` names the PRODUCT
+# versions — ` (tested)` = a real run proved it, the rest are written for
+# from the vendor's documentation. `subclass` is the engine's type in
+# vcft's engine table (lib/core/src/providers.rs).
+provider: apptainer
+title: Apptainer / SingularityCE
+vendor: Linux Foundation (Apptainer), Sylabs (SingularityCE)
+what: "the HPC container runtime — the caller's instances listed, started from their image, stopped and restarted, their output read and a command or a shell run in them"
+class: container
+subclass: hpc
+version: 0.1.0
+supports:
+  - "Apptainer 1.5 (tested)"
+  - "Apptainer 1.3–1.4"
+  - "SingularityCE 4.x"
+state: partial
+licence: Proprietary
+requires:
+  tools: [apptainer]
+contributes:
+  - point: vcft.engine@1
+    name: apptainer
+    load: builtin
+    crate: vcft-engines
+    operations: [verify, list, power, logs, session]
+    edition: tiny
+    state: partial
+    note: "schemes apptainer://, sif:// (lib/engines/src/apptainer.rs: apptainer instance list --json; instance start <image> <name> — an instance exists only while it runs, so a start names its image (…/<name>?image=<file.sif | docker://…>); instance stop --timeout; restart = both from the image it ran; the instance's two log files; exec instance://<name>; ?client=singularity for SingularityCE; ://<host> over ssh). Live on ao01: Apptainer 1.5.5 unprivileged, an instance of alpine:3.20 — start, list, exec, restart, logs, stop through `aoex vcft` (cli/tests/engines_real.rs); SingularityCE: the same commands, not run"
+docs: [docs/md/providers.md]

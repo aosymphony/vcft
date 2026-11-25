@@ -1,0 +1,30 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (the
+# container engines it works with: their containers, power acts, logs and
+# sessions — the client is lib/engines). Checked by `aoex prvd check`.
+# `version` is this PART's own version; `supports` names the PRODUCT
+# versions — ` (tested)` = a real run proved it, the rest are written for
+# from the vendor's documentation. `subclass` is the engine's type in
+# vcft's engine table (lib/core/src/providers.rs).
+provider: openvz
+title: OpenVZ / Virtuozzo
+vendor: Virtuozzo
+what: "the OS-level virtualisation of OpenVZ and Virtuozzo Hybrid Server — its containers (vzlist, vzctl, prlctl on the node); declared, no client"
+class: container
+subclass: system
+version: 0.1.0
+supports:
+  - "OpenVZ 7"
+  - "Virtuozzo Hybrid Server 7–9"
+state: planned
+licence: Proprietary
+contributes:
+  - point: vcft.engine@1
+    name: openvz
+    load: builtin
+    crate: vcft-engines
+    operations: [list, power, session]
+    edition: enterprise
+    state: planned
+    note: "scheme openvz:// is declared (lib/core/src/providers.rs, phase P3; lib/engines/src/declared.rs): an engine is registered and listed as declared, every command on it is refused with the reason — the client (vzlist -j, vzctl start|stop|restart|enter over ssh) belongs to the Enterprise edition and is not built"
+docs: [docs/md/providers.md]

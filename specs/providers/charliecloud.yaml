@@ -1,0 +1,29 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (the
+# container engines it works with: their containers, power acts, logs and
+# sessions — the client is lib/engines). Checked by `aoex prvd check`.
+# `version` is this PART's own version; `supports` names the PRODUCT
+# versions — ` (tested)` = a real run proved it, the rest are written for
+# from the vendor's documentation. `subclass` is the engine's type in
+# vcft's engine table (lib/core/src/providers.rs).
+provider: charliecloud
+title: Charliecloud
+vendor: Los Alamos National Laboratory
+what: "LANL's unprivileged HPC container tool — declared: Charliecloud has no engine and no list of running containers"
+class: container
+subclass: hpc
+version: 0.1.0
+supports:
+  - "Charliecloud 0.38"
+state: planned
+licence: Proprietary
+contributes:
+  - point: vcft.engine@1
+    name: charliecloud
+    load: builtin
+    crate: vcft-engines
+    operations: [list, power, session]
+    edition: enterprise
+    state: planned
+    note: "scheme charliecloud:// is declared (lib/engines/src/declared.rs): ch-run starts a container as a process of its job and nothing lists running ones; an engine is registered and listed as declared and every command answers that"
+docs: [docs/md/providers.md]

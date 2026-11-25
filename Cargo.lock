@@ -90,6 +90,7 @@ dependencies = [
  "serde_yaml",
  "tempfile",
  "vcft-docker",
+ "vcft-engines",
  "vcft-lib-core",
  "vcft-podman",
  "vcft-proxmox",
@@ -225,7 +226,6 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 [[package]]
 name = "cfgs-lib"
 version = "1.0.0"
-source = "git+https://github.com/aosymphony/cfgs.git?tag=v1.1.3#446fa74dd04a09a08bf985ea9e39e3e0cb2e884d"
 dependencies = [
  "serde",
  "serde_json",
@@ -316,7 +316,6 @@ checksum = "1d07550c9036bf2ae0c684c4297d503f838287c83c53686d05370d0e139ae570"
 [[package]]
 name = "command-spec"
 version = "1.0.0"
-source = "git+https://github.com/aosymphony/clap.git?tag=v1.1.3#26b202e0a5906e775c67b5829eb0ccfd10ad1b36"
 dependencies = [
  "anyhow",
  "axum",
@@ -358,7 +357,6 @@ dependencies = [
 [[package]]
 name = "crlt-lib"
 version = "1.0.0"
-source = "git+https://github.com/aosymphony/crlt.git?tag=v1.1.3#b14dc3afa2613189b9ddbbb6483d6d048f19e98b"
 dependencies = [
  "chrono",
  "serde",
@@ -678,7 +676,6 @@ dependencies = [
 [[package]]
 name = "msgh-lib"
 version = "0.1.0"
-source = "git+https://github.com/aosymphony/msgh.git?tag=v1.1.3#1a9c9d8692454ce0d0d8061aacb2b8ff8166726f"
 dependencies = [
  "chrono",
  "crlt-lib",
@@ -742,7 +739,6 @@ checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 [[package]]
 name = "policy-lib"
 version = "1.0.0"
-source = "git+https://github.com/aosymphony/clap.git?tag=v1.1.3#26b202e0a5906e775c67b5829eb0ccfd10ad1b36"
 dependencies = [
  "anyhow",
  "chrono",
@@ -766,7 +762,6 @@ dependencies = [
 [[package]]
 name = "prvd-manifest"
 version = "1.0.0"
-source = "git+https://github.com/aosymphony/prvd.git?tag=v1.1.3#add5320d1ac998e3d332c2d6bf50e8921e3a9bb9"
 dependencies = [
  "serde",
  "serde_json",
@@ -1193,6 +1188,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "vcft-engines"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "vcft-lib-core"
 version = "1.0.0"
 dependencies = [
@@ -1238,7 +1242,6 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 [[package]]
 name = "vvft-remote"
 version = "1.0.0"
-source = "git+https://github.com/aosymphony/vvft.git?tag=v1.1.4#7be3754d9881b4dc1c15f15274028d31227dc8a3"
 dependencies = [
  "serde",
  "serde_json",
@@ -1374,7 +1377,6 @@ dependencies = [
 [[package]]
 name = "workflow-spec"
 version = "1.0.0"
-source = "git+https://github.com/aosymphony/wfsp.git?tag=v1.1.3#b0abdbe5275826ee00cdb5351186e52b9602bb13"
 dependencies = [
  "indexmap",
  "regex",
@@ -1386,7 +1388,6 @@ dependencies = [
 [[package]]
 name = "workload-spec"
 version = "1.0.0"
-source = "git+https://github.com/aosymphony/wlsp.git?tag=v1.1.3#0be81b862de66acdf088443e8cae0f1ecbc0a8a7"
 dependencies = [
  "serde",
 ]
@@ -1394,7 +1395,6 @@ dependencies = [
 [[package]]
 name = "workload-worklist"
 version = "1.0.0"
-source = "git+https://github.com/aosymphony/wlsp.git?tag=v1.1.3#0be81b862de66acdf088443e8cae0f1ecbc0a8a7"
 dependencies = [
  "serde",
  "serde_json",
@@ -1406,3 +1406,319 @@ name = "zmij"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+
+[[patch.unused]]
+name = "aoex-crlt"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "aoex-vvft"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "aoex-vvft-enterprise"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "vvft-lib-core"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "vvft-libvirt"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-asset-core"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-asset-entity"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-asset-entity-graph"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-asset-estate"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-asset-views"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-catalog"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-compress"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-crypto"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-health"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-http-runner"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-http-runner-reqwest"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-kv-embedded"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-kv-stor-prs"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-kv-tikv"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-manifest"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-ndmp"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-objstor-uploader-azure-blob"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-objstor-uploader-s3"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-obsv"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-obsv-metrics"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-rbac"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-request-stor-prs"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-snap"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-source-access"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-time"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-tls"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-transfer-quic"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "workflow-api"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "workflow-bridge"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "workflow-events"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "workflow-net"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "aoex-prvd"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "prvd-conn"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "prvd-lifecycle"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "prvd-protocol"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "irpr-bpms"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "irpr-cond"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "irpr-dg"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "irpr-graph"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "irpr-mftr"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "irpr-obsv"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "irpr-petri"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "irpr-prot"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "irpr-stor-sys"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "aoex-user"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "user-lib"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "aoex-cfgs"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-asset-core"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-asset-entity"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-asset-entity-graph"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-asset-estate"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-asset-views"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-catalog"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-compress"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-crypto"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-health"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-http-runner"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-http-runner-reqwest"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-kv-embedded"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-kv-stor-prs"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-kv-tikv"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-manifest"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-ndmp"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-objstor-uploader-azure-blob"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-objstor-uploader-s3"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-obsv"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-obsv-metrics"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-rbac"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-request-stor-prs"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-snap"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-source-access"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-time"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-tls"
+version = "1.0.0"
+
+[[patch.unused]]
+name = "fndn-transfer-quic"
+version = "1.0.0"

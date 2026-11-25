@@ -22,6 +22,7 @@ topic: console
 - The bytes go over one websocket, `GET /api/v1/vcft/console` on the vcft worker: the browser's first message names the container and carries the GUI session's token and the terminal's size (`{"target", "token", "cols", "rows"}` — the token in the message, never in a URL); the daemon's first answer is `{"ok": true, …}` or why not; then binary frames are the terminal's bytes both ways, a text frame `{"resize":[cols,rows]}` sets the size.
 - The websocket is opened only for a valid GUI session with the `operate` permission (the console permission until it exists); without accounts on the estate the gate is open, as every gate is.
 - A container that is not running has no terminal: the tab says so and offers Start.
+- A container of an engine beside Podman has the same terminal: the same command opens the engine's own session (`nerdctl exec`, `crictl exec`, `incus exec`, `lxc exec`, `lxc-attach`, `machinectl shell`, `apptainer exec instance://…`); a Wasm module has none and the answer says why (`providers.md`).
 - Closing the window, the tab or the browser closes the session: the terminal hangs up, and vcft ends the shell inside the container (HUP, then KILL after a second) — an exec session outlives its client in Podman (conmon holds it), so the shell notes its pid in `/tmp/.vcft-session-<id>` of the container, and the file goes with the session.
 
 ## A container on a platform reached over its API

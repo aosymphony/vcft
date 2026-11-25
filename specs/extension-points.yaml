@@ -11,6 +11,6 @@ points:
     contract: 1
     what: a container engine vcft manages as a platform — its containers listed and shown, started, stopped and restarted, a session opened in them; where the client carries them also created, changed and deleted, with their images, volumes, networks, pods and snapshots
     rust: vcft_lib_core::providers
-    protocol: {operations: [verify, list, show, start, stop, restart, kill, pause, unpause, logs, exec, create, delete, update, commit, images, volumes, networks, pods, snapshots]}
+    protocol: {operations: [verify, list, show, start, stop, restart, kill, pause, unpause, logs, exec, create, delete, update, commit, images, volumes, networks, pods, snapshots, power, session]}
     selection: "the scheme of the --target endpoint URI (podman://, docker://, docker+ssh://, proxmox:// …); `aoex vcft add platform` registers an engine, `aoex vcft list platforms` lists every provider"
     external: false
