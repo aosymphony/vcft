@@ -86,13 +86,15 @@ pub fn not_built(e: &Entry, p: &Provider) -> u8 {
 /// An engine as vcft reaches it.
 pub enum Eng {
     Podman(Entry, Engine),
+    /// reached over its API (Docker Engine, Proxmox LXC): `crate::platform`
+    Api(Entry, &'static Provider),
     NotBuilt(Entry, &'static Provider),
 }
 
 impl Eng {
     pub fn entry(&self) -> &Entry {
         match self {
-            Eng::Podman(e, _) | Eng::NotBuilt(e, _) => e,
+            Eng::Podman(e, _) | Eng::Api(e, _) | Eng::NotBuilt(e, _) => e,
         }
     }
 }
@@ -107,6 +109,9 @@ pub fn engine(reg: &Registry, uri_: &str) -> Result<Eng, u8> {
     let e = reg.entry(uri_);
     if p.phase > 0 {
         return Ok(Eng::NotBuilt(e, p));
+    }
+    if crate::platform::is_api(uri_) {
+        return Ok(Eng::Api(e, p));
     }
     match Engine::new(uri_, tools()) {
         Some(x) => Ok(Eng::Podman(e, x)),
@@ -123,6 +128,7 @@ pub const ENGINE_FORM: &str = "podman:///user, podman:///system, podman://<host>
 pub fn podman(reg: &Registry, uri_: &str) -> Result<(Entry, Engine), u8> {
     match engine(reg, uri_)? {
         Eng::Podman(e, x) => Ok((e, x)),
+        Eng::Api(e, _) => Err(crate::platform::not_offered(&e.uri, "this command")),
         Eng::NotBuilt(e, p) => Err(not_built(&e, p)),
     }
 }
@@ -175,6 +181,9 @@ pub fn resolve(reg: &Registry, target: Option<&String>, kind: &str) -> Result<On
         _ => "its endpoint URI — <engine-uri>/<kind>/<name> — or its name on the default engine",
     };
     let t = need(target, &format!("the {kind}"), hint)?.trim().trim_end_matches('/').to_string();
+    if crate::platform::is_api(&t) {
+        return Err(crate::platform::not_offered(&t, &format!("this {kind} command")));
+    }
     let (entry, path) = if t.contains("://") {
         let Some((e, p)) = reg.split(&t) else {
             say(msgs::NOT_A_URI, &[("target", &t), ("what", kind), ("form", hint)]);
@@ -232,6 +241,9 @@ pub fn gather<R: Send>(entries: &[Entry], read: impl Fn(&Engine) -> pm::Result<V
     let reg = registry()?;
     let answers = each(entries, |e| match engine(&reg, &e.uri) {
         Ok(Eng::Podman(en, x)) => Ok((en, read(&x).map_err(|er| er.message))),
+        // an API platform's containers and images join the list from
+        // crate::platform; its other objects are none of vcft's
+        Ok(Eng::Api(en, _)) => Ok((en, Ok(Vec::new()))),
         Ok(Eng::NotBuilt(en, p)) => Ok((en, Err(format!("the {} client comes in phase {}", p.title, core::phase_name(p.phase).0)))),
         Err(c) => Err(c),
     });
@@ -361,6 +373,10 @@ pub fn stamp() -> String {
 pub fn probe(eng: &Eng) -> (String, String, Option<pm::json::Info>) {
     match eng {
         Eng::NotBuilt(_, p) => ("not built".into(), format!("the {} client comes in phase {}", p.title, core::phase_name(p.phase).0), None),
+        Eng::Api(e, p) => {
+            let row = crate::platform::row(e);
+            (row["state"].as_str().unwrap_or("unknown").to_string(), format!("{} over {} — `verify platform` reaches it", p.title, row["transport"].as_str().filter(|t| !t.is_empty()).unwrap_or("its API")), None)
+        }
         Eng::Podman(_, x) => match x.info() {
             Ok(i) => ("running".into(), format!("Podman {}, {}", i.version, if i.rootless { "rootless" } else { "rootful" }), Some(i)),
             Err(e) => {
@@ -385,7 +401,7 @@ pub fn engine_row(reg: &Registry, e: &Entry) -> Value {
         Ok(eng) => {
             let conn = match &eng {
                 Eng::Podman(_, x) => x.conn.join(" "),
-                Eng::NotBuilt(..) => String::new(),
+                Eng::Api(..) | Eng::NotBuilt(..) => String::new(),
             };
             let (s, r, i) = probe(&eng);
             (s, r, i, conn)

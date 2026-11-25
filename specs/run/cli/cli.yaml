@@ -30,7 +30,7 @@ about_long: |-
   vcft container start`) is the same command.
 commands:
   add:
-    about: 'Register: engine, registry'
+    about: 'Register: platform, engine, registry'
     compiled: true
     commands:
       engine:
@@ -57,6 +57,77 @@ commands:
               system)
             type: string
             value: NAME
+          label:
+            help: |-
+              a label k=v (env=prod, owner=team-a); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      platform:
+        about: |-
+          Put a container engine under management: register it, with its
+          credentials
+        about_long: |-
+          Put a container engine under management: register it, with its
+          credentials.
+
+          The platform is registered by its endpoint URI (the engine
+          registry) — any engine of the provider table: Podman, Docker
+          Engine (its socket, TCP with TLS and a client certificate, or
+          ssh), Proxmox LXC (the API of a Proxmox VE node or cluster); a
+          provider whose client is not built yet is registered and listed
+          as not built. --credentials names a file vcft checks (its keys,
+          the TLS files it names) and writes to its own credentials
+          directory, mode 0600; on a registered platform they replace its
+          credentials (Edit). `verify platform` then reaches it.
+        parameters:
+          target:
+            help: |-
+              the platform — its endpoint URI (podman:///user,
+              docker:///system, docker://h1:2376, docker+ssh://app@h1,
+              proxmox://pve1:8006)
+            type: string
+            value: TARGET
+            required: true
+          name:
+            help: |-
+              a short name for the platform (empty = its host, or user
+              / system)
+            type: string
+            value: NAME
+          credentials:
+            help: |-
+              a file of the platform's credentials (KEY=value lines,
+              mode 0600 — Docker Engine: URL, CA_FILE, CERT_FILE,
+              KEY_FILE, INSECURE, SSH_DIAL; Proxmox LXC: URL, USER,
+              PASSWORD, TOKEN_ID, TOKEN, CA_FILE, INSECURE) — vcft
+              checks them and writes them to
+              $AO_HOME/config/vcft/credentials/<platform>.env (0600),
+              the TLS files copied beside it; on a registered platform
+              they replace its credentials; empty = none given
+              (Podman, a Docker socket of this node, or credentials
+              already there)
+            type: string
+            value: PLATFORM_CREDENTIALS
           label:
             help: |-
               a label k=v (env=prod, owner=team-a); repeatable
@@ -1352,8 +1423,8 @@ commands:
   list:
     about: |-
       List: containers, pods, images, base-images, volumes, networks,
-      engines, snapshots, events, backups, stacks, registries,
-      repositories, tags, runtimes
+      platforms, engines, snapshots, events, backups, stacks,
+      registries, repositories, tags, runtimes
     compiled: true
     commands:
       backups:
@@ -1525,6 +1596,29 @@ commands:
               engine (the local Podman when none is registered)
             type: string
             value: TARGET
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      platforms:
+        about: |-
+          List the platforms — the container engines under management
+          — and every provider vcft offers
+        about_long: |-
+          List the platforms — the container engines under management
+          — and every provider vcft offers.
+
+          The registered platforms (`add platform`), each with its
+          provider, whether its client is built, its transport and whether
+          credentials are stored (never their values) — and the whole
+          provider table: every container engine vcft knows, built or with
+          the phase that builds its client.
+        parameters:
           output:
             help: |-
               text for a person, json for a program
@@ -1981,7 +2075,7 @@ commands:
             - text
             - json
   remove:
-    about: 'Take off: engine, registry'
+    about: 'Take off: platform, engine, registry'
     compiled: true
     commands:
       engine:
@@ -1992,6 +2086,38 @@ commands:
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1,
               podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)
+            type: string
+            value: TARGET
+            required: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      platform:
+        about: |-
+          Take a platform off vcft's registry and forget its credentials
+          (its containers keep running)
+        parameters:
+          target:
+            help: |-
+              the platform — its endpoint URI (podman:///user,
+              docker:///system, docker://h1:2376, docker+ssh://app@h1,
+              proxmox://pve1:8006)
             type: string
             value: TARGET
             required: true
@@ -2511,6 +2637,7 @@ commands:
             - list base-images
             - list volumes
             - list networks
+            - list platforms
             - list engines
             - list snapshots
             - list events
@@ -2575,13 +2702,16 @@ commands:
             - copy image
             - convert image
             - sign image
+            - verify platform
             - verify engine
             - verify image
             - scan image
             - export volume
             - import volume
+            - add platform
             - add engine
             - add registry
+            - remove platform
             - remove engine
             - remove registry
             - probe engine
@@ -2633,6 +2763,14 @@ commands:
           add engine:
             about: Register an engine vcft manages, by its endpoint URI
             parameters:
+            - label
+            - output
+          add platform:
+            about: |-
+              Put a container engine under management: register it, with its
+              credentials
+            parameters:
+            - credentials
             - label
             - output
           add registry:
@@ -2860,6 +2998,12 @@ commands:
             about: List the networks of the registered engines
             parameters:
             - output
+          list platforms:
+            about: |-
+              List the platforms — the container engines under management
+              — and every provider vcft offers
+            parameters:
+            - output
           list pods:
             about: List the pods of the registered engines
             parameters:
@@ -2942,6 +3086,12 @@ commands:
           remove engine:
             about: |-
               Take an engine off vcft's registry (its containers keep running)
+            parameters:
+            - output
+          remove platform:
+            about: |-
+              Take a platform off vcft's registry and forget its credentials
+              (its containers keep running)
             parameters:
             - output
           remove registry:
@@ -3138,6 +3288,12 @@ commands:
             about: Verify an image's signature against the trust policy
             parameters:
             - key
+            - output
+          verify platform:
+            about: |-
+              Test a platform's connection: its version, its nodes, its
+              containers and images (read-only)
+            parameters:
             - output
   show:
     about: |-
@@ -3821,7 +3977,7 @@ commands:
             - text
             - json
   verify:
-    about: 'Verify: engine, image'
+    about: 'Verify: platform, engine, image'
     compiled: true
     commands:
       engine:
@@ -3865,6 +4021,36 @@ commands:
               the key itself)
             type: string
             value: KEY_REF
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      platform:
+        about: |-
+          Test a platform's connection: its version, its nodes, its
+          containers and images (read-only)
+        about_long: |-
+          Test a platform's connection: its version, its nodes, its
+          containers and images (read-only).
+
+          vcft reaches the platform with its stored connection and
+          credentials and reads its version, the nodes of a Proxmox
+          cluster, the count of its containers and images; exit 1 when it
+          is not reached, with the reason. Nothing is changed.
+        parameters:
+          target:
+            help: |-
+              the platform — its endpoint URI (podman:///user,
+              docker:///system, docker://h1:2376, docker+ssh://app@h1,
+              proxmox://pve1:8006)
+            type: string
+            value: TARGET
             required: true
           output:
             help: |-

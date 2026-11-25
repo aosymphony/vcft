@@ -44,7 +44,13 @@ pub fn list_containers(ctx: &Ctx, target: Option<&String>, labels_: &[String]) -
             }
         }
     }
-    say(msgs::CONTAINERS, &[("count", &rows.len().to_string()), ("reached", &got.len().to_string()), ("unreached", &unreached_note(&unreached))]);
+    // the platforms reached over their API (Docker Engine, Proxmox LXC)
+    let (api_rows, api_unreached, api_reached) = crate::platform::container_rows(&entries, &want);
+    let podman_engines = entries.iter().filter(|e| !crate::platform::is_api(&e.uri)).count().min(got.len());
+    rows.extend(api_rows);
+    let mut unreached = unreached;
+    unreached.extend(api_unreached);
+    say(msgs::CONTAINERS, &[("count", &rows.len().to_string()), ("reached", &(podman_engines + api_reached).to_string()), ("unreached", &unreached_note(&unreached))]);
     let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let ports = |v: &Value| v.get("ports").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(",")).unwrap_or_default();
     let text = if rows.is_empty() {
@@ -487,7 +493,7 @@ pub fn stats(ctx: &Ctx, target: Option<&String>, follow: bool) -> Done {
 // ── exec, attach: the audited sessions ─────────────────────────────────
 
 /// The shell a session opens: bash where the image has it, else sh.
-const SHELL: &str = "if command -v bash >/dev/null 2>&1; then exec bash; else exec sh; fi";
+pub(crate) const SHELL: &str = "if command -v bash >/dev/null 2>&1; then exec bash; else exec sh; fi";
 
 /// Is stdin a terminal?
 fn stdin_is_tty() -> bool {

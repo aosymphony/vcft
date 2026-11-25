@@ -1,0 +1,28 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-list-platforms 1  "aoex-vcft-list-platforms " 
+.SH NAME
+aoex\-vcft\-list\-platforms \- List the platforms — the container engines under management — and every provider vcft offers
+.SH SYNOPSIS
+\fBaoex\-vcft\-list\-platforms\fR [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+List the platforms — the container engines under management — and every provider vcft offers.
+.PP
+The registered platforms (`add platform`), each with its provider, whether its client is built, its transport and whether credentials are stored (never their values) — and the whole provider table: every container engine vcft knows, built or with the phase that builds its client.
+.SH OPTIONS
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

@@ -39,7 +39,9 @@ mod image;
 mod msgs;
 mod ops;
 mod out;
+mod platform;
 mod registry;
+mod session;
 pub mod rights;
 mod snapshot;
 
@@ -224,6 +226,11 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         labels: many(sm, "label"),
         pod: one(sm, "pod"),
     };
+    // a container command on a platform reached over its API (Docker
+    // Engine, Proxmox LXC)
+    if let Some(r) = platform::route(&ctx, &path, t, &|k| one(sm, k).cloned(), &|k| many(sm, k), switch(sm, "follow")) {
+        return r;
+    }
     match path.as_str() {
         "info" => {
             core::info(&FAMILY, command_spec::release::get().unwrap_or(env!("AO_RELEASE")), &ctx.output);
@@ -243,6 +250,11 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "probe engine" => ops::probe_engines(&ctx, t),
         "stats engine" => ops::stats_engine(&ctx, t, switch(sm, "follow")),
         "list events" => ops::list_events(&ctx, t, one(sm, "limit")),
+        // the platforms: the engines under management, with their credentials
+        "list platforms" => platform::list(&ctx),
+        "add platform" => platform::add(&ctx, t, one(sm, "name"), one(sm, "credentials"), &many(sm, "label")),
+        "remove platform" => platform::remove(&ctx, t),
+        "verify platform" => platform::verify(&ctx, t),
         // the containers
         "list containers" => container::list_containers(&ctx, t, &many(sm, "label")),
         "show container" => container::show_container(&ctx, t),

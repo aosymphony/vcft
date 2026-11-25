@@ -44,13 +44,17 @@ pub fn list_images(ctx: &Ctx, target: Option<&String>) -> Done {
             }));
         }
     }
-    say(msgs::IMAGES, &[("count", &rows.len().to_string()), ("reached", &got.len().to_string()), ("unreached", &unreached_note(&unreached))]);
-    let text = out::table(
-        &["IMAGE", "ID", "SIZE", "CREATED", "CONTAINERS", "ENGINE"],
-        &got.iter()
-            .flat_map(|(e, ims)| ims.iter().map(move |m| vec![m.names.first().cloned().unwrap_or_else(|| "<none>".into()), short(&m.id), out::bytes(m.size), m.created.clone(), m.containers.to_string(), e.uri.clone()]))
-            .collect::<Vec<_>>(),
-    );
+    let mut lines: Vec<Vec<String>> = got.iter().flat_map(|(e, ims)| ims.iter().map(move |m| vec![m.names.first().cloned().unwrap_or_else(|| "<none>".into()), short(&m.id), out::bytes(m.size), m.created.clone(), m.containers.to_string(), e.uri.clone()])).collect();
+    // the platforms reached over their API (Docker Engine)
+    let (api_rows, api_unreached, api_reached) = crate::platform::image_rows(&entries);
+    let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+    lines.extend(api_rows.iter().map(|r| vec![r["names"][0].as_str().unwrap_or("<none>").to_string(), short(s(r, "id").trim_start_matches("sha256:")), out::bytes(r["size"].as_u64().unwrap_or(0)), s(r, "created"), r["containers"].to_string(), s(r, "engine")]));
+    rows.extend(api_rows);
+    let podman_engines = entries.iter().filter(|e| !crate::platform::is_api(&e.uri)).count().min(got.len());
+    let mut unreached = unreached;
+    unreached.extend(api_unreached);
+    say(msgs::IMAGES, &[("count", &rows.len().to_string()), ("reached", &(podman_engines + api_reached).to_string()), ("unreached", &unreached_note(&unreached))]);
+    let text = out::table(&["IMAGE", "ID", "SIZE", "CREATED", "CONTAINERS", "ENGINE"], &lines);
     ctx.report(&json!({ "images": rows, "unreached": unreached }), &text);
     Ok(())
 }

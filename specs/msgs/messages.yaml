@@ -214,6 +214,24 @@ messages:
   1071:
     severity: I
     text: "session {session} to {target} closed after {duration}: {how}"
+  1072:
+    severity: I
+    text: "{count} platform(s) registered; {providers} providers, built: {built}"
+  1073:
+    severity: S
+    text: "platform {platform} registered as {name} ({provider}) — {how}"
+  1074:
+    severity: S
+    text: "platform {platform} ({name}, {provider}): {how}"
+  1075:
+    severity: S
+    text: "platform {platform} taken off the registry{how} — its containers keep running"
+  1076:
+    severity: S
+    text: "platform {platform} reached over {address}: {what}"
+  1077:
+    severity: E
+    text: "{command} is not offered on a {provider} platform ({target}) — there vcft lists, shows, starts, stops and restarts containers and opens a session in them (Docker Engine: also kill, pause, unpause and logs); nothing was done"
 
   # ── the shared policy command (ao-clap policy-lib; block 8000-8099 in
   # every family) ─────────────────────────────────────────────────

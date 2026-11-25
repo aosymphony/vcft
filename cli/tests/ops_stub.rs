@@ -252,7 +252,7 @@ fn an_unreachable_engine_and_a_provider_not_built() {
     let o = e.run(&["start", "container", "--target", "web"]);
     assert_eq!(o.status.code(), Some(1));
     assert!(text(&o).contains("VCFT1012E"), "{}", text(&o));
-    let o = e.run(&["start", "container", "--target", "docker://h1/web"]);
+    let o = e.run(&["start", "container", "--target", "openvz://n1/101"]);
     assert_eq!(o.status.code(), Some(2));
     assert!(text(&o).contains("VCFT1015E"), "{}", text(&o));
     let o = e.run(&["start", "container", "--target", "web; rm -rf /"]);
@@ -273,7 +273,7 @@ fn the_engine_registry() {
     assert_eq!(v["engines"].as_array().unwrap().len(), 1, "{v}");
     assert_eq!(v["engines"][0]["name"], "h1");
     assert!(v["engines"][0]["connection"].as_str().unwrap().contains("ssh://h1/run/podman/podman.sock"), "{v}");
-    let v = e.json(&["add", "engine", "--target", "docker://h2"]);
+    let v = e.json(&["add", "engine", "--target", "openvz://n2"]);
     assert_eq!(v["built"], false);
     e.json(&["remove", "engine", "--target", "podman://h1"]);
     let o = e.run(&["remove", "engine", "--target", "podman://h1"]);

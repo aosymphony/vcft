@@ -14,7 +14,7 @@ test "$(jq -r '.engines[0] | "\(.uri)|\(.registered)|\(.state)"' "$work/default.
 test -f "$AO_HOME/config/vcft/engines.yaml"
 rc=0; "$bin" add engine --target podman://h1 > "$work/twice.txt" 2>&1 || rc=$?
 test "$rc" = 1
-"$bin" add engine --target docker://h2 --output json > "$work/docker.json" 2> /dev/null
+"$bin" add engine --target openvz://h2 --output json > "$work/docker.json" 2> /dev/null
 test "$(jq -r '.built' "$work/docker.json")" = false
 "$bin" list engines --output json > "$work/list.json" 2> /dev/null
 test "$(jq -r '[.engines[].name] | sort | join(",")' "$work/list.json")" = 'h1,h2'
@@ -36,7 +36,7 @@ grep -q '"running"' "$work/probe.json"
 "$bin" verify engine --target podman://h1 > "$work/verify.txt" 2>&1
 grep -q 'podman://h1 reached' "$work/verify.txt"
 # a provider without a client: said, exit 2
-rc=0; "$bin" verify engine --target docker://h2 > "$work/docker.txt" 2>&1 || rc=$?
+rc=0; "$bin" verify engine --target openvz://h2 > "$work/docker.txt" 2>&1 || rc=$?
 test "$rc" = 2
 grep -q 'VCFT1015E' "$work/docker.txt"
 

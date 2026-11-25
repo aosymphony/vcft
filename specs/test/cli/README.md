@@ -14,6 +14,7 @@ Its containers, images, volumes, networks and pods are files under `$STUB_DIR`, 
 |---|---|
 | `family` | `info`, `config`, `check`, `docs`, `list base-images` |
 | `engines` | `list engines`, `add engine`, `remove engine`, `show engine`, `probe engine`, `verify engine`, `stats engine` |
+| `platforms` | `list platforms`, `add platform`, `verify platform`, `remove platform`, and on a Docker Engine platform (a stand-in Engine API, `fixtures/docker-stand-in.py`) `list containers`, `list images`, `show container`, `status container`, `start container`, `stop container`, `restart container`, `logs container`, `exec container` |
 | `container-power` | `list containers`, `show container`, `status container`, `start container`, `stop container`, `restart container`, `pause container`, `unpause container`, `kill container`, `update container`, `logs container`, `top container`, `stats container`, `list events` |
 | `container-lifecycle` | `create container`, `run container`, `pull image`, `commit container`, `delete container` |
 | `sessions` | `exec container`, `attach container` |

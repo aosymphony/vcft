@@ -21,7 +21,7 @@ Print version
 .SH SUBCOMMANDS
 .TP
 aoex\-vcft\-list(1)
-List: containers, pods, images, base\-images, volumes, networks, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
+List: containers, pods, images, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
 .TP
 aoex\-vcft\-show(1)
 Show one: container, pod, image, volume, network, engine, snapshot, stack, registry, runtime, sbom
@@ -111,7 +111,7 @@ aoex\-vcft\-sign(1)
 Sign an image
 .TP
 aoex\-vcft\-verify(1)
-Verify: engine, image
+Verify: platform, engine, image
 .TP
 aoex\-vcft\-scan(1)
 Scan an image
@@ -123,10 +123,10 @@ aoex\-vcft\-import(1)
 Import into a volume
 .TP
 aoex\-vcft\-add(1)
-Register: engine, registry
+Register: platform, engine, registry
 .TP
 aoex\-vcft\-remove(1)
-Take off: engine, registry
+Take off: platform, engine, registry
 .TP
 aoex\-vcft\-probe(1)
 Ask whether it runs: engine

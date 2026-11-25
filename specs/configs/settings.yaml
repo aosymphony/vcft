@@ -192,6 +192,26 @@ settings:
     examples:
       - { value: "60", gives: "a minute per call" }
     applies: [next-command]
+  - key: vcft.api.timeout
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_API_TIMEOUT
+    label: API timeout
+    type: int
+    min: 1
+    max: 3600
+    default: 30
+    help: >-
+      How long, in seconds, one call of a platform's API may take (Docker
+      Engine, Proxmox LXC) before vcft gives up and says the platform did
+      not answer; a stop waits its --timeout on top, a followed log and a
+      session have no limit. Read from the environment
+      (AO_VCFT_API_TIMEOUT), then from $AO_HOME/config/vcft/vcft.env.
+    examples:
+      - { value: "30", gives: "half a minute per call" }
+    applies: [next-command]
   - key: vcft.podman.pull-timeout
     group: connections
     scope: estate

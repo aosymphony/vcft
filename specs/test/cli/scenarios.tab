@@ -8,6 +8,7 @@
 # against a stand-in rather than the real component.
 family               single        family.sh
 engines              journey-fake  engines.sh
+platforms            journey-fake  platforms.sh
 container-power      journey-fake  container-power.sh
 container-lifecycle  journey-fake  container-lifecycle.sh
 sessions             journey-fake  sessions.sh

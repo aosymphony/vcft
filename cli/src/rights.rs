@@ -7,7 +7,7 @@
 //! | list, show, status, logs, top, stats, verify, probe, info, docs, config, check | read |
 //! | start, stop, restart, kill, pause, unpause, exec, attach (the console) | operate |
 //! | create, run, update, delete, commit, revert, pull, build, tag, push, load, save, prune, export, import, backup, restore | change |
-//! | add engine, remove engine | configure |
+//! | add engine, remove engine, add platform, remove platform | configure |
 //!
 //! FOUR EYES (an approval by a second person, `--approval <id>`) are the
 //! edition's: the enterprise edition registers its rule — the destructive
@@ -27,7 +27,7 @@ pub fn permission(path: &[String]) -> &'static str {
     match verb {
         "list" | "show" | "status" | "logs" | "top" | "stats" | "verify" | "probe" | "info" | "docs" | "config" | "check" | "help" | "" => "read",
         "start" | "stop" | "restart" | "kill" | "pause" | "unpause" | "exec" | "attach" => "operate",
-        "add" | "remove" if object == "engine" => "configure",
+        "add" | "remove" if object == "engine" || object == "platform" => "configure",
         _ => "change",
     }
 }
@@ -72,6 +72,9 @@ mod tests {
         assert_eq!(permission(&v(&["revert", "snapshot"])), "change");
         assert_eq!(permission(&v(&["add", "engine"])), "configure");
         assert_eq!(permission(&v(&["remove", "engine"])), "configure");
+        assert_eq!(permission(&v(&["add", "platform"])), "configure");
+        assert_eq!(permission(&v(&["remove", "platform"])), "configure");
+        assert_eq!(permission(&v(&["verify", "platform"])), "read");
     }
 
     #[test]

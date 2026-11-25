@@ -1,0 +1,53 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-add-platform 1  "aoex-vcft-add-platform " 
+.SH NAME
+aoex\-vcft\-add\-platform \- Put a container engine under management: register it, with its credentials
+.SH SYNOPSIS
+\fBaoex\-vcft\-add\-platform\fR <\fB\-\-target\fR> [\fB\-\-name\fR] [\fB\-\-credentials\fR] [\fB\-\-label\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Put a container engine under management: register it, with its credentials.
+.PP
+The platform is registered by its endpoint URI (the engine registry) — any engine of the provider table: Podman, Docker Engine (its socket, TCP with TLS and a client certificate, or ssh), Proxmox LXC (the API of a Proxmox VE node or cluster); a provider whose client is not built yet is registered and listed as not built. \-\-credentials names a file vcft checks (its keys, the TLS files it names) and writes to its own credentials directory, mode 0600; on a registered platform they replace its credentials (Edit). `verify platform` then reaches it.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the platform — its endpoint URI (podman:///user, docker:///system, docker://h1:2376, docker+ssh://app@h1, proxmox://pve1:8006)
+.TP
+\fB\-\-name\fR \fI<NAME>\fR
+a short name for the platform (empty = its host, or user / system)
+.TP
+\fB\-\-credentials\fR \fI<PLATFORM_CREDENTIALS>\fR
+a file of the platform\*(Aqs credentials (KEY=value lines, mode 0600 — Docker Engine: URL, CA_FILE, CERT_FILE, KEY_FILE, INSECURE, SSH_DIAL; Proxmox LXC: URL, USER, PASSWORD, TOKEN_ID, TOKEN, CA_FILE, INSECURE) — vcft checks them and writes them to $AO_HOME/config/vcft/credentials/<platform>.env (0600), the TLS files copied beside it; on a registered platform they replace its credentials; empty = none given (Podman, a Docker socket of this node, or credentials already there)
+.TP
+\fB\-\-label\fR \fI<LABEL>\fR
+a label k=v (env=prod, owner=team\-a); repeatable
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

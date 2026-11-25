@@ -2,11 +2,11 @@
 .el .ds Aq '
 .TH aoex-vcft-list 1  "aoex-vcft-list " 
 .SH NAME
-aoex\-vcft\-list \- List: containers, pods, images, base\-images, volumes, networks, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
+aoex\-vcft\-list \- List: containers, pods, images, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
 .SH SYNOPSIS
 \fBaoex\-vcft\-list\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-List: containers, pods, images, base\-images, volumes, networks, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
+List: containers, pods, images, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
@@ -30,6 +30,9 @@ List the volumes of the registered engines
 .TP
 aoex\-vcft\-list\-networks(1)
 List the networks of the registered engines
+.TP
+aoex\-vcft\-list\-platforms(1)
+List the platforms — the container engines under management — and every provider vcft offers
 .TP
 aoex\-vcft\-list\-engines(1)
 List the engines vcft manages and the state of each
