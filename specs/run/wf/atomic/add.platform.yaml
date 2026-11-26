@@ -17,6 +17,8 @@ variables:
   NAME: ''  # a short name for the platform (empty = its host, or user / system)
   PLATFORM_CREDENTIALS: ''  # a file of the platform's credentials (KEY=value lines, mode 0600 — Docker Engine: URL, CA_FILE, CERT_FILE, KEY_FILE, INSECURE, SSH_DIAL; Proxmox LXC: URL, USER, PASSWORD, TOKEN_ID, TOKEN, CA_FILE, INSECURE) — vcft checks them and writes them to $AO_HOME/config/vcft/credentials/<platform>.env (0600), the TLS files copied beside it; on a registered platform they replace its credentials; empty = none given (Podman, a Docker socket of this node, or credentials already there)
   LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
+  CLASS: ''  # the class of the platform's containers — infra · service · lab · test (the label class=<class>; a container's own label wins); empty = none given
+  REACH: ''  # the one node of the estate that reaches the platform (a lab on that node's loopback or its internal address) — commands about it are handed to that node; empty = every node reaches it
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
@@ -24,5 +26,5 @@ variables:
 tasks:
 - name: platform
   command: >-
-    aoex vcft add platform --target "${TARGET}" --name "${NAME}" --credentials "${PLATFORM_CREDENTIALS}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft add platform --target "${TARGET}" --name "${NAME}" --credentials "${PLATFORM_CREDENTIALS}" --label "${LABEL}" --class "${CLASS}" --reach "${REACH}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

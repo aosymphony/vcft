@@ -98,7 +98,14 @@ commands:
           as not built. --credentials names a file vcft checks (its keys,
           the TLS files it names) and writes to its own credentials
           directory, mode 0600; on a registered platform they replace its
-          credentials (Edit). `verify platform` then reaches it.
+          credentials (Edit). `verify platform` then reaches it. In an
+          estate the registry is the estate's (<estate
+          store>/vcft/platforms.yaml) and the credentials are written to
+          its vcft/credentials; --reach names the one node that reaches
+          the platform (a lab on that node's address), --class the class
+          of its containers (the label class=<class>). A node's own Podman
+          (podman+node://<node>/system) is a platform by itself: added, it
+          gets its labels and class.
         parameters:
           target:
             help: |-
@@ -134,6 +141,21 @@ commands:
             type: string
             value: LABEL
             repeatable: true
+          class:
+            help: |-
+              the class of the platform's containers — infra ·
+              service · lab · test (the label class=<class>; a
+              container's own label wins); empty = none given
+            type: string
+            value: CONTAINER_CLASS
+          reach:
+            help: |-
+              the one node of the estate that reaches the platform (a
+              lab on that node's loopback or its internal address) —
+              commands about it are handed to that node; empty = every
+              node reaches it
+            type: string
+            value: REACH
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -418,8 +440,20 @@ commands:
             - json
   check:
     about: |-
-      The self-test: the message catalogue, the settings and the
-      command table agree
+      The self-test (the message catalogue, the settings and the
+      command table agree) and every container held to its class's
+      rules
+    about_long: |-
+      The self-test (the message catalogue, the settings and the
+      command table agree) and every container held to its class's
+      rules.
+
+      The self-test, then every container vcft reaches held to its
+      class's rules (vcft.class.<class>.*): a lab or test container
+      without an owner, a container on a node its class may not run
+      on, an infrastructure container that is not running — each a
+      finding (VCFT1083W; `container_findings` in the answer), never a
+      failure: the containers are as they are.
     parameters:
       output:
         help: |-
@@ -1334,9 +1368,64 @@ commands:
             - 'true'
             - 'false'
   import:
-    about: Import into a volume
+    about: 'Import: volume, platforms'
     compiled: true
     commands:
+      platforms:
+        about: |-
+          Move this node's own platform registry and credentials into the
+          estate's (once per node)
+        about_long: |-
+          Move this node's own platform registry and credentials into the
+          estate's (once per node).
+
+          Before the estate store a node kept its own registry
+          ($AO_HOME/config/vcft/engines.yaml) and credentials
+          ($AO_HOME/config/vcft/credentials). Run on each node once, as
+          the daemons' account: every platform goes into the estate's
+          registry — the node's own Podman (podman:///system,
+          podman:///user) under podman+node://<node>/… (only when it
+          carries labels: else it is a platform by itself), a platform on
+          the node's loopback with reach: <node>, any other reached from
+          every node (or from the one --reach names); its credentials
+          files are copied 0600 into the estate store. A platform already
+          there is skipped; the same address reached from two nodes is a
+          conflict (exit 1, nothing of it written). The node's own files
+          stay; --dry-run shows what would happen.
+        parameters:
+          target:
+            help: |-
+              the node whose own registry is imported — the node the
+              command runs on; empty = this node
+            type: string
+            value: FROM_NODE
+          reach:
+            help: |-
+              the one node of the estate that reaches the platform (a
+              lab on that node's loopback or its internal address) —
+              commands about it are handed to that node; empty = every
+              node reaches it
+            type: string
+            value: REACH
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
       volume:
         about: Import an archive into a volume (made when it is not there)
         parameters:
@@ -1489,18 +1578,29 @@ commands:
             - json
       containers:
         about: |-
-          List the containers of the registered engines, OCI and system
-          ones together: state, image, ports, labels, owner
+          List the containers of the estate in one table: node, engine,
+          container, image and digest, state, uptime, ports, CPU and
+          memory, pod or workload, class, owner, labels
         about_long: |-
-          List the containers of the registered engines, OCI and system
-          ones together: state, image, ports, labels, owner.
+          List the containers of the estate in one table: node, engine,
+          container, image and digest, state, uptime, ports, CPU and
+          memory, pod or workload, class, owner, labels.
 
-          Every container of every registered engine (or of the one
-          --target names), running or not, live from its engine; an engine
-          that is not reached is named with the reason, never left out
-          silently. --label k=v keeps the containers that carry the label.
-          A container labelled ao.owner belongs to an AO family and is
-          shown with its owner.
+          Every container of every platform (or of the one --target
+          names), running or not, live from its engine — in an estate
+          the platforms of every node, each node's own Podman
+          (podman+node://<node>/system, the daemons' account's
+          podman+node://<node>/user?account=<account>) asked on that node;
+          a platform that is not reached is named with the reason, never
+          left out silently. The limits are read in one inspect per
+          engine, what a running container uses in one stats call
+          (vcft.containers.usage). --label k=v keeps the containers that
+          carry the label; --node, --class, --engine, --state and --owner
+          keep the rows of their column. A container's class is its label
+          class=, else its platform's, else lab for a lab container, else
+          what its name or image is recognised as
+          (vcft.class.<class>.match). A container labelled ao.owner
+          belongs to an AO family and is shown with its owner.
         parameters:
           target:
             help: |-
@@ -1515,6 +1615,41 @@ commands:
             type: string
             value: LABEL
             repeatable: true
+          node:
+            help: |-
+              keep the containers that run on this node (the NODE
+              column: an AO node, a Kubernetes or Proxmox node, an
+              engine's host); empty = every node
+            type: string
+            value: NODE_FILTER
+          class:
+            help: |-
+              keep the containers of this class: infra · service ·
+              lab · test; none = the containers without a class;
+              empty = every container
+            type: string
+            value: CONTAINER_CLASS_FILTER
+          engine:
+            help: |-
+              keep the containers of this engine — its endpoint URI
+              or its short name (ao02-system, kubevirt-lab); empty =
+              every engine
+            type: string
+            value: ENGINE_FILTER
+          state:
+            help: |-
+              keep the containers in this state (running, exited,
+              paused, created …); stopped = every state but running
+              and paused; empty = every state
+            type: string
+            value: STATE_FILTER
+          owner:
+            help: |-
+              keep the containers of this owner (the lab's owner, else
+              the AO family that owns it — ao.owner); none = the
+              containers without one; empty = every container
+            type: string
+            value: OWNER_FILTER
           output:
             help: |-
               text for a person, json for a program
@@ -2845,6 +2980,7 @@ commands:
             - scan image
             - export volume
             - import volume
+            - import platforms
             - add platform
             - add engine
             - add registry
@@ -2909,6 +3045,8 @@ commands:
             parameters:
             - credentials
             - label
+            - class
+            - reach
             - output
           add registry:
             about: Add a registry with its connection (credentials by reference)
@@ -2954,8 +3092,9 @@ commands:
             - output
           check:
             about: |-
-              The self-test: the message catalogue, the settings and the
-              command table agree
+              The self-test (the message catalogue, the settings and the
+              command table agree) and every container held to its class's
+              rules
             parameters:
             - output
           commit container:
@@ -3085,6 +3224,13 @@ commands:
             parameters:
             - archive
             - output
+          import platforms:
+            about: |-
+              Move this node's own platform registry and credentials into the
+              estate's (once per node)
+            parameters:
+            - reach
+            - output
           import volume:
             about: Import an archive into a volume (made when it is not there)
             parameters:
@@ -3112,10 +3258,16 @@ commands:
             - output
           list containers:
             about: |-
-              List the containers of the registered engines, OCI and system
-              ones together: state, image, ports, labels, owner
+              List the containers of the estate in one table: node, engine,
+              container, image and digest, state, uptime, ports, CPU and
+              memory, pod or workload, class, owner, labels
             parameters:
             - label
+            - node
+            - class
+            - engine
+            - state
+            - owner
             - output
           list engines:
             about: List the engines vcft manages and the state of each

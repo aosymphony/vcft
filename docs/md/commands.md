@@ -22,7 +22,7 @@ topic: commands
 
 | Command | Object | Group | Purpose | Phase |
 |---|---|---|---|---|
-| `list` | `containers` | execute | List the containers of the registered engines, OCI and system ones together: state, image, ports, labels, owner | built |
+| `list` | `containers` | execute | List the containers of the estate in one table: node, engine, container, image and digest, state, uptime, ports, CPU and memory, pod or workload, class, owner, labels | built |
 | `list` | `pods` | execute | List the pods of the registered engines | built |
 | `list` | `workloads` | execute | List the workloads of the Kubernetes platforms: Deployments, StatefulSets and DaemonSets, their replicas wanted and ready, their images | built |
 | `list` | `images` | execute | List the images of the registered engines | built |
@@ -96,6 +96,7 @@ topic: commands
 | `scan` | `image` | execute | Scan an image for known vulnerabilities | P4 |
 | `export` | `volume` | execute | Export a volume's content to an archive | built |
 | `import` | `volume` | execute | Import an archive into a volume | built |
+| `import` | `platforms` | execute | Move this node's own platform registry and credentials into the estate's (once per node) | built |
 | `add` | `platform` | execute | Put a container engine under management: register it, with its credentials | built |
 | `add` | `engine` | execute | Register an engine vcft manages, by its endpoint URI | built |
 | `add` | `registry` | execute | Add a registry with its connection (credentials by reference) | P1 |
@@ -114,7 +115,7 @@ topic: commands
 | `info` |  | execute | What vcft is, and which of its commands are built | built |
 | `docs` |  | execute | The documents of vcft, or one of them | built |
 | `config` |  | execute | The settings of vcft and the value each has here | built |
-| `check` |  | execute | The self-test: the message catalogue, the settings and the command table agree | built |
+| `check` |  | execute | The self-test (the message catalogue, the settings and the command table agree) and every container held to its class's rules | built |
 | `policy` | `set`, `get` | govern | the fleet's parameter policies (ao-clap) | built |
 | `serve` | | — | the REST API of vcft (ao-clap) | built |
 
@@ -131,7 +132,10 @@ topic: commands
 | `create image` | `--source` (`base:<name>`, a registry reference, `dir:<path>`, `container:<uri>`, `archive:<path>`) | `--target` empty = the source's own name (base and registry), `localhost/<dir>:latest` (build), `localhost/vcft/<container>:<time>` (commit), the archive's name (load) |
 | `create snapshot` | `--target` (the container), `--name` | `--kind commit`, `--leave-running true` (checkpoint), `--retention` empty = until deleted |
 | `revert snapshot`, `show snapshot`, `delete snapshot` | `--target`, `--name` | — |
-| `list …` | — | `--target` empty = every registered engine (the local Podman when none is registered) |
+| `list …` | — | `--target` empty = every platform: in an estate every node's own Podman and the registered ones (the local Podman when there is none) |
+| `list containers` | — | `--node`, `--class`, `--engine`, `--state`, `--owner` empty = every row (`--class none`, `--owner none`: the rows without one; `--state stopped`: every state but running and paused) |
+| `add platform` | `--target` | `--name` empty = its host, `--credentials` empty = none given, `--class` empty = none, `--reach` empty = every node reaches it |
+| `import platforms` | — | `--target` empty = this node (another node is refused: its files are that node's), `--reach` empty = this node for a platform on its loopback, else every node |
 | `create volume`, `create network`, `create pod` | `--target` | `--label` none, `create network --subnet` empty = the engine's choice |
 | `export volume` | `--target` | `--archive` empty = `$AO_DATA/vcft/exports/<volume>-<time>.tar` |
 | `import volume`, `load image` | `--target` / `--source` | — |
@@ -143,6 +147,8 @@ topic: commands
 ```sh
 aoex vcft info
 aoex vcft list containers
+aoex vcft list containers --node ao02 --class infra
+aoex vcft list containers --class service --state stopped --output json
 aoex vcft pull image --source docker.io/library/ubuntu:24.04
 aoex vcft create container --target podman:///user/ao-example-ctr --image docker.io/library/ubuntu:24.04
 aoex vcft start container --target podman:///user/ao-example-ctr

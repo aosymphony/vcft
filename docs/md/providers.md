@@ -74,10 +74,12 @@ topic: providers
 - `aoex vcft verify platform --target <uri>` is the connection test, read-only: the version, the nodes of a Proxmox cluster, the count of its containers and images.
 - `aoex vcft remove platform --target <uri>` takes it off the registry and forgets its credentials; its containers keep running.
 - `aoex vcft list platforms` lists the registered platforms and the whole provider table: every engine is offered, one whose client is not built yet with its phase.
-- The credentials file is `KEY=value` lines, mode 0600; vcft checks its keys, copies the TLS files it names and writes `$AO_HOME/config/vcft/credentials/<platform>.env` (0600, the directory 0700).
+- The credentials file is `KEY=value` lines, mode 0600; vcft checks its keys, copies the TLS files it names and writes `<vcft's directory>/credentials/<platform>.env` (0600, the directory 0700): in an estate the estate store's `vcft/credentials`, on a single node `$AO_HOME/config/vcft/credentials`.
+- In an estate the registry is the estate's one (`<estate store>/vcft/platforms.yaml`), the same on every node; each node's own Podman is a platform by itself (`podman+node://<node>/system`, `podman+node://<node>/user?account=<account>`); a platform one node reaches carries `reach: <node>` ([estate.md](estate.md)).
 - No answer, message or event carries a value of the credentials: the keys only.
 - A platform's containers and images join `list containers` and `list images`; `show`, `status`, `start`, `stop`, `restart`, `kill`, `logs` and `exec container` take a container on it.
 - Every other command says that it is not offered on that platform (`VCFT1077E`, exit 2) and does nothing.
+- `--class infra|service|lab|test` gives the platform's containers their class (the label `class=<class>`), `--reach <node>` names the one node that reaches it.
 - The GUI's window Containers ▸ Platforms adds, tests, edits and removes platforms and lists a platform's containers with start, stop, restart and the console.
 
 ## Docker Engine

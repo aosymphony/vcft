@@ -4,11 +4,11 @@
 .SH NAME
 aoex\-vcft\-add\-platform \- Put a container engine under management: register it, with its credentials
 .SH SYNOPSIS
-\fBaoex\-vcft\-add\-platform\fR <\fB\-\-target\fR> [\fB\-\-name\fR] [\fB\-\-credentials\fR] [\fB\-\-label\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-add\-platform\fR <\fB\-\-target\fR> [\fB\-\-name\fR] [\fB\-\-credentials\fR] [\fB\-\-label\fR] [\fB\-\-class\fR] [\fB\-\-reach\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Put a container engine under management: register it, with its credentials.
 .PP
-The platform is registered by its endpoint URI (the engine registry) — any engine of the provider table: Podman, Docker Engine (its socket, TCP with TLS and a client certificate, or ssh), Proxmox LXC (the API of a Proxmox VE node or cluster); a provider whose client is not built yet is registered and listed as not built. \-\-credentials names a file vcft checks (its keys, the TLS files it names) and writes to its own credentials directory, mode 0600; on a registered platform they replace its credentials (Edit). `verify platform` then reaches it.
+The platform is registered by its endpoint URI (the engine registry) — any engine of the provider table: Podman, Docker Engine (its socket, TCP with TLS and a client certificate, or ssh), Proxmox LXC (the API of a Proxmox VE node or cluster); a provider whose client is not built yet is registered and listed as not built. \-\-credentials names a file vcft checks (its keys, the TLS files it names) and writes to its own credentials directory, mode 0600; on a registered platform they replace its credentials (Edit). `verify platform` then reaches it. In an estate the registry is the estate\*(Aqs (<estate store>/vcft/platforms.yaml) and the credentials are written to its vcft/credentials; \-\-reach names the one node that reaches the platform (a lab on that node\*(Aqs address), \-\-class the class of its containers (the label class=<class>). A node\*(Aqs own Podman (podman+node://<node>/system) is a platform by itself: added, it gets its labels and class.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
@@ -22,6 +22,12 @@ a file of the platform\*(Aqs credentials (KEY=value lines, mode 0600 — Docker 
 .TP
 \fB\-\-label\fR \fI<LABEL>\fR
 a label k=v (env=prod, owner=team\-a); repeatable
+.TP
+\fB\-\-class\fR \fI<CONTAINER_CLASS>\fR
+the class of the platform\*(Aqs containers — infra · service · lab · test (the label class=<class>; a container\*(Aqs own label wins); empty = none given
+.TP
+\fB\-\-reach\fR \fI<REACH>\fR
+the one node of the estate that reaches the platform (a lab on that node\*(Aqs loopback or its internal address) — commands about it are handed to that node; empty = every node reaches it
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
 true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it

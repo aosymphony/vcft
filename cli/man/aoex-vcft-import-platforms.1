@@ -1,0 +1,47 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-import-platforms 1  "aoex-vcft-import-platforms " 
+.SH NAME
+aoex\-vcft\-import\-platforms \- Move this node\*(Aqs own platform registry and credentials into the estate\*(Aqs (once per node)
+.SH SYNOPSIS
+\fBaoex\-vcft\-import\-platforms\fR [\fB\-\-target\fR] [\fB\-\-reach\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Move this node\*(Aqs own platform registry and credentials into the estate\*(Aqs (once per node).
+.PP
+Before the estate store a node kept its own registry ($AO_HOME/config/vcft/engines.yaml) and credentials ($AO_HOME/config/vcft/credentials). Run on each node once, as the daemons\*(Aq account: every platform goes into the estate\*(Aqs registry — the node\*(Aqs own Podman (podman:///system, podman:///user) under podman+node://<node>/… (only when it carries labels: else it is a platform by itself), a platform on the node\*(Aqs loopback with reach: <node>, any other reached from every node (or from the one \-\-reach names); its credentials files are copied 0600 into the estate store. A platform already there is skipped; the same address reached from two nodes is a conflict (exit 1, nothing of it written). The node\*(Aqs own files stay; \-\-dry\-run shows what would happen.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<FROM_NODE>\fR
+the node whose own registry is imported — the node the command runs on; empty = this node
+.TP
+\fB\-\-reach\fR \fI<REACH>\fR
+the one node of the estate that reaches the platform (a lab on that node\*(Aqs loopback or its internal address) — commands about it are handed to that node; empty = every node reaches it
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

@@ -292,6 +292,21 @@ mod tests {
         assert_eq!(lab_of(&p, &l(&[("env", "lab"), ("owner", "carl")])), (true, Some("carl".into())));
     }
 
+    // tests: list containers
+    #[test]
+    fn the_quadlets_of_the_daemons_account_on_ao02_are_services() {
+        // recorded on ao02 (lib/podman/tests/fixtures): aoadm's own Podman runs ao-greptime and ao-collabora
+        let cs = vcft_podman::json::containers(include_str!("../../lib/podman/tests/fixtures/ao02-aoadm-ps.json")).unwrap();
+        let p = Entry { uri: "podman+node://ao02/user?account=aoadm".into(), ..Entry::default() };
+        for c in &cs {
+            assert_eq!(class_of(&p, &c.labels, &c.name, &c.image).as_deref(), Some("service"), "{}", c.name);
+        }
+        // the rootful engine's, as systemd starts them on ao02 (podman run --name kc-node|kc-pg|kc-pooler, cephadm's ceph-<fsid>-<daemon>)
+        for n in ["kc-node", "kc-pg", "kc-pooler", "ceph-eae811a6-e465-11f1-994f-b8cef62c8f8e-osd-1", "ceph-eae811a6-e465-11f1-994f-b8cef62c8f8e-mds-cephfs-ao02-jidmjs"] {
+            assert_eq!(recognised(n, "").as_deref(), Some("infra"), "{n}");
+        }
+    }
+
     #[test]
     fn the_patterns_match_names_and_repositories() {
         assert!(glob("ceph-*", "ceph-abc-mon-ao02") && glob("*-worker[0-9]*", "lab-worker2") && !glob("*-worker[0-9]*", "lab-workerx"));

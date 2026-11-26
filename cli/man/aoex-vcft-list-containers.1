@@ -2,13 +2,13 @@
 .el .ds Aq '
 .TH aoex-vcft-list-containers 1  "aoex-vcft-list-containers " 
 .SH NAME
-aoex\-vcft\-list\-containers \- List the containers of the registered engines, OCI and system ones together: state, image, ports, labels, owner
+aoex\-vcft\-list\-containers \- List the containers of the estate in one table: node, engine, container, image and digest, state, uptime, ports, CPU and memory, pod or workload, class, owner, labels
 .SH SYNOPSIS
-\fBaoex\-vcft\-list\-containers\fR [\fB\-\-target\fR] [\fB\-\-label\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-list\-containers\fR [\fB\-\-target\fR] [\fB\-\-label\fR] [\fB\-\-node\fR] [\fB\-\-class\fR] [\fB\-\-engine\fR] [\fB\-\-state\fR] [\fB\-\-owner\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-List the containers of the registered engines, OCI and system ones together: state, image, ports, labels, owner.
+List the containers of the estate in one table: node, engine, container, image and digest, state, uptime, ports, CPU and memory, pod or workload, class, owner, labels.
 .PP
-Every container of every registered engine (or of the one \-\-target names), running or not, live from its engine; an engine that is not reached is named with the reason, never left out silently. \-\-label k=v keeps the containers that carry the label. A container labelled ao.owner belongs to an AO family and is shown with its owner.
+Every container of every platform (or of the one \-\-target names), running or not, live from its engine — in an estate the platforms of every node, each node\*(Aqs own Podman (podman+node://<node>/system, the daemons\*(Aq account\*(Aqs podman+node://<node>/user?account=<account>) asked on that node; a platform that is not reached is named with the reason, never left out silently. The limits are read in one inspect per engine, what a running container uses in one stats call (vcft.containers.usage). \-\-label k=v keeps the containers that carry the label; \-\-node, \-\-class, \-\-engine, \-\-state and \-\-owner keep the rows of their column. A container\*(Aqs class is its label class=, else its platform\*(Aqs, else lab for a lab container, else what its name or image is recognised as (vcft.class.<class>.match). A container labelled ao.owner belongs to an AO family and is shown with its owner.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
@@ -16,6 +16,21 @@ the engine — its endpoint URI (podman:///user, podman:///system, podman://h1);
 .TP
 \fB\-\-label\fR \fI<LABEL>\fR
 a label k=v (env=prod, owner=team\-a); repeatable
+.TP
+\fB\-\-node\fR \fI<NODE_FILTER>\fR
+keep the containers that run on this node (the NODE column: an AO node, a Kubernetes or Proxmox node, an engine\*(Aqs host); empty = every node
+.TP
+\fB\-\-class\fR \fI<CONTAINER_CLASS_FILTER>\fR
+keep the containers of this class: infra · service · lab · test; none = the containers without a class; empty = every container
+.TP
+\fB\-\-engine\fR \fI<ENGINE_FILTER>\fR
+keep the containers of this engine — its endpoint URI or its short name (ao02\-system, kubevirt\-lab); empty = every engine
+.TP
+\fB\-\-state\fR \fI<STATE_FILTER>\fR
+keep the containers in this state (running, exited, paused, created …); stopped = every state but running and paused; empty = every state
+.TP
+\fB\-\-owner\fR \fI<OWNER_FILTER>\fR
+keep the containers of this owner (the lab\*(Aqs owner, else the AO family that owns it — ao.owner); none = the containers without one; empty = every container
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program

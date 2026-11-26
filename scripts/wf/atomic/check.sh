@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # check.sh — standalone shell form of ../../../specs/run/wf/atomic/check.yaml.
-# The self-test: the message catalogue, the settings and the command
-# table agree
+# The self-test (the message catalogue, the settings and the command
+# table agree) and every container held to its class's rules
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --output, --time-limit, --memory-limit

@@ -1,0 +1,90 @@
+[
+ {
+  "AutoRemove": true,
+  "Command": [
+   "standalone",
+   "start",
+   "--http-addr",
+   "0.0.0.0:4000",
+   "--data-home",
+   "/greptimedb_data"
+  ],
+  "CreatedAt": "5 days ago",
+  "CIDFile": "",
+  "Exited": false,
+  "ExitedAt": -62135596800,
+  "ExitCode": 0,
+  "ExposedPorts": null,
+  "Id": "4d0fa2aa5002b3ae4acb3341511b9ece8fe2d736605ab6423ec7164fb8f9165f",
+  "Image": "docker.io/greptime/greptimedb@sha256:a10181273b9400a30fbad6f5043b3d08e388c7d4ee30a7570e5f0241496e9ee1",
+  "ImageID": "01c4a6e32acca424ded76c44754d03c4d45d770265b9b999d2e57befdbf1461c",
+  "IsInfra": false,
+  "Labels": {
+   "PODMAN_SYSTEMD_UNIT": "ao-greptime.service",
+   "org.opencontainers.image.version": "22.04"
+  },
+  "Mounts": [
+   "/greptimedb_data"
+  ],
+  "Names": [
+   "ao-greptime"
+  ],
+  "Namespaces": {},
+  "Networks": [],
+  "Pid": 2759048,
+  "Pod": "",
+  "PodName": "",
+  "Ports": [
+   {
+    "host_ip": "127.0.0.1",
+    "container_port": 4000,
+    "host_port": 4000,
+    "range": 1,
+    "protocol": "tcp"
+   }
+  ],
+  "Restarts": 0,
+  "Size": null,
+  "StartedAt": 1795255538,
+  "State": "running",
+  "Status": "Up 5 days",
+  "Created": 1795255538
+ },
+ {
+  "AutoRemove": true,
+  "Command": null,
+  "CreatedAt": "36 minutes ago",
+  "CIDFile": "",
+  "Exited": false,
+  "ExitedAt": -62135596800,
+  "ExitCode": 0,
+  "ExposedPorts": {
+   "9980": [
+    "tcp"
+   ]
+  },
+  "Id": "622ece270e26fa8eae24b8ecc118e46ed3812f9df5668385bd2211a3258586f1",
+  "Image": "docker.io/collabora/code@sha256:c004f998dd88c2dd7aec68b38865de9807534a28e160211136faed516fb126cc",
+  "ImageID": "685eb640c10612cae885048c7c0332c5e940d36978707b05e0da8621b11119eb",
+  "IsInfra": false,
+  "Labels": {
+   "PODMAN_SYSTEMD_UNIT": "ao-collabora.service"
+  },
+  "Mounts": [],
+  "Names": [
+   "ao-collabora"
+  ],
+  "Namespaces": {},
+  "Networks": [],
+  "Pid": 1925648,
+  "Pod": "",
+  "PodName": "",
+  "Ports": null,
+  "Restarts": 0,
+  "Size": null,
+  "StartedAt": 1795686061,
+  "State": "running",
+  "Status": "Up 36 minutes (healthy)",
+  "Created": 1795686061
+ }
+]

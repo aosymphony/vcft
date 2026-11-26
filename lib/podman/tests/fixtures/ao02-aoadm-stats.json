@@ -1,0 +1,26 @@
+[
+ {
+  "id": "4d0fa2aa5002",
+  "name": "ao-greptime",
+  "cpu_time": "10m36.853967s",
+  "cpu_percent": "0.15%",
+  "avg_cpu": "0.15%",
+  "mem_usage": "1.07GB / 269.5GB",
+  "mem_percent": "0.40%",
+  "net_io": "628.8kB / 574.3kB",
+  "block_io": "0B / 0B",
+  "pids": "253"
+ },
+ {
+  "id": "622ece270e26",
+  "name": "ao-collabora",
+  "cpu_time": "9.791732s",
+  "cpu_percent": "0.45%",
+  "avg_cpu": "0.45%",
+  "mem_usage": "496.7MB / 269.5GB",
+  "mem_percent": "0.18%",
+  "net_io": "0B / 0B",
+  "block_io": "0B / 0B",
+  "pids": "12"
+ }
+]
