@@ -162,7 +162,7 @@ settings:
     file: config/vcft/vcft.env
     env: AO_VCFT_ENGINES_PATH
     label: engine clients
-    type: string
+    type: path
     default: ""
     help: >-
       Directories searched before PATH for the client programs of the
