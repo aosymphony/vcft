@@ -3,19 +3,20 @@
 //! the same containers, whichever node a command runs on and whichever node
 //! serves the GUI (docs/md/estate.md).
 //!
-//! THE ESTATE STORE is vvft's: a directory on the estate's shared plane
-//! (on ao01–ao03 CephFS, `$AO_DATA/cephfs/estate`), found as vvft finds it —
-//! the setting vcft.estate.store (`AO_VCFT_ESTATE_STORE`), else
-//! `AO_ESTATE_STORE`, else the store vvft's `add node` noted for this node
-//! (`$AO_DATA/vvft/estate-store`), else `$AO_DATA/cephfs/estate` where that
-//! directory is there, else none: a single node keeps vcft's registry under
-//! `$AO_HOME` as before. vcft never makes the store's directory and never
-//! writes a node: THE NODES, THEIR ADDRESSES AND THE NODE KEY ARE vvft's
-//! (`aoex vvft add node`), read here. In the store vcft keeps:
+//! THE ESTATE STORE is the estate inventory's (family invt): a directory on
+//! the estate's shared plane (on ao01–ao03 CephFS, `$AO_DATA/cephfs/estate`)
+//! — the setting invt.estate.store, else `AO_ESTATE_STORE` (the old names
+//! vcft.estate.store and vvft.estate.store are read one release), else the
+//! store this node was written into (`$AO_DATA/invt/estate-store`), else
+//! `$AO_DATA/cephfs/estate` where that directory is there, else none: a
+//! single node's inventory is `$AO_DATA/invt`. vcft never makes the store's
+//! directory and never writes a node: THE NODES, THEIR ADDRESSES AND THE
+//! NODE KEY are written by `aoex vvft add node` (the node records are
+//! invt's), read here. In the store:
 //!
 //! | file | what |
 //! |---|---|
-//! | `vcft/platforms.yaml` | THE container platform registry, one for the estate |
+//! | `invt/platforms.yaml` | THE platform registry, one for the estate — invt's; vcft's platforms are its rows of kind container, written through invt's library (registry.rs) |
 //! | `vcft/credentials/…` (0600) | the API platforms' credentials |
 //!
 //! EVERY NODE'S OWN PODMAN IS A PLATFORM, automatically: the rootful one
@@ -35,7 +36,6 @@ use std::io::{Read, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 
-use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use vcft_lib_core::{self as core, surface::FAMILY};
 
@@ -65,23 +65,37 @@ pub fn this_node() -> String {
     }
 }
 
-/// The estate store, when the estate has one.
+/// THE ESTATE IS invt's (family invt, the estate inventory): the store, the
+/// nodes and the platform registry are read and written through invt's
+/// library; vcft keeps no registry of its own.
+pub fn invt_roots() -> invt_lib::Roots {
+    invt_lib::Roots::new(core::ao_home_dir(), command_spec::access_token::ao_data_here(), &this_node())
+}
+
+/// invt's settings in force (the store, the classes, the rootful Podman);
+/// an old vcft name of one still read is said once (VCFT1093W, one release).
+pub fn invt_settings() -> invt_lib::settings::Settings {
+    static SAID: std::sync::Once = std::sync::Once::new();
+    let s = invt_lib::settings::Settings::load(&core::ao_home_dir());
+    SAID.call_once(|| {
+        for l in s.deprecation_lines().iter().filter(|l| l.contains("setting vcft.")) {
+            crate::ops::say(crate::msgs::DEPRECATED, &[("line", l)]);
+        }
+    });
+    s
+}
+
+/// The estate store, when the estate has one: invt's (the setting
+/// invt.estate.store, AO_ESTATE_STORE, the old names vvft.estate.store and
+/// vcft.estate.store one release, this node's note, `$AO_DATA/cephfs/estate`).
 pub fn store() -> Option<PathBuf> {
-    let env = |k: &str| std::env::var(k).ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty());
-    let set = core::setting(&FAMILY, "vcft.estate.store").map(|v| v.trim().to_string()).filter(|v| !v.is_empty()).or_else(|| env("AO_ESTATE_STORE")).unwrap_or_default();
-    if set == "none" {
-        return None;
-    }
-    if !set.is_empty() {
-        return Some(PathBuf::from(set));
-    }
-    let data = command_spec::access_token::ao_data_here();
-    // the store vvft's `add node` wrote this node into
-    if let Some(noted) = std::fs::read_to_string(data.join("vvft").join("estate-store")).ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty()) {
-        return Some(PathBuf::from(noted));
-    }
-    let derived = data.join("cephfs").join("estate");
-    derived.is_dir().then_some(derived)
+    invt_lib::store::estate_store(&invt_roots(), &invt_settings())
+}
+
+/// The inventory's store (the estate's `invt/`, else this node's
+/// `$AO_DATA/invt`) — where the platform registry is.
+pub fn invt_store() -> Result<invt_lib::store::Store, String> {
+    invt_lib::store::Store::resolve(&invt_roots(), &invt_settings())
 }
 
 /// The store, there — or why not (its directory is the operator's to make).
@@ -93,7 +107,8 @@ pub fn store_there() -> Result<Option<PathBuf>, String> {
     }
 }
 
-/// vcft's directory: the store's `vcft`, else `$AO_HOME/config/vcft`.
+/// vcft's directory (its platforms' credentials): the store's `vcft`, else
+/// `$AO_HOME/config/vcft`.
 pub fn vcft_dir() -> PathBuf {
     match store() {
         Some(s) => s.join("vcft"),
@@ -101,37 +116,18 @@ pub fn vcft_dir() -> PathBuf {
     }
 }
 
-/// A node of the estate, as vvft writes it in the store.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
-pub struct Node {
-    pub node: String,
-    #[serde(default)]
-    pub api: String,
-    #[serde(default)]
-    pub libvirt: String,
-    #[serde(default)]
-    pub seen: String,
-    #[serde(default)]
-    pub by: String,
-}
+/// A node of the estate, as it is written in the store (invt's record;
+/// vvft's `add node` writes it).
+pub type Node = invt_lib::estate::EstateNode;
 
 pub fn name_ok(n: &str) -> bool {
-    !n.is_empty() && n.len() <= 63 && n.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')) && !n.starts_with('.')
+    invt_lib::estate::name_ok(n)
 }
 
 /// The nodes written in the store, by name (none without a store).
 pub fn nodes() -> Vec<Node> {
     let Ok(Some(s)) = store_there() else { return Vec::new() };
-    let mut out: Vec<Node> = std::fs::read_dir(s.join("nodes"))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| e.path().extension().is_some_and(|x| x == "yaml"))
-        .filter_map(|e| serde_yaml::from_str::<Node>(&std::fs::read_to_string(e.path()).ok()?).ok())
-        .filter(|n| name_ok(&n.node))
-        .collect();
-    out.sort_by(|a, b| a.node.cmp(&b.node));
-    out
+    invt_lib::estate::nodes(&s)
 }
 
 pub fn node(name: &str) -> Option<Node> {

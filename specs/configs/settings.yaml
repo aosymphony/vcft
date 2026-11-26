@@ -94,6 +94,7 @@ settings:
     type: path
     default: ""
     help: >-
+      DEPRECATED, removed in the next release: the estate store is family invt's — read as invt.estate.store where that is not set (AO_ESTATE_STORE in the environment still names it).
       The estate store vcft keeps its one platform registry
       (vcft/platforms.yaml) and the platforms' credentials
       (vcft/credentials, 0600) in: vvft's, on the estate's shared plane,
@@ -147,6 +148,7 @@ settings:
       - { value: sudo, meaning: "sudo -n podman (the sudoers of the node name the commands)" }
     default: "socket"
     help: >-
+      DEPRECATED, removed in the next release: read as invt.collect.system-podman (family invt; default sudo) where that is not set.
       How a node's rootful Podman (podman+node://<node>/system: AO's
       infrastructure — the Ceph daemons of cephadm, the login cluster) is
       reached on that node by the daemons' account: socket = podman --remote
@@ -186,6 +188,7 @@ settings:
       - { value: all, meaning: "every act" }
     default: "none"
     help: >-
+      DEPRECATED, removed in the next release: read as invt.class.infra.acts (the estate's classes, family invt) where that is not set.
       The class infra — AO's infrastructure (the Ceph daemons of cephadm,
       the login cluster's Keycloak, PostgreSQL, pooler and monitor,
       Pomerium, RustFS): what vcft does on a container of the class: none =
@@ -204,6 +207,7 @@ settings:
     type: string
     default: "ceph-*,kc-*,keycloak*,pomerium*,rustfs*,pgaf*,*/ceph/ceph*,*/keycloak*,*/pomerium*,*/rustfs*"
     help: >-
+      DEPRECATED, removed in the next release: read as invt.class.infra.match (the estate's classes, family invt) where that is not set.
       The class infra — AO's infrastructure (the Ceph daemons of cephadm,
       the login cluster's Keycloak, PostgreSQL, pooler and monitor,
       Pomerium, RustFS): the names and images a container of the class is
@@ -223,6 +227,7 @@ settings:
     type: string
     default: "all"
     help: >-
+      DEPRECATED, removed in the next release: read as invt.class.infra.nodes (the estate's classes, family invt) where that is not set.
       The class infra — AO's infrastructure (the Ceph daemons of cephadm,
       the login cluster's Keycloak, PostgreSQL, pooler and monitor,
       Pomerium, RustFS): the nodes a container of the class may run on:
@@ -244,6 +249,7 @@ settings:
       - { value: all, meaning: "every act" }
     default: "all"
     help: >-
+      DEPRECATED, removed in the next release: read as invt.class.service.acts (the estate's classes, family invt) where that is not set.
       The class service — a provider AO delivers as a container (the
       quadlets of sdlc/prvd, ao-*): what vcft does on a container of the
       class: none = nothing (it is read only from vcft: every act — start,
@@ -261,6 +267,7 @@ settings:
     type: string
     default: "ao-*"
     help: >-
+      DEPRECATED, removed in the next release: read as invt.class.service.match (the estate's classes, family invt) where that is not set.
       The class service — a provider AO delivers as a container (the
       quadlets of sdlc/prvd, ao-*): the names and images a container of the
       class is recognised by when no label says its class (class=<class> on
@@ -279,6 +286,7 @@ settings:
     type: string
     default: "all"
     help: >-
+      DEPRECATED, removed in the next release: read as invt.class.service.nodes (the estate's classes, family invt) where that is not set.
       The class service — a provider AO delivers as a container (the
       quadlets of sdlc/prvd, ao-*): the nodes a container of the class may
       run on: empty = every node; a list of names = only these (ao01,ao03);
@@ -300,6 +308,7 @@ settings:
       - { value: all, meaning: "every act" }
     default: "all"
     help: >-
+      DEPRECATED, removed in the next release: read as invt.class.lab.acts (the estate's classes, family invt) where that is not set.
       The class lab — a user's lab container (its owner a must): what vcft
       does on a container of the class: none = nothing (it is read only from
       vcft: every act — start, stop, restart, kill, pause, delete, update,
@@ -316,6 +325,7 @@ settings:
     type: string
     default: "all"
     help: >-
+      DEPRECATED, removed in the next release: read as invt.class.lab.nodes (the estate's classes, family invt) where that is not set.
       The class lab — a user's lab container (its owner a must): the nodes a
       container of the class may run on: empty = every node; a list of names
       = only these (ao01,ao03); !<name> = every node but that one (!ao02).
@@ -336,6 +346,7 @@ settings:
       - { value: all, meaning: "every act" }
     default: "all"
     help: >-
+      DEPRECATED, removed in the next release: read as invt.class.test.acts (the estate's classes, family invt) where that is not set.
       The class test — a provider test lab (a kind or k3s node, a gate's
       scratch database; its owner a must): what vcft does on a container of
       the class: none = nothing (it is read only from vcft: every act —
@@ -353,6 +364,7 @@ settings:
     type: string
     default: "*-control-plane,*-worker,*-worker[0-9]*,aodb-*"
     help: >-
+      DEPRECATED, removed in the next release: read as invt.class.test.match (the estate's classes, family invt) where that is not set.
       The class test — a provider test lab (a kind or k3s node, a gate's
       scratch database; its owner a must): the names and images a container
       of the class is recognised by when no label says its class
@@ -371,6 +383,7 @@ settings:
     type: string
     default: "all"
     help: >-
+      DEPRECATED, removed in the next release: read as invt.class.test.nodes (the estate's classes, family invt) where that is not set.
       The class test — a provider test lab (a kind or k3s node, a gate's
       scratch database; its owner a must): the nodes a container of the
       class may run on: empty = every node; a list of names = only these
@@ -388,6 +401,7 @@ settings:
     type: path
     default: config/vcft/engines.yaml
     help: >-
+      DEPRECATED, removed in the next release: vcft keeps no registry of its own (the estate inventory's, invt); the file is where `aoex invt import registry --from vcft` finds a single node's old registry.
       The registry of the container engines vcft manages: every engine
       `aoex vcft add engine` registered, by its endpoint URI, with its short
       name and its labels. A list with no --target reads every registered

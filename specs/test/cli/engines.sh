@@ -11,7 +11,7 @@ container web running
 test "$(jq -r '.engines[0] | "\(.uri)|\(.registered)|\(.state)"' "$work/default.json")" = 'podman:///user|false|running'
 
 "$bin" add engine --target podman://h1 --name h1 --label env=test > "$work/add.txt" 2>&1
-test -f "$AO_HOME/config/vcft/engines.yaml"
+test -f "$AO_DATA/invt/platforms.yaml"
 rc=0; "$bin" add engine --target podman://h1 > "$work/twice.txt" 2>&1 || rc=$?
 test "$rc" = 1
 "$bin" add engine --target openvz://h2 --output json > "$work/docker.json" 2> /dev/null

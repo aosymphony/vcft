@@ -1,10 +1,15 @@
 //! THE ENGINE REGISTRY — the container engines vcft manages, by their
 //! endpoint URI, with a short name and labels (`add engine`, `remove
-//! engine`, `add platform`). IN AN ESTATE it is the estate's one registry
-//! (`<estate store>/vcft/platforms.yaml`, estate.rs) and every node's own
+//! engine`, `add platform`). THEY ARE THE ESTATE INVENTORY'S ROWS of kind
+//! container (family invt, `invt/platforms.yaml` in the estate store, else
+//! this node's `$AO_DATA/invt`; each row carries its engine type): vcft
+//! keeps no registry of its own and reads and writes them through invt's
+//! library — one estate inventory, no two truths. The registry vcft kept
+//! before (`<estate>/vcft/platforms.yaml`, a single node's vcft.engines.file)
+//! is read as it stands until `aoex invt import registry --from vcft` takes
+//! it over (or vcft's first change carries it over). Every node's own
 //! Podman is a platform by itself (`podman+node://<node>/system`, the
-//! daemons' account's `podman+node://<node>/user?account=<account>`); a
-//! single node keeps it under $AO_HOME (the setting vcft.engines.file). A
+//! daemons' account's `podman+node://<node>/user?account=<account>`). A
 //! list with no --target is every platform — the caller's own Podman
 //! (`podman:///user`) when there is none; a command given an engine's URI
 //! that is not registered still reaches it (ad hoc), named after its URI.
@@ -44,19 +49,10 @@ pub struct Registry {
     pub auto: Vec<Entry>,
 }
 
-/// The registry's file: the estate's (`<store>/vcft/platforms.yaml`), else
-/// the setting (a relative path is under $AO_HOME).
+/// The registry's file: invt's `platforms.yaml` (the estate store's
+/// `invt/`, else this node's `$AO_DATA/invt`).
 pub fn path() -> PathBuf {
-    if crate::estate::store().is_some() {
-        return crate::estate::vcft_dir().join("platforms.yaml");
-    }
-    let v = core::setting(&FAMILY, "vcft.engines.file").filter(|v| !v.trim().is_empty()).unwrap_or_else(|| "config/vcft/engines.yaml".into());
-    let p = PathBuf::from(v.trim());
-    if p.is_absolute() {
-        p
-    } else {
-        core::ao_home_dir().join(p)
-    }
+    crate::estate::invt_store().map(|s| s.platforms_file()).unwrap_or_else(|_| PathBuf::from("invt/platforms.yaml"))
 }
 
 /// The default engine: the setting vcft.engine.default.
@@ -64,50 +60,61 @@ pub fn default_engine() -> String {
     core::setting(&FAMILY, "vcft.engine.default").map(|v| v.trim().trim_end_matches('/').to_string()).filter(|v| !v.is_empty()).unwrap_or_else(|| "podman:///user".into())
 }
 
-/// The registry (an absent file = none registered), with the nodes' own
-/// Podman engines of an estate. A store named but not there is an error:
-/// no registry of its own is started on the local disk.
+/// An inventory row of kind container as vcft's entry.
+pub fn from_platform(p: invt_lib::model::Platform) -> Entry {
+    Entry { uri: p.uri, name: p.name, labels: p.labels, added: p.added, by: p.by, reach: p.reach, auto: false }
+}
+
+/// vcft's entry as an inventory row of kind container, with its engine
+/// type (oci · orchestrator · system · hpc · sandboxed · wasm · non-linux).
+pub fn to_platform(e: &Entry) -> invt_lib::model::Platform {
+    invt_lib::model::Platform {
+        uri: e.uri.clone(),
+        name: e.name.clone(),
+        kind: "container".into(),
+        engine: provider(&e.uri).map(|p| p.ty.key().to_string()).unwrap_or_default(),
+        labels: e.labels.clone(),
+        reach: e.reach.clone(),
+        added: e.added.clone(),
+        by: e.by.clone(),
+        ..invt_lib::model::Platform::default()
+    }
+}
+
+/// The registry (an absent file = none registered): the inventory's rows of
+/// kind container — not imported yet, the registry vcft kept before, as it
+/// stands (said once) — with the nodes' own Podman engines of an estate. A
+/// store named but not there is an error: no registry of its own is started
+/// on the local disk.
 pub fn load() -> Result<Registry, String> {
     crate::estate::store_there()?;
-    let p = path();
-    let mut r: Registry = match std::fs::read_to_string(&p) {
-        Ok(t) if t.trim().is_empty() => Registry::default(),
-        Ok(t) => serde_yaml::from_str(&t).map_err(|e| format!("does not parse: {e}"))?,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Registry::default(),
-        Err(e) => return Err(e.to_string()),
-    };
+    let k = crate::estate::invt_store()?.platforms_of("container")?;
+    if let Some(f) = &k.legacy {
+        static SAID: std::sync::Once = std::sync::Once::new();
+        SAID.call_once(|| crate::ops::say(crate::msgs::OLD_REGISTRY, &[("file", &f.display().to_string())]));
+    }
+    let mut r = Registry { engines: k.platforms.into_iter().map(from_platform).collect(), auto: Vec::new() };
     r.auto = crate::estate::nodes().iter().flat_map(crate::estate::node_entries).filter(|a| r.engines.iter().all(|e| e.uri != a.uri)).collect();
     Ok(r)
 }
 
-/// Write the registry whole (a new file renamed over the old one).
+/// Write the registry whole: the inventory's rows of kind container (hold
+/// it first; the rows of the other families stay).
 pub fn save(r: &Registry) -> Result<(), String> {
-    let p = path();
-    if let Some(d) = p.parent() {
-        std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
-    }
-    let head = "# THE CONTAINER ENGINES vcft manages — written by `aoex vcft add engine` and\n# `aoex vcft remove engine`; `aoex vcft list engines` reads it.\n";
-    let text = format!("{head}{}", serde_yaml::to_string(r).map_err(|e| e.to_string())?);
-    let tmp = p.with_extension(format!("yaml.{}.tmp", std::process::id()));
-    std::fs::write(&tmp, text).map_err(|e| format!("{}: {e}", tmp.display()))?;
-    std::fs::rename(&tmp, &p).map_err(|e| format!("{}: {e}", p.display()))
+    crate::estate::store_there()?;
+    let rows = r.engines.iter().filter(|e| !e.auto).map(to_platform).collect();
+    crate::estate::invt_store()?.put_platforms("container", rows, &crate::events::caller())
 }
 
-/// The registry held for one change (read, change, write): an exclusive
-/// lock on `<registry>.lock` beside the file, kept until the value is
-/// dropped — two `add engine` at once would else each write the registry
-/// they read, and one of the two engines would be lost.
-pub struct Held(#[allow(dead_code)] std::fs::File);
+/// The registry held for one change (read, change, write): invt's lock on
+/// the estate's registry, kept until the value is dropped — two `add
+/// engine` at once (on two nodes, or vcft beside vvft) would else each
+/// write the registry they read, and one change would be lost.
+pub struct Held(#[allow(dead_code)] invt_lib::registry::Held);
 
 pub fn hold() -> Result<Held, String> {
-    let p = path();
-    if let Some(d) = p.parent() {
-        std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
-    }
-    let l = p.with_extension("yaml.lock");
-    let f = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(&l).map_err(|e| format!("{}: {e}", l.display()))?;
-    f.lock().map_err(|e| format!("{}: {e}", l.display()))?;
-    Ok(Held(f))
+    crate::estate::store_there()?;
+    Ok(Held(crate::estate::invt_store()?.hold()?))
 }
 
 /// The short name an engine is known by when none was given: its host, or

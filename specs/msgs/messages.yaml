@@ -244,7 +244,7 @@ messages:
     text: "{target}: the rootless Podman of {account} is that account's own — vcft reaches only the account it runs as ({me}), never another one's; nothing was asked"
   1082:
     severity: E
-    text: "{target} is a container of the class {class}: `{command}` is refused by vcft.class.{class}.acts ({rule}) — nothing was done"
+    text: "{target} is a container of the class {class}: `{command}` is refused by invt.class.{class}.acts ({rule}) — nothing was done"
   1083:
     severity: W
     text: "{target} ({class}): {finding}"
@@ -264,6 +264,12 @@ messages:
   1092:
     severity: I
     text: "{count} workload(s) on {reached} platform(s){unreached}"
+  1093:
+    severity: W
+    text: "{line}"
+  1094:
+    severity: W
+    text: "the container platforms are read from the registry vcft kept before ({file}) — `aoex invt import registry --from vcft` takes it over into the estate's registry (invt); vcft's next change carries it over"
 
   # ── the shared policy command (ao-clap policy-lib; block 8000-8099 in
   # every family) ─────────────────────────────────────────────────

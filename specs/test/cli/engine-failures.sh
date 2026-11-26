@@ -71,7 +71,7 @@ chmod 0755 "$work/ro"
 
 # a registry that does not parse: named, refused, the file as it was
 "$bin" add engine --target podman://h1 --name h1 > /dev/null 2>&1
-reg="$AO_HOME/config/vcft/engines.yaml"
+reg="$AO_DATA/invt/platforms.yaml"
 printf 'engines: [this is: not: yaml\n' > "$reg"
 cp "$reg" "$work/broken.yaml"
 rc=0; "$bin" list engines > "$work/broken.txt" 2>&1 || rc=$?

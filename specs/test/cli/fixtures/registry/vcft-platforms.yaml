@@ -1,0 +1,19 @@
+# THE CONTAINER ENGINES vcft manages — written by `aoex vcft add engine` and
+# `aoex vcft remove engine`; `aoex vcft list engines` reads it.
+engines:
+- uri: kubernetes://kind-lab:16443
+  name: kind-lab
+  labels:
+    class: test
+    lab: anna
+  added: 2026-11-01T10:00:00Z
+  by: aoadm
+- uri: incus://incus-lab.example.internal:19110
+  name: incus-lab
+  labels:
+    class: test
+    env: lab
+    lab: anna
+  added: 2026-11-01T10:00:00Z
+  by: aoadm
+  reach: nodea
