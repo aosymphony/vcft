@@ -581,6 +581,15 @@ commands:
               the image's own
             type: string
             value: COMMAND
+          args:
+            help: |-
+              the arguments handed to the image's own entrypoint, as
+              words (quotes group: standalone start --http-addr
+              0.0.0.0:4000) — for an image whose entrypoint is its
+              program, where --command (a shell line) cannot be used;
+              empty = the image's own; not with --command
+            type: string
+            value: ARGS
           tty:
             help: |-
               true = a terminal and stdin kept open (a shell image
@@ -2519,6 +2528,15 @@ commands:
               the image's own
             type: string
             value: COMMAND
+          args:
+            help: |-
+              the arguments handed to the image's own entrypoint, as
+              words (quotes group: standalone start --http-addr
+              0.0.0.0:4000) — for an image whose entrypoint is its
+              program, where --command (a shell line) cannot be used;
+              empty = the image's own; not with --command
+            type: string
+            value: ARGS
           tty:
             help: |-
               true = a terminal and stdin kept open (a shell image
@@ -2963,6 +2981,7 @@ commands:
             about: Create a container from an image, without starting it
             parameters:
             - image
+            - args
             - tty
             - runtime
             - cpus
@@ -3269,6 +3288,7 @@ commands:
             about: Create a container from an image and start it
             parameters:
             - image
+            - args
             - tty
             - runtime
             - cpus

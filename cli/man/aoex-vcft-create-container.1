@@ -4,7 +4,7 @@
 .SH NAME
 aoex\-vcft\-create\-container \- Create a container from an image, without starting it
 .SH SYNOPSIS
-\fBaoex\-vcft\-create\-container\fR <\fB\-\-target\fR> <\fB\-\-image\fR> [\fB\-\-command\fR] [\fB\-\-tty\fR] [\fB\-\-runtime\fR] [\fB\-\-cpus\fR] [\fB\-\-memory\fR] [\fB\-\-volume\fR] [\fB\-\-network\fR] [\fB\-\-publish\fR] [\fB\-\-env\fR] [\fB\-\-label\fR] [\fB\-\-pod\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-create\-container\fR <\fB\-\-target\fR> <\fB\-\-image\fR> [\fB\-\-command\fR] [\fB\-\-args\fR] [\fB\-\-tty\fR] [\fB\-\-runtime\fR] [\fB\-\-cpus\fR] [\fB\-\-memory\fR] [\fB\-\-volume\fR] [\fB\-\-network\fR] [\fB\-\-publish\fR] [\fB\-\-env\fR] [\fB\-\-label\fR] [\fB\-\-pod\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Create a container from an image, without starting it.
 .PP
@@ -19,6 +19,9 @@ the image the container is made from — a reference (docker.io/library/ubuntu:2
 .TP
 \fB\-\-command\fR \fI<COMMAND>\fR
 the command the container runs, as a shell line; empty = the image\*(Aqs own
+.TP
+\fB\-\-args\fR \fI<ARGS>\fR
+the arguments handed to the image\*(Aqs own entrypoint, as words (quotes group: standalone start \-\-http\-addr 0.0.0.0:4000) — for an image whose entrypoint is its program, where \-\-command (a shell line) cannot be used; empty = the image\*(Aqs own; not with \-\-command
 .TP
 \fB\-\-tty\fR \fI<TTY>\fR [default: true]
 true = a terminal and stdin kept open (a shell image such as ubuntu keeps running, ready for the console); false = the image\*(Aqs command runs detached

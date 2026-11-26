@@ -4,9 +4,9 @@
 # 1 step(s).
 # Required (export as environment variables): TARGET, IMAGE
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --command, --tty, --runtime, --cpus, --memory, --volume, --network,
-# --publish, --env, --label, --pod, --dry-run, --output, --time-limit,
-# --memory-limit
+# --command, --args, --tty, --runtime, --cpus, --memory, --volume,
+# --network, --publish, --env, --label, --pod, --dry-run, --output,
+# --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
@@ -17,6 +17,7 @@ set -euo pipefail
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
 COMMAND="${COMMAND:-}"
+ARGS="${ARGS:-}"
 TTY="${TTY:-true}"
 RUNTIME="${RUNTIME:-}"
 CPUS="${CPUS:-1}"
@@ -37,6 +38,7 @@ while [ $# -gt 0 ]; do
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
     --command) COMMAND="$2"; shift 2 ;;
+    --args) ARGS="$2"; shift 2 ;;
     --tty) TTY="$2"; shift 2 ;;
     --runtime) RUNTIME="$2"; shift 2 ;;
     --cpus) CPUS="$2"; shift 2 ;;
@@ -59,6 +61,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: container"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft run container --target "${TARGET}" --image "${IMAGE}" --command "${COMMAND}" --tty "${TTY}" --runtime "${RUNTIME}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --label "${LABEL}" --pod "${POD}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft run container --target "${TARGET}" --image "${IMAGE}" --command "${COMMAND}" --args "${ARGS}" --tty "${TTY}" --runtime "${RUNTIME}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --label "${LABEL}" --pod "${POD}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "run container complete."
