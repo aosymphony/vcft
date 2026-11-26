@@ -93,7 +93,8 @@ pub fn repository(image: &str) -> String {
 pub fn recognised(name: &str, image: &str) -> Option<String> {
     let repo = repository(image);
     let name = name.rsplit('/').next().unwrap_or(name);
-    ["infra", "service", "test"].into_iter().find(|c| patterns(c).iter().any(|p| if p.contains('/') { glob(p, &repo) } else { glob(p, name) })).map(str::to_string)
+    // test before service: the kind node of ao01's rootful cluster is `ao-control-plane`
+    ["infra", "test", "service"].into_iter().find(|c| patterns(c).iter().any(|p| if p.contains('/') { glob(p, &repo) } else { glob(p, name) })).map(str::to_string)
 }
 
 fn label<'a>(m: &'a BTreeMap<String, String>, k: &str) -> Option<&'a str> {
@@ -280,6 +281,8 @@ mod tests {
         assert_eq!(class_of(&p, &l(&[]), "x", "quay.io/ceph/ceph:v19").as_deref(), Some("infra"), "by its image");
         assert_eq!(class_of(&p, &l(&[("PODMAN_SYSTEMD_UNIT", "ao-greptime.service")]), "ao-greptime", "docker.io/greptime/greptimedb@sha256:a1").as_deref(), Some("service"));
         assert_eq!(class_of(&p, &l(&[]), "kubevirt-lab-control-plane", "docker.io/kindest/node:v1.37.0").as_deref(), Some("test"));
+        assert_eq!(class_of(&p, &l(&[]), "ao-control-plane", "docker.io/kindest/node:v1.37.0").as_deref(), Some("test"), "ao01's rootful kind node, not a service");
+        assert_eq!(class_of(&p, &l(&[]), "kc-pgaf-monitor", "").as_deref(), Some("infra"), "ao03's pg_auto_failover monitor");
         assert_eq!(class_of(&p, &l(&[]), "web", "docker.io/library/nginx:1.27"), None, "nothing says what it is for");
         // the label wins; none says none; a word that is no class is none
         assert_eq!(class_of(&p, &l(&[("class", "service")]), "kc-pg", "").as_deref(), Some("service"));

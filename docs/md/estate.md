@@ -107,6 +107,7 @@ topic: estate
 
 - A container's class is its label `class=<class>`, else its platform's, else `lab` for a lab container, else what its name or image is recognised as, else none (`-`); `class=none` says none.
 - A pattern with `/` is matched against the image's repository, one without against the container's name; `*` is any run of characters, `[0-9]` one digit.
+- The classes are tried in the order infra, test, service: the kind node of a rootful kind cluster named `ao` (`ao-control-plane`) is a test container, not a service.
 - `--class infra|service|lab|test` of `add platform` sets the platform's label.
 
 | Acts rule | What vcft does on a container of the class |
@@ -116,7 +117,8 @@ topic: estate
 | `all` | every act its engine offers |
 
 - The rule is held for an act on a container, on a pod (its containers' classes) and on a Kubernetes workload (its pods' containers); the strictest class among them decides.
-- On ao01–ao03 the infrastructure's containers run in the rootful Podman: `ceph-<fsid>-mon|mgr|mds|osd|crash-…` (cephadm), `kc-node`, `kc-pg`, `kc-pooler` (the login cluster, systemd units `kc-*.service`); Pomerium, RustFS and the DAOS agent run as host services, not as containers.
+- On ao01–ao03 the infrastructure's containers run in the rootful Podman: `ceph-<fsid>-mon|mgr|mds|osd|crash-…` (cephadm), `kc-node`, `kc-pg`, `kc-pooler` and on ao03 `kc-pgaf-monitor` (the login cluster, systemd units `kc-*.service`); Pomerium, RustFS and the DAOS agent run as host services, not as containers.
+- ao01's rootful Podman also runs the kind cluster `ao` (`ao-control-plane`, class test).
 - The daemons' account's own Podman runs the providers AO delivers (`ao-greptime`, `ao-collabora`: quadlets, `PODMAN_SYSTEMD_UNIT=ao-*.service`) — class `service`.
 
 | Setting (per class: `vcft.class.<class>.<rule>`) | Values | infra | service | lab | test |
