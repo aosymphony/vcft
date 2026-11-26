@@ -47,7 +47,7 @@ chmod 600 "$work/open.env"; echo 'API_KEY=x' >> "$work/open.env"
 rc=0; "$bin" add platform --target proxmox://pve1 --credentials "$work/open.env" > "$work/key.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'API_KEY' "$work/key.txt"
-! grep -q 's3cr3t-value' "$work/key.txt"
+! grep -q 's3cr3t-value' "$work/key.txt" || exit 1
 rc=0; "$bin" add platform --target docker://lab/web --credentials "$work/docker.env" > "$work/noplatform.txt" 2>&1 || rc=$?
 test "$rc" = 1
 
@@ -69,7 +69,7 @@ test "$(jq -r '.image' "$work/show.json")" = 'nginx:1.27'
 # the power acts are the engine's calls; a dry run makes none
 "$bin" start container --target docker://lab/job --dry-run > "$work/start-dry.txt" 2>&1
 grep -q 'would call: POST .*/containers/job/start' "$work/start-dry.txt"
-! grep -q '^POST' "$work/api.log"
+! grep -q '^POST' "$work/api.log" || exit 1
 "$bin" start container --target docker://lab/job > "$work/start.txt" 2>&1
 grep -q 'exited → running' "$work/start.txt"
 "$bin" stop container --target docker://lab/job --timeout 3 > "$work/stop.txt" 2>&1
