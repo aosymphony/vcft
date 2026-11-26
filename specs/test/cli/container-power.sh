@@ -31,7 +31,7 @@ grep -q 'podman:///user/db: exited' "$work/status.txt"
 "$bin" start container --target "$e/db" --dry-run true > "$work/dry.txt" 2>&1
 grep -q 'DRY RUN: nothing changed' "$work/dry.txt"
 test "$(cstate db)" = exited
-if calls | grep -qx 'start|db'; then echo "container-power.sh:34: this must not have happened" >&2; exit 1; fi
+if grep -qx 'start|db' <<<"$(calls)"; then echo "container-power.sh:34: this must not have happened" >&2; exit 1; fi
 "$bin" start container --target "$e/db" > "$work/start.txt" 2>&1
 grep -q 'podman:///user/db: exited → running' "$work/start.txt"
 test "$(cstate db)" = running
@@ -50,23 +50,23 @@ rc=0; "$bin" unpause container --target "$e/db" > "$work/unpause2.txt" 2>&1 || r
 test "$(calls | grep -cx 'unpause|db')" = 1
 
 "$bin" restart container --target "$e/db" --timeout 2 > "$work/restart.txt" 2>&1
-calls | grep -qx 'restart|--time|2|db'
+grep -qx 'restart|--time|2|db' <<<"$(calls)"
 "$bin" stop container --target "$e/db" --timeout 3 > "$work/stop.txt" 2>&1
 grep -q 'running → exited' "$work/stop.txt"
-calls | grep -qx 'stop|--time|3|db'
+grep -qx 'stop|--time|3|db' <<<"$(calls)"
 rc=0; "$bin" pause container --target "$e/db" > "$work/pause-exited.txt" 2>&1 || rc=$?
 test "$rc" != 0
 test "$(cstate db)" = exited
 "$bin" kill container --target "$e/web" --signal TERM > "$work/kill.txt" 2>&1
 grep -q 'running → exited — SIGTERM' "$work/kill.txt"
-calls | grep -qx 'kill|--signal|TERM|web'
+grep -qx 'kill|--signal|TERM|web' <<<"$(calls)"
 rc=0; "$bin" kill container --target "$e/web" > "$work/kill-exited.txt" 2>&1 || rc=$?
 test "$rc" != 0
 
 "$bin" start container --target "$e/web" > /dev/null 2>&1
 "$bin" update container --target "$e/web" --memory 2G > "$work/update.txt" 2>&1
 grep -q '1 GiB → 2G memory' "$work/update.txt"
-calls | grep -qx 'update|--memory|2G|web'
+grep -qx 'update|--memory|2G|web' <<<"$(calls)"
 rc=0; "$bin" update container --target "$e/web" --memory 2 > "$work/update-bad.txt" 2>&1 || rc=$?
 test "$rc" != 0
 "$bin" update container --target "$e/web" > "$work/update-none.txt" 2>&1
@@ -75,7 +75,7 @@ test "$(calls | grep -c '^update|')" = 1
 
 "$bin" logs container --target "$e/web" --tail 5 > "$work/logs.txt" 2>&1
 grep -qx 'line two' "$work/logs.txt"
-calls | grep -qx 'logs|--tail|5|web'
+grep -qx 'logs|--tail|5|web' <<<"$(calls)"
 "$bin" top container --target "$e/web" > "$work/top.txt" 2>&1
 grep -Eq '^root +1 +0 .* /bin/bash$' "$work/top.txt"
 "$bin" stats container --target "$e/web" > "$work/stats.txt" 2>&1

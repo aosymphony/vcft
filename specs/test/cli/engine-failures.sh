@@ -39,8 +39,8 @@ echo 'initializing source docker://docker.io/library/alpine: reading manifest: u
 rc=0; "$bin" pull image --source docker.io/library/alpine:3 > "$work/pull.txt" 2>&1 || rc=$?
 test "$rc" != 0
 grep -q 'unauthorized' "$work/pull.txt"
-if ls "$STUB_DIR" | grep -q '^i\.docker.io_library_alpine'; then echo "engine-failures.sh:42: this must not have happened" >&2; exit 1; fi
-if calls | grep -q '^tag|'; then echo "engine-failures.sh:43: this must not have happened" >&2; exit 1; fi
+if grep -q '^i\.docker.io_library_alpine' <<<"$(ls "$STUB_DIR")"; then echo "engine-failures.sh:42: this must not have happened" >&2; exit 1; fi
+if grep -q '^tag|' <<<"$(calls)"; then echo "engine-failures.sh:43: this must not have happened" >&2; exit 1; fi
 rm "$STUB_DIR/fail.pull"
 
 # the commit of a snapshot fails: no snapshot afterwards

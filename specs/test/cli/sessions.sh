@@ -11,7 +11,7 @@ container db exited
 grep -qx 'exec-output' "$work/exec.txt"
 grep -Eq 'session [0-9TZ-]+ to podman:///user/web opened by ' "$work/exec.txt"
 grep -Eq 'session [0-9TZ-]+ to podman:///user/web closed after .*: exit 0' "$work/exec.txt"
-calls | grep -qx 'exec|web|sh|-c|echo hi'
+grep -qx 'exec|web|sh|-c|echo hi' <<<"$(calls)"
 # the command's exit code is the call's
 printf '7' > "$STUB_DIR/exec-exit"
 rc=0; "$bin" exec container --target "$e/web" --command "exit 7" > "$work/exec7.txt" 2>&1 || rc=$?
@@ -25,7 +25,7 @@ grep -q 'a session needs it running' "$work/exec-exited.txt"
 "$bin" attach container --target "$e/web" > "$work/attach.txt" 2>&1
 grep -qx 'attached to web' "$work/attach.txt"
 grep -q 'closed after .*: exit 0' "$work/attach.txt"
-calls | grep -qx 'attach|web'
+grep -qx 'attach|web' <<<"$(calls)"
 rc=0; "$bin" attach container --target "$e/db" > "$work/attach-exited.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'attach needs it running' "$work/attach-exited.txt"

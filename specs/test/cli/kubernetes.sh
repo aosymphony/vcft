@@ -93,7 +93,7 @@ grep -q "would call: PATCH http://127.0.0.1:$port/apis/apps/v1/namespaces/vcft-t
 test -z "$(changes)"
 "$bin" restart workload --target "$n/deployment/web" > "$work/restart.txt" 2>&1
 grep -q "$n/deployment/web: 2/2 ready → restarting — rollout restart at " "$work/restart.txt"
-changes | grep -q '^PATCH /apis/apps/v1/namespaces/vcft-test/deployments/web {"spec":{"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"20'
+grep -q '^PATCH /apis/apps/v1/namespaces/vcft-test/deployments/web {"spec":{"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"20' <<<"$(changes)"
 # a container's restart is its workload's; a bare pod has none
 "$bin" restart container --target "$n/$pod/app" > "$work/restart-ctr.txt" 2>&1
 grep -q "$n/deployment/web: 2/2 ready → restarting" "$work/restart-ctr.txt"
@@ -106,7 +106,7 @@ grep -q 'VCFT1029E.*it is a bare pod' "$work/restart-bare.txt"
 grep -q 'would be scaled from 2 to 5 replica(s); nothing was changed' "$work/scale-dry.txt"
 "$bin" scale workload --target "$n/deployment/web" --replicas 5 > "$work/scale.txt" 2>&1
 grep -q "$n/deployment/web: 2 replica(s) → 5 replica(s)" "$work/scale.txt"
-changes | grep -qx 'PATCH /apis/apps/v1/namespaces/vcft-test/deployments/web/scale {"spec":{"replicas":5}}'
+grep -qx 'PATCH /apis/apps/v1/namespaces/vcft-test/deployments/web/scale {"spec":{"replicas":5}}' <<<"$(changes)"
 rc=0; "$bin" scale workload --target "$k/kube-system/daemonset/kube-proxy" --replicas 2 > "$work/scale-ds.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'has no replicas to scale' "$work/scale-ds.txt"
@@ -117,7 +117,7 @@ test "$rc" != 0
 grep -q "would call: DELETE http://127.0.0.1:$port/api/v1/namespaces/vcft-test/pods/$pod" "$work/delete-dry.txt"
 "$bin" delete pod --target "$n/pod/$pod" > "$work/delete.txt" 2>&1
 grep -q "$n/pod/$pod: Running → deleted — its deployment/web starts another in its place" "$work/delete.txt"
-changes | grep -q "^DELETE /api/v1/namespaces/vcft-test/pods/$pod "
+grep -q "^DELETE /api/v1/namespaces/vcft-test/pods/$pod " <<<"$(changes)"
 test "$(changes | wc -l)" = 4
 
 # an engine's verb a cluster has none of: refused, nothing asked

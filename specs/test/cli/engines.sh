@@ -18,7 +18,7 @@ test "$rc" = 1
 test "$(jq -r '.built' "$work/docker.json")" = false
 "$bin" list engines --output json > "$work/list.json" 2> /dev/null
 test "$(jq -r '[.engines[].name] | sort | join(",")' "$work/list.json")" = 'h1,h2'
-jq -r '.engines[] | select(.name == "h1") | .connection' "$work/list.json" | grep -q 'ssh://h1/run/podman/podman.sock'
+grep -q 'ssh://h1/run/podman/podman.sock' <<<"$(jq -r '.engines[] | select(.name == "h1") | .connection' "$work/list.json")"
 "$bin" list engines > "$work/list.txt" 2>&1
 grep -Eq '^h1 +podman +running ' "$work/list.txt"
 

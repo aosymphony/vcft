@@ -15,12 +15,12 @@ grep -q -- '--image' "$work/noimage.txt"
 "$bin" create container --target "$e/c1" --image "$img" --env A=1 --publish 8081:80 --label env=test --command "sleep 60" --dry-run true > "$work/dry.txt" 2>&1
 grep -q 'DRY RUN: nothing changed' "$work/dry.txt"
 test ! -e "$STUB_DIR/c.c1"
-if calls | grep -q '^pull|'; then echo "container-lifecycle.sh:18: this must not have happened" >&2; exit 1; fi
+if grep -q '^pull|' <<<"$(calls)"; then echo "container-lifecycle.sh:18: this must not have happened" >&2; exit 1; fi
 
 "$bin" create container --target "$e/c1" --image "$img" --memory 1G --label env=test --output json > "$work/create.json" 2> /dev/null
 test "$(jq -r '"\(.state)|\(.pulled.digest)|\(.pulled.verified)|\(.memory)"' "$work/create.json")" = "created|$digest|index|1G"
-calls | grep -qx "pull|--quiet|docker.io/library/ubuntu@$digest"
-calls | grep -qx "tag|docker.io/library/ubuntu@$digest|$img"
+grep -qx "pull|--quiet|docker.io/library/ubuntu@$digest" <<<"$(calls)"
+grep -qx "tag|docker.io/library/ubuntu@$digest|$img" <<<"$(calls)"
 test "$(cstate c1)" = created
 grep -qx 'env=test' "$STUB_DIR/l.c1"
 rc=0; "$bin" create container --target "$e/c1" --image "$img" > "$work/twice.txt" 2>&1 || rc=$?
@@ -39,14 +39,14 @@ grep -q "docker.io/library/alpine:3 on podman:///user: $digest (verified: index)
 printf 'sha256:%064d' 9 > "$STUB_DIR/pull-digest"
 rc=0; "$bin" pull image --source docker.io/library/debian:12 > "$work/lies.txt" 2>&1 || rc=$?
 test "$rc" != 0
-if "$bin" list images 2> /dev/null | grep -q 'debian'; then echo "container-lifecycle.sh:42: this must not have happened" >&2; exit 1; fi
+if { _cap=$("$bin" list images 2> /dev/null) && grep -q 'debian' <<<"$_cap"; }; then echo "container-lifecycle.sh:42: this must not have happened" >&2; exit 1; fi
 rm "$STUB_DIR/pull-digest"
 # a digest given: pulled by it, the registry's index is not asked
 pinned="sha256:$(printf '%064d' 5)"
 "$bin" pull image --source docker.io/library/debian:12 --digest "$pinned" > "$work/digest.txt" 2>&1
 grep -q "$pinned (verified: pinned)" "$work/digest.txt"
-calls | grep -qx "pull|--quiet|docker.io/library/debian@$pinned"
-! calls | grep -q 'manifest|inspect|docker.io/library/debian:12$' || test "$(calls | grep -c 'manifest|inspect|docker.io/library/debian:12$')" = 1
+grep -qx "pull|--quiet|docker.io/library/debian@$pinned" <<<"$(calls)"
+! grep -q 'manifest|inspect|docker.io/library/debian:12$' <<<"$(calls)" || test "$(calls | grep -c 'manifest|inspect|docker.io/library/debian:12$')" = 1
 
 "$bin" commit container --target "$e/c2" --name localhost/c2-image:1 > "$work/commit.txt" 2>&1
 grep -q 'podman:///user/c2: committed as localhost/c2-image:1' "$work/commit.txt"

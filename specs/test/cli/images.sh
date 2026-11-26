@@ -14,10 +14,10 @@ printf 'FROM docker.io/library/ubuntu:24.04\nRUN true\n' > "$work/ctx/Containerf
 rc=0; "$bin" build image --source "$work/empty" --target localhost/built:0 > "$work/nofile.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'Containerfile: not found' "$work/nofile.txt"
-if calls | grep -q '^build|'; then echo "images.sh:17: this must not have happened" >&2; exit 1; fi
+if grep -q '^build|' <<<"$(calls)"; then echo "images.sh:17: this must not have happened" >&2; exit 1; fi
 "$bin" build image --source "$work/ctx" --target localhost/built:1 --label team=a --build-arg V=1 > "$work/build.txt" 2>&1
 grep -q 'localhost/built:1 built on podman:///user' "$work/build.txt"
-calls | grep -qx "build|--quiet|--tag|localhost/built:1|--build-arg|V=1|--label|team=a|$work/ctx"
+grep -qx "build|--quiet|--tag|localhost/built:1|--build-arg|V=1|--label|team=a|$work/ctx" <<<"$(calls)"
 grep -qx 'team=a' "$STUB_DIR/il.localhost_built_1"
 
 # create image: its source says how — a directory is built, a reference pulled, a container committed
@@ -75,7 +75,7 @@ rm "$STUB_DIR/push-refused"
 
 "$bin" prune images > "$work/prune.txt" 2>&1
 grep -q 'image(s) pruned on podman:///user' "$work/prune.txt"
-calls | grep -qx 'image|prune|--force|--filter|label!=ao.vcft.snapshot|--filter|label!=ao.csmg.snapshot'
+grep -qx 'image|prune|--force|--filter|label!=ao.vcft.snapshot|--filter|label!=ao.csmg.snapshot' <<<"$(calls)"
 "$bin" prune images --all true --dry-run true > "$work/prune-dry.txt" 2>&1
 grep -q 'DRY RUN' "$work/prune-dry.txt"
-if calls | grep -q 'image|prune|.*|--all'; then echo 'the dry run pruned' >&2; exit 1; fi
+if grep -q 'image|prune|.*|--all' <<<"$(calls)"; then echo 'the dry run pruned' >&2; exit 1; fi

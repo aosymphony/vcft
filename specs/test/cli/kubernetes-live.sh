@@ -107,7 +107,7 @@ wait_replaced() { # <old pods…>: none of them runs any more, the Deployment is
     return 1
 }
 wait_ready 2
-p="$(web_pods | head -1)"
+p="$(web_pods | sed -n 1p)"
 
 step "exec container: a command (its output, its error output, its exit code)"
 rc=0; "$bin" exec container --target "$n/$p/app" --command 'echo out-$((6*7)); echo err >&2; exit 3' > "$work/exec.out" 2> "$work/exec.err" || rc=$?
@@ -115,7 +115,7 @@ test "$rc" = 3
 grep -qx 'out-42' "$work/exec.out"
 grep -qx 'err' "$work/exec.err"
 grep -q 'VCFT1070I' "$work/exec.err" && grep -q 'VCFT1071I.*exit 3' "$work/exec.err"
-"$bin" exec container --target "$n/$p/side" --command 'hostname' 2> /dev/null | grep -qx "$p"
+_cap=$("$bin" exec container --target "$n/$p/side" --command 'hostname' 2> /dev/null); grep -qx "$p" <<<"$_cap"
 
 step "exec container --tty true: a terminal session (a shell, typed into)"
 rc=0; printf 'echo typed-$((6*7)); tty; exit 5\n' | "$bin" exec container --target "$n/$p/app" --tty true > "$work/tty.out" 2> "$work/tty.err" || rc=$?
@@ -141,7 +141,7 @@ after="$(web_pods | sort | tr '\n' ' ')"
 echo "   pods $before→ $after"
 
 step "restart container: the container's workload is restarted; a bare pod's is refused"
-p="$(web_pods | head -1)"
+p="$(web_pods | sed -n 1p)"
 "$bin" restart container --target "$n/$p/app" > "$work/restart-ctr.txt" 2>&1
 grep -q "$n/deployment/web: 2/2 ready → restarting" "$work/restart-ctr.txt"
 wait_replaced "$p"
@@ -165,13 +165,13 @@ rc=0; "$bin" scale workload --target "$n/deployment/web" --replicas many > "$wor
 test "$rc" = 1
 
 step "delete pod: the workload starts another in its place"
-p="$(web_pods | head -1)"
+p="$(web_pods | sed -n 1p)"
 "$bin" delete pod --target "$n/pod/$p" --dry-run true > "$work/delete-dry.txt" 2>&1
 grep -q "would call: DELETE .*/api/v1/namespaces/$ns/pods/$p" "$work/delete-dry.txt"
 "$bin" delete pod --target "$n/pod/$p" > "$work/delete.txt" 2>&1
 grep -q "$n/pod/$p: Running → deleted — its deployment/web starts another in its place" "$work/delete.txt"
-for _ in $(seq 60); do web_pods | grep -qx "$p" || break; sleep 1; done
-! web_pods | grep -qx "$p"
+for _ in $(seq 60); do grep -qx "$p" <<<"$(web_pods)" || break; sleep 1; done
+! grep -qx "$p" <<<"$(web_pods)"
 wait_ready 2
 rc=0; "$bin" delete pod --target "$n/pod/no-such-pod" > "$work/delete-none.txt" 2>&1 || rc=$?
 test "$rc" = 1

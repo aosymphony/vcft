@@ -5,7 +5,7 @@
 e="podman:///user"
 "$bin" create network --target "$e/network/net1" --subnet 10.89.7.0/24 --internal true > "$work/create.txt" 2>&1
 grep -q 'network podman:///user/network/net1 created: 10.89.7.0/24' "$work/create.txt"
-calls | grep -qx 'network|create|--subnet|10.89.7.0/24|--internal|net1'
+grep -qx 'network|create|--subnet|10.89.7.0/24|--internal|net1' <<<"$(calls)"
 "$bin" create network --target net2 > "$work/create2.txt" 2>&1
 rc=0; "$bin" create network --target net1 > "$work/twice.txt" 2>&1 || rc=$?
 test "$rc" != 0

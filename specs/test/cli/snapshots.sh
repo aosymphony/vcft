@@ -10,7 +10,7 @@ container web running
 grep -qx 'no snapshot' "$work/none.txt"
 "$bin" create snapshot --target "$e/web" --name before-patch --retention 7d --output json > "$work/create.json" 2> /dev/null
 test "$(jq -r '"\(.kind)|\(.image)"' "$work/create.json")" = 'commit|localhost/vcft-snapshot/web:before-patch'
-calls | grep -q '^commit|--quiet|--change|LABEL ao.vcft.snapshot=before-patch|--change|LABEL ao.vcft.snapshot.of=podman:///user/web'
+grep -q '^commit|--quiet|--change|LABEL ao.vcft.snapshot=before-patch|--change|LABEL ao.vcft.snapshot.of=podman:///user/web' <<<"$(calls)"
 rc=0; "$bin" create snapshot --target "$e/web" --name before-patch > "$work/twice.txt" 2>&1 || rc=$?
 test "$rc" != 0
 rc=0; "$bin" create snapshot --target "$e/nosuch" --name s1 > "$work/noctr.txt" 2>&1 || rc=$?
@@ -36,16 +36,16 @@ test "$rc" != 0
 rc=0; "$bin" create snapshot --target "$e/web" --name cp1 --kind checkpoint > "$work/checkpoint.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'VCFT1052E' "$work/checkpoint.txt"
-if calls | grep -q 'checkpoint'; then echo "snapshots.sh:39: this must not have happened" >&2; exit 1; fi
+if grep -q 'checkpoint' <<<"$(calls)"; then echo "snapshots.sh:39: this must not have happened" >&2; exit 1; fi
 touch "$STUB_DIR/rootful"
 "$bin" create snapshot --target "$e/web" --name cp2 --kind checkpoint --output json > "$work/cp2.json" 2> /dev/null
 test "$(jq -r '.kind' "$work/cp2.json")" = checkpoint
-calls | grep -q '^container|checkpoint|--export|'
+grep -q '^container|checkpoint|--export|' <<<"$(calls)"
 "$bin" list snapshots --target "$e/web" --output json > "$work/list2.json" 2> /dev/null
 test "$(jq -r '[.snapshots[] | "\(.name):\(.kind)"] | sort | join(",")' "$work/list2.json")" = 'before-patch:commit,cp2:checkpoint'
 
 "$bin" delete snapshot --target "$e/web" --name before-patch > "$work/delete.txt" 2>&1
 grep -q 'snapshot before-patch deleted' "$work/delete.txt"
-calls | grep -qx 'rmi|localhost/vcft-snapshot/web:before-patch'
+grep -qx 'rmi|localhost/vcft-snapshot/web:before-patch' <<<"$(calls)"
 rc=0; "$bin" delete snapshot --target "$e/web" --name before-patch > "$work/delete-none.txt" 2>&1 || rc=$?
 test "$rc" != 0
