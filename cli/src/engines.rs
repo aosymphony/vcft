@@ -438,7 +438,15 @@ pub fn verify(ctx: &Ctx, target: Option<&String>) -> Option<Done> {
         return None;
     }
     let (state, reason) = probe(&t);
-    let title = vcft_lib_core::providers::of(&t).map(|p| p.title).unwrap_or("");
+    let provider = vcft_lib_core::providers::of(&t);
+    let title = provider.map(|p| p.title).unwrap_or("");
+    // a declared engine has no client to reach: its provider is not built
+    // (VCFT1015E, exit 2 — as every other command on it), with its reason
+    if let (true, Some(p)) = (state == "declared", provider) {
+        say(msgs::NOT_BUILT_PROVIDER, &[("engine", &t), ("provider", p.title), ("phase", core::phase_name(p.phase).0)]);
+        ctx.report(&json!({ "ok": false, "engine": t, "state": state, "reason": reason }), &reason);
+        return Some(Err(2));
+    }
     Some(if state == "running" {
         say(msgs::PROBED, &[("engine", &t), ("provider", title), ("state", &state), ("reason", &format!(" — {reason}"))]);
         ctx.report(&json!({ "ok": true, "engine": t, "version": reason }), &format!("{t} reached\n{reason}"));
