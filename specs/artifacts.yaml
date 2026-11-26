@@ -1,0 +1,15 @@
+# WHAT THIS FAMILY PUTS INTO THE ESTATE'S ARTIFACT REPOSITORY AND TAKES FROM
+# IT (arti, the shared substrate; the gate check-artifacts proves every
+# repository is one of arti's standard ones and every path its layout).
+family: vcft
+artifacts:
+  - repository: containers
+    kind: oci
+    use: consume
+    path: "<registry>/<image>:<tag> (docker.io, quay.io, ghcr.io through their caches)"
+    what: "every image a node's Podman pulls (`create image`, `pull image`, `create container`): through the registries.conf drop-in the node kit writes, the digest verified as before"
+  - repository: containers
+    kind: oci
+    use: publish
+    path: "containers-local/<image>:<tag>"
+    what: "images built or committed in the estate (`build image`, `commit container`) pushed for every node: `podman push 127.0.0.1:7490/containers-local/<image>:<tag>`"

@@ -24,6 +24,15 @@ topic: images
 - Every create is one event of vcft (`list events`), with the digest of what was made.
 - `convert image` (P2), `sign image`, `verify image`, `scan image` and `show sbom` (P4) act on an image made here; they are planned surfaces and answer "not built yet".
 
+## Pulls through the estate's artifact repository
+
+Every node's Podman pulls the public registries' images through arti, the estate's artifact repository (the family every estate has): its repository `containers` holds the estate's own images and the caches of docker.io, quay.io and ghcr.io (`docker-io`, `quay-io`, `ghcr-io`).
+
+- The node kit writes the drop-in `/etc/containers/registries.conf.d/50-ao-arti.conf` (`fleet/nodes/install/arti-node.sh mirrors`, from `aoex arti show client --repo containers`); vcft writes no registry configuration.
+- A pull of `docker.io/…`, `quay.io/…`, `ghcr.io/…` asks arti first (the node's own daemon, `127.0.0.1:7490/<cache>`) and the registry itself when arti cannot answer; the reference and its digest stay the registry's, so the verification below is unchanged.
+- The estate's own images: `127.0.0.1:7490/containers-local/<image>:<tag>` (a push needs an arti token: `podman login 127.0.0.1:7490`), pulled through the virtual `127.0.0.1:7490/containers/<image>:<tag>`.
+- What vcft takes from arti and puts there: `specs/artifacts.yaml` (the gate check-artifacts).
+
 ## A pull verified by its digest
 
 1. The reference is read: its registry, repository, tag and digest (`docker.io` is the registry of a short name).
