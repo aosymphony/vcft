@@ -100,7 +100,7 @@ topic: estate
 
 | Class | What | Recognised by (`vcft.class.<class>.match`) | Its acts (`vcft.class.<class>.acts`) |
 |---|---|---|---|
-| `infra` | AO's infrastructure: the Ceph daemons of cephadm, DAOS, the login cluster (Keycloak, its PostgreSQL, pooler, monitor), Pomerium, RustFS | `ceph-*`, `daos*`, `kc-*`, `keycloak*`, `pomerium*`, `rustfs*`, `pgaf*`; images `*/ceph/ceph*`, `*/daos*`, `*/keycloak*`, `*/pomerium*`, `*/rustfs*` | `none`: read only from vcft |
+| `infra` | AO's infrastructure: the Ceph daemons of cephadm, the login cluster (Keycloak, its PostgreSQL, pooler, monitor), Pomerium, RustFS | `ceph-*`, `kc-*`, `keycloak*`, `pomerium*`, `rustfs*`, `pgaf*`; images `*/ceph/ceph*`, `*/keycloak*`, `*/pomerium*`, `*/rustfs*` | `none`: read only from vcft |
 | `service` | a provider AO delivers as a container (the quadlets of sdlc and prvd) | `ao-*` | `all` |
 | `lab` | a user's lab container | the label `lab=<owner>`, `env=lab` | `all` |
 | `test` | a provider test lab (a kind or k3s node, a gate's scratch database) | `*-control-plane`, `*-worker`, `*-worker[0-9]*`, `aodb-*` | `all` |
@@ -117,7 +117,7 @@ topic: estate
 | `all` | every act its engine offers |
 
 - The rule is held for an act on a container, on a pod (its containers' classes) and on a Kubernetes workload (its pods' containers); the strictest class among them decides.
-- On ao01–ao03 the infrastructure's containers run in the rootful Podman: `ceph-<fsid>-mon|mgr|mds|osd|crash-…` (cephadm), `kc-node`, `kc-pg`, `kc-pooler` and on ao03 `kc-pgaf-monitor` (the login cluster, systemd units `kc-*.service`); Pomerium, RustFS and the DAOS agent run as host services, not as containers.
+- On ao01–ao03 the infrastructure's containers run in the rootful Podman: `ceph-<fsid>-mon|mgr|mds|osd|crash-…` (cephadm), `kc-node`, `kc-pg`, `kc-pooler` and on ao03 `kc-pgaf-monitor` (the login cluster, systemd units `kc-*.service`); Pomerium and RustFS run as host services, not as containers.
 - ao01's rootful Podman also runs the kind cluster `ao` (`ao-control-plane`, class test).
 - The daemons' account's own Podman runs the providers AO delivers (`ao-greptime`, `ao-collabora`: quadlets, `PODMAN_SYSTEMD_UNIT=ao-*.service`) — class `service`.
 
