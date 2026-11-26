@@ -492,6 +492,14 @@ pub fn findings(f: &Family, tree: &Command) -> Vec<String> {
 
 /// `check`: the self-test. Exit 1 on a finding.
 pub fn check(f: &Family, tree: &Command, output: &str) -> bool {
+    let (ok, v, text) = check_said(f, tree);
+    report(output, &v, &text);
+    ok
+}
+
+/// The self-test said (its messages), its answer and its text — for a
+/// `check` that adds its own findings to the answer.
+pub fn check_said(f: &Family, tree: &Command) -> (bool, Value, String) {
     let found = findings(f, tree);
     let commands = leaves(f).len();
     let messages = msgh_lib::Catalog::from_yaml(f.catalog).map(|c| c.messages.len()).unwrap_or(0);
@@ -506,8 +514,7 @@ pub fn check(f: &Family, tree: &Command, output: &str) -> bool {
         msg(f, MSG_CHECK_OK, &[("family", f.code), ("commands", &commands.to_string()), ("messages", &messages.to_string()), ("settings", &settings.to_string())]);
     }
     let text = if found.is_empty() { "ok".to_string() } else { found.join("\n") };
-    report(output, &json!({ "ok": found.is_empty(), "findings": found, "commands": commands, "messages": messages, "settings": settings }), &text);
-    found.is_empty()
+    (found.is_empty(), json!({ "ok": found.is_empty(), "findings": found, "commands": commands, "messages": messages, "settings": settings }), text)
 }
 
 #[cfg(test)]

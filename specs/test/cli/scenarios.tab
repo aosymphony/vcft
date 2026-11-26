@@ -18,6 +18,7 @@ networks             journey-fake  networks.sh
 pods                 journey-fake  pods.sh
 snapshots            journey-fake  snapshots.sh
 kubernetes           journey-fake  kubernetes.sh
+estate               journey-fake  estate.sh
 not-built-yet        single-fake   not-built-yet.sh
 podman-live          journey       podman-live.sh
 kubernetes-live      journey       kubernetes-live.sh

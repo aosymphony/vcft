@@ -61,7 +61,7 @@ pub struct Provider {
 }
 
 pub const PROVIDERS: &[Provider] = &[
-    Provider { id: "podman", title: "Podman", schemes: &["podman", "podman+ssh"], phase: 0, ty: Type::Oci },
+    Provider { id: "podman", title: "Podman", schemes: &["podman", "podman+ssh", "podman+node"], phase: 0, ty: Type::Oci },
     Provider { id: "docker", title: "Docker Engine", schemes: &["docker", "docker+ssh"], phase: 0, ty: Type::Oci },
     Provider { id: "kubernetes", title: "Kubernetes (OpenShift, OKD, K3s)", schemes: &["kubernetes", "k8s", "openshift", "okd", "k3s"], phase: 0, ty: Type::Orchestrator },
     Provider { id: "containerd", title: "containerd", schemes: &["containerd", "containerd+cri"], phase: 0, ty: Type::Oci },

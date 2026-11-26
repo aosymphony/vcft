@@ -19,7 +19,10 @@
 # command fail with the file's text as the engine's error (a file
 # fail.<command>@<name> only when the call names that object);
 # $STUB_DIR/slow holds the seconds every call waits before it answers.
+# THE HOST'S ROOTFUL ENGINE: a call through its socket (--remote --url …)
+# is answered from $STUB_DIR/system where that directory is there.
 D="${STUB_DIR:?}"
+case " $* " in *" --url "*) [ -d "$D/system" ] && D="$D/system" ;; esac
 printf '%s\n' "$(IFS='|'; echo "$*")" >> "$D/calls"
 if [ -e "$D/unreachable" ]; then
   echo "Cannot connect to Podman. Please verify your connection to the Linux system using \`podman system connection list\`, or try \`podman machine init\` and \`podman machine start\` to manage a new Linux VM" >&2
@@ -48,8 +51,12 @@ case "$1" in
   container)
     case "$2" in
       exists) [ -e "$D/c.$3" ] || exit 1 ;;
-      inspect) [ -e "$D/c.$3" ] || nosuch "$3"; s="$(cat "$D/c.$3")"; r=false; [ "$s" = running ] && r=true; p=false; [ "$s" = paused ] && p=true
-        printf '[{"Id":"id-%s","Name":"%s","ImageName":"%s","Image":"img","State":{"Status":"%s","Running":%s,"Paused":%s,"ExitCode":0,"StartedAt":"2026-11-18T10:00:00Z","FinishedAt":"0001-01-01T00:00:00Z"},"Config":{"Cmd":["/bin/bash"],"Tty":true,"Env":["PATH=/bin"],"Labels":%s},"HostConfig":{"Memory":1073741824,"NanoCpus":0},"Mounts":[],"NetworkSettings":{"Networks":{"podman":{"IPAddress":"10.88.0.2"}}}}]\n' "$3" "$3" "$(cat "$D/img.$3" 2>/dev/null)" "$s" $r $p "$(labels_json "$3")" ;;
+      inspect) # one container, or several by name or id (the list's limits: one call for them all)
+        shift 2; printf '['; first=1
+        for a in "$@"; do n="${a#id-}"; [ -e "$D/c.$n" ] || nosuch "$a"; s="$(cat "$D/c.$n")"; r=false; [ "$s" = running ] && r=true; p=false; [ "$s" = paused ] && p=true
+          [ $first = 1 ] || printf ','; first=0
+          printf '{"Id":"id-%s","Name":"%s","ImageName":"%s","Image":"img","State":{"Status":"%s","Running":%s,"Paused":%s,"ExitCode":0,"StartedAt":"2026-11-18T10:00:00Z","FinishedAt":"0001-01-01T00:00:00Z"},"Config":{"Cmd":["/bin/bash"],"Tty":true,"Env":["PATH=/bin"],"Labels":%s},"HostConfig":{"Memory":1073741824,"NanoCpus":0},"Mounts":[],"NetworkSettings":{"Networks":{"podman":{"IPAddress":"10.88.0.2"}}}}' "$n" "$n" "$(cat "$D/img.$n" 2>/dev/null)" "$s" $r $p "$(labels_json "$n")"
+        done; echo ']' ;;
       clone) [ -e "$D/c.$3" ] || nosuch "$3"; echo created > "$D/c.$4"; echo "$5" > "$D/img.$4"; cp "$D/l.$3" "$D/l.$4" 2>/dev/null; echo "id-$4" ;;
       checkpoint) if [ "$rootless" = true ]; then echo "Error: checkpointing a container requires root" >&2; exit 125; fi; touch "$4" ;;
       *) echo "Error: stub: container $2" >&2; exit 125 ;;
@@ -95,7 +102,10 @@ case "$1" in
     echo "$got" > "$D/i.$(key "$ref")"; echo "imgid" ;;
   logs) echo "line one"; echo "line two" ;;
   top) printf 'USER PID PPID %%CPU ELAPSED TTY TIME COMMAND\nroot 1 0 0.000 1s pts/0 0s /bin/bash\n' ;;
-  stats) printf '[{"id":"x","name":"%s","cpu_percent":"1%%","mem_usage":"1MB / 1GB","mem_percent":"0.1%%","net_io":"0B / 0B","block_io":"0B / 0B","pids":"1"}]\n' "${@: -1}" ;;
+  stats) # one container's, or (no name) every running one's
+    if [ "${@: -1}" = json ]; then printf '['; first=1; for f in "$D"/c.*; do [ -e "$f" ] || continue; [ "$(cat "$f")" = running ] || continue; n="${f##*/c.}"; [ $first = 1 ] || printf ','; first=0
+        printf '{"id":"id-%s","name":"%s","cpu_percent":"1.5%%","mem_usage":"104.9MB / 1.074GB","mem_percent":"9.8%%","net_io":"0B / 0B","block_io":"0B / 0B","pids":"1"}' "$n" "$n"; done; echo ']'
+    else printf '[{"id":"x","name":"%s","cpu_percent":"1%%","mem_usage":"1MB / 1GB","mem_percent":"0.1%%","net_io":"0B / 0B","block_io":"0B / 0B","pids":"1"}]\n' "${@: -1}"; fi ;;
   volume)
     case "$2" in
       ls) printf '['; first=1; for f in "$D"/v.*; do [ -e "$f" ] || continue; n="${f##*/v.}"; [ $first = 1 ] || printf ','; first=0

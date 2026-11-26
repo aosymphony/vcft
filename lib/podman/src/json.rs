@@ -112,6 +112,8 @@ pub struct Container {
     pub status: String,
     pub created: String,
     pub started: String,
+    /// seconds since the epoch it started (0 = never)
+    pub started_at: i64,
     pub exit_code: i64,
     pub command: String,
     pub ports: Vec<String>,
@@ -136,6 +138,7 @@ pub fn containers(text: &str) -> Result<Vec<Container>, String> {
             status: s(c, "Status"),
             created: time_of(i(c, "Created")),
             started: time_of(i(c, "StartedAt")),
+            started_at: i(c, "StartedAt").max(0),
             exit_code: i(c, "ExitCode"),
             command: strings(c.get("Command")).join(" "),
             ports: ports_of(c.get("Ports")),
@@ -197,7 +200,17 @@ fn when(t: &str) -> String {
 }
 
 pub fn detail(text: &str) -> Result<Detail, String> {
-    let c = first(text)?;
+    Ok(detail_of(&first(text)?))
+}
+
+/// Every container of one `podman container inspect <id>…` (the list's
+/// limits are read so: one call for an engine's containers).
+pub fn details(text: &str) -> Result<Vec<Detail>, String> {
+    Ok(array(text)?.iter().map(detail_of).collect())
+}
+
+fn detail_of(c: &Value) -> Detail {
+    let c = c.clone();
     let st = c.get("State").cloned().unwrap_or(Value::Null);
     let cfg = c.get("Config").cloned().unwrap_or(Value::Null);
     let hc = c.get("HostConfig").cloned().unwrap_or(Value::Null);
@@ -218,7 +231,7 @@ pub fn detail(text: &str) -> Result<Detail, String> {
         ips.push(own);
     }
     let health = st.get("Health").map(|h| s(h, "Status")).filter(|x| !x.is_empty()).unwrap_or_default();
-    Ok(Detail {
+    Detail {
         id: s(&c, "Id"),
         name: s(&c, "Name"),
         image: s(&c, "ImageName"),
@@ -253,7 +266,7 @@ pub fn detail(text: &str) -> Result<Detail, String> {
         runtime: s(&c, "OCIRuntime"),
         hostname: s(&cfg, "Hostname"),
         checkpointed: when(&s(&st, "CheckpointedAt")),
-    })
+    }
 }
 
 impl Detail {
@@ -494,6 +507,38 @@ pub struct Stats {
     pub net_io: String,
     pub block_io: String,
     pub pids: String,
+}
+
+impl Stats {
+    /// The CPU use in percent of one CPU (`0.15%` → 0.15; none = `None`).
+    pub fn cpu(&self) -> Option<f64> {
+        self.cpu_percent.trim().trim_end_matches('%').trim().parse().ok()
+    }
+    /// The memory in use, in bytes (`1.065GB / 269.5GB` → 1 065 000 000).
+    pub fn mem_bytes(&self) -> Option<u64> {
+        size_bytes(self.mem_usage.split('/').next()?.trim())
+    }
+}
+
+/// A size as podman writes it (`496.6MB`, `1.065GB`, `12kB`, `0B`, `3GiB`) in bytes.
+pub fn size_bytes(t: &str) -> Option<u64> {
+    let t = t.trim();
+    let at = t.find(|c: char| !(c.is_ascii_digit() || c == '.'))?;
+    let (n, unit) = t.split_at(at);
+    let n: f64 = n.parse().ok()?;
+    let m: f64 = match unit.trim() {
+        "B" => 1.0,
+        "kB" | "KB" => 1e3,
+        "MB" => 1e6,
+        "GB" => 1e9,
+        "TB" => 1e12,
+        "KiB" => 1024.0,
+        "MiB" => 1024.0 * 1024.0,
+        "GiB" => 1024.0 * 1024.0 * 1024.0,
+        "TiB" => 1024.0 * 1024.0 * 1024.0 * 1024.0,
+        _ => return None,
+    };
+    Some((n * m).round() as u64)
 }
 
 pub fn stats(text: &str) -> Result<Vec<Stats>, String> {

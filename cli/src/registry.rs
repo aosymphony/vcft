@@ -1,9 +1,13 @@
 //! THE ENGINE REGISTRY — the container engines vcft manages, by their
 //! endpoint URI, with a short name and labels (`add engine`, `remove
-//! engine`; the setting vcft.engines.file, under $AO_HOME). A list with no
-//! --target is every registered engine — the caller's own Podman
-//! (`podman:///user`) when none is registered; a command given an engine's
-//! URI that is not registered still reaches it (ad hoc), named after its URI.
+//! engine`, `add platform`). IN AN ESTATE it is the estate's one registry
+//! (`<estate store>/vcft/platforms.yaml`, estate.rs) and every node's own
+//! Podman is a platform by itself (`podman+node://<node>/system`, the
+//! daemons' account's `podman+node://<node>/user?account=<account>`); a
+//! single node keeps it under $AO_HOME (the setting vcft.engines.file). A
+//! list with no --target is every platform — the caller's own Podman
+//! (`podman:///user`) when there is none; a command given an engine's URI
+//! that is not registered still reaches it (ad hoc), named after its URI.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -23,16 +27,29 @@ pub struct Entry {
     pub added: String,
     #[serde(default)]
     pub by: String,
+    /// the node that reaches it (a lab on one node's address); empty = every node
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub reach: String,
+    /// there by itself: a node's own Podman (never written)
+    #[serde(skip)]
+    pub auto: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct Registry {
     #[serde(default)]
     pub engines: Vec<Entry>,
+    /// the nodes' own Podman engines (an estate's; never written)
+    #[serde(skip)]
+    pub auto: Vec<Entry>,
 }
 
-/// The registry's file: the setting (a relative path is under $AO_HOME).
+/// The registry's file: the estate's (`<store>/vcft/platforms.yaml`), else
+/// the setting (a relative path is under $AO_HOME).
 pub fn path() -> PathBuf {
+    if crate::estate::store().is_some() {
+        return crate::estate::vcft_dir().join("platforms.yaml");
+    }
     let v = core::setting(&FAMILY, "vcft.engines.file").filter(|v| !v.trim().is_empty()).unwrap_or_else(|| "config/vcft/engines.yaml".into());
     let p = PathBuf::from(v.trim());
     if p.is_absolute() {
@@ -47,15 +64,20 @@ pub fn default_engine() -> String {
     core::setting(&FAMILY, "vcft.engine.default").map(|v| v.trim().trim_end_matches('/').to_string()).filter(|v| !v.is_empty()).unwrap_or_else(|| "podman:///user".into())
 }
 
-/// The registry (an absent file = none registered).
+/// The registry (an absent file = none registered), with the nodes' own
+/// Podman engines of an estate. A store named but not there is an error:
+/// no registry of its own is started on the local disk.
 pub fn load() -> Result<Registry, String> {
+    crate::estate::store_there()?;
     let p = path();
-    match std::fs::read_to_string(&p) {
-        Ok(t) if t.trim().is_empty() => Ok(Registry::default()),
-        Ok(t) => serde_yaml::from_str(&t).map_err(|e| format!("does not parse: {e}")),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Registry::default()),
-        Err(e) => Err(e.to_string()),
-    }
+    let mut r: Registry = match std::fs::read_to_string(&p) {
+        Ok(t) if t.trim().is_empty() => Registry::default(),
+        Ok(t) => serde_yaml::from_str(&t).map_err(|e| format!("does not parse: {e}"))?,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Registry::default(),
+        Err(e) => return Err(e.to_string()),
+    };
+    r.auto = crate::estate::nodes().iter().flat_map(crate::estate::node_entries).filter(|a| r.engines.iter().all(|e| e.uri != a.uri)).collect();
+    Ok(r)
 }
 
 /// Write the registry whole (a new file renamed over the old one).
@@ -91,6 +113,9 @@ pub fn hold() -> Result<Held, String> {
 /// The short name an engine is known by when none was given: its host, or
 /// `user` / `system`.
 pub fn default_name(uri: &str) -> String {
+    if let Some(n) = crate::estate::node_engine(uri) {
+        return if n.part == "user" { format!("{}-{}", n.node, n.account) } else { format!("{}-system", n.node) };
+    }
     if let Some(e) = vcft_podman::uri::engine(uri) {
         if !e.host.is_empty() {
             return e.host;
@@ -101,7 +126,13 @@ pub fn default_name(uri: &str) -> String {
 
 impl Registry {
     pub fn find(&self, uri: &str) -> Option<&Entry> {
-        self.engines.iter().find(|e| e.uri == uri)
+        self.engines.iter().chain(self.auto.iter()).find(|e| e.uri == uri)
+    }
+    /// Every platform: the registered ones and the nodes' own.
+    pub fn all(&self) -> Vec<Entry> {
+        let mut v = self.auto.clone();
+        v.extend(self.engines.iter().cloned());
+        v
     }
     /// The entry of an engine URI: its registration, else an ad hoc one.
     pub fn entry(&self, uri: &str) -> Entry {
@@ -109,16 +140,20 @@ impl Registry {
     }
     /// The engines a list reads: the registered ones, else the default engine.
     pub fn listed(&self) -> Vec<Entry> {
-        if self.engines.is_empty() {
+        if self.engines.is_empty() && self.auto.is_empty() {
             vec![self.entry(&default_engine())]
         } else {
-            self.engines.clone()
+            self.all()
         }
     }
     /// An object URI split into its engine (the longest registered URI
     /// that is its prefix, else the structural split) and the path after it.
     pub fn split(&self, uri: &str) -> Option<(Entry, String)> {
-        let best = self.engines.iter().filter(|e| uri.len() > e.uri.len() + 1 && uri.starts_with(&e.uri) && uri.as_bytes()[e.uri.len()] == b'/').max_by_key(|e| e.uri.len());
+        // a node's own Podman: its engine and the path after it
+        if let Some(n) = crate::estate::node_engine(uri) {
+            return Some((self.entry(&n.uri), n.path));
+        }
+        let best = self.engines.iter().chain(self.auto.iter()).filter(|e| uri.len() > e.uri.len() + 1 && uri.starts_with(&e.uri) && uri.as_bytes()[e.uri.len()] == b'/').max_by_key(|e| e.uri.len());
         if let Some(e) = best {
             return Some((e.clone(), uri[e.uri.len() + 1..].trim_matches('/').to_string()));
         }
@@ -156,6 +191,7 @@ mod tests {
                 Entry { uri: "podman:///user".into(), name: "user".into(), ..Entry::default() },
                 Entry { uri: "podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock".into(), name: "h1-app".into(), ..Entry::default() },
             ],
+            ..Registry::default()
         }
     }
 

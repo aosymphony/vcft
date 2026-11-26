@@ -34,7 +34,7 @@ pub fn settings() -> en::Settings {
         path: path.split(':').map(str::trim).filter(|p| !p.is_empty()).map(std::path::PathBuf::from).collect(),
         timeout: ops::tools().timeout,
         data: command_spec::access_token::ao_data_here().join("vcft"),
-        credentials: core::ao_home_dir().join("config/vcft/credentials"),
+        credentials: crate::platform::cred_dir(),
     }
 }
 
@@ -525,7 +525,7 @@ mod tests {
     // tests: start container, stop container, restart container, logs container, exec container, show container, status container
     #[test]
     fn a_target_lies_on_its_engine_with_what_follows_the_name() {
-        let reg = Registry { engines: vec![Entry { uri: "firecracker:///user?sockets=/srv/fc".into(), name: "fc".into(), ..Entry::default() }] };
+        let reg = Registry { engines: vec![Entry { uri: "firecracker:///user?sockets=/srv/fc".into(), name: "fc".into(), ..Entry::default() }], ..Registry::default() };
         let t = |s: &str| at(&ctx(), &reg, Some(&s.to_string()));
         let a = t("gvisor:///user/sb1?image=docker.io/library/debian:trixie").unwrap().unwrap();
         assert_eq!((a.uri.as_str(), a.name.as_str(), a.options.get("image").map(String::as_str)), ("gvisor:///user/sb1", "sb1", Some("docker.io/library/debian:trixie")));

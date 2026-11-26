@@ -60,7 +60,7 @@ grep -q '^state: running Kubernetes v1.37.0' "$work/show-engine.txt"
 
 "$bin" list containers > "$work/containers.txt" 2>&1
 grep -q '6 container(s) on 1 engine(s)' "$work/containers.txt"
-grep -Eq "^$pod/app +$k +running +docker.io/library/alpine:3.20 +8080/TCP" "$work/containers.txt"
+grep -Eq "^vcft-k8s-control-plane +cluster +$pod/app +library/alpine:3.20 +- +running +- +8080/TCP .* deployment/web " "$work/containers.txt"
 "$bin" list pods --target "$n" --output json > "$work/pods.json" 2> /dev/null
 test "$(jq -r '[.pods[] | select(.workload == "deployment/web")] | length' "$work/pods.json")" = 2
 "$bin" list workloads > "$work/workloads.txt" 2>&1

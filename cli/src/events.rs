@@ -27,6 +27,10 @@ pub fn path() -> PathBuf {
 /// user.
 pub fn caller() -> String {
     let env = |k: &str| std::env::var(k).ok();
+    // a command another node handed over: the account that asked there, at that node
+    if let (Some(node), Some(by)) = (crate::estate::forwarded(), env(crate::estate::BY_ENV).map(|b| b.trim().to_string()).filter(|b| !b.is_empty())) {
+        return format!("{by}@{node}");
+    }
     who(command_spec::access::checked_caller().map(|c| c.0), &session_account, &env)
 }
 

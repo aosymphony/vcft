@@ -83,9 +83,11 @@ pub fn split(reg: &Registry, uri: &str) -> Option<(String, String)> {
 
 // ── the credentials ────────────────────────────────────────────────────
 
-/// The directory of the platforms' credentials.
+/// The directory of the platforms' credentials: the estate store's
+/// `vcft/credentials` (every node reads the same files), else
+/// `$AO_HOME/config/vcft/credentials`.
 pub fn cred_dir() -> PathBuf {
-    core::ao_home_dir().join("config/vcft/credentials")
+    crate::estate::vcft_dir().join("credentials")
 }
 
 /// A platform's name in that directory: its URI, word characters only.
@@ -336,6 +338,13 @@ pub fn row(e: &Entry) -> Value {
         ("not built", String::new())
     } else if vcft_kube::is(&e.uri) {
         (if has { "configured" } else { "no credentials" }, "https".to_string())
+    } else if let Some(n) = crate::estate::node_engine(&e.uri) {
+        // a node's own Podman: here, or through that node's GUI daemon
+        if n.node == crate::estate::this_node() {
+            ("local", "local".to_string())
+        } else {
+            ("on its node", "node api".to_string())
+        }
     } else if !is_api(&e.uri) {
         ("local", if e.uri.contains("://") && !e.uri.contains(":///") { "ssh".to_string() } else { "local".to_string() })
     } else {
@@ -348,6 +357,8 @@ pub fn row(e: &Entry) -> Value {
         "uri": e.uri, "name": e.name, "provider": id, "title": title, "built": p.is_some() && phase == 0,
         "phase": if phase > 0 { core::phase_name(phase).0 } else { "" }, "state": state, "credentials": has,
         "transport": transport, "labels": e.labels, "added": e.added, "by": e.by, "type": p.map(|p| p.ty.key()).unwrap_or(""),
+        "node": crate::estate::node_engine(&e.uri).map(|n| n.node), "reach": crate::estate::node_engine(&e.uri).map(|n| n.node).unwrap_or_else(|| if e.reach.is_empty() { "any".into() } else { e.reach.clone() }),
+        "auto": e.auto, "class": crate::classes::class_of(e, &Default::default(), "", ""), "lab_owner": crate::classes::lab_of(e, &Default::default()).1,
     })
 }
 
@@ -369,20 +380,32 @@ pub fn provider_rows() -> Vec<Value> {
 
 pub fn list(ctx: &Ctx) -> Done {
     let reg = ops::registry()?;
-    let rows: Vec<Value> = reg.engines.iter().map(row).collect();
+    let rows: Vec<Value> = reg.all().iter().map(row).collect();
     let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let provs = provider_rows();
     let built: Vec<String> = provs.iter().filter(|p| p["built"] == true).map(|p| s(p, "title")).collect();
     let mut text = if rows.is_empty() {
         "no platform is registered — `aoex vcft add platform --target <uri>`".to_string()
     } else {
-        out::table(&["NAME", "PROVIDER", "STATE", "URI", "CREDENTIALS"], &rows.iter().map(|r| vec![s(r, "name"), s(r, "title"), s(r, "state"), s(r, "uri"), if r["credentials"] == true { "stored".into() } else { String::new() }]).collect::<Vec<_>>())
+        out::table(
+            &["NAME", "PROVIDER", "STATE", "REACHED BY", "CLASS", "URI", "CREDENTIALS"],
+            &rows.iter().map(|r| vec![s(r, "name"), s(r, "title"), s(r, "state"), s(r, "reach"), if s(r, "class").is_empty() { "-".into() } else { s(r, "class") }, s(r, "uri"), if r["credentials"] == true { "stored".into() } else { String::new() }]).collect::<Vec<_>>(),
+        )
     };
     text.push_str("\n\nproviders:\n");
     text.push_str(&out::table(&["TYPE", "PROVIDER", "CLIENT", "URI"], &provs.iter().map(|p| vec![s(p, "type_title"), s(p, "title"), if p["built"] == true { "built".into() } else { format!("not built (phase {})", s(p, "phase")) }, if s(p, "form").is_empty() { p["schemes"].as_array().map(|a| a.iter().filter_map(Value::as_str).map(|x| format!("{x}://")).collect::<Vec<_>>().join(", ")).unwrap_or_default() } else { s(p, "form") }]).collect::<Vec<_>>()));
     say(msgs::PLATFORMS, &[("count", &rows.len().to_string()), ("built", &built.join(", ")), ("providers", &provs.len().to_string())]);
-    ctx.report(&json!({ "file": registry::path().display().to_string(), "platforms": rows, "providers": provs, "types": providers::Type::ALL.iter().map(|t| json!({ "key": t.key(), "title": t.title() })).collect::<Vec<_>>(), "count": rows.len() }), &text);
+    ctx.report(&json!({ "file": registry::path().display().to_string(), "store": crate::estate::store(), "node": crate::estate::this_node(), "platforms": rows, "providers": provs, "types": providers::Type::ALL.iter().map(|t| json!({ "key": t.key(), "title": t.title() })).collect::<Vec<_>>(), "count": rows.len() }), &text);
     Ok(())
+}
+
+/// `--reach`: a node of the estate (`aoex vvft list nodes`), or empty.
+fn reach_of(reach: Option<&String>) -> Result<String, u8> {
+    let Some(r) = reach.map(|r| r.trim()).filter(|r| !r.is_empty()) else { return Ok(String::new()) };
+    if crate::estate::node(r).is_none() {
+        return Err(ops::bad("reach", r, "a node of the estate (`aoex vvft list nodes`)"));
+    }
+    Ok(r.to_string())
 }
 
 fn registry_failed(reason: &str) -> u8 {
@@ -398,7 +421,7 @@ fn refused(ctx: &Ctx, target: &str, reason: &str) -> u8 {
     1
 }
 
-pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credentials: Option<&String>, labels_: &[String]) -> Done {
+pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credentials: Option<&String>, labels_: &[String], reach: Option<&String>) -> Done {
     let t = ops::need(target, "the platform", "its endpoint URI — podman:///user, docker://<host>, docker+ssh://<user>@<host>, proxmox://<host> (`aoex vcft list platforms` names every provider's)")?.trim_end_matches('/').to_string();
     let p = registry::provider(&t).map_err(|scheme| {
         say(msgs::NO_SCHEME, &[("target", &t), ("scheme", &scheme), ("schemes", &providers::schemes().join(", "))]);
@@ -411,8 +434,9 @@ pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credential
         if cred_given.is_some() {
             return Err(refused(ctx, &t, &format!("a {} platform takes no credentials{}", p.title, if p.phase > 0 { " (its client is not built yet)" } else { "" })));
         }
-        return ops::add_engine(ctx, target, name, labels_);
+        return ops::add_engine(ctx, target, name, labels_, &reach_of(reach)?);
     }
+    let reach = reach_of(reach)?;
     let whole = if vcft_kube::is(&t) { matches!(vcft_kube::split(&t), Ok((_, path)) if path.is_empty()) } else { split(&Registry::default(), &t).filter(|(e, rest)| rest.is_empty() && *e == t).is_some() };
     if !whole {
         say(msgs::NOT_A_URI, &[("target", &t), ("what", &format!("{} platform", p.title)), ("form", form(p.id))]);
@@ -460,13 +484,16 @@ pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credential
             if !lbl.is_empty() {
                 e.labels = lbl;
             }
+            if !reach.is_empty() {
+                e.reach = reach.clone();
+            }
             if let Some(slot) = reg.engines.iter_mut().find(|x| x.uri == t) {
                 *slot = e.clone();
             }
             e
         }
         None => {
-            let e = Entry { uri: t.clone(), name: n.clone(), labels: lbl, added: events::now(), by: events::caller() };
+            let e = Entry { uri: t.clone(), name: n.clone(), labels: lbl, added: events::now(), by: events::caller(), reach: reach.clone(), ..Entry::default() };
             reg.engines.push(e.clone());
             e
         }
@@ -838,7 +865,7 @@ pub fn route(ctx: &Ctx, path: &str, target: Option<&String>, one: &dyn Fn(&str) 
         // the lists gather every engine; a platform's engine verbs are the platform's
         "list containers" | "list images" | "list engines" | "probe engine" | "show engine" | "list events" => return None,
         "verify engine" => verify(ctx, target),
-        "add engine" => add(ctx, target, name.as_ref(), None, &many("label")),
+        "add engine" => add(ctx, target, name.as_ref(), None, &many("label"), None),
         "remove engine" => remove(ctx, target),
         other => Err(not_offered(t, other)),
     })
@@ -861,7 +888,7 @@ mod tests {
         assert_eq!(split(&none, "docker:///user/web"), Some(("docker:///user".into(), "web".into())));
         assert_eq!(split(&none, "proxmox://pve1/pve/200"), Some(("proxmox://pve1".into(), "pve/200".into())));
         assert_eq!(split(&none, "proxmox://pve1:8006"), Some(("proxmox://pve1:8006".into(), String::new())));
-        let reg = Registry { engines: vec![Entry { uri: "docker://lab".into(), ..Entry::default() }, Entry { uri: "proxmox://127.0.0.1:18006".into(), ..Entry::default() }] };
+        let reg = Registry { engines: vec![Entry { uri: "docker://lab".into(), ..Entry::default() }, Entry { uri: "proxmox://127.0.0.1:18006".into(), ..Entry::default() }], ..Registry::default() };
         assert_eq!(split(&reg, "docker://lab/web"), Some(("docker://lab".into(), "web".into())));
         assert_eq!(split(&reg, "proxmox://127.0.0.1:18006/pve/lxc/200"), Some(("proxmox://127.0.0.1:18006".into(), "pve/lxc/200".into())));
         assert_eq!(slug("proxmox://127.0.0.1:18006"), "proxmox_127.0.0.1_18006");

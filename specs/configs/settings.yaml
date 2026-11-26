@@ -84,6 +84,300 @@ settings:
       - { value: podman:///user, gives: "the caller's own (rootless) Podman" }
       - { value: podman:///system, gives: "the host's rootful Podman" }
     applies: [next-command]
+  - key: vcft.estate.store
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_ESTATE_STORE
+    label: "estate store"
+    type: path
+    default: ""
+    help: >-
+      The estate store vcft keeps its one platform registry
+      (vcft/platforms.yaml) and the platforms' credentials
+      (vcft/credentials, 0600) in: vvft's, on the estate's shared plane,
+      mounted at the same path on every node (CephFS). Empty =
+      AO_ESTATE_STORE, else the store vvft's `add node` wrote this node into
+      ($AO_DATA/vvft/estate-store), else $AO_DATA/cephfs/estate where that
+      directory is there, else none: a single node keeps the registry under
+      $AO_HOME (vcft.engines.file). `none` = no store. The nodes, their
+      addresses and the node key are vvft's (`aoex vvft add node`); vcft
+      never makes the directory.
+    applies: [next-command]
+  - key: vcft.estate.timeout
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_ESTATE_TIMEOUT
+    label: "node call timeout"
+    type: int
+    default: "120"
+    help: >-
+      How many seconds a command handed to another node of the estate may
+      take there before this node gives up (5 to 3600).
+    applies: [next-command]
+  - key: vcft.estate.account
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_ESTATE_ACCOUNT
+    label: "node Podman account"
+    type: string
+    default: ""
+    help: >-
+      The account whose own rootless Podman is each node's platform
+      podman+node://<node>/user?account=<account>: the daemons' account
+      (aoadm on the nodes). Empty = the account the command runs as. vcft
+      reaches that account's Podman only as that account itself, never
+      another one's.
+    applies: [next-command]
+  - key: vcft.estate.system-podman
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_SYSTEM_PODMAN
+    label: "node rootful Podman"
+    type: enum
+    values:
+      - { value: socket, meaning: "podman --remote --url unix:///run/podman/podman.sock" }
+      - { value: sudo, meaning: "sudo -n podman (the sudoers of the node name the commands)" }
+    default: "socket"
+    help: >-
+      How a node's rootful Podman (podman+node://<node>/system: AO's
+      infrastructure — the Ceph daemons of cephadm, the login cluster) is
+      reached on that node by the daemons' account: socket = podman --remote
+      through /run/podman/podman.sock (the podman.socket unit, its group the
+      daemons' account's); sudo = sudo -n podman, the reads the node's
+      sudoers allow. As root it is reached directly.
+    applies: [next-command]
+  - key: vcft.containers.usage
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_CONTAINERS_USAGE
+    label: "containers' use"
+    type: enum
+    values:
+      - { value: true, meaning: "the use beside the limits" }
+      - { value: false, meaning: "the limits only" }
+    default: "true"
+    help: >-
+      Whether list containers asks each Podman engine what its running
+      containers use (one podman stats --no-stream per engine: the CPU and
+      memory columns' use beside the limits). false = the limits only (one
+      inspect per engine).
+    applies: [next-command]
+  - key: vcft.class.infra.acts
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_CLASS_INFRA_ACTS
+    label: "infra containers — acts"
+    type: enum
+    values:
+      - { value: none, meaning: "read only from vcft" }
+      - { value: restart, meaning: "start and restart only" }
+      - { value: all, meaning: "every act" }
+    default: "none"
+    help: >-
+      The class infra — AO's infrastructure (the Ceph daemons of cephadm,
+      DAOS, the login cluster's Keycloak, PostgreSQL, pooler and monitor,
+      Pomerium, RustFS): what vcft does on a container of the class: none =
+      nothing (it is read only from vcft: every act — start, stop, restart,
+      kill, pause, delete, update, commit, a snapshot, exec, attach — is
+      refused, exit 3); restart = its start and restart only; all = every
+      act its engine offers.
+    applies: [next-command]
+  - key: vcft.class.infra.match
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_CLASS_INFRA_MATCH
+    label: "infra containers — recognised by"
+    type: string
+    default: "ceph-*,daos*,kc-*,keycloak*,pomerium*,rustfs*,pgaf*,*/ceph/ceph*,*/daos*,*/keycloak*,*/pomerium*,*/rustfs*"
+    help: >-
+      The class infra — AO's infrastructure (the Ceph daemons of cephadm,
+      DAOS, the login cluster's Keycloak, PostgreSQL, pooler and monitor,
+      Pomerium, RustFS): the names and images a container of the class is
+      recognised by when no label says its class (class=<class> on the
+      container or its platform, lab=<owner>): comma-separated patterns, *
+      any run of characters, [0-9] one digit; a pattern with / is matched
+      against the image's repository (without its tag or digest), one
+      without against the container's name.
+    applies: [next-command]
+  - key: vcft.class.infra.nodes
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_CLASS_INFRA_NODES
+    label: "infra containers — nodes"
+    type: string
+    default: ""
+    help: >-
+      The class infra — AO's infrastructure (the Ceph daemons of cephadm,
+      DAOS, the login cluster's Keycloak, PostgreSQL, pooler and monitor,
+      Pomerium, RustFS): the nodes a container of the class may run on:
+      empty = every node; a list of names = only these (ao01,ao03); !<name>
+      = every node but that one (!ao02). The node is the NODE column of list
+      containers; check names every container of the class elsewhere.
+    applies: [next-command]
+  - key: vcft.class.service.acts
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_CLASS_SERVICE_ACTS
+    label: "service containers — acts"
+    type: enum
+    values:
+      - { value: none, meaning: "read only from vcft" }
+      - { value: restart, meaning: "start and restart only" }
+      - { value: all, meaning: "every act" }
+    default: "all"
+    help: >-
+      The class service — a provider AO delivers as a container (the
+      quadlets of sdlc/prvd, ao-*): what vcft does on a container of the
+      class: none = nothing (it is read only from vcft: every act — start,
+      stop, restart, kill, pause, delete, update, commit, a snapshot, exec,
+      attach — is refused, exit 3); restart = its start and restart only;
+      all = every act its engine offers.
+    applies: [next-command]
+  - key: vcft.class.service.match
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_CLASS_SERVICE_MATCH
+    label: "service containers — recognised by"
+    type: string
+    default: "ao-*"
+    help: >-
+      The class service — a provider AO delivers as a container (the
+      quadlets of sdlc/prvd, ao-*): the names and images a container of the
+      class is recognised by when no label says its class (class=<class> on
+      the container or its platform, lab=<owner>): comma-separated patterns,
+      * any run of characters, [0-9] one digit; a pattern with / is matched
+      against the image's repository (without its tag or digest), one
+      without against the container's name.
+    applies: [next-command]
+  - key: vcft.class.service.nodes
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_CLASS_SERVICE_NODES
+    label: "service containers — nodes"
+    type: string
+    default: ""
+    help: >-
+      The class service — a provider AO delivers as a container (the
+      quadlets of sdlc/prvd, ao-*): the nodes a container of the class may
+      run on: empty = every node; a list of names = only these (ao01,ao03);
+      !<name> = every node but that one (!ao02). The node is the NODE column
+      of list containers; check names every container of the class
+      elsewhere.
+    applies: [next-command]
+  - key: vcft.class.lab.acts
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_CLASS_LAB_ACTS
+    label: "lab containers — acts"
+    type: enum
+    values:
+      - { value: none, meaning: "read only from vcft" }
+      - { value: restart, meaning: "start and restart only" }
+      - { value: all, meaning: "every act" }
+    default: "all"
+    help: >-
+      The class lab — a user's lab container (its owner a must): what vcft
+      does on a container of the class: none = nothing (it is read only from
+      vcft: every act — start, stop, restart, kill, pause, delete, update,
+      commit, a snapshot, exec, attach — is refused, exit 3); restart = its
+      start and restart only; all = every act its engine offers.
+    applies: [next-command]
+  - key: vcft.class.lab.nodes
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_CLASS_LAB_NODES
+    label: "lab containers — nodes"
+    type: string
+    default: ""
+    help: >-
+      The class lab — a user's lab container (its owner a must): the nodes a
+      container of the class may run on: empty = every node; a list of names
+      = only these (ao01,ao03); !<name> = every node but that one (!ao02).
+      The node is the NODE column of list containers; check names every
+      container of the class elsewhere.
+    applies: [next-command]
+  - key: vcft.class.test.acts
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_CLASS_TEST_ACTS
+    label: "test containers — acts"
+    type: enum
+    values:
+      - { value: none, meaning: "read only from vcft" }
+      - { value: restart, meaning: "start and restart only" }
+      - { value: all, meaning: "every act" }
+    default: "all"
+    help: >-
+      The class test — a provider test lab (a kind or k3s node, a gate's
+      scratch database; its owner a must): what vcft does on a container of
+      the class: none = nothing (it is read only from vcft: every act —
+      start, stop, restart, kill, pause, delete, update, commit, a snapshot,
+      exec, attach — is refused, exit 3); restart = its start and restart
+      only; all = every act its engine offers.
+    applies: [next-command]
+  - key: vcft.class.test.match
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_CLASS_TEST_MATCH
+    label: "test containers — recognised by"
+    type: string
+    default: "*-control-plane,*-worker,*-worker[0-9]*,aodb-*"
+    help: >-
+      The class test — a provider test lab (a kind or k3s node, a gate's
+      scratch database; its owner a must): the names and images a container
+      of the class is recognised by when no label says its class
+      (class=<class> on the container or its platform, lab=<owner>): comma-
+      separated patterns, * any run of characters, [0-9] one digit; a
+      pattern with / is matched against the image's repository (without its
+      tag or digest), one without against the container's name.
+    applies: [next-command]
+  - key: vcft.class.test.nodes
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_CLASS_TEST_NODES
+    label: "test containers — nodes"
+    type: string
+    default: ""
+    help: >-
+      The class test — a provider test lab (a kind or k3s node, a gate's
+      scratch database; its owner a must): the nodes a container of the
+      class may run on: empty = every node; a list of names = only these
+      (ao01,ao03); !<name> = every node but that one (!ao02). The node is
+      the NODE column of list containers; check names every container of the
+      class elsewhere.
+    applies: [next-command]
   - key: vcft.engines.file
     group: connections
     scope: estate

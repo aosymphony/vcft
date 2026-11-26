@@ -23,7 +23,7 @@ pub fn read(ctx: &Ctx, on: &On) -> Result<Detail, u8> {
 fn row(engine_uri: &str, c: &pm::json::Container) -> Value {
     json!({
         "uri": uri::object_uri(engine_uri, "container", &c.name), "engine": engine_uri, "name": c.name, "id": c.id,
-        "image": c.image, "state": c.state, "status": c.status, "created": c.created, "started": c.started,
+        "image": c.image, "state": c.state, "status": c.status, "created": c.created, "started": c.started, "started_at": c.started_at,
         "exit_code": c.exit_code, "ports": c.ports, "labels": c.labels, "owner": owner(&c.labels),
         "pod": c.pod_name, "networks": c.networks, "command": c.command,
     })
@@ -31,17 +31,48 @@ fn row(engine_uri: &str, c: &pm::json::Container) -> Value {
 
 // ── list, show, status ─────────────────────────────────────────────────
 
-pub fn list_containers(ctx: &Ctx, target: Option<&String>, labels_: &[String]) -> Done {
+pub fn list_containers(ctx: &Ctx, target: Option<&String>, labels_: &[String], filters: &crate::inventory::Filters) -> Done {
+    let (rows, unreached, reached) = collect(target, labels_, filters)?;
+    say(msgs::CONTAINERS, &[("count", &rows.len().to_string()), ("reached", &reached.to_string()), ("unreached", &unreached_note(&unreached))]);
+    let text = if rows.is_empty() { "no container".to_string() } else { crate::inventory::table(&rows) };
+    ctx.report(&json!({ "containers": rows, "unreached": unreached }), &text);
+    Ok(())
+}
+
+/// THE ROWS OF THE TABLE: every container of the platforms a list reads
+/// (this node's, and the other nodes' asked of them), in the table's shape,
+/// filtered — (rows, the platforms not reached, how many were reached here).
+pub fn collect(target: Option<&String>, labels_: &[String], filters: &crate::inventory::Filters) -> Result<(Vec<Value>, Vec<Value>, usize), u8> {
+    crate::inventory::check(filters).map_err(|(flag, value, reason)| bad(&flag, &value, &reason))?;
     let reg = registry()?;
+    let listed = engines_of(&reg, target)?;
+    // the platforms another node reaches: asked of that node, at once
+    let (peer_rows, peer_unreached) = if crate::estate::forwarded().is_none() { crate::estate::gather(&listed, &reg, &["list", "containers"], "containers") } else { (Vec::new(), Vec::new()) };
+    let listed = crate::estate::here_only(&reg, listed);
     // the engines beside Podman answer through their own clients
-    let (entries, others) = crate::engines::partition(engines_of(&reg, target)?);
+    let (entries, others) = crate::engines::partition(listed);
     let want = labels(labels_)?;
     let (got, mut unreached) = gather(&entries, |x| x.containers())?;
+    let usage = vcft_lib_core::setting(&vcft_lib_core::surface::FAMILY, "vcft.containers.usage").is_none_or(|v| v.trim() != "false");
+    // the limits and the use of each Podman engine's containers: one inspect and one stats per engine, the engines at once
+    let extra = ops::each(&got, |(e, cs)| {
+        let ids: Vec<String> = cs.iter().filter(|c| !c.infra).map(|c| c.id.clone()).collect();
+        match ops::engine(&reg, &e.uri) {
+            Ok(ops::Eng::Podman(_, x)) if !ids.is_empty() => crate::inventory::podman_extra(&x, &ids, usage),
+            _ => Default::default(),
+        }
+    });
     let mut rows = Vec::new();
-    for (e, cs) in &got {
+    for ((e, cs), more) in got.iter().zip(&extra) {
         for c in cs.iter().filter(|c| !c.infra) {
             if want.iter().all(|(k, v)| c.labels.get(k).is_some_and(|x| v.is_empty() || x == v)) {
-                rows.push(row(&e.uri, c));
+                let mut r = row(&e.uri, c);
+                if let Some(Value::Object(m)) = more.get(&c.id) {
+                    for (k, v) in m {
+                        r[k] = v.clone();
+                    }
+                }
+                rows.push(r);
             }
         }
     }
@@ -63,16 +94,19 @@ pub fn list_containers(ctx: &Ctx, target: Option<&String>, labels_: &[String]) -
     unreached.retain(|u| !u["engine"].as_str().is_some_and(crate::types::ours));
     rows.extend(typed_rows);
     unreached.extend(typed_unreached);
-    say(msgs::CONTAINERS, &[("count", &rows.len().to_string()), ("reached", &(podman_engines + api_reached + reached + kube_reached + typed_reached).to_string()), ("unreached", &unreached_note(&unreached))]);
-    let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
-    let ports = |v: &Value| v.get("ports").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(",")).unwrap_or_default();
-    let text = if rows.is_empty() {
-        "no container".to_string()
-    } else {
-        out::table(&["NAME", "ENGINE", "STATE", "IMAGE", "PORTS", "OWNER"], &rows.iter().map(|r| vec![s(r, "name"), s(r, "engine"), s(r, "state"), s(r, "image"), ports(r), s(r, "owner")]).collect::<Vec<_>>())
-    };
-    ctx.report(&json!({ "containers": rows, "unreached": unreached }), &text);
-    Ok(())
+    // every row in the table's shape: node, engine, class, owner …
+    for r in rows.iter_mut() {
+        crate::inventory::enrich(&reg, r);
+    }
+    rows.extend(peer_rows.into_iter().filter(|r| want.iter().all(|(k, v)| r["labels"][k].as_str().is_some_and(|x| v.is_empty() || x == v))));
+    for u in &peer_unreached {
+        say(msgs::UNREACHED_WARN, &[("engine", u["engine"].as_str().unwrap_or("")), ("reason", u["reason"].as_str().unwrap_or(""))]);
+    }
+    unreached.extend(peer_unreached);
+    rows.retain(|r| crate::inventory::hit(filters, r));
+    // by node and engine; within an engine in the engine's own order
+    rows.sort_by(|a, b| (a["node"].as_str(), a["platform"].as_str()).cmp(&(b["node"].as_str(), b["platform"].as_str())));
+    Ok((rows, unreached, podman_engines + api_reached + reached + kube_reached + typed_reached))
 }
 
 fn detail_json(on: &On, d: &Detail) -> Value {
@@ -487,7 +521,9 @@ pub fn logs(ctx: &Ctx, target: Option<&String>, follow: bool, tail: Option<&Stri
         a.extend(["--tail".to_string(), n.to_string()]);
     }
     a.push(on.name.clone());
-    let st = std::process::Command::new(&on.engine.tools.podman).args(on.engine.argv(&a)).env("LC_ALL", "C").stdin(Stdio::null()).status();
+    let mut c = std::process::Command::new(&on.engine.tools.podman);
+    pm::session::apply(&mut c);
+    let st = c.args(on.engine.argv(&a)).env("LC_ALL", "C").stdin(Stdio::null()).status();
     match st {
         Ok(s) if s.success() => Ok(()),
         Ok(s) => Err(s.code().map(|c| c.clamp(1, 255) as u8).unwrap_or(1)),
@@ -609,6 +645,7 @@ pub fn exec(ctx: &Ctx, target: Option<&String>, command: Option<&String>, tty: O
     // the session inside the container and stays to record it
     hangup::watch();
     let mut c = std::process::Command::new(&on.engine.tools.podman);
+    pm::session::apply(&mut c);
     c.args(on.engine.argv(&a));
     if !interactive {
         c.stdin(Stdio::null());
@@ -689,7 +726,9 @@ pub fn attach(ctx: &Ctx, target: Option<&String>) -> Done {
     unsafe {
         libc::signal(libc::SIGHUP, libc::SIG_IGN);
     }
-    let st = std::process::Command::new(&on.engine.tools.podman).args(on.engine.argv(&["attach".to_string(), on.name.clone()])).status();
+    let mut c = std::process::Command::new(&on.engine.tools.podman);
+    pm::session::apply(&mut c);
+    let st = c.args(on.engine.argv(&["attach".to_string(), on.name.clone()])).status();
     // THE COMMAND ENDS AS THE ATTACH DID (as `exec container` does): the
     // main process's exit code, podman's own where the attach failed (125)
     let (how, code) = match st {

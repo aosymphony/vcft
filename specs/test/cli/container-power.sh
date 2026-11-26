@@ -12,8 +12,11 @@ container db exited
 container wl running ao.owner=wlen
 
 "$bin" list containers > "$work/list.txt" 2>&1
-grep -Eq '^web +podman:///user +running +docker.io/library/ubuntu:24.04' "$work/list.txt"
-grep -Eq '^db +podman:///user +exited ' "$work/list.txt"
+# the table: NODE ENGINE CONTAINER IMAGE DIGEST STATE UPTIME PORTS CPU MEM POD/WORKLOAD CLASS OWNER LABELS
+grep -Eq '^NODE +ENGINE +CONTAINER +IMAGE +DIGEST +STATE +UPTIME +PORTS +CPU +MEM +POD/WORKLOAD +CLASS +OWNER +LABELS$' "$work/list.txt"
+grep -Eq '^[^ ]+ +user +web +library/ubuntu:24.04 +- +running ' "$work/list.txt"
+grep -Eq '^[^ ]+ +user +db +library/ubuntu:24.04 +- +exited ' "$work/list.txt"
+grep -Eq '^[^ ]+ +user +wl .* wlen +ao.owner=wlen$' "$work/list.txt"
 "$bin" list containers --output json > "$work/list.json" 2> /dev/null
 test "$(jq -r '[.containers[].name] | sort | join(",")' "$work/list.json")" = 'db,web,wl'
 "$bin" list containers --label ao.owner=wlen --output json > "$work/labelled.json" 2> /dev/null

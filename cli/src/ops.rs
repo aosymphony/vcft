@@ -142,6 +142,10 @@ pub fn engine(reg: &Registry, uri_: &str) -> Result<Eng, u8> {
         }
         return Ok(Eng::Typed(e));
     }
+    // a node's own Podman: reached on that node, as the account the command runs as
+    if let Some(n) = crate::estate::node_engine(uri_) {
+        return node_podman(&n).map(|x| Eng::Podman(e, x));
+    }
     match Engine::new(uri_, tools()) {
         Some(x) => Ok(Eng::Podman(e, x)),
         None => {
@@ -149,6 +153,33 @@ pub fn engine(reg: &Registry, uri_: &str) -> Result<Eng, u8> {
             Err(1)
         }
     }
+}
+
+/// A NODE'S OWN PODMAN on this node: the rootful one (its socket, or
+/// `sudo -n podman` where the setting vcft.estate.system-podman says
+/// `sudo`), the account's own rootless one — never another node's (a
+/// command about it is handed to that node before it comes here) and never
+/// another account's.
+pub fn node_podman(n: &crate::estate::NodeEngine) -> Result<Engine, u8> {
+    let me = crate::estate::this_node();
+    if n.node != me {
+        say(msgs::ELSEWHERE, &[("target", &n.uri), ("node", &n.node), ("reason", "this command is not handed to another node (it reads or writes files of the node it runs on, or opens a terminal here)")]);
+        return Err(2);
+    }
+    let local = if n.part == "system" { "podman:///system" } else { "podman:///user" };
+    let mut x = Engine::new(local, tools()).ok_or(1u8)?;
+    if n.part == "user" {
+        let who = vcft_podman::session::account();
+        if n.account != who {
+            say(msgs::OTHER_ACCOUNT, &[("target", &n.uri), ("account", &n.account), ("me", &who)]);
+            return Err(2);
+        }
+    } else if !uri::is_root() && core::setting(&FAMILY, "vcft.estate.system-podman").is_some_and(|v| v.trim() == "sudo") {
+        x.conn = vec!["-n".into(), x.tools.podman.display().to_string()];
+        x.tools.podman = "sudo".into();
+    }
+    x.uri = n.uri.clone();
+    Ok(x)
 }
 
 pub const ENGINE_FORM: &str = "podman:///user, podman:///system, podman://<host>, podman://<host>?url=<connection-url>";
@@ -571,7 +602,7 @@ impl<'de> serde::Deserialize<'de> for InfoView {
     }
 }
 
-pub fn add_engine(ctx: &Ctx, target: Option<&String>, name: Option<&String>, labels_: &[String]) -> Done {
+pub fn add_engine(ctx: &Ctx, target: Option<&String>, name: Option<&String>, labels_: &[String], reach: &str) -> Done {
     let t = need(target, "the engine", ENGINE_FORM)?.trim_end_matches('/').to_string();
     let _held = registry::hold().map_err(|r| {
         say(msgs::REGISTRY, &[("file", &registry::path().display().to_string()), ("reason", &r)]);
@@ -605,7 +636,8 @@ pub fn add_engine(ctx: &Ctx, target: Option<&String>, name: Option<&String>, lab
         say(msgs::NOT_A_URI, &[("target", &t), ("what", "Podman engine"), ("form", ENGINE_FORM)]);
         return Err(1);
     }
-    if let Some(e) = reg.find(&t) {
+    // a node's own Podman is a platform by itself: added, it is written with its labels
+    if let Some(e) = reg.find(&t).filter(|e| !e.auto) {
         say(msgs::REGISTERED, &[("engine", &t), ("name", &e.name)]);
         return Err(1);
     }
@@ -617,7 +649,7 @@ pub fn add_engine(ctx: &Ctx, target: Option<&String>, name: Option<&String>, lab
         ctx.report(&json!({ "dry_run": true, "command": ctx.command, "target": t, "name": n, "file": file, "changed": false }), &format!("DRY RUN — {t} would be registered as {n} in {file}; nothing was changed"));
         return Ok(());
     }
-    reg.engines.push(Entry { uri: t.clone(), name: n.clone(), labels: lbl, added: events::now(), by: events::caller() });
+    reg.engines.push(Entry { uri: t.clone(), name: n.clone(), labels: lbl, added: events::now(), by: events::caller(), reach: reach.to_string(), ..Entry::default() });
     registry::save(&reg).map_err(|e| {
         say(msgs::REGISTRY, &[("file", &registry::path().display().to_string()), ("reason", &e)]);
         1u8

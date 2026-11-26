@@ -232,6 +232,28 @@ messages:
   1077:
     severity: E
     text: "{command} is not offered on a {provider} platform ({target}) — there vcft lists, shows, starts, stops and restarts containers and opens a session in them (Docker Engine: also kill, pause, unpause and logs); nothing was done"
+  # ── the estate and the classes (cli/src/estate.rs, cli/src/classes.rs)
+  1078:
+    severity: E
+    text: "{target} is the node {node}'s: {reason} — run it on {node}; nothing was done"
+  1079:
+    severity: E
+    text: "the node {node} is not reached: {reason}"
+  1080:
+    severity: E
+    text: "{target}: the rootless Podman of {account} is that account's own — vcft reaches only the account it runs as ({me}), never another one's; nothing was asked"
+  1082:
+    severity: E
+    text: "{target} is a container of the class {class}: `{command}` is refused by vcft.class.{class}.acts ({rule}) — nothing was done"
+  1083:
+    severity: W
+    text: "{target} ({class}): {finding}"
+  1084:
+    severity: I
+    text: "{count} platform(s) of this node's registry written into the estate's ({skipped} skipped, {conflicts} conflict(s))"
+  1085:
+    severity: I
+    text: "{count} container(s) held to their classes' rules: {findings} finding(s){unreached}"
   # ── the Kubernetes platforms (cli/src/kube.rs) ──────────────────────
   1090:
     severity: S

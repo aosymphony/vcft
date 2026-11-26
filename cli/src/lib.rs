@@ -33,10 +33,14 @@
 //! prod.
 
 mod container;
+mod classes;
 mod engines;
+mod estate;
+mod estate_ops;
 mod events;
 pub mod ext;
 mod image;
+mod inventory;
 mod kube;
 mod msgs;
 mod ops;
@@ -171,11 +175,51 @@ pub fn main_with(ext: ext::Ext) -> ExitCode {
         let keep = command_spec::access::strip_mask(&argv);
         argv = argv.into_iter().zip(keep).filter(|(_, k)| *k).map(|(a, _)| a).collect();
     }
+    let _ = ARGV.set(argv.clone());
     let cli = command_spec::clap_bridge::parse_nested_help_from::<Cli, _, _>(argv);
     match run(&cli.0) {
         Ok(()) => ExitCode::SUCCESS,
         Err(code) => ExitCode::from(code),
     }
+}
+
+/// The call's own words (normalized, the access check's flag off) — what a
+/// peer node is handed when the target is that node's.
+static ARGV: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+
+/// A COMMAND ABOUT ANOTHER NODE'S PLATFORM is handed to that node
+/// (estate.rs): `Some(exit code)` when it was, or was refused; `None` = it
+/// runs here.
+fn elsewhere(ctx: &ops::Ctx, path: &str, target: Option<&String>) -> Option<Result<(), u8>> {
+    let t = target.map(|t| t.trim()).filter(|t| !t.is_empty())?;
+    if matches!(path, "add platform" | "remove platform" | "add engine" | "remove engine" | "list events" | "import platforms" | "list platforms" | "list engines") {
+        return None;
+    }
+    let reg = registry::load().ok()?;
+    let node = estate::elsewhere(&reg, t)?;
+    if !estate::forwardable(path) {
+        ops::say(msgs::ELSEWHERE, &[("target", t), ("node", &node), ("reason", "this command reads or writes files of the node it runs on, or opens a terminal here")]);
+        return Some(Err(2));
+    }
+    let argv = ARGV.get().cloned().unwrap_or_default();
+    Some(match estate::forward(&node, &argv) {
+        Ok(a) => {
+            print!("{}", a.stdout);
+            eprint!("{}", a.stderr);
+            if a.code == 0 {
+                Ok(())
+            } else {
+                Err(u8::try_from(a.code).unwrap_or(1))
+            }
+        }
+        Err(e) => {
+            ops::say(msgs::NODE_NOT_REACHED, &[("node", &node), ("reason", &e)]);
+            if ctx.json() {
+                ctx.report(&serde_json::json!({ "ok": false, "target": t, "node": node, "reason": e }), "");
+            }
+            Err(1)
+        }
+    })
 }
 
 fn output(m: &ArgMatches) -> String {
@@ -233,6 +277,14 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         labels: many(sm, "label"),
         pod: one(sm, "pod"),
     };
+    // a target of another node's platform: handed to that node
+    if let Some(done) = elsewhere(&ctx, &path, t) {
+        return done;
+    }
+    // an act on a container of a class that does not allow it is refused
+    if let Some(done) = classes::gate_target(&ctx, &path, t) {
+        return done;
+    }
     // a Kubernetes platform's objects are reached by its own client
     if let Some(done) = kube::route(&ctx, &path, t, sm) {
         return done;
@@ -253,13 +305,13 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         }
         "docs" => ok(core::docs(&FAMILY, one(sm, "name").map(String::as_str), &ctx.output)),
         "config" => ok(core::config(&FAMILY, &ctx.output)),
-        "check" => ok(core::check(&FAMILY, &tree(), &ctx.output)),
+        "check" => estate_ops::check(&ctx, &tree()),
         "gen-man" => ok(gen_man(Path::new(one(sm, "out").map(String::as_str).unwrap_or("cli/man")))),
         "gen-specs-cli" => ok(gen_specs_cli(Path::new(one(sm, "out").map(String::as_str).unwrap_or("specs/run/cli/cli.yaml")))),
         // the engines and vcft's events
         "list engines" => ops::list_engines(&ctx),
         "show engine" => ops::show_engine(&ctx, t),
-        "add engine" => ops::add_engine(&ctx, t, one(sm, "name"), &many(sm, "label")),
+        "add engine" => ops::add_engine(&ctx, t, one(sm, "name"), &many(sm, "label"), ""),
         "remove engine" => ops::remove_engine(&ctx, t),
         "verify engine" => ops::verify_engine(&ctx, t),
         "probe engine" => ops::probe_engines(&ctx, t),
@@ -267,11 +319,24 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "list events" => ops::list_events(&ctx, t, one(sm, "limit")),
         // the platforms: the engines under management, with their credentials
         "list platforms" => platform::list(&ctx),
-        "add platform" => platform::add(&ctx, t, one(sm, "name"), one(sm, "credentials"), &many(sm, "label")),
+        "add platform" => {
+            let mut l = many(sm, "label");
+            if let Some(c) = one(sm, "class").map(|c| c.trim().to_string()).filter(|c| !c.is_empty()) {
+                if !classes::CLASSES.contains(&c.as_str()) {
+                    return Err(ops::bad("class", &c, "infra · service · lab · test"));
+                }
+                l.push(format!("class={c}"));
+            }
+            platform::add(&ctx, t, one(sm, "name"), one(sm, "credentials"), &l, one(sm, "reach"))
+        }
+        "import platforms" => estate_ops::import_platforms(&ctx, t, one(sm, "reach")),
         "remove platform" => platform::remove(&ctx, t),
         "verify platform" => platform::verify(&ctx, t),
         // the containers
-        "list containers" => container::list_containers(&ctx, t, &many(sm, "label")),
+        "list containers" => {
+            let f = |k: &str| one(sm, k).map(|v| v.trim().to_string()).unwrap_or_default();
+            container::list_containers(&ctx, t, &many(sm, "label"), &inventory::Filters { node: f("node"), class: f("class"), engine: f("engine"), state: f("state"), owner: f("owner") })
+        }
         "show container" => container::show_container(&ctx, t),
         "status container" => container::status_container(&ctx, t),
         "create container" => container::create(&ctx, t, &spec(), false),

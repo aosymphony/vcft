@@ -19,6 +19,7 @@
 pub mod catalog;
 pub mod json;
 pub mod plan;
+pub mod session;
 pub mod uri;
 
 use std::io::Read;
@@ -112,7 +113,10 @@ impl Default for Tools {
 /// Run `bin args…` with `LC_ALL=C`, stdin closed, within `timeout`:
 /// (exit code, stdout, stderr).
 pub fn exec(bin: &Path, args: &[String], timeout: Duration) -> Result<(Option<i32>, String, String)> {
-    let mut child = Command::new(bin)
+    let mut c = Command::new(bin);
+    // the account's own session (session.rs): its home, its runtime directory, a working directory it may enter
+    session::apply(&mut c);
+    let mut child = c
         .args(args)
         .env("LC_ALL", "C")
         .stdin(Stdio::null())
@@ -255,6 +259,15 @@ impl Engine {
             return Err(failed(ErrorKind::NotFound, format!("network not found: {name}")));
         }
         Ok(v.remove(0))
+    }
+    /// every container of `ids` inspected in one call (the list's limits)
+    pub fn inspect_all(&self, ids: &[&str]) -> Result<Vec<json::Detail>> {
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut a = vec!["container", "inspect"];
+        a.extend(ids);
+        self.parsed(&a, json::details)
     }
     /// the statistics of `names` (none = every running container)
     pub fn stats(&self, names: &[&str]) -> Result<Vec<json::Stats>> {
