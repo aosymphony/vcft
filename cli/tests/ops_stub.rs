@@ -54,7 +54,14 @@ impl Estate {
             .env_remove("AO_VCFT_ENGINE")
             .env_remove("AO_VCFT_ENGINES")
             .env_remove("AO_VCFT_EVENTS")
-            .env_remove("AO_CFGS_CATALOGUE_ROOT");
+            .env_remove("AO_CFGS_CATALOGUE_ROOT")
+            // hermetic under the gate: its plugin directory holds the real
+            // ao-user (the stand-in in $AO_HOME/bin must answer), and a
+            // workflow step's environment changes what the command says
+            .env_remove("AO_PLUGIN_DIR")
+            .env_remove("WLEN_JOB_ID")
+            .env_remove("WLEN_FAST")
+            .env_remove("AO_WF_STEP");
         c
     }
     fn run(&self, args: &[&str]) -> Output {
