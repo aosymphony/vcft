@@ -187,7 +187,7 @@ settings:
     default: "none"
     help: >-
       The class infra — AO's infrastructure (the Ceph daemons of cephadm,
-      DAOS, the login cluster's Keycloak, PostgreSQL, pooler and monitor,
+      the login cluster's Keycloak, PostgreSQL, pooler and monitor,
       Pomerium, RustFS): what vcft does on a container of the class: none =
       nothing (it is read only from vcft: every act — start, stop, restart,
       kill, pause, delete, update, commit, a snapshot, exec, attach — is
@@ -202,10 +202,10 @@ settings:
     env: AO_VCFT_CLASS_INFRA_MATCH
     label: "infra containers — recognised by"
     type: string
-    default: "ceph-*,daos*,kc-*,keycloak*,pomerium*,rustfs*,pgaf*,*/ceph/ceph*,*/daos*,*/keycloak*,*/pomerium*,*/rustfs*"
+    default: "ceph-*,kc-*,keycloak*,pomerium*,rustfs*,pgaf*,*/ceph/ceph*,*/keycloak*,*/pomerium*,*/rustfs*"
     help: >-
       The class infra — AO's infrastructure (the Ceph daemons of cephadm,
-      DAOS, the login cluster's Keycloak, PostgreSQL, pooler and monitor,
+      the login cluster's Keycloak, PostgreSQL, pooler and monitor,
       Pomerium, RustFS): the names and images a container of the class is
       recognised by when no label says its class (class=<class> on the
       container or its platform, lab=<owner>): comma-separated patterns, *
@@ -224,7 +224,7 @@ settings:
     default: "all"
     help: >-
       The class infra — AO's infrastructure (the Ceph daemons of cephadm,
-      DAOS, the login cluster's Keycloak, PostgreSQL, pooler and monitor,
+      the login cluster's Keycloak, PostgreSQL, pooler and monitor,
       Pomerium, RustFS): the nodes a container of the class may run on:
       empty = every node; a list of names = only these (ao01,ao03); !<name>
       = every node but that one (!ao02). The node is the NODE column of list

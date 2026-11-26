@@ -4,7 +4,7 @@
 //!
 //! | class | what | its acts (default of vcft.class.<class>.acts) |
 //! |---|---|---|
-//! | `infra` | AO's infrastructure: the Ceph daemons of cephadm, DAOS, the login cluster (Keycloak, its PostgreSQL, its pooler and monitor), Pomerium, RustFS | `none`: read only from vcft |
+//! | `infra` | AO's infrastructure: the Ceph daemons of cephadm, the login cluster (Keycloak, its PostgreSQL, its pooler and monitor), Pomerium, RustFS | `none`: read only from vcft |
 //! | `service` | a provider AO delivers as a container (the quadlets of sdlc/prvd, `ao-*`) | `all` |
 //! | `lab` | a user's lab container | `all` |
 //! | `test` | a provider test lab (a kind or k3s node, a gate's scratch database) | `all` |
@@ -31,7 +31,7 @@ pub const CLASSES: &[&str] = &["infra", "service", "lab", "test"];
 /// `*` stands for any run of characters.
 pub fn default_match(class: &str) -> &'static str {
     match class {
-        "infra" => "ceph-*,daos*,kc-*,keycloak*,pomerium*,rustfs*,pgaf*,*/ceph/ceph*,*/daos*,*/keycloak*,*/pomerium*,*/rustfs*",
+        "infra" => "ceph-*,kc-*,keycloak*,pomerium*,rustfs*,pgaf*,*/ceph/ceph*,*/keycloak*,*/pomerium*,*/rustfs*",
         "service" => "ao-*",
         "test" => "*-control-plane,*-worker,*-worker[0-9]*,aodb-*",
         _ => "",
