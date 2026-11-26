@@ -5,8 +5,8 @@
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --name, --platform-credentials, --label, --class, --reach, --dry-
-# run, --output, --time-limit, --memory-limit
+# --name, --platform-credentials, --label, --container-class, --reach,
+# --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
@@ -18,7 +18,7 @@ WORKLOAD="${WORKLOAD:-wlen}"
 NAME="${NAME:-}"
 PLATFORM_CREDENTIALS="${PLATFORM_CREDENTIALS:-}"
 LABEL="${LABEL:-}"
-CLASS="${CLASS:-}"
+CONTAINER_CLASS="${CONTAINER_CLASS:-}"
 REACH="${REACH:-}"
 DRY_RUN="${DRY_RUN:-false}"
 OUTPUT="${OUTPUT:-text}"
@@ -32,7 +32,7 @@ while [ $# -gt 0 ]; do
     --name) NAME="$2"; shift 2 ;;
     --platform-credentials) PLATFORM_CREDENTIALS="$2"; shift 2 ;;
     --label) LABEL="$2"; shift 2 ;;
-    --class) CLASS="$2"; shift 2 ;;
+    --container-class) CONTAINER_CLASS="$2"; shift 2 ;;
     --reach) REACH="$2"; shift 2 ;;
     --dry-run) DRY_RUN="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
@@ -46,6 +46,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: platform"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft add platform --target "${TARGET}" --name "${NAME}" --credentials "${PLATFORM_CREDENTIALS}" --label "${LABEL}" --class "${CLASS}" --reach "${REACH}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft add platform --target "${TARGET}" --name "${NAME}" --credentials "${PLATFORM_CREDENTIALS}" --label "${LABEL}" --class "${CONTAINER_CLASS}" --reach "${REACH}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "add platform complete."

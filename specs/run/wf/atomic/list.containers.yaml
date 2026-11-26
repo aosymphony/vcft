@@ -13,16 +13,16 @@ variables:
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = every registered engine (the local Podman when none is registered)
   LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
-  NODE: ''  # keep the containers that run on this node (the NODE column: an AO node, a Kubernetes or Proxmox node, an engine's host); empty = every node
-  CLASS: ''  # keep the containers of this class: infra · service · lab · test; none = the containers without a class; empty = every container
-  ENGINE: ''  # keep the containers of this engine — its endpoint URI or its short name (ao02-system, kubevirt-lab); empty = every engine
-  STATE: ''  # keep the containers in this state (running, exited, paused, created …); stopped = every state but running and paused; empty = every state
-  OWNER: ''  # keep the containers of this owner (the lab's owner, else the AO family that owns it — ao.owner); none = the containers without one; empty = every container
+  NODE_FILTER: ''  # keep the containers that run on this node (the NODE column: an AO node, a Kubernetes or Proxmox node, an engine's host); empty = every node
+  CONTAINER_CLASS_FILTER: ''  # keep the containers of this class: infra · service · lab · test; none = the containers without a class; empty = every container
+  ENGINE_FILTER: ''  # keep the containers of this engine — its endpoint URI or its short name (ao02-system, kubevirt-lab); empty = every engine
+  STATE_FILTER: ''  # keep the containers in this state (running, exited, paused, created …); stopped = every state but running and paused; empty = every state
+  OWNER_FILTER: ''  # keep the containers of this owner (the lab's owner, else the AO family that owns it — ao.owner); none = the containers without one; empty = every container
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: containers
   command: >-
-    aoex vcft list containers --target "${TARGET}" --label "${LABEL}" --node "${NODE}" --class "${CLASS}" --engine "${ENGINE}" --state "${STATE}" --owner "${OWNER}" --output "${OUTPUT}"
+    aoex vcft list containers --target "${TARGET}" --label "${LABEL}" --node "${NODE_FILTER}" --class "${CONTAINER_CLASS_FILTER}" --engine "${ENGINE_FILTER}" --state "${STATE_FILTER}" --owner "${OWNER_FILTER}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}
