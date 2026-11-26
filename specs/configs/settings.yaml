@@ -126,7 +126,7 @@ settings:
     env: AO_VCFT_ESTATE_ACCOUNT
     label: "node Podman account"
     type: string
-    default: ""
+    default: "self"
     help: >-
       The account whose own rootless Podman is each node's platform
       podman+node://<node>/user?account=<account>: the daemons' account
@@ -221,7 +221,7 @@ settings:
     env: AO_VCFT_CLASS_INFRA_NODES
     label: "infra containers — nodes"
     type: string
-    default: ""
+    default: "all"
     help: >-
       The class infra — AO's infrastructure (the Ceph daemons of cephadm,
       DAOS, the login cluster's Keycloak, PostgreSQL, pooler and monitor,
@@ -277,7 +277,7 @@ settings:
     env: AO_VCFT_CLASS_SERVICE_NODES
     label: "service containers — nodes"
     type: string
-    default: ""
+    default: "all"
     help: >-
       The class service — a provider AO delivers as a container (the
       quadlets of sdlc/prvd, ao-*): the nodes a container of the class may
@@ -314,7 +314,7 @@ settings:
     env: AO_VCFT_CLASS_LAB_NODES
     label: "lab containers — nodes"
     type: string
-    default: ""
+    default: "all"
     help: >-
       The class lab — a user's lab container (its owner a must): the nodes a
       container of the class may run on: empty = every node; a list of names
@@ -369,7 +369,7 @@ settings:
     env: AO_VCFT_CLASS_TEST_NODES
     label: "test containers — nodes"
     type: string
-    default: ""
+    default: "all"
     help: >-
       The class test — a provider test lab (a kind or k3s node, a gate's
       scratch database; its owner a must): the nodes a container of the

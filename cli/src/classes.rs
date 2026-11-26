@@ -61,7 +61,7 @@ pub fn patterns(class: &str) -> Vec<String> {
     setting(class, "match").unwrap_or_else(|| default_match(class).to_string()).split(',').map(|p| p.trim().to_string()).filter(|p| !p.is_empty()).collect()
 }
 
-/// The nodes a class may run on: empty = every node; `ao01,ao03` = only
+/// The nodes a class may run on: `all` (or empty) = every node; `ao01,ao03` = only
 /// these; `!ao02` = all but that one.
 pub fn nodes_rule(class: &str) -> String {
     setting(class, "nodes").unwrap_or_default()
@@ -227,7 +227,7 @@ pub fn gate_target(ctx: &Ctx, path: &str, target: Option<&String>) -> Option<Res
 /// Does a node pass a class's `nodes` rule?
 pub fn node_allowed(rule: &str, node: &str) -> bool {
     let r = rule.trim();
-    if r.is_empty() {
+    if r.is_empty() || r == "all" {
         return true;
     }
     let parts: Vec<&str> = r.split(',').map(str::trim).filter(|p| !p.is_empty()).collect();
@@ -350,6 +350,6 @@ mod tests {
         let row = json!({ "class": "infra", "node": "ao02", "state": "exited" });
         assert!(findings(&row)[0].contains("exited"));
         assert!(findings(&json!({ "node": "ao02" })).is_empty(), "no class: no rule");
-        assert!(node_allowed("", "ao02") && node_allowed("ao01,ao02", "ao02") && !node_allowed("ao01", "ao02") && !node_allowed("!ao02", "ao02") && node_allowed("!ao02", "ao03"));
+        assert!(node_allowed("", "ao02") && node_allowed("all", "ao02") && node_allowed("ao01,ao02", "ao02") && !node_allowed("ao01", "ao02") && !node_allowed("!ao02", "ao02") && node_allowed("!ao02", "ao03"));
     }
 }

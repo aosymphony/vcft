@@ -46,7 +46,7 @@ topic: estate
 | an Incus or LXD daemon | `incus://<host>:<port>` | the same |
 | a Docker Engine, Proxmox LXC, another engine | its URI ([providers.md](providers.md)) | the same |
 
-- `<account>` is the setting `vcft.estate.account`; empty = the account the command runs as (on the nodes the daemons' account, aoadm).
+- `<account>` is the setting `vcft.estate.account`; `self` = the account the command runs as (on the nodes the daemons' account, aoadm).
 - A node's own Podman is not registered and cannot be removed; `add platform --target podman+node://<node>/system --class infra --label …` gives it a class and labels.
 - `--reach` names a node written in the store; another name is refused.
 - A Kubernetes platform's `TOKEN_FILE` or `KUBECONFIG` is read where it lies: in an estate it lies in the store or at the same path on every node that reaches it.
@@ -125,7 +125,7 @@ topic: estate
 |---|---|---|---|---|---|
 | `acts` | `none` · `restart` · `all` | none | all | all | all |
 | `match` | patterns (above) | the infrastructure's names and images | `ao-*` | — | kind and k3s nodes, `aodb-*` |
-| `nodes` | empty = every node; `ao01,ao03` = only these; `!ao02` = all but that one | every node | every node | every node | every node |
+| `nodes` | `all` = every node; `ao01,ao03` = only these; `!ao02` = all but that one | all | all | all | all |
 
 ### What `check` names
 

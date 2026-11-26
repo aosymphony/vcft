@@ -345,7 +345,7 @@ pub fn node_engine(uri: &str) -> Option<NodeEngine> {
 /// vcft.estate.account, else the account this command runs as (on the
 /// nodes the daemons' account; a command handed over runs as it there).
 pub fn daemons_account() -> String {
-    core::setting(&FAMILY, "vcft.estate.account").map(|v| v.trim().to_string()).filter(|v| !v.is_empty()).unwrap_or_else(vcft_podman::session::account)
+    core::setting(&FAMILY, "vcft.estate.account").map(|v| v.trim().to_string()).filter(|v| !v.is_empty() && v != "self").unwrap_or_else(vcft_podman::session::account)
 }
 
 /// The automatic platforms of a node: its rootful Podman and the daemons'
