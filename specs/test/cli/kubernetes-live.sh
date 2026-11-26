@@ -38,7 +38,7 @@ jq -r '"   \(.distribution) \(.version), by \(.auth); levels: \(.levels | join("
 test "$(jq '[.rights[] | select(.allowed | not) | select(.grant == "")] | length' "$work/verify.json")" = 0
 test "$(grep -c VCFT1091W "$work/verify.err" || true)" = "$(jq .missing "$work/verify.json")"
 grep -q VCFT1090S "$work/verify.err"
-! grep -qi 'bearer\|eyJ' "$work/verify.json" "$work/verify.err"
+! grep -qi 'bearer\|eyJ' "$work/verify.json" "$work/verify.err" || exit 1
 if ! jq -e '.levels | index("read") != null' "$work/verify.json" > /dev/null; then
     # credentials without the read level: verify says so (exit 1), a list names the refusal, nothing is made up
     test "$vrc" = 1 && jq -e '.ok == false' "$work/verify.json" > /dev/null
@@ -124,7 +124,7 @@ grep -q 'typed-42' "$work/tty.out"
 grep -q '/dev/pts/' "$work/tty.out"
 # the session's pid file is gone, no shell is left behind
 "$bin" exec container --target "$n/$p/app" --command 'ls -A /tmp; ps -o args' > "$work/after.txt" 2> /dev/null
-! grep -q 'vcft-session' "$work/after.txt"
+! grep -q 'vcft-session' "$work/after.txt" || exit 1
 "$bin" list events --target "$n/$p/app" --output json 2> /dev/null | jq -e '[.events[] | select(.command == "exec container")] | length >= 4' > /dev/null
 
 step "restart workload: dry run changes nothing, the run replaces the pods"
@@ -171,7 +171,7 @@ grep -q "would call: DELETE .*/api/v1/namespaces/$ns/pods/$p" "$work/delete-dry.
 "$bin" delete pod --target "$n/pod/$p" > "$work/delete.txt" 2>&1
 grep -q "$n/pod/$p: Running → deleted — its deployment/web starts another in its place" "$work/delete.txt"
 for _ in $(seq 60); do grep -qx "$p" <<<"$(web_pods)" || break; sleep 1; done
-! grep -qx "$p" <<<"$(web_pods)"
+! grep -qx "$p" <<<"$(web_pods)" || exit 1
 wait_ready 2
 rc=0; "$bin" delete pod --target "$n/pod/no-such-pod" > "$work/delete-none.txt" 2>&1 || rc=$?
 test "$rc" = 1

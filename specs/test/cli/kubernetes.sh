@@ -28,7 +28,7 @@ test "$rc" = 1
 "$bin" add platform --target "$k" --name cluster --credentials "$work/cluster.env" > "$work/add.txt" 2>&1
 grep -q "VCFT1073S.*platform $k registered as cluster (Kubernetes (OpenShift, OKD, K3s)) — credentials stored (keys TOKEN, URL)" "$work/add.txt"
 test "$(stat -c %a "$cred")" = 600
-! grep -q 'stand-in-token' "$work/add.txt"
+! grep -q 'stand-in-token' "$work/add.txt" || exit 1
 "$bin" list platforms --output json > "$work/platforms.json" 2> /dev/null
 test "$(jq -c '.platforms[0] | [.name, .provider, .type, .state, .credentials]' "$work/platforms.json")" = '["cluster","kubernetes","orchestrator","configured",true]'
 test "$(jq -c '.providers[] | select(.id == "kubernetes") | [.built, .type, (.keys | index("KUBECONFIG") != null)]' "$work/platforms.json")" = '[true,"orchestrator",true]'
@@ -39,7 +39,7 @@ changes() { grep -v '^GET \|selfsubjectaccessreviews' "$api/calls" 2> /dev/null 
 grep -q "VCFT1090S.*platform $k reached: Kubernetes v1.37.0, by token, for the cluster; the levels its credentials hold: read, operate, console" "$work/verify.txt"
 grep -q '^console  create pods/exec *the cluster  yes ' "$work/verify.txt"
 test "$(grep -c selfsubjectaccessreviews "$api/calls")" = 16
-! grep -q 'stand-in-token' "$work/verify.txt"
+! grep -q 'stand-in-token' "$work/verify.txt" || exit 1
 # a reader: reached (exit 0), every missing grant named
 touch "$api/reader"
 "$bin" verify engine --target "$k" --output json > "$work/verify-reader.json" 2> "$work/verify-reader.err"
