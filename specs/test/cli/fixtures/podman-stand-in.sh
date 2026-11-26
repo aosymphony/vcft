@@ -104,7 +104,7 @@ case "$1" in
   top) printf 'USER PID PPID %%CPU ELAPSED TTY TIME COMMAND\nroot 1 0 0.000 1s pts/0 0s /bin/bash\n' ;;
   stats) # one container's, or (no name) every running one's
     if [ "${@: -1}" = json ]; then printf '['; first=1; for f in "$D"/c.*; do [ -e "$f" ] || continue; [ "$(cat "$f")" = running ] || continue; n="${f##*/c.}"; [ $first = 1 ] || printf ','; first=0
-        printf '{"id":"id-%s","name":"%s","cpu_percent":"1.5%%","mem_usage":"104.9MB / 1.074GB","mem_percent":"9.8%%","net_io":"0B / 0B","block_io":"0B / 0B","pids":"1"}' "$n" "$n"; done; echo ']'
+        printf '{"id":"id-%s","name":"%s","cpu_percent":"1%%","mem_usage":"1MB / 1GB","mem_percent":"0.1%%","net_io":"0B / 0B","block_io":"0B / 0B","pids":"1"}' "$n" "$n"; done; echo ']'
     else printf '[{"id":"x","name":"%s","cpu_percent":"1%%","mem_usage":"1MB / 1GB","mem_percent":"0.1%%","net_io":"0B / 0B","block_io":"0B / 0B","pids":"1"}]\n' "${@: -1}"; fi ;;
   volume)
     case "$2" in

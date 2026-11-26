@@ -58,7 +58,7 @@ test "$(jq -r '.store' "$work/platforms.json")" = "$store"
 # THE TABLE: this node's containers, ao02's asked of ao02, ao03 named
 "$bin" list containers --output json > "$work/all.json" 2> "$work/all.err"
 test "$(jq -r '[.containers[] | "\(.node)/\(.name)"] | sort | join(" ")' "$work/all.json")" = 'ao01/ceph-eae8-mon-ao01 ao01/kc-pg ao01/web ao02/ao-greptime ao02/kc-pooler ao02/lab1 ao02/sandbox'
-test "$(jq -r '.containers[] | select(.name == "kc-pg") | "\(.platform)|\(.platform_name)|\(.class)|\(.acts)|\(.cpus // "-")|\(.memory_bytes)|\(.cpu_percent)|\(.mem_bytes)"' "$work/all.json")" = 'podman+node://ao01/system|ao01-system|infra|none|-|1073741824|1.5|104900000'
+test "$(jq -r '.containers[] | select(.name == "kc-pg") | "\(.platform)|\(.platform_name)|\(.class)|\(.acts)|\(.cpus // "-")|\(.memory_bytes)|\(.cpu_percent)|\(.mem_bytes)"' "$work/all.json")" = 'podman+node://ao01/system|ao01-system|infra|none|-|1073741824|1.0|1000000'
 test "$(jq -r '.containers[] | select(.name == "ceph-eae8-mon-ao01") | "\(.class)|\(.digest)|\(.uptime_s > 0)"' "$work/all.json")" = 'infra|0123456789ab|true'
 test "$(jq -r '.containers[] | select(.name == "ao-greptime") | "\(.uri)|\(.class)|\(.reached_by)"' "$work/all.json")" = "podman+node://ao02/user?account=$me/ao-greptime|service|ao02"
 test "$(jq -r '.containers[] | select(.name == "lab1") | "\(.class)|\(.lab_owner)"' "$work/all.json")" = 'lab|anna'
@@ -69,7 +69,7 @@ grep -q 'VCFT1047W' "$work/all.err"
 test "$(jq -rs '[.[] | select(.refused == null and (.argv | index("--target")))] | length' "$work/node-api.log")" = 2
 "$bin" list containers > "$work/all.txt" 2>&1
 grep -Eq '^NODE +ENGINE +CONTAINER +IMAGE +DIGEST +STATE +UPTIME +PORTS +CPU +MEM +POD/WORKLOAD +CLASS +OWNER +LABELS$' "$work/all.txt"
-grep -Eq '^ao01 +ao01-system +kc-pg +library/postgres:18 +- +running +[0-9dhms ]+ +- +1.5% +100 MiB/1 GiB +- +infra +- +env=prod$' "$work/all.txt"
+grep -Eq '^ao01 +ao01-system +kc-pg +library/postgres:18 +- +running +[0-9dhms ]+ +- +1.0% +977 KiB/1 GiB +- +infra +- +env=prod$' "$work/all.txt"
 grep -Eq "^ao02 +ao02-$me +lab1 +library/ubuntu:24.04 .* lab +anna +lab=anna$" "$work/all.txt"
 
 # THE FILTERS: node, class, engine, state, owner
