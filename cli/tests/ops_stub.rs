@@ -167,6 +167,42 @@ fn the_power_acts_from_each_state() {
     assert!(ev.iter().any(|x| x["outcome"] == "refused"), "{ev:?}");
 }
 
+// tests: list events
+#[test]
+fn an_act_under_a_session_is_recorded_under_the_sessions_account() {
+    use std::os::unix::fs::PermissionsExt;
+    let e = Estate::new();
+    // ao-user's stand-in ($AO_HOME/bin): whoami names the account of the session it is handed, and of no other
+    let bin = e.d.path().join("home/bin");
+    std::fs::create_dir_all(&bin).unwrap();
+    let who = bin.join("aoex-user");
+    std::fs::write(&who, "#!/bin/sh\n[ \"$1\" = whoami ] || exit 2\n[ -e \"$AO_SESSION_FILE\" ] && exit 2\ncase \"$AO_SESSION\" in\n  tok-adm) echo '{\"user\":\"adm\",\"roles\":[\"administrator\"]}' ;;\n  *) echo 'the session is not valid' >&2; exit 1 ;;\nesac\n").unwrap();
+    std::fs::set_permissions(&who, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let act = |verb: &str, session: Option<&str>, user: Option<&str>| {
+        let mut c = e.cmd(&[verb, "container", "--target", "web"]);
+        c.env_remove("AO_USER").env_remove("USER").env_remove("LOGNAME");
+        if let Some(s) = session {
+            c.env("AO_SESSION", s);
+        }
+        if let Some(u) = user {
+            c.env("USER", u);
+        }
+        let o = c.output().unwrap();
+        assert!(o.status.success(), "{verb}: {}", text(&o));
+        e.events().last().unwrap()["user"].as_str().unwrap().to_string()
+    };
+    e.container("web", "exited", &[]);
+    // the GUI daemon's call: its service user's environment, the caller's session
+    assert_eq!(act("start", Some("tok-adm"), Some("svc-fgui")), "adm", "the session's account, not the daemon's OS user");
+    // …and with no OS user in the environment (a unit without User=): never `unknown`
+    assert_eq!(act("stop", Some("tok-adm"), None), "adm");
+    // a session ao-user does not take names nobody: the OS user
+    assert_eq!(act("start", Some("tok-gone"), Some("svc-fgui")), "svc-fgui");
+    // no session: the OS user; neither: unknown
+    assert_eq!(act("stop", None, Some("op")), "op");
+    assert_eq!(act("start", None, None), "unknown");
+}
+
 #[test]
 fn an_ao_workload_is_refused_and_a_dry_run_changes_nothing() {
     let e = Estate::new();

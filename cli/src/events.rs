@@ -21,14 +21,47 @@ pub fn path() -> PathBuf {
     }
 }
 
-/// Who asked: the account the access check named, else the OS user.
+/// Who asked, in this order: the account the access check named; the
+/// account the call's session names (`AO_SESSION` — the GUI daemon, the API
+/// and the workflow engine hand it down); the run's user (`AO_USER`); the OS
+/// user.
 pub fn caller() -> String {
-    command_spec::access::checked_caller()
-        .map(|c| c.0)
-        .or_else(|| std::env::var("USER").ok())
-        .or_else(|| std::env::var("LOGNAME").ok())
-        .filter(|u| !u.is_empty())
+    let env = |k: &str| std::env::var(k).ok();
+    who(command_spec::access::checked_caller().map(|c| c.0), &session_account, &env)
+}
+
+/// [`caller`]'s order over its sources (pure): `session` is asked only when
+/// the access check named nobody.
+pub fn who(checked: Option<String>, session: &dyn Fn() -> Option<String>, env: &dyn Fn(&str) -> Option<String>) -> String {
+    let named = |v: Option<String>| v.map(|u| u.trim().to_string()).filter(|u| !u.is_empty());
+    named(checked)
+        .or_else(|| named(session()))
+        .or_else(|| ["AO_USER", "USER", "LOGNAME"].iter().find_map(|k| named(env(k))))
         .unwrap_or_else(|| "unknown".into())
+}
+
+/// The account `AO_SESSION` names, as ao-user answers it (`aoex-user whoami
+/// --output json` under that session alone: no session file, no service
+/// key) — asked once per process. `None` without a session, without
+/// ao-user, or for a session ao-user does not take.
+fn session_account() -> Option<String> {
+    static ACCOUNT: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+    ACCOUNT
+        .get_or_init(|| {
+            let env = |k: &str| std::env::var(k).ok();
+            let token = env("AO_SESSION").map(|t| t.trim().to_string()).filter(|t| !t.is_empty())?;
+            let bin = command_spec::access::authorize_bin(&env)?;
+            let mut c = std::process::Command::new(bin);
+            c.args(["whoami", "--output", "json"]).stdin(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+            c.env("AO_SESSION", token).env("AO_SESSION_FILE", "/nonexistent/ao-vcft/no-session");
+            for k in ["AO_SERVICE_ACCOUNT", "AO_SERVICE_KEY", "AO_SERVICE_KEY_FILE"] {
+                c.env_remove(k);
+            }
+            let out = c.output().ok().filter(|o| o.status.success())?;
+            let v: Value = serde_json::from_slice(&out.stdout).ok()?;
+            v.get("user").and_then(Value::as_str).map(str::to_string)
+        })
+        .clone()
 }
 
 /// Now, RFC 3339 in UTC (seconds).
@@ -117,6 +150,24 @@ mod tests {
         assert_eq!(read(Some("podman:///user/web"), 10).len(), 2);
         assert_eq!(read(None, 1)[0]["command"], "exec container");
         std::env::remove_var("AO_VCFT_EVENTS");
+    }
+
+    // tests: list events
+    #[test]
+    fn who_asked_is_the_checked_account_then_the_sessions_then_the_os_user() {
+        let env = |vars: &'static [(&'static str, &'static str)]| move |k: &str| vars.iter().find(|(n, _)| *n == k).map(|(_, v)| v.to_string());
+        let adm = || Some("adm".to_string());
+        let none = || None;
+        // the access check's account wins; the session is not asked then
+        assert_eq!(who(Some("pat".into()), &|| panic!("not asked"), &env(&[("USER", "svc")])), "pat");
+        // no check (mode off, no ao-user answer): the session's account, before the service's OS user
+        assert_eq!(who(None, &adm, &env(&[("AO_USER", "run"), ("USER", "svc")])), "adm");
+        // no session ao-user takes: the run's user, then the OS user
+        assert_eq!(who(None, &none, &env(&[("AO_USER", "run"), ("USER", "svc")])), "run");
+        assert_eq!(who(None, &none, &env(&[("USER", "svc"), ("LOGNAME", "log")])), "svc");
+        assert_eq!(who(None, &none, &env(&[("USER", " "), ("LOGNAME", "log")])), "log");
+        // empty answers name nobody
+        assert_eq!(who(Some(String::new()), &|| Some("  ".into()), &env(&[])), "unknown");
     }
 
     #[test]

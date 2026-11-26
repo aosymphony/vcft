@@ -37,6 +37,7 @@ kind: architecture
 - A list with no `--target` reads every registered engine; with none registered, the caller's own Podman (`podman:///user`).
 - An engine not registered is still reached when a command names it (ad hoc), named after its URI.
 - vcft's events are the append-only record of what it changed, refused or failed, and of every console session: `$AO_DATA/vcft/events.jsonl` (`vcft.events.file`), read by `list events`; a dry run records nothing.
+- An event's `user` is who asked: the account the access check named, else the account the call's session names (`AO_SESSION`, as the GUI daemon, the API and the workflow engine hand it down; asked of ao-user), else the run's user (`AO_USER`), else the OS user.
 - A container labelled `ao.owner` belongs to an AO family (wlen's tasks, prot's drills): it is listed with its owner and changed by its owner only (`VCFT1028E`).
 
 ## The objects
