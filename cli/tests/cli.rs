@@ -33,7 +33,14 @@ impl Estate {
             .env("AO_USERS_FILE", self.0.path().join("no-accounts.toml"))
             .env("PATH", "/usr/bin:/bin")
             .env_remove("AO_SESSION")
-            .env_remove("AO_CFGS_CATALOGUE_ROOT");
+            .env_remove("AO_CFGS_CATALOGUE_ROOT")
+            // the gate runs tests as workflow steps: a step's environment
+            // (the engine's job, its fast path, the plugin directory) changes
+            // what the command says (no rename hint inside a step)
+            .env_remove("WLEN_JOB_ID")
+            .env_remove("WLEN_FAST")
+            .env_remove("AO_WF_STEP")
+            .env_remove("AO_PLUGIN_DIR");
         c
     }
     fn run(&self, args: &[&str]) -> Output {
