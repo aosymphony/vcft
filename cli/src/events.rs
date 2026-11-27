@@ -114,7 +114,7 @@ pub fn record_with(command: &str, target: &str, outcome: &str, detail: &str, ext
         }
         use std::os::unix::fs::OpenOptionsExt;
         let mut f = std::fs::OpenOptions::new().create(true).append(true).mode(0o640).open(&p)?;
-        writeln!(f, "{line}")
+        f.write_all(format!("{line}\n").as_bytes())
     })();
     if let Err(e) = r {
         core::msg(&FAMILY, crate::msgs::EVENT_NOT_WRITTEN, &[("file", &p.display().to_string()), ("reason", &e.to_string())]);

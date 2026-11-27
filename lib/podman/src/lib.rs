@@ -310,6 +310,22 @@ impl Engine {
 mod tests {
     use super::*;
 
+    /// MAKE A FILE THIS TEST WROTE RUNNABLE, without "Text file busy": a file
+    /// written by this process is, for a moment, open for writing in every child
+    /// another test's thread forks just then (the descriptor is closed at that
+    /// child's exec, not at its fork) — and running a file someone holds open for
+    /// writing is ETXTBSY. So the file that is run is a fresh copy a child process
+    /// (`install`) writes and this process only renames into place: no process of
+    /// this test ever holds the executable open for writing.
+    fn make_executable(path: impl AsRef<std::path::Path>) {
+        let path = path.as_ref();
+        let mut fresh = path.as_os_str().to_owned();
+        fresh.push(".fresh");
+        let st = std::process::Command::new("install").args(["-m", "755"]).arg(path).arg(&fresh).status().expect("run install");
+        assert!(st.success(), "install {} failed", path.display());
+        std::fs::rename(&fresh, path).unwrap();
+    }
+
     #[test]
     fn podmans_failures_are_named_by_their_kind() {
         assert_eq!(classify("Error: no such container \"web\"\n", Some(125)).kind, ErrorKind::NotFound);
@@ -334,13 +350,12 @@ mod tests {
 
     #[test]
     fn logs_container_asks_for_the_tail_and_joins_stdout_and_stderr() {
-        use std::os::unix::fs::PermissionsExt;
         // a podman that says what it was asked, on both streams
         let d = std::env::temp_dir().join(format!("vcft-logs-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
         let fake = d.join("podman");
         std::fs::write(&fake, "#!/bin/sh\n[ \"$1\" = logs ] || exit 125\necho \"out: $*\"\necho \"err: line\" >&2\n[ \"$2\" != gone ] || { echo 'Error: no such container \"gone\"' >&2; exit 125; }\n").unwrap();
-        std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+        make_executable(&fake);
         let e = Engine::new("podman:///user", Tools { podman: fake.clone(), ..Tools::default() }).unwrap();
         assert_eq!(e.logs("web", 5).unwrap(), "out: logs --tail 5 web\nerr: line\n");
         assert_eq!(e.logs("web", 0).unwrap(), "out: logs web\nerr: line\n", "0 = the whole log: no --tail");
