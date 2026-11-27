@@ -6,6 +6,7 @@
 # Columns:  NAME  TIER  SCRIPT-OR-WORKFLOW [KEY=VALUE…]
 # TIER ∈ single | journey | subcommand, + `-fake` when the scenario runs
 # against a stand-in rather than the real component.
+vcft-benchmark       journey       wf/vcft-benchmark.yaml
 family               single        family.sh
 engines              journey-fake  engines.sh
 platforms            journey-fake  platforms.sh

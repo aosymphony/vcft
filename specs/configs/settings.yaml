@@ -558,3 +558,78 @@ settings:
     examples:
       - { value: "1800", gives: "half an hour" }
     applies: [next-command]
+  - key: vcft.bench.thresholds.max-ms-start-warm
+    group: bench
+    scope: estate
+    store: env-file
+    file: config/vcft/bench.env
+    env: AO_BENCH_MAX_MS_VCFT_START_WARM
+    label: 'warm start: at most ms (median)'
+    type: int
+    min: 1
+    default: 1000
+    help: The warm start of a container (the image in the store; podman run --rm … true) may take at most this many milliseconds, the median of the repeats. The card variable BENCH_MAX_MS_VCFT_START_WARM on a run overrides it (empty, or the default, = this setting); a variant may set it too. op/ao docs/md/benchmarks.md, "The configuration".
+    applies:
+    - next-command
+  - key: vcft.bench.thresholds.max-ms-exec
+    group: bench
+    scope: estate
+    store: env-file
+    file: config/vcft/bench.env
+    env: AO_BENCH_MAX_MS_VCFT_EXEC
+    label: 'exec: at most ms (median)'
+    type: int
+    min: 1
+    default: 500
+    help: An exec into a running container (podman exec C true) may take at most this many milliseconds, the median of the repeats. The card variable BENCH_MAX_MS_VCFT_EXEC on a run overrides it (empty, or the default, = this setting); a variant may set it too. op/ao docs/md/benchmarks.md, "The configuration".
+    applies:
+    - next-command
+  - key: vcft.bench.thresholds.max-s-density
+    group: bench
+    scope: estate
+    store: env-file
+    file: config/vcft/bench.env
+    env: AO_BENCH_MAX_S_VCFT_DENSITY
+    label: 'density: at most seconds'
+    type: int
+    min: 1
+    default: 120
+    help: Every container of the density phase (BENCH_VCFT_DENSITY started at once) must run within this many seconds. The card variable BENCH_MAX_S_VCFT_DENSITY on a run overrides it (empty, or the default, = this setting); a variant may set it too. op/ao docs/md/benchmarks.md, "The configuration".
+    applies:
+    - next-command
+  - key: vcft.bench.thresholds.min-mbps-pull-arti
+    group: bench
+    scope: estate
+    store: env-file
+    file: config/vcft/bench.env
+    env: AO_BENCH_MIN_MBPS_VCFT_PULL_ARTI
+    label: 'pull through arti: at least MB/s'
+    type: string
+    default: '10'
+    help: The threshold of the image's pull through arti, in MB/s (the image's bytes over the median pull; a number); gated only when the run pulled through arti. The card variable BENCH_MIN_MBPS_VCFT_PULL_ARTI on a run overrides it (empty, or the default, = this setting); a variant may set it too. op/ao docs/md/benchmarks.md, "The configuration".
+    applies:
+    - next-command
+  - key: vcft.bench.variants.vcft-smoke
+    group: bench
+    scope: estate
+    store: env-file
+    file: config/vcft/bench.env
+    env: AO_BENCH_VARIANT_VCFT_SMOKE
+    label: variant vcft-smoke
+    type: string
+    default: vcft BENCH_SMOKE=true
+    help: 'THE VARIANT vcft-smoke: the plumbing of the benchmark vcft: 3 starts, 1 pull, 5 containers, 3 execs; nothing recorded, nothing gated. A variant is `<benchmark> [BENCH_KEY=VALUE …]` — run it with `aoex vcft run benchmark <benchmark> --variant vcft-smoke` (the card variable BENCH_VARIANT=vcft-smoke); its words are over the configuration, under the run''s own; the record keeps the variant, and the Benchmarks window compares the runs of one variant. off = not offered. docs/md/benchmarks.md, "Variants".'
+    applies:
+    - next-command
+  - key: vcft.bench.variants.vcft-full
+    group: bench
+    scope: estate
+    store: env-file
+    file: config/vcft/bench.env
+    env: AO_BENCH_VARIANT_VCFT_FULL
+    label: variant vcft-full
+    type: string
+    default: vcft BENCH_VCFT_REPEAT=50 BENCH_VCFT_PULLS=5 BENCH_VCFT_DENSITY=200 BENCH_VCFT_EXECS=50
+    help: 'THE VARIANT vcft-full: the benchmark vcft at scale: 50 starts per mode, 5 pulls per source, 200 containers at once, 50 execs. A variant is `<benchmark> [BENCH_KEY=VALUE …]` — run it with `aoex vcft run benchmark <benchmark> --variant vcft-full` (the card variable BENCH_VARIANT=vcft-full); its words are over the configuration, under the run''s own; the record keeps the variant, and the Benchmarks window compares the runs of one variant. off = not offered. docs/md/benchmarks.md, "Variants".'
+    applies:
+    - next-command

@@ -1,0 +1,172 @@
+# AO benchmark — vcft
+#
+# HOW FAST CONTAINERS START, PULL, PACK DENSELY AND ANSWER AN EXEC on the host that runs it, with the
+# container engine vcft manages (rootless podman), in a container store of the run's own: the start
+# of a container with the image in the store (warm) and without it (cold), the image's pull from
+# upstream and through arti (the node's read token), N containers started at once (density), and the
+# latency of an exec.
+#
+# A benchmark measures; its results are METRICS (op/ao docs/md/benchmarks.md; vcft's own page:
+# docs/md/benchmarks.md). Its steps drive scripts/bench/vcft-bench.sh (the family's script, on the
+# frame of the benchmarks: op/ao fleet/nodes/bench lib.sh, phase.sh, report.py):
+#   preflight   the read-only checks (the engine, arti's token, the free space, leftovers); a dry run
+#               writes the whole plan to $SCRATCH/plan.txt and measures nothing
+#   quiet       the estate's benchmark lock taken (bench-lock.sh, else the flag file
+#               BENCH_QUIET_FLAG); a smoke run only waits until it is free
+#   measure     the scenarios: the run's store made and the image copied in (untimed), every phase
+#               timed under the watchdog, the store and every container removed again (the trap)
+#   record      the metrics document (report.py) kept once in the bench store (vcft/), registered as
+#               the run's result of kind metric
+#   thresholds  fails when a gated metric misses its threshold, a phase failed or hung
+#   release     the lock given back, anything of the run still there removed — on every way out
+#
+# DRY_RUN=true prints the plan and measures nothing.
+# BENCH_SMOKE=true checks the plumbing: 3 starts, 1 pull, 5 containers, 3 execs; nothing recorded, nothing gated.
+name: vcft
+description: |-
+  Benchmark: vcft — containers in rootless podman, in a store of the run's own: the start latency with the image in the store (warm) and without it (cold), the image's pull from upstream and through arti, N containers started at once (density: time, failures, memory each), the latency of an exec. The warm start, the exec, the density's time and failures and the pull through arti gated.
+order: 10
+group: runs/single/containers
+title: Containers (vcft)
+scenario: containers
+targets:
+  - {target: vcft, title: Containers}
+measures: |-
+  podman run --rm BENCH_VCFT_IMAGE true, BENCH_VCFT_REPEAT times with the image in the run's store (warm) and BENCH_VCFT_REPEAT times with it removed first (cold: loaded from the run's oci-archive, or pulled from arti or upstream — BENCH_VCFT_COLD_FROM); podman pull of the image BENCH_VCFT_PULLS times from upstream and through arti (BENCH_VCFT_ARTI_IMAGE, logged in with the read token of BENCH_VCFT_ARTI_TOKEN_FILE); BENCH_VCFT_DENSITY containers started at once with podman run -d (the time until every one runs, the failures, the memory each holds), then removed; podman exec C true BENCH_VCFT_EXECS times. Latencies in ms (p50, p95, mean, max); pulls in MB/s (the image's bytes over the median pull). Recorded with each run: the engine and its version, the storage driver, the cgroup manager, the OCI runtime, the image and its size, the store's file system.
+metrics:
+- {name: vcft.start.warm.p50, unit: ms, target: vcft, phase: 'start warm', direction: max, threshold: BENCH_MAX_MS_VCFT_START_WARM}
+- {name: vcft.start.warm.p95, unit: ms, target: vcft, phase: 'start warm'}
+- {name: vcft.start.warm.mean, unit: ms, target: vcft, phase: 'start warm'}
+- {name: vcft.start.warm.max, unit: ms, target: vcft, phase: 'start warm'}
+- {name: vcft.start.warm.failed, unit: count, target: vcft, phase: 'start warm'}
+- {name: vcft.start.warm.duration, unit: s, target: vcft, phase: 'start warm'}
+- {name: vcft.start.cold.p50, unit: ms, target: vcft, phase: 'start cold'}
+- {name: vcft.start.cold.p95, unit: ms, target: vcft, phase: 'start cold'}
+- {name: vcft.start.cold.mean, unit: ms, target: vcft, phase: 'start cold'}
+- {name: vcft.start.cold.max, unit: ms, target: vcft, phase: 'start cold'}
+- {name: vcft.start.cold.failed, unit: count, target: vcft, phase: 'start cold'}
+- {name: vcft.start.cold.duration, unit: s, target: vcft, phase: 'start cold'}
+- {name: vcft.pull.upstream, unit: MB/s, target: vcft, phase: 'pull upstream'}
+- {name: vcft.pull.upstream.p50, unit: ms, target: vcft, phase: 'pull upstream'}
+- {name: vcft.pull.upstream.bytes, unit: bytes, target: vcft, phase: 'pull upstream'}
+- {name: vcft.pull.upstream.p95, unit: ms, target: vcft, phase: 'pull upstream'}
+- {name: vcft.pull.upstream.failed, unit: count, target: vcft, phase: 'pull upstream'}
+- {name: vcft.pull.upstream.duration, unit: s, target: vcft, phase: 'pull upstream'}
+- {name: vcft.pull.arti, unit: MB/s, target: vcft, phase: 'pull arti', direction: min, threshold: BENCH_MIN_MBPS_VCFT_PULL_ARTI}
+- {name: vcft.pull.arti.p50, unit: ms, target: vcft, phase: 'pull arti'}
+- {name: vcft.pull.arti.p95, unit: ms, target: vcft, phase: 'pull arti'}
+- {name: vcft.pull.arti.bytes, unit: bytes, target: vcft, phase: 'pull arti'}
+- {name: vcft.pull.arti.failed, unit: count, target: vcft, phase: 'pull arti'}
+- {name: vcft.pull.arti.duration, unit: s, target: vcft, phase: 'pull arti'}
+- {name: vcft.density, unit: s, target: vcft, phase: density, direction: max, threshold: BENCH_MAX_S_VCFT_DENSITY}
+- {name: vcft.density.containers, unit: count, target: vcft, phase: density}
+- {name: vcft.density.failed, unit: count, target: vcft, phase: density, direction: max, threshold: 0}
+- {name: vcft.density.start.max, unit: s, target: vcft, phase: density}
+- {name: vcft.density.rss.mean, unit: bytes, target: vcft, phase: density}
+- {name: vcft.density.remove, unit: s, target: vcft, phase: 'density remove'}
+- {name: vcft.exec.p50, unit: ms, target: vcft, phase: exec, direction: max, threshold: BENCH_MAX_MS_VCFT_EXEC}
+- {name: vcft.exec.p95, unit: ms, target: vcft, phase: exec}
+- {name: vcft.exec.mean, unit: ms, target: vcft, phase: exec}
+- {name: vcft.exec.max, unit: ms, target: vcft, phase: exec}
+- {name: vcft.exec.failed, unit: count, target: vcft, phase: exec}
+- {name: vcft.exec.duration, unit: s, target: vcft, phase: exec}
+retention:
+  keep: 200
+runner: shell
+variables:
+  DRY_RUN: 'false'                 # true = print the plan (every command); nothing is measured
+  BENCH_SMOKE: 'false'             # true = the plumbing only: 3 starts, 1 pull, 5 containers, 3 execs; nothing recorded, nothing gated
+  BENCH_VARIANT: ''                # a named variant of vcft (the configuration's vcft.bench.variants.<name>: vcft-smoke, vcft-full; `--variant <name>`) — empty = none: the configuration alone
+  REPO: ''                         # the family's checkout or installed subtree (scripts/bench under it); default $AO_HOME/vcft
+  SCRATCH: ''                      # the run's working directory (raw outputs; the store unless BENCH_VCFT_STORE names another place). Required.
+  BENCH_RESULTS: ''                # where the record is kept — default vcft in the bench store (the estate's: ao.bench.store)
+  BENCH_RELEASE: ''                # the release the run measures — default the checkout's tag (git describe), else AO_RELEASE
+  BENCH_CONFIG: ''                 # a label for this configuration — default the scenarios, image, repeats and density
+  BENCH_VCFT_SCENARIOS: 'start,pull,density,exec'   # start (warm + cold), pull (upstream, arti), density (N at once), exec
+  BENCH_VCFT_IMAGE: 'docker.io/library/alpine:3.20'  # the image every scenario runs (copied from the account's store when it holds it, else pulled once)
+  BENCH_VCFT_ARTI_IMAGE: ''        # the same image through arti (127.0.0.1:7490/<repo>/library/alpine:3.20) — empty = no pull through arti
+  BENCH_VCFT_ARTI_TOKEN_FILE: ''   # arti's read token (the file's first line, on podman login's stdin only) — empty = $AO_HOME/config/arti/read-token
+  BENCH_VCFT_ARTI_USER: 'token'    # the login's user name (arti takes `token` or the token's account)
+  BENCH_VCFT_ARTI_TLS_VERIFY: 'false'   # arti on the node's loopback speaks plain HTTP: false; behind a TLS proxy: true
+  BENCH_VCFT_COLD_FROM: 'archive'  # where a cold start takes the image from: archive (the run's oci-archive, no network) | arti | upstream
+  BENCH_VCFT_STORE: ''             # the directory of the run's container store — empty = the run's scratch directory
+  BENCH_VCFT_REPEAT: '20'          # starts per mode (warm, cold)
+  BENCH_VCFT_PULLS: '3'            # pulls per source (upstream, arti)
+  BENCH_VCFT_DENSITY: '50'         # containers started at once
+  BENCH_VCFT_EXECS: '20'           # execs into one running container
+  BENCH_VCFT_ENGINE: 'podman'      # the container engine (rootless podman)
+  BENCH_VCFT_LIMIT: '1800'         # seconds a phase may run before the watchdog stops it (smoke: 300)
+  BENCH_LOCK_WAIT: '3600'          # seconds the quiet step waits for the estate's benchmark lock
+  BENCH_QUIET_FLAG: ''             # without the lock helper: a flag file that says a benchmark runs — waited for, then written by this run — empty = none
+  BENCH_MAX_MS_VCFT_START_WARM: '1000'   # ms: the warm start's median at most
+  BENCH_MAX_MS_VCFT_EXEC: '500'          # ms: an exec's median at most
+  BENCH_MAX_S_VCFT_DENSITY: '120'        # seconds: every container of the density phase running at most
+  BENCH_MIN_MBPS_VCFT_PULL_ARTI: '10'    # MB/s: the pull through arti at least (gated only when it ran)
+sandbox:
+  env:
+    SCRATCH: $CASE_TMP
+# WHO RUNS IT, AND WHAT IT NEEDS
+audience: live
+permission: operate
+needs:
+  - "rootless podman with the account's sub-ids (/etc/subuid, /etc/subgid)"
+  - "the benchmarks of family ao (the component bench: fleet/nodes/bench lib.sh, phase.sh, report.py) or BENCH_LIB naming them"
+  - "the image (in the account's store, or reachable upstream); for the pull through arti: arti on the node and its read token (fleet/nodes/install/arti-node.sh token)"
+  - "2 GiB for the run's store"
+tasks:
+- name: preflight
+  dry_run: forwards            # the step handles DRY_RUN itself (true = the plan, nothing measured): a dry run runs it
+  timeout_secs: 600
+  command: >-
+    exec < /dev/null; set -e; B="${REPO:-${AO_HOME:-/appl/ao}/vcft}/scripts/bench"; O="${SCRATCH}/bench";
+    if [ "${DRY_RUN}" = true ]; then
+    bash "$B/vcft-bench.sh" --dry-run --name vcft --out "$O" > "${SCRATCH}/plan.txt" 2>&1;
+    echo "vcft: DRY RUN — the plan, $(grep -c '^\[' "${SCRATCH}/plan.txt") commands: ${SCRATCH}/plan.txt — nothing is measured" >&2; exit 0;
+    fi;
+    mkdir -p "$O"; bash "$B/vcft-bench.sh" --preflight --out "$O"
+- name: quiet
+  dry_run: forwards
+  depends_on: [preflight]
+  timeout_secs: 7200
+  command: >-
+    exec < /dev/null; [ "${DRY_RUN}" = true ] && exit 0;
+    bash "${REPO:-${AO_HOME:-/appl/ao}/vcft}/scripts/bench/vcft-bench.sh" --quiet --out "${SCRATCH}/bench"
+- name: measure
+  dry_run: forwards
+  depends_on: [quiet]
+  timeout_secs: 14400
+  command: >-
+    exec < /dev/null; [ "${DRY_RUN}" = true ] && exit 0;
+    bash "${REPO:-${AO_HOME:-/appl/ao}/vcft}/scripts/bench/vcft-bench.sh" --measure --out "${SCRATCH}/bench" || :
+- name: record
+  dry_run: forwards
+  depends_on: [measure]
+  trigger: all_done
+  command: >-
+    exec < /dev/null; [ "${DRY_RUN}" = true ] && exit 0;
+    [ -s "${SCRATCH}/bench/raw/vcft.manifest" ] || { echo "vcft: nothing was measured — no record" >&2; exit 1; };
+    bash "${REPO:-${AO_HOME:-/appl/ao}/vcft}/scripts/bench/vcft-bench.sh" --record --name vcft --out "${SCRATCH}/bench"
+- name: thresholds
+  dry_run: forwards
+  depends_on: [record]
+  command: >-
+    exec < /dev/null; [ "${DRY_RUN}" = true ] && exit 0;
+    bash "${REPO:-${AO_HOME:-/appl/ao}/vcft}/scripts/bench/vcft-bench.sh" --check --out "${SCRATCH}/bench"
+- name: release
+  dry_run: forwards
+  depends_on: [thresholds]
+  trigger: all_done
+  command: >-
+    exec < /dev/null; [ "${DRY_RUN}" = true ] && exit 0;
+    bash "${REPO:-${AO_HOME:-/appl/ao}/vcft}/scripts/bench/vcft-bench.sh" --release --out "${SCRATCH}/bench"
+edges:
+- from: preflight
+  to: quiet
+- from: quiet
+  to: measure
+- from: measure
+  to: record
+- from: record
+  to: thresholds
+- from: thresholds
+  to: release
