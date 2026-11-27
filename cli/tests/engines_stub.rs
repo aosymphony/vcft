@@ -6,7 +6,6 @@
 //! real answers are tested in the crate vcft-engines against its recordings;
 //! the real engines in engines_real.rs.
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::process::{Command, Output};
 
@@ -74,7 +73,7 @@ impl Estate {
         for (name, text) in [("machinectl", MACHINECTL), ("journalctl", JOURNALCTL), ("curl", CURL), ("incus", INCUS)] {
             let p = bin.join(name);
             std::fs::write(&p, text).unwrap();
-            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+            make_executable(&p);
         }
         Estate { d }
     }
@@ -195,4 +194,20 @@ fn an_incus_server_through_the_command() {
     assert_eq!(String::from_utf8_lossy(&x.stdout), "in-db1\n", "{}", String::from_utf8_lossy(&x.stderr));
     assert!(e.asked().contains("incus exec --project default --force-noninteractive db1 -- sh -c echo in-db1"));
     assert!(e.no(&["status", "container", "--target", &format!("{engine_uri}/gone")]).contains("VCFT1013E"));
+}
+
+/// MAKE A FILE THIS TEST WROTE RUNNABLE, without "Text file busy": a file
+/// written by this process is, for a moment, open for writing in every child
+/// another test's thread forks just then (the descriptor is closed at that
+/// child's exec, not at its fork) — and running a file someone holds open for
+/// writing is ETXTBSY. So the file that is run is a fresh copy a child process
+/// (`install`) writes and this process only renames into place: no process of
+/// this test ever holds the executable open for writing.
+fn make_executable(path: impl AsRef<std::path::Path>) {
+    let path = path.as_ref();
+    let mut fresh = path.as_os_str().to_owned();
+    fresh.push(".fresh");
+    let st = std::process::Command::new("install").args(["-m", "755"]).arg(path).arg(&fresh).status().expect("run install");
+    assert!(st.success(), "install {} failed", path.display());
+    std::fs::rename(&fresh, path).unwrap();
 }
