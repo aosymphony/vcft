@@ -11,12 +11,16 @@
 # containers in one table (ao02's asked of ao02, ao03 named unreached) with
 # node, engine, digest, uptime, CPU and memory, class and owner, and its
 # filters keep their rows; an infrastructure container is read only (a stop
-# refused, exit 3; vcft.class.infra.acts=restart lets its restart through);
+# refused, exit 3; invt.class.infra.acts=restart — the estate's classes —
+# lets its restart through, its old name vcft.class.infra.acts too, said);
 # an act on ao02's container is handed to ao02, a session there refused
 # (exit 2); another account's Podman is never reached (exit 2); check names
 # the findings of the classes; import platforms moves this node's own
 # registry into the estate's; a store that is not there is said (exit 1).
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+# every node's rootful Podman through its socket (invt.collect.system-podman,
+# the estate's setting; the peer's stand-in inherits it)
+export AO_INVT_SYSTEM_PODMAN=socket
 me="$(id -un)"
 store="$tmp/estate"
 mkdir -p "$store/nodes"
@@ -99,8 +103,10 @@ grep -q 'VCFT1082E' "$work/stop-infra.txt"
 test "$(cat "$STUB_DIR/system/c.kc-pg")" = running
 calls_before="$(grep -c '^--remote|--url|unix:///run/podman/podman.sock|stop' "$STUB_DIR/system/calls" || true)"
 test "$calls_before" = 0
+# the old name vcft.class.infra.acts is read one release as invt.class.infra.acts, and said
 AO_VCFT_CLASS_INFRA_ACTS=restart "$bin" restart container --target podman+node://ao01/system/kc-pg > "$work/restart-infra.txt" 2>&1
-rc=0; AO_VCFT_CLASS_INFRA_ACTS=restart "$bin" stop container --target podman+node://ao01/system/kc-pg > /dev/null 2>&1 || rc=$?
+grep -q 'VCFT1093W.*vcft.class.infra.acts.*invt.class.infra.acts = restart' "$work/restart-infra.txt"
+rc=0; AO_INVT_CLASS_INFRA_ACTS=restart "$bin" stop container --target podman+node://ao01/system/kc-pg > /dev/null 2>&1 || rc=$?
 test "$rc" = 3
 "$bin" list events --output json > "$work/events.json" 2> /dev/null
 jq -e '[.events[] | select(.outcome == "refused" and (.detail | test("class infra")))] | length >= 2' "$work/events.json" > /dev/null
@@ -124,7 +130,7 @@ test "$(jq -r '.ok' "$work/check.json")" = true
 test "$(jq -r '[.container_findings[] | .finding] | map(select(test("without an owner"))) | length' "$work/check.json")" = 1
 test "$(jq -r '[.container_findings[] | select(.class == "infra") | .target] | join(",")' "$work/check.json")" = 'podman+node://ao02/system/kc-pooler'
 grep -q 'VCFT1083W' "$work/check.err"
-AO_VCFT_CLASS_SERVICE_NODES='!ao02' "$bin" check --output json > "$work/check-nodes.json" 2> /dev/null
+AO_INVT_CLASS_SERVICE_NODES='!ao02' "$bin" check --output json > "$work/check-nodes.json" 2> /dev/null
 jq -e '[.container_findings[] | select(.class == "service" and (.finding | test("does not allow")))] | length == 1' "$work/check-nodes.json" > /dev/null
 
 # IMPORT PLATFORMS: this node's own registry into the estate's
@@ -134,7 +140,7 @@ printf 'TOKEN=x\n' > "$AO_HOME/config/vcft/credentials/kubernetes_kubevirt-lab_1
 printf 'cert\n' > "$AO_HOME/config/vcft/credentials/incus/client.crt"
 "$bin" import platforms --dry-run --output json > "$work/import-dry.json" 2> /dev/null
 test "$(jq -r '[.written[].uri] | join(" ")' "$work/import-dry.json")" = 'incus://127.0.0.1:19110 kubernetes://kubevirt-lab:16443'
-test ! -e "$store/vcft/platforms.yaml"
+test ! -e "$store/invt/platforms.yaml"
 "$bin" import platforms --output json > "$work/import.json" 2> /dev/null
 test "$(jq -r '.written[] | select(.uri == "incus://127.0.0.1:19110") | .reach' "$work/import.json")" = ao01
 test "$(jq -r '.skipped[0].uri' "$work/import.json")" = 'podman:///user'

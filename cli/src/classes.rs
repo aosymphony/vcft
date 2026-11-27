@@ -2,7 +2,7 @@
 //! of vvft's VM classes, with AO's own infrastructure beside them
 //! (docs/md/estate.md § the classes):
 //!
-//! | class | what | its acts (default of vcft.class.<class>.acts) |
+//! | class | what | its acts (default of invt.class.<class>.acts — the estate's classes, family invt) |
 //! |---|---|---|
 //! | `infra` | AO's infrastructure: the Ceph daemons of cephadm, the login cluster (Keycloak, its PostgreSQL, its pooler and monitor), Pomerium, RustFS | `none`: read only from vcft |
 //! | `service` | a provider AO delivers as a container (the quadlets of sdlc/prvd, `ao-*`) | `all` |
@@ -11,13 +11,12 @@
 //!
 //! A container's class is its label `class=<class>`, else its platform's,
 //! else `lab` for a lab container (`lab=<owner>`, `env=lab`), else the class
-//! its name or image is recognised as (vcft.class.<class>.match), else none.
+//! its name or image is recognised as (invt.class.<class>.match), else none.
 //! `class=none` on a container says it has none.
 
 use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
-use vcft_lib_core::{self as core, surface::FAMILY};
 
 use crate::ops::{say, Ctx};
 use crate::registry::Entry;
@@ -47,8 +46,11 @@ pub fn default_acts(class: &str) -> &'static str {
     }
 }
 
+/// A class's rule: the estate's classes are invt's (invt.class.<class>.<rule>
+/// — one set for VMs and containers; the old names vcft.class.<class>.* are
+/// read one release, through invt's settings).
 fn setting(class: &str, rule: &str) -> Option<String> {
-    core::setting(&FAMILY, &format!("vcft.class.{class}.{rule}")).map(|v| v.trim().to_string())
+    Some(crate::estate::invt_settings().get(&format!("invt.class.{class}.{rule}")).trim().to_string()).filter(|v| !v.is_empty())
 }
 
 /// The acts a class allows (its setting, else its default).
@@ -162,7 +164,7 @@ pub fn gate(ctx: &Ctx, target: &str, class: Option<&str>, command: &str) -> Resu
     }
     say(msgs::CLASS_REFUSED, &[("target", target), ("class", c), ("command", command), ("rule", &rule)]);
     if !ctx.dry {
-        events::record(&ctx.command, target, "refused", &format!("class {c}: vcft.class.{c}.acts = {rule}"));
+        events::record(&ctx.command, target, "refused", &format!("class {c}: invt.class.{c}.acts = {rule}"));
     }
     if ctx.json() {
         ctx.report(&json!({ "ok": false, "command": command, "target": target, "class": c, "acts": rule, "refused": true }), "");
@@ -251,7 +253,7 @@ pub fn findings(row: &Value) -> Vec<String> {
     let node = s("node");
     let rule = nodes_rule(class);
     if !node.is_empty() && !node_allowed(&rule, &node) {
-        out.push(format!("runs on {node}, which vcft.class.{class}.nodes ({rule}) does not allow"));
+        out.push(format!("runs on {node}, which invt.class.{class}.nodes ({rule}) does not allow"));
     }
     if class == "infra" && !matches!(s("state").as_str(), "running" | "Running") {
         out.push(format!("an infrastructure container that is {}", if s("state").is_empty() { "in no known state".to_string() } else { s("state") }));

@@ -156,7 +156,7 @@ pub fn engine(reg: &Registry, uri_: &str) -> Result<Eng, u8> {
 }
 
 /// A NODE'S OWN PODMAN on this node: the rootful one (its socket, or
-/// `sudo -n podman` where the setting vcft.estate.system-podman says
+/// `sudo -n podman` where the setting invt.collect.system-podman (old name vcft.estate.system-podman, one release) says
 /// `sudo`), the account's own rootless one — never another node's (a
 /// command about it is handed to that node before it comes here) and never
 /// another account's.
@@ -174,7 +174,7 @@ pub fn node_podman(n: &crate::estate::NodeEngine) -> Result<Engine, u8> {
             say(msgs::OTHER_ACCOUNT, &[("target", &n.uri), ("account", &n.account), ("me", &who)]);
             return Err(2);
         }
-    } else if !uri::is_root() && core::setting(&FAMILY, "vcft.estate.system-podman").is_some_and(|v| v.trim() == "sudo") {
+    } else if !uri::is_root() && crate::estate::invt_settings().get("invt.collect.system-podman") == "sudo" {
         x.conn = vec!["-n".into(), x.tools.podman.display().to_string()];
         x.tools.podman = "sudo".into();
     }

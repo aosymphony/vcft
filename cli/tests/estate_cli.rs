@@ -51,6 +51,7 @@ impl Estate {
             .env("AO_NODE", "ao01")
             .env("AO_VCFT_ESTATE_ACCOUNT", "aoadm")
             .env("AO_VCFT_ESTATE_TIMEOUT", "5")
+            .env("AO_INVT_SYSTEM_PODMAN", "socket")
             .env("PATH", "/usr/bin:/bin")
             .env_remove("AO_SESSION")
             .env_remove("AO_VCFT_ESTATE_STORE")
@@ -82,7 +83,7 @@ fn a_nodes_own_registry_moves_into_the_estates_with_its_credentials() {
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
     let v = json(&o);
     assert_eq!(v["written"].as_array().unwrap().len(), 3);
-    assert!(!e.store().join("vcft/platforms.yaml").exists());
+    assert!(!e.store().join("invt/platforms.yaml").exists());
     assert!(v["copied"].as_array().unwrap().len() >= 2);
     // the import
     let v = json(&e.run(&["import", "platforms", "--output", "json"]));
@@ -132,4 +133,30 @@ fn a_node_that_does_not_answer_is_named_and_a_store_not_there_is_said() {
     assert_eq!(o.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&o.stderr).contains("is not there"));
     assert!(!gone.exists());
+}
+
+// tests: list platforms, add engine, remove platform
+#[test]
+fn the_registry_vcft_kept_before_is_read_until_imported_and_each_row_says_its_engine_type() {
+    let e = Estate::new();
+    std::fs::create_dir_all(e.store().join("vcft")).unwrap();
+    std::fs::write(e.store().join("vcft/platforms.yaml"), "# THE CONTAINER ENGINES vcft manages\nengines:\n- uri: kubernetes://kind-lab:16443\n  name: kind-lab\n  labels:\n    class: test\n    lab: anna\n  added: 2026-11-01T10:00:00Z\n  by: aoadm\n").unwrap();
+    let o = e.run(&["list", "platforms", "--output", "json"]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let err = String::from_utf8_lossy(&o.stderr).to_string();
+    assert!(err.contains("VCFT1094W") && err.contains("aoex invt import registry --from vcft"), "{err}");
+    assert!(json(&o)["platforms"].as_array().unwrap().iter().any(|p| p["uri"] == "kubernetes://kind-lab:16443"));
+    assert!(!e.store().join("invt/platforms.yaml").exists(), "a read writes nothing");
+    // the first change carries the old row over; each row carries its engine type
+    let o = e.run(&["add", "engine", "--target", "docker://dk1.example.internal:2376", "--name", "dk1"]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let reg = std::fs::read_to_string(e.store().join("invt/platforms.yaml")).unwrap();
+    let r: serde_yaml::Value = serde_yaml::from_str(&reg).unwrap();
+    let row = |uri: &str| r["platforms"].as_sequence().unwrap().iter().find(|p| p["uri"] == uri).cloned().unwrap_or_else(|| panic!("{uri}: {reg}"));
+    assert_eq!((row("kubernetes://kind-lab:16443")["engine"].as_str(), row("kubernetes://kind-lab:16443")["kind"].as_str()), (Some("orchestrator"), Some("container")));
+    assert_eq!(row("docker://dk1.example.internal:2376")["engine"], "oci");
+    assert_eq!(row("kubernetes://kind-lab:16443")["labels"]["lab"], "anna");
+    assert_eq!(r["imported"]["vcft"]["how"], "first change");
+    let o = e.run(&["list", "platforms"]);
+    assert!(!String::from_utf8_lossy(&o.stderr).contains("VCFT1094W"));
 }

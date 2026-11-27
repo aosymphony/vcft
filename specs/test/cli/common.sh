@@ -47,7 +47,7 @@ tmp="${CASE_TMP:-$(mktemp -d)}"
 export AO_DATA="$tmp/ao-data" AO_HOME="$tmp/ao-home" HOME="$tmp/user"
 export AO_SESSION_FILE="$tmp/no-session" AO_USERS_FILE="$tmp/no-accounts.toml" AO_ROLES_FILE="$tmp/no-roles.yaml"
 export STUB_DIR="$tmp/engine" AO_VCFT_PODMAN="$here/fixtures/podman-stand-in.sh" AO_VCFT_PODMAN_TIMEOUT=20
-unset AO_SESSION AO_DRY_RUN AO_VCFT_ENGINE AO_VCFT_ENGINES AO_VCFT_EVENTS AO_CFGS_CATALOGUE_ROOT
+unset AO_SESSION AO_DRY_RUN AO_VCFT_ENGINE AO_VCFT_ENGINES AO_INVT_ESTATE_STORE AO_VCFT_EVENTS AO_CFGS_CATALOGUE_ROOT
 work="$tmp/work"
 mkdir -p "$AO_DATA" "$AO_HOME" "$HOME" "$STUB_DIR" "$work"
 cd "$tmp"

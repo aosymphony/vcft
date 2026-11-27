@@ -99,7 +99,7 @@ pub fn import_platforms(ctx: &Ctx, target: Option<&String>, reach: Option<&Strin
     };
     let store = match estate::store_there() {
         Ok(Some(s)) => s,
-        Ok(None) => return Err(fail("this estate has no store — a single node keeps its own registry; nothing to import (the setting vcft.estate.store, AO_ESTATE_STORE)".into())),
+        Ok(None) => return Err(fail("this estate has no store — a single node's platforms are its own inventory's already (`aoex invt import registry --from vcft` takes over its old registry); nothing to import (the setting invt.estate.store, AO_ESTATE_STORE)".into())),
         Err(e) => return Err(fail(e)),
     };
     let me = estate::this_node();

@@ -22,25 +22,27 @@ topic: estate
 
 ## 2 · The store, the nodes and the node key are vvft's
 
-- vcft finds the estate store as vvft does and keeps its own part in it; it writes no node and makes no key.
-- The setting `vcft.estate.store` (environment `AO_VCFT_ESTATE_STORE`) names the store; empty = `AO_ESTATE_STORE`, else the store vvft's `add node` wrote this node into (`$AO_DATA/vvft/estate-store`), else `$AO_DATA/cephfs/estate` where that directory is there, else none; `none` = no store.
+- The estate store and the platform registry are the estate inventory's (family invt); vcft reads and writes them through invt's library, keeps no registry of its own, writes no node and makes no key.
+- The setting `invt.estate.store` (environment `AO_INVT_ESTATE_STORE`) names the store; empty = `AO_ESTATE_STORE`, else the store this node was written into (`$AO_DATA/invt/estate-store`; vvft's note before, `$AO_DATA/vvft/estate-store`, beside it), else `$AO_DATA/cephfs/estate` where that directory is there, else none; `none` = no store.
+- The old setting `vcft.estate.store` (`AO_VCFT_ESTATE_STORE`) is read as `invt.estate.store` this release only, with `VCFT1093W`; the next release reads only `invt.estate.store`.
 - A store named or noted but not there (the shared filesystem not mounted) is said on every command that reads the registry (VCFT1044E, exit 1); vcft never starts a registry of its own on the local disk.
 - The nodes are `nodes/<node>.yaml` of the store, written by `aoex vvft add node`; their addresses are where their GUI daemons answer their peers.
 - The node key is the store's `node.key` (0600), made by vvft's first `add node`; a key others may read is refused.
 
 | In the store | What | Mode |
 |---|---|---|
-| `vcft/platforms.yaml` | the container platform registry of the estate | the daemons' account |
-| `vcft/platforms.yaml.lock` | held for one change of the registry (`flock`) | the daemons' account |
+| `invt/platforms.yaml` | the platform registry of the estate — the estate inventory's (family invt): vcft's platforms are its rows of kind `container`, each with its engine type (`oci`, `orchestrator`, `system`, `hpc`, `sandboxed`, `wasm`, `non-linux`); vvft's VM platforms are its rows of kind `vm` | the daemons' account |
+| `invt/platforms.yaml.lock` | held for one change of the registry (`flock`), by vcft and vvft alike | the daemons' account |
+| `vcft/platforms.yaml` | the registry vcft kept before: read as it stands until `aoex invt import registry --from vcft` takes it over (or vcft's first change carries it over); never written again | the daemons' account |
 | `vcft/credentials/<platform>.env` | the credentials of a platform reached over its API, the TLS files beside them | 0600, the directory 0700 |
 | `vcft/credentials/<scheme>/…` | the client certificate of an engine reached by its own client (Incus, LXD) | 0600 |
-| `nodes/<node>.yaml`, `node.key` | vvft's: the nodes and the estate's node key | — |
+| `nodes/<node>.yaml`, `node.key` | the nodes (the estate inventory's records, written by `aoex vvft add node`) and the estate's node key | — |
 
 ## 3 · The platforms
 
 | Platform | URI | Reached |
 |---|---|---|
-| a node's rootful Podman | `podman+node://<node>/system` | on that node: through `/run/podman/podman.sock` (`vcft.estate.system-podman` = `socket`) or `sudo -n podman` (`sudo`); there by itself for every node |
+| a node's rootful Podman | `podman+node://<node>/system` | on that node: through `sudo -n podman` (`invt.collect.system-podman` = `sudo`, the default) or `/run/podman/podman.sock` (`socket`, `off`); there by itself for every node |
 | the daemons' account's own Podman on a node | `podman+node://<node>/user?account=<account>` | on that node, as that account itself (§ 5); there by itself for every node |
 | a Kubernetes cluster | `kubernetes://<api-server>:<port>` (also `k8s://`, `openshift://`, `okd://`, `k3s://`) | from the node the command runs on, or from the one `--reach` names |
 | an Incus or LXD daemon | `incus://<host>:<port>` | the same |
@@ -98,7 +100,7 @@ topic: estate
 
 ## 7 · The classes of containers
 
-| Class | What | Recognised by (`vcft.class.<class>.match`) | Its acts (`vcft.class.<class>.acts`) |
+| Class | What | Recognised by (`invt.class.<class>.match`) | Its acts (`invt.class.<class>.acts`) |
 |---|---|---|---|
 | `infra` | AO's infrastructure: the Ceph daemons of cephadm, the login cluster (Keycloak, its PostgreSQL, pooler, monitor), Pomerium, RustFS | `ceph-*`, `kc-*`, `keycloak*`, `pomerium*`, `rustfs*`, `pgaf*`; images `*/ceph/ceph*`, `*/keycloak*`, `*/pomerium*`, `*/rustfs*` | `none`: read only from vcft |
 | `service` | a provider AO delivers as a container (the quadlets of sdlc and prvd) | `ao-*` | `all` |
@@ -121,11 +123,14 @@ topic: estate
 - ao01's rootful Podman also runs the kind cluster `ao` (`ao-control-plane`, class test).
 - The daemons' account's own Podman runs the providers AO delivers (`ao-greptime`, `ao-collabora`: quadlets, `PODMAN_SYSTEMD_UNIT=ao-*.service`) — class `service`.
 
-| Setting (per class: `vcft.class.<class>.<rule>`) | Values | infra | service | lab | test |
+| Setting (per class: `invt.class.<class>.<rule>` — the estate's classes, family invt) | Values | infra | service | lab | test |
 |---|---|---|---|---|---|
 | `acts` | `none` · `restart` · `all` | none | all | all | all |
 | `match` | patterns (above) | the infrastructure's names and images | `ao-*` | — | kind and k3s nodes, `aodb-*` |
 | `nodes` | `all` = every node; `ao01,ao03` = only these; `!ao02` = all but that one | all | all | all | all |
+
+- The classes are the estate's (family invt): one set for VMs and containers, held by `aoex invt check classes` too.
+- The old settings `vcft.class.<class>.acts`, `.match` and `.nodes` are read as their invt names this release only, with `VCFT1093W`; the next release reads only the invt names; a value vvft's old name gives the same setting (`vvft.class.<class>.nodes`) is read first.
 
 ### What `check` names
 
@@ -152,6 +157,15 @@ topic: estate
 - The GUI (Containers:Inventory, Containers:Platforms) shows the same after the daemons read the store; no restart is needed.
 
 ## 9 · Moving the nodes' own registries into the estate's
+
+The estate's registry is the estate inventory's (family invt). An estate whose store holds the registry vcft kept there (`vcft/platforms.yaml`) takes it over once:
+
+1. As the daemons' account on any node: `aoex invt import registry --from vcft --dry-run`, read what it says, then `aoex invt import registry --from vcft`.
+2. Check: `aoex vcft list platforms` names the same platforms as before, without `VCFT1094W`; `aoex invt list platforms --kind container` lists them; a second `aoex invt import registry --from vcft --dry-run` adds nothing.
+3. The old file stays as it was; remove `vcft/platforms.yaml` once the check holds (the credentials under `vcft/credentials/` stay).
+
+A node's own registry from before the estate store:
+
 
 1. Check the store on every node: `aoex vvft list nodes` names the same store path on each and says it is there; the nodes are written (`aoex vvft add node`).
 2. On every node, as the daemons' account: `aoex vcft import platforms --dry-run`, read what it says, then `aoex vcft import platforms`.
