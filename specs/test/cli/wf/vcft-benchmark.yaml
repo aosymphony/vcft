@@ -36,7 +36,7 @@ tasks:
 - name: the-card-listed
   command: >-
     set -e; cd "${REPO}";
-    { [ -f "${REPO}/../ao/fleet/nodes/bench/phase.sh" ] || [ -f "${AO_HOME:-/nonexistent}/ao/fleet/nodes/bench/phase.sh" ]; } || { echo "SKIP: the benchmark frame of family ao is not here"; exit 77; };
+    { [ -f "${REPO}/../ao/fleet/nodes/bench/phase.sh" ] || [ -f "${REPO}/../bnch/scripts/nodes/phase.sh" ] || [ -f "${AO_HOME:-/nonexistent}/ao/fleet/nodes/bench/phase.sh" ] || [ -f "${AO_HOME:-/nonexistent}/bnch/scripts/nodes/phase.sh" ]; } || { echo "SKIP: the benchmark frame (lib.sh, phase.sh, report.py) is not here"; exit 77; };
     aoex vcft list benchmarks --output json > "${SCRATCH}/list.json";
     python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); b=d if isinstance(d,list) else d.get("benchmarks",d); n=[x["name"] for x in b]; assert n==["vcft"], n' "${SCRATCH}/list.json"
 - name: the-plan
@@ -57,7 +57,7 @@ tasks:
     set -e; mkdir -p "${SCRATCH}/tmp"; export TMPDIR="${SCRATCH}/tmp";
     bash "${REPO}/scripts/bench/vcft-bench.sh" --self-test > "${SCRATCH}/self-test.out" 2>&1 || { tail -20 "${SCRATCH}/self-test.out"; exit 1; };
     grep -q '^vcft-bench-test: every check held' "${SCRATCH}/self-test.out";
-    L="${REPO}/../ao/fleet/nodes/bench"; [ -f "$L/report.py" ] || L="${AO_HOME}/ao/fleet/nodes/bench";
+    L="${REPO}/../ao/fleet/nodes/bench"; for c in "${REPO}/../bnch/scripts/nodes" "${AO_HOME}/bnch/scripts/nodes" "${AO_HOME}/ao/fleet/nodes/bench"; do [ -f "$L/report.py" ] || L="$c"; done;
     python3 -I "$L/report.py" self-test > "${SCRATCH}/report-self-test.out";
     grep -q "the families' phase documents" "${SCRATCH}/report-self-test.out"
 - name: a-smoke-run-in-steps
