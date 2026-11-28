@@ -101,6 +101,17 @@ const CHAIN: Flag = Flag { long: "chain", value: "CHAIN", takes: Takes::One, hel
 const CONSISTENCY: Flag = Flag { long: "consistency", value: "CONSISTENCY", takes: Takes::Default("auto"), help: "auto (a checkpoint of the running state where the engine is rootful, else its filesystem committed with the container paused) · checkpoint (refused rootless) · commit" };
 const PACKAGE_ID: Flag = Flag { long: "package-id", value: "PACKAGE_ID", takes: Takes::One, help: "the recovery point — a package of the chain; empty = the newest" };
 
+/// THE FLAGS WHOSE VALUE IS A FILESYSTEM PATH (a file or directory of this
+/// host; a URI is no path and passes): typed `path` in the spec, judged by
+/// the router's PATH VALUES rule — absolute, or resolved once at a shell.
+/// The other `--source` / `--target` flags name objects by URI or name.
+pub(crate) const PATH_VALUED: &[Flag] = &[SOURCE_DIR, SOURCE_ARCHIVE, SOURCE_STACK, ARCHIVE_OUT, CHAIN];
+
+/// Is `f` one of [`PATH_VALUED`]?
+pub(crate) fn is_path_valued(f: &Flag) -> bool {
+    PATH_VALUED.iter().any(|p| p.long == f.long && p.value == f.value && p.help == f.help)
+}
+
 const CT_CREATE: &[Flag] = &[CONTAINER, IMAGE, COMMAND, ARGS, TTY, RUNTIME, CPUS_CREATE, MEMORY_CREATE, VOLUME, NETWORK, PUBLISH, ENV, LABEL, IN_POD, DRY_RUN, OUTPUT];
 const CT_ONE: &[Flag] = &[CONTAINER, OUTPUT];
 const CT_ACT: &[Flag] = &[CONTAINER, DRY_RUN, OUTPUT];
