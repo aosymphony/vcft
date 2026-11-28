@@ -67,16 +67,7 @@ pub struct Kept {
 
 /// UTC as RFC 3339 from seconds since the epoch.
 pub fn rfc3339(secs: u64) -> String {
-    let (days, rem) = (secs / 86_400, secs % 86_400);
-    let z = days as i64 + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z.rem_euclid(146_097);
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let (d, m) = (doy - (153 * mp + 2) / 5 + 1, if mp < 10 { mp + 3 } else { mp - 9 });
-    let y = yoe + era * 400 + i64::from(m <= 2);
-    format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60)
+    fndn_prim::time::rfc3339(secs as i64)
 }
 
 /// The start time of a live process (`None`: gone, or a zombie).
@@ -321,5 +312,31 @@ mod tests {
         let r = Record { name: "x".into(), source: "m.wasm".into(), pid: std::process::id(), start: 1, ..Record::default() };
         assert!(!r.alive(), "this test's pid, another start time");
         assert_eq!(rfc3339(1_795_651_200), "2026-11-26T00:00:00Z");
+    }
+}
+
+/// `rfc3339` before `fndn_prim::time` (the old copy) against the primitive over
+/// the shared corpus: the answers differ only by the expected divergences.
+#[cfg(test)]
+mod civil_differential_rfc3339 {
+    #[allow(unused_imports)]
+    use super::*;
+
+    fn legacy_rfc3339(secs: u64) -> String {
+        let (days, rem) = (secs / 86_400, secs % 86_400);
+        let z = days as i64 + 719_468;
+        let era = z.div_euclid(146_097);
+        let doe = z.rem_euclid(146_097);
+        let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+        let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+        let mp = (5 * doy + 2) / 153;
+        let (d, m) = (doy - (153 * mp + 2) / 5 + 1, if mp < 10 { mp + 3 } else { mp - 9 });
+        let y = yoe + era * 400 + i64::from(m <= 2);
+        format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60)
+    }
+
+    #[test]
+    fn same_as_before() {
+        fndn_prim::fixtures::assert_divergences("civil", "op/vcft lib/types kept.rs rfc3339", &fndn_prim::fixtures::unix_seconds(false), |s| legacy_rfc3339(s.parse().unwrap()), |s| super::rfc3339(s.parse().unwrap()), &[]);
     }
 }

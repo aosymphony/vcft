@@ -10,8 +10,11 @@ description = "vcft's Podman provider: the engine reached through podman (rootle
 publish = false
 
 [dependencies]
+# the fleet primitives (fndn_prim)
+fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.27" }
 serde.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
+fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.27", features = ["fixtures"] }
 tempfile.workspace = true
