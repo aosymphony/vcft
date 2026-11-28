@@ -33,8 +33,8 @@ fn a_nodes_quadlets_are_read_with_their_start_digest_limits_and_use() {
     assert!(g.id.starts_with(&gs.id));
     assert!(gs.cpu().is_some_and(|c| c >= 0.0));
     assert!(gs.mem_bytes().is_some_and(|m| m > 100_000_000), "{:?}", gs.mem_usage);
-    assert_eq!(json::size_bytes("496.6MB"), Some(496_600_000));
-    assert_eq!(json::size_bytes("1.5GiB"), Some(1_610_612_736));
-    assert_eq!(json::size_bytes("0B"), Some(0));
-    assert_eq!(json::size_bytes("x"), None);
+    assert_eq!(json::podman_bytes("496.6MB"), Some(496_600_000));
+    assert_eq!(json::podman_bytes("1.5GiB"), Some(1_610_612_736));
+    assert_eq!(json::podman_bytes("0B"), Some(0));
+    assert_eq!(json::podman_bytes("x"), None);
 }

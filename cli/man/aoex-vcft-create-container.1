@@ -8,7 +8,7 @@ aoex\-vcft\-create\-container \- Create a container from an image, without start
 .SH DESCRIPTION
 Create a container from an image, without starting it.
 .PP
-The container is made on the engine its \-\-target names (<engine\-uri>/<name>), stopped. \-\-image is pulled first when the engine does not hold it, verified by its digest. With \-\-tty true (the default) a terminal and stdin are kept open, so a shell image (ubuntu) keeps running once started and the console has a shell to join. \-\-cpus 1 and \-\-memory 1G unless given.
+The container is made on the engine its \-\-target names (<engine\-uri>/<name>), stopped. \-\-image is pulled first when the engine does not hold it, verified by its digest. With \-\-tty true (the default) a terminal and stdin are kept open, so a shell image (ubuntu) keeps running once started and the console has a shell to join. \-\-cpus 1 and \-\-memory 1GiB unless given.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
@@ -32,8 +32,8 @@ the runtime class: crun · runc · youki · kata · gvisor · wasm; empty = the 
 \fB\-\-cpus\fR \fI<CPUS>\fR [default: 1]
 the CPU limit (1.5 = one and a half CPUs; default 1)
 .TP
-\fB\-\-memory\fR \fI<MEMORY>\fR [default: 1G]
-the memory limit, with its unit (512M, 2G; default 1G)
+\fB\-\-memory\fR \fI<MEMORY>\fR [default: 1GiB]
+the memory limit, with its unit (512MiB, 2GiB; default 1GiB)
 .TP
 \fB\-\-volume\fR \fI<VOLUME>\fR
 a mount: <volume\-or\-path>:<path\-inside>[:ro]; repeatable

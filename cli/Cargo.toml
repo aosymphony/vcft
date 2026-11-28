@@ -39,6 +39,7 @@ vcft-kube     = { path = "../lib/kube" }
 # platform registry (vcft's platforms are its rows of kind container) and
 # the classes' settings — vcft keeps no registry of its own
 invt-lib = { workspace = true }
+fndn-prim.workspace = true
 # THE FLEET POLICY (set | get policy, --policy P) and the REST API
 # (`aoex vcft serve`, the shared activity API of ao-clap)
 command-spec = { workspace = true, features = ["rest"] }

@@ -62,7 +62,7 @@ fn a_container_through_its_whole_life() {
         assert!(p["digest"].as_str().is_some_and(|d| d.starts_with("sha256:")), "{p}");
         e.ok(&["create", "volume", "--target", &vol]);
         e.ok(&["create", "network", "--target", &net]);
-        let c = e.ok(&["run", "container", "--target", &t, "--image", IMAGE, "--volume", &format!("{vol}:/data"), "--memory", "256M"]);
+        let c = e.ok(&["run", "container", "--target", &t, "--image", IMAGE, "--volume", &format!("{vol}:/data"), "--memory", "256MiB"]);
         assert_eq!(c["state"], "running", "{c}");
         let o = e.run(&["exec", "container", "--target", &t, "--command", "echo snap > /marker && cat /etc/alpine-release"]);
         assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));

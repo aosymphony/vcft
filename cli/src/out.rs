@@ -43,26 +43,25 @@ pub fn bytes(b: u64) -> String {
     }
 }
 
-/// A size as typed (`4G`, `512M`, `512MiB`, `1T`) in KiB; a bare number is
-/// refused — the unit says what is meant.
+/// A size as typed, in KiB (rounded up): `fndn_prim::value::Bytes` — the
+/// unit is a must and says what it means (`4GiB` = 4 × 2^30, `4GB` = 4 ×
+/// 10^9, any case); a bare letter (`4G`) and a bare number are refused,
+/// naming both spellings. Zero is refused.
 pub fn size_kib(s: &str) -> Result<u64, String> {
-    let t = s.trim();
-    let split = t.find(|c: char| !c.is_ascii_digit() && c != '.').unwrap_or(t.len());
-    let (n, u) = t.split_at(split);
-    let n: f64 = n.parse().map_err(|_| "not a size — a number and its unit (4G, 512M)".to_string())?;
-    let f: f64 = match u.trim().to_ascii_lowercase().trim_end_matches("ib").trim_end_matches('b') {
-        "" => return Err("a size needs its unit (4G, 512M)".into()),
-        "k" => 1.0,
-        "m" => 1024.0,
-        "g" => 1024.0 * 1024.0,
-        "t" => 1024.0 * 1024.0 * 1024.0,
-        other => return Err(format!("unit {other:?}: K, M, G or T")),
-    };
-    let kib = (n * f).round() as u64;
-    if kib == 0 {
+    let b = fndn_prim::value::Bytes::parse(s).map_err(|e| e.to_string())?.get();
+    if b == 0 {
         return Err("a size above zero".into());
     }
-    Ok(kib)
+    Ok(b.div_ceil(1024))
+}
+
+/// A memory limit as typed, in the engine's own form (podman's and docker's
+/// `--memory`: `1GiB` → `1g`, Bytes::to_tool(Podman)); empty stays empty.
+pub fn engine_memory(s: &str) -> String {
+    match fndn_prim::value::Bytes::parse(s) {
+        Ok(b) if !s.trim().is_empty() => b.to_tool(fndn_prim::value::Tool::Podman),
+        _ => s.to_string(),
+    }
 }
 
 /// `k=v` labels; `k=` (an empty value) is kept as a removal.
@@ -86,11 +85,13 @@ mod tests {
 
     #[test]
     fn sizes_need_their_unit() {
-        assert_eq!(size_kib("512M"), Ok(524_288));
-        assert_eq!(size_kib("4G"), Ok(4_194_304));
+        assert_eq!(size_kib("512MiB"), Ok(524_288));
+        assert_eq!(size_kib("4gib"), Ok(4_194_304));
+        assert!(size_kib("4G").unwrap_err().contains("4GiB"));
+        assert_eq!((engine_memory("1GiB"), engine_memory("1536MiB"), engine_memory("")), ("1g".to_string(), "1536m".to_string(), String::new()));
         assert_eq!(size_kib("2GiB"), Ok(2_097_152));
-        assert_eq!(size_kib("1.5G"), Ok(1_572_864));
-        assert_eq!(size_kib("64k"), Ok(64));
+        assert_eq!(size_kib("1.5GiB"), Ok(1_572_864));
+        assert_eq!(size_kib("64KiB"), Ok(64));
         assert!(size_kib("1024").is_err());
         assert!(size_kib("4X").is_err());
         assert!(size_kib("0M").is_err());

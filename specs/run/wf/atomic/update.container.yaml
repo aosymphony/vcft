@@ -15,7 +15,7 @@ variables:
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
   CPUS: ''  # the CPU limit (1.5 = one and a half CPUs); empty = unchanged
-  MEMORY: ''  # the memory limit, with its unit (512M, 2G); empty = unchanged
+  MEMORY: ''  # the memory limit, with its unit (512MiB, 2GiB); empty = unchanged
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it

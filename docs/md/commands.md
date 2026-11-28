@@ -123,7 +123,7 @@ topic: commands
 
 | Command | Musts | Defaults of the others |
 |---|---|---|
-| `create container`, `run container` | `--target` (the container: `<engine-uri>/<name>`), `--image` | `--cpus 1`, `--memory 1G`, `--tty true` (a shell image keeps running), `--command` (a shell line) empty = the image's own, `--args` (the words of the image's own entrypoint, not with `--command`) empty = the image's own, `--runtime` empty = the engine's |
+| `create container`, `run container` | `--target` (the container: `<engine-uri>/<name>`), `--image` | `--cpus 1`, `--memory 1GiB`, `--tty true` (a shell image keeps running), `--command` (a shell line) empty = the image's own, `--args` (the words of the image's own entrypoint, not with `--command`) empty = the image's own, `--runtime` empty = the engine's |
 | `start`, `stop`, `restart`, `pause`, `unpause`, `kill`, `delete`, `show`, `status`, `top`, `logs`, `stats`, `exec`, `attach`, `commit` `container` | `--target` | `stop --timeout 10`, `kill --signal KILL`, `logs --tail 200`, `exec --command` empty = a shell, `commit --name` empty = `localhost/vcft/<container>:<time>` |
 | `update container` | `--target` | `--cpus`, `--memory` empty = unchanged |
 | `restart workload`, `scale workload` | `--target` (the workload: `<platform-uri>/<namespace>/deployment/<name>`; a restart also takes a pod or a container of it), `scale`: `--replicas` | — |

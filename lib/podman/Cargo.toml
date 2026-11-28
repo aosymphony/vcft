@@ -10,6 +10,7 @@ description = "vcft's Podman provider: the engine reached through podman (rootle
 publish = false
 
 [dependencies]
+fndn-prim.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 

@@ -17,8 +17,8 @@ grep -q 'DRY RUN: nothing changed' "$work/dry.txt"
 test ! -e "$STUB_DIR/c.c1"
 if grep -q '^pull|' <<<"$(calls)"; then echo "container-lifecycle.sh:18: this must not have happened" >&2; exit 1; fi
 
-"$bin" create container --target "$e/c1" --image "$img" --memory 1G --label env=test --output json > "$work/create.json" 2> /dev/null
-test "$(jq -r '"\(.state)|\(.pulled.digest)|\(.pulled.verified)|\(.memory)"' "$work/create.json")" = "created|$digest|index|1G"
+"$bin" create container --target "$e/c1" --image "$img" --memory 1GiB --label env=test --output json > "$work/create.json" 2> /dev/null
+test "$(jq -r '"\(.state)|\(.pulled.digest)|\(.pulled.verified)|\(.memory)"' "$work/create.json")" = "created|$digest|index|1GiB"
 grep -qx "pull|--quiet|docker.io/library/ubuntu@$digest" <<<"$(calls)"
 grep -qx "tag|docker.io/library/ubuntu@$digest|$img" <<<"$(calls)"
 test "$(cstate c1)" = created

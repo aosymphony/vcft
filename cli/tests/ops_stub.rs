@@ -119,12 +119,12 @@ fn a_container_from_an_image_the_engine_lacks_pulls_it_verified() {
     assert_eq!(v["pulled"]["verified"], "index");
     assert_eq!(v["cpus"], "", "the stand-in has no cpu controller: the limit is said, not set");
     assert!(v["notes"][0].as_str().unwrap().contains("no cpu controller"), "{v}");
-    assert_eq!(v["memory"], "1G");
+    assert_eq!(v["memory"], "1GiB");
     let c = e.calls();
     assert!(c.contains("manifest|inspect|docker.io/library/ubuntu:24.04"), "{c}");
     assert!(c.contains(&format!("pull|--quiet|docker.io/library/ubuntu@{DIGEST}")), "pulled by its digest: {c}");
     assert!(c.contains(&format!("tag|docker.io/library/ubuntu@{DIGEST}|docker.io/library/ubuntu:24.04")), "{c}");
-    assert!(c.contains("create|--name|ao-example-ctr|--interactive|--tty|--memory|1G|docker.io/library/ubuntu:24.04"), "a terminal by default: {c}");
+    assert!(c.contains("create|--name|ao-example-ctr|--interactive|--tty|--memory|1g|docker.io/library/ubuntu:24.04"), "a terminal by default: {c}");
     assert!(!c.contains("|start|"), "create does not start: {c}");
     // held now: not pulled again
     e.forget_calls();

@@ -102,8 +102,8 @@ fn a_container_is_read_updated_restarted_and_attached_to() {
     assert!(e.calls().contains("logs|--tail|5|web"), "{}", e.calls());
     assert!(e.ok(&["top", "container", "--target", t]).contains("/bin/bash"));
     assert!(e.ok(&["stats", "container", "--target", t]).contains("memory 1MB / 1GB"));
-    assert!(e.ok(&["update", "container", "--target", t, "--memory", "2G"]).contains("1 GiB → 2G memory"));
-    assert!(e.calls().contains("update|--memory|2G|web"));
+    assert!(e.ok(&["update", "container", "--target", t, "--memory", "2GiB"]).contains("1 GiB → 2GiB memory"));
+    assert!(e.calls().contains("update|--memory|2g|web"));
     e.ok(&["restart", "container", "--target", t, "--timeout", "2"]);
     assert!(e.calls().contains("restart|--time|2|web"));
     assert!(e.ok(&["attach", "container", "--target", t]).contains("attached to web"));

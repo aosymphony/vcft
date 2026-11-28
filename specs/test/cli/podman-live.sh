@@ -33,7 +33,7 @@ grep -q '"running"' "$work/probe.json"
 grep -q '^sha256:' <<<"$(jq -r '.digest' "$work/pull.json")"
 "$bin" create volume --target "$vol" > "$work/volume.txt" 2>&1
 "$bin" create network --target "$net" > "$work/network.txt" 2>&1
-"$bin" run container --target "$t" --image "$image" --volume "$vol:/data" --network "$net" --memory 256M --output json > "$work/run.json" 2> /dev/null
+"$bin" run container --target "$t" --image "$image" --volume "$vol:/data" --network "$net" --memory 256MiB --output json > "$work/run.json" 2> /dev/null
 test "$(jq -r '.state' "$work/run.json")" = running
 "$bin" exec container --target "$t" --command 'echo snap > /marker && echo written' > "$work/exec.txt" 2>&1
 grep -qx written "$work/exec.txt"
