@@ -32,7 +32,6 @@
 //! A REGISTERED PLATFORM MAY NAME THE NODE THAT REACHES IT (`reach: <node>`,
 //! `add platform --reach`): a lab listening on one node's address.
 
-use std::io::{Read, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 
@@ -150,97 +149,11 @@ pub fn key() -> Result<Vec<u8>, String> {
     Ok(k.into_bytes())
 }
 
-pub fn hex(b: &[u8]) -> String {
-    b.iter().map(|x| format!("{x:02x}")).collect()
-}
-
-// SHA-256 (FIPS 180-4) — the node call's body hash and the HMAC's; vcft
-// links no hash crate for these few lines.
-fn sha256(data: &[u8]) -> [u8; 32] {
-    const K: [u32; 64] = [
-        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6,
-        0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb,
-        0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee,
-        0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
-    ];
-    let mut h: [u32; 8] = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
-    let mut m = data.to_vec();
-    let bits = (data.len() as u64).wrapping_mul(8);
-    m.push(0x80);
-    while m.len() % 64 != 56 {
-        m.push(0);
-    }
-    m.extend_from_slice(&bits.to_be_bytes());
-    for chunk in m.chunks(64) {
-        let mut w = [0u32; 64];
-        for (i, wi) in w.iter_mut().take(16).enumerate() {
-            *wi = u32::from_be_bytes([chunk[4 * i], chunk[4 * i + 1], chunk[4 * i + 2], chunk[4 * i + 3]]);
-        }
-        for i in 16..64 {
-            let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
-            let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
-            w[i] = w[i - 16].wrapping_add(s0).wrapping_add(w[i - 7]).wrapping_add(s1);
-        }
-        let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut hh] = h;
-        for i in 0..64 {
-            let s1 = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
-            let ch = (e & f) ^ (!e & g);
-            let t1 = hh.wrapping_add(s1).wrapping_add(ch).wrapping_add(K[i]).wrapping_add(w[i]);
-            let s0 = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
-            let maj = (a & b) ^ (a & c) ^ (b & c);
-            let t2 = s0.wrapping_add(maj);
-            hh = g;
-            g = f;
-            f = e;
-            e = d.wrapping_add(t1);
-            d = c;
-            c = b;
-            b = a;
-            a = t1.wrapping_add(t2);
-        }
-        for (x, y) in h.iter_mut().zip([a, b, c, d, e, f, g, hh]) {
-            *x = x.wrapping_add(y);
-        }
-    }
-    let mut out = [0u8; 32];
-    for (i, x) in h.iter().enumerate() {
-        out[4 * i..4 * i + 4].copy_from_slice(&x.to_be_bytes());
-    }
-    out
-}
-
-/// HMAC-SHA256 (RFC 2104).
-pub fn hmac_sha256(key: &[u8], msg: &[u8]) -> [u8; 32] {
-    let mut k = [0u8; 64];
-    if key.len() > 64 {
-        k[..32].copy_from_slice(&sha256(key));
-    } else {
-        k[..key.len()].copy_from_slice(key);
-    }
-    let mut inner = k.map(|b| b ^ 0x36).to_vec();
-    inner.extend_from_slice(msg);
-    let mut outer = k.map(|b| b ^ 0x5c).to_vec();
-    outer.extend_from_slice(&sha256(&inner));
-    sha256(&outer)
-}
-
-/// What a node signs of a call to a peer (the same text vvft and the GUI
-/// daemon's node API sign): who calls, when, a nonce, the method, the path
-/// and the body's SHA-256 — hex of the HMAC.
-pub fn sign(key: &[u8], from: &str, time: u64, nonce: &str, method: &str, path: &str, body: &[u8]) -> String {
-    let text = format!("v1\n{from}\n{time}\n{nonce}\n{method}\n{path}\n{}", hex(&sha256(body)));
-    hex(&hmac_sha256(key, text.as_bytes()))
-}
-
-fn nonce() -> String {
-    let mut b = [0u8; 12];
-    let _ = std::fs::File::open("/dev/urandom").and_then(|mut r| r.read_exact(&mut b));
-    hex(&b)
-}
-
-fn now_secs() -> u64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
-}
+/// What a node signs of a call to a peer — the estate node API's one
+/// signature (`fndn_http::nodeapi`, the same vvft and the GUI daemon sign
+/// and verify): who calls, when, a nonce, the method, the path and the
+/// body's SHA-256 — hex of the HMAC under the node key.
+pub use fndn_http::nodeapi::sign;
 
 /// What a peer answered to a command handed over.
 pub struct Answer {
@@ -259,31 +172,23 @@ pub fn forward(to: &str, argv: &[String]) -> Result<Answer, String> {
     }
     let key = key()?;
     let by = crate::events::caller();
-    let body = json!({ "argv": argv, "by": by }).to_string();
+    let body = json!({ "argv": argv, "by": by, "relay": false }).to_string();
     let url = format!("{}{RUN_PATH}", n.api.trim_end_matches('/'));
     let wait = core::setting(&FAMILY, "vcft.estate.timeout").and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(120).clamp(5, 3600);
-    let mut c = std::process::Command::new("curl");
-    c.args(["-sS", "--max-time", &wait.to_string(), "-X", "POST", "-H", "Content-Type: application/json", "--data-binary", "@-", "-w", "\n%{http_code}"]);
-    let (from, time, nonce) = (this_node(), now_secs(), nonce());
-    let sig = sign(&key, &from, time, &nonce, "POST", RUN_PATH, body.as_bytes());
-    for (k, v) in [("X-AO-Node", from), ("X-AO-Node-Time", time.to_string()), ("X-AO-Node-Nonce", nonce), ("X-AO-Node-Sig", sig)] {
-        c.args(["-H", &format!("{k}: {v}")]);
-    }
-    c.arg(&url).stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped());
-    let mut child = c.spawn().map_err(|e| format!("curl: {e}"))?;
-    if let Some(mut i) = child.stdin.take() {
-        let _ = i.write_all(body.as_bytes());
-    }
-    let out = child.wait_with_output().map_err(|e| format!("curl: {e}"))?;
-    if !out.status.success() {
-        return Err(format!("the node {to} ({}) does not answer: {}", n.api, String::from_utf8_lossy(&out.stderr).trim()));
-    }
-    let text = String::from_utf8_lossy(&out.stdout).to_string();
-    let (body, status) = text.rsplit_once('\n').unwrap_or((text.as_str(), ""));
+    // the node API is plain http on the node network: its integrity is the signature
+    let req = fndn_http::Request::post(&url)
+        .map_err(|e| e.to_string())?
+        .json_text(body)
+        .timeout(std::time::Duration::from_secs(wait))
+        .schemes(fndn_http::Schemes::Any)
+        .auth(fndn_http::Auth::node_api(key, this_node()));
+    let a = fndn_http::Http::blocking().send(req).map_err(|e| format!("the node {to} ({}) does not answer: {e}", n.api))?;
+    let (body, status) = (a.text(), a.status.to_string());
+    let body = body.as_str();
     let v: Value = serde_json::from_str(body).unwrap_or(Value::Null);
-    if status.trim() != "200" {
+    if status != "200" {
         let why = v.get("error").and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| body.trim().chars().take(300).collect());
-        return Err(format!("the node {to} ({}) refused the call (HTTP {}): {why}", n.api, status.trim()));
+        return Err(format!("the node {to} ({}) refused the call (HTTP {status}): {why}", n.api));
     }
     Ok(Answer {
         code: v.get("code").and_then(Value::as_i64).unwrap_or(1) as i32,
@@ -447,13 +352,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_hmac_is_rfc_4231s_and_the_hash_fips_180s() {
-        assert_eq!(hex(&sha256(b"abc")), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-        assert_eq!(hex(&sha256(b"")), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
-        assert_eq!(hex(&sha256(&[b'a'; 1000])), "41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3");
-        assert_eq!(hex(&hmac_sha256(b"Jefe", b"what do ya want for nothing?")), "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843");
-        assert_eq!(hex(&hmac_sha256(&[0x0b; 20], b"Hi There")), "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7");
-        assert_eq!(hex(&hmac_sha256(&[0xaa; 131], b"Test Using Larger Than Block-Size Key - Hash Key First")), "60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54");
+    fn the_signature_meets_the_node_api_vectors() {
+        // fndn-http's corpus, computed apart (vvft and the GUI daemon are held to it too)
+        assert_eq!(fndn_http::nodeapi::check_signer(&sign), Ok(30));
     }
 
     #[test]
