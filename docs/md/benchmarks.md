@@ -148,11 +148,11 @@ The card is `specs/bench/vcft.yaml`; its steps call `scripts/bench/vcft-bench.sh
 ## How to run
 
 ```bash
-aoex vcft list benchmarks                                    # the card
-aoex vcft run benchmark vcft                                 # the plan (the default): every command
-aoex vcft run benchmark vcft --dry-run false BENCH_SMOKE=true   # the smoke run: the plumbing only, nothing recorded
-aoex vcft run benchmark vcft --dry-run false BENCH_VCFT_ARTI_IMAGE=127.0.0.1:7490/containers/library/alpine:3.20
-aoex vcft run benchmark vcft --dry-run false --variant vcft-full
+aoex bnch list --family vcft                                    # the card
+aoex bnch run vcft --family vcft                                 # the plan (the default): every command
+aoex bnch run vcft --family vcft --dry-run false BENCH_SMOKE=true   # the smoke run: the plumbing only, nothing recorded
+aoex bnch run vcft --family vcft --dry-run false BENCH_VCFT_ARTI_IMAGE=127.0.0.1:7490/containers/library/alpine:3.20
+aoex bnch run vcft --family vcft --dry-run false --variant vcft-full
 aoex bnch history vcft                                        # the runs across the releases
 scripts/bench/vcft-bench.sh --dry-run --out /tmp/cb          # the script directly: the plan
 scripts/bench/vcft-bench.sh --smoke --out /tmp/cb            # the whole smoke run in one go
@@ -171,5 +171,5 @@ scripts/bench/vcft-bench.sh --self-test                      # the self-tests, n
 | the store | `BENCH_VCFT_STORE` on the storage to measure (local `/srv/local`, or CephFS) — the store's file system is in the record |
 | the image | in the account's store (no network) or reachable upstream |
 
-- The node steps: install the component, take a quiet window, run as aoadm `aoex vcft run benchmark vcft --dry-run false BENCH_VCFT_ARTI_IMAGE=127.0.0.1:7490/<repo>/library/alpine:3.20` on each node; compare the nodes in the window; set the thresholds from the first real run.
+- The node steps: install the component, take a quiet window, run as aoadm `aoex bnch run vcft --family vcft --dry-run false BENCH_VCFT_ARTI_IMAGE=127.0.0.1:7490/<repo>/library/alpine:3.20` on each node; compare the nodes in the window; set the thresholds from the first real run.
 - Docker Hub limits anonymous pulls: the upstream pulls of a run (`BENCH_VCFT_PULLS`, 3) count against them; a node that pulls through arti's remote repository pulls upstream once.
