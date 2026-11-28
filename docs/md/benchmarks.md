@@ -56,8 +56,8 @@ The card is `specs/bench/vcft.yaml`; its steps call `scripts/bench/vcft-bench.sh
 | `release` | `--release` | the lock given back, anything of the run still there removed; on every way out | nothing |
 
 - Every step declares `dry_run: forwards`; the run id is kept in `$SCRATCH/bench/runid`; the measure's exit goes to `status.tsv`.
-- The frame is op/ao's `lib.sh`, `phase.sh` and `report.py` (found as pkmg's and prot's are).
-- Installed: `aoex vcft install host bench` (the component `bench`, not in the default install); the frame comes with `aoex ao install host bench`.
+- The frame is the family bnch's `lib.sh`, `phase.sh` and `report.py` (found as pkmg's and prot's are).
+- Installed: `aoex vcft install host bench` (the component `bench`, not in the default install); the frame comes with the family bnch (`aoex install bnch`).
 
 ## The parameters
 
@@ -153,7 +153,7 @@ aoex vcft run benchmark vcft                                 # the plan (the def
 aoex vcft run benchmark vcft --dry-run false BENCH_SMOKE=true   # the smoke run: the plumbing only, nothing recorded
 aoex vcft run benchmark vcft --dry-run false BENCH_VCFT_ARTI_IMAGE=127.0.0.1:7490/containers/library/alpine:3.20
 aoex vcft run benchmark vcft --dry-run false --variant vcft-full
-aoex sdlc benchmark history vcft                             # the runs across the releases
+aoex bnch history vcft                                        # the runs across the releases
 scripts/bench/vcft-bench.sh --dry-run --out /tmp/cb          # the script directly: the plan
 scripts/bench/vcft-bench.sh --smoke --out /tmp/cb            # the whole smoke run in one go
 scripts/bench/vcft-bench.sh --self-test                      # the self-tests, no container
@@ -166,7 +166,7 @@ scripts/bench/vcft-bench.sh --self-test                      # the self-tests, n
 | Need | What |
 |---|---|
 | rootless podman | the estate's account (aoadm) with its sub-ids; the run makes its own store, the account's containers are not touched |
-| the cards and scripts | `aoex vcft install host bench` and `aoex ao install host bench` on the node |
+| the cards and scripts | `aoex vcft install host bench` and the family bnch (`aoex install bnch`) on the node |
 | arti | the node's arti on 127.0.0.1:7490 and its read token (`fleet/nodes/install/arti-node.sh token`) readable by the account; the image in an arti repository (a remote of docker.io caches it at the first pull) |
 | the store | `BENCH_VCFT_STORE` on the storage to measure (local `/srv/local`, or CephFS) — the store's file system is in the record |
 | the image | in the account's store (no network) or reachable upstream |

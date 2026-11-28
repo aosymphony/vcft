@@ -30,7 +30,7 @@ tier: journey
 kinds: [integration]
 audience: container
 needs:
-  - "the benchmarks of family ao (op/ao fleet/nodes/bench beside the checkout, or the component bench installed); SKIPs (77) without"
+  - "the benchmark frame of the family bnch (op/bnch scripts/nodes beside the checkout, or bnch installed); SKIPs (77) without"
   - "rootless podman and the image docker.io/library/alpine:3.20 in the account's store for the real runs (no network); SKIPs (77) without"
 tasks:
 - name: the-card-listed

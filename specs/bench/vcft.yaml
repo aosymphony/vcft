@@ -8,7 +8,7 @@
 #
 # A benchmark measures; its results are METRICS (op/ao docs/md/benchmarks.md; vcft's own page:
 # docs/md/benchmarks.md). Its steps drive scripts/bench/vcft-bench.sh (the family's script, on the
-# frame of the benchmarks: op/ao fleet/nodes/bench lib.sh, phase.sh, report.py):
+# frame of the benchmarks: the family bnch, scripts/nodes lib.sh, phase.sh, report.py):
 #   preflight   the read-only checks (the engine, arti's token, the free space, leftovers); a dry run
 #               writes the whole plan to $SCRATCH/plan.txt and measures nothing
 #   quiet       the estate's benchmark lock taken (bench-lock.sh, else the flag file
@@ -110,7 +110,7 @@ audience: live
 permission: operate
 needs:
   - "rootless podman with the account's sub-ids (/etc/subuid, /etc/subgid)"
-  - "the benchmarks of family ao (the component bench: fleet/nodes/bench lib.sh, phase.sh, report.py) or BENCH_LIB naming them"
+  - "the family bnch (scripts/nodes lib.sh, phase.sh, report.py) or BENCH_LIB naming them"
   - "the image (in the account's store, or reachable upstream); for the pull through arti: arti on the node and its read token (fleet/nodes/install/arti-node.sh token)"
   - "2 GiB for the run's store"
 tasks:
