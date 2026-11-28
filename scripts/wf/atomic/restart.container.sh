@@ -13,7 +13,7 @@ set -euo pipefail
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
-TIMEOUT="${TIMEOUT:-10}"
+TIMEOUT="${TIMEOUT:-10s}"
 DRY_RUN="${DRY_RUN:-false}"
 OUTPUT="${OUTPUT:-text}"
 TIME_LIMIT="${TIME_LIMIT:-}"

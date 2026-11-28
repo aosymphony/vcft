@@ -300,7 +300,7 @@ pub fn power(ctx: &Ctx, target: Option<&String>, op: Power, timeout: Option<&Str
         };
         let t = match timeout.map(|t| t.trim().to_string()).unwrap_or_default() {
             s if s.is_empty() => 10,
-            s => s.parse::<u64>().map_err(|_| bad("timeout", &s, "seconds (10)"))?,
+            s => fndn_prim::value::Duration::parse(&s).map_err(|_| bad("timeout", &s, "a duration (10s, 1m; a bare number = seconds)"))?.as_secs(),
         };
         let (before, calls) = match at.client.find(&at.name) {
             Ok(i) => {

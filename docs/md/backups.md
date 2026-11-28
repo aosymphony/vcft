@@ -21,13 +21,15 @@ topic: backups
 
 | Card | Its one step | Musts | Defaults |
 |---|---|---|---|
-| `backup container` | `aoex prot backup --source-type container --source <container-uri> --target-type fs --target <chain> --target-copy-policy none --consistency <c>` | `--target` (the container) | `--chain` empty = `$AO_DATA/prot/chains/container/<name>`, `--consistency auto` |
-| `backup volume` | the same, `--source <engine-uri>/volume/<name>` | `--target` (the volume) | `--chain` empty = `$AO_DATA/prot/chains/container/volume-<name>` |
-| `backup pod` | the same, `--source <engine-uri>/pod/<name>` | `--target` (the pod) | `--chain` empty = `$AO_DATA/prot/chains/container/pod-<name>`; every container of the pod and their volumes |
-| `restore container` | `aoex prot restore --source <chain> --target <container-uri> --package-id <id> --identity auto` | `--target` | `--chain` as the backup's, `--package-id` empty = the newest |
+| `backup container` | `aoex prot backup --source-type container --source <container-uri> --target-type fs --target <chain> --target-copy-policy none --consistency <c>` | `--source` (the container) | `--target` (the chain) empty = `$AO_DATA/prot/chains/container/<name>`, `--consistency auto` |
+| `backup volume` | the same, `--source <engine-uri>/volume/<name>` | `--source` (the volume) | `--target` (the chain) empty = `$AO_DATA/prot/chains/container/volume-<name>` |
+| `backup pod` | the same, `--source <engine-uri>/pod/<name>` | `--source` (the pod) | `--target` (the chain) empty = `$AO_DATA/prot/chains/container/pod-<name>`; every container of the pod and their volumes |
+| `restore container` | `aoex prot restore --source <chain> --target <container-uri> --package-id <id> --identity auto` | `--target` | `--source` (the chain) as the backup's, `--package-id` empty = the newest |
 | `restore volume` | the same, `--target <engine-uri>/volume/<name>` | `--target` | as above |
 | `restore pod` | the same, `--target <engine-uri>/pod/<name>` | `--target` | as above |
 | `list backups` | `aoex prot recovery list --source <chain>` | — | `--target` empty = every chain under `$AO_DATA/prot/chains/container` |
+
+A backup reads the object (`--source`) and writes the chain (`--target`); a restore reads the chain (`--source`) and writes the object (`--target`) — as prot's backup and restore. The old spellings (`backup … --target <object> --chain <chain>`, `restore … --chain <chain>`) are rewritten with a warning for one release.
 
 - One chain per container, by its name; its packages are its backups: `aoex prot recovery list`, `restore`, `restore drill`, `archive` work on it as on every prot chain.
 - `--consistency`: `auto` = a checkpoint of the running state where the engine is rootful (CRIU), else the container's filesystem committed with the container paused for that instant; `checkpoint` = refused on a rootless engine; `commit` = never a checkpoint.

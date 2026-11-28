@@ -4,7 +4,7 @@
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --chain, --package-id, --dry-run, --output, --time-limit, --memory-
+# --source, --package-id, --dry-run, --output, --time-limit, --memory-
 # limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
@@ -14,7 +14,7 @@ set -euo pipefail
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
-CHAIN="${CHAIN:-}"
+SOURCE="${SOURCE:-}"
 PACKAGE_ID="${PACKAGE_ID:-}"
 DRY_RUN="${DRY_RUN:-false}"
 OUTPUT="${OUTPUT:-text}"
@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
-    --chain) CHAIN="$2"; shift 2 ;;
+    --source) SOURCE="$2"; shift 2 ;;
     --package-id) PACKAGE_ID="$2"; shift 2 ;;
     --dry-run) DRY_RUN="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
@@ -39,6 +39,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: container"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft restore container --target "${TARGET}" --chain "${CHAIN}" --package-id "${PACKAGE_ID}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft restore container --target "${TARGET}" --source "${SOURCE}" --package-id "${PACKAGE_ID}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "restore container complete."

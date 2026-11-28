@@ -4,18 +4,18 @@
 .SH NAME
 aoex\-vcft\-backup\-container \- Back up a container into a chain — a card whose steps call prot
 .SH SYNOPSIS
-\fBaoex\-vcft\-backup\-container\fR <\fB\-\-target\fR> [\fB\-\-chain\fR] [\fB\-\-consistency\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-backup\-container\fR <\fB\-\-source\fR> [\fB\-\-target\fR] [\fB\-\-consistency\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Back up a container into a chain — a card whose steps call prot.
 .PP
-docs/md/backups.md: the card\*(Aqs one step is `aoex prot backup \-\-source\-type container \-\-source <container\-uri> \-\-target\-type fs \-\-target <chain> \-\-target\-copy\-policy none`; prot\*(Aqs container kind takes a snapshot, saves its image and exports its volumes through vcft, and packs them into the chain.
+docs/md/backups.md: the card\*(Aqs one step is `aoex prot backup \-\-source\-type container \-\-source <container\-uri> \-\-target\-type fs \-\-target <chain> \-\-target\-copy\-policy none`; prot\*(Aqs container kind takes a snapshot, saves its image and exports its volumes through vcft, and packs them into the chain. The container is \-\-source, the chain \-\-target (the old \-\-target <container> \-\-chain <chain> is rewritten for one release).
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
-the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+\fB\-\-source\fR \fI<SOURCE>\fR
+the container backed up — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
 .TP
-\fB\-\-chain\fR \fI<CHAIN>\fR
-the prot chain of the backups (a local directory); empty = one chain per object under prot\*(Aqs chains, $AO_DATA/prot/chains/container/<name>
+\fB\-\-target\fR \fI<TARGET>\fR
+the prot chain the backup writes (a local directory); empty = one chain per object under prot\*(Aqs chains, $AO_DATA/prot/chains/container/<name>
 .TP
 \fB\-\-consistency\fR \fI<CONSISTENCY>\fR [default: auto]
 auto (a checkpoint of the running state where the engine is rootful, else its filesystem committed with the container paused) · checkpoint (refused rootless) · commit

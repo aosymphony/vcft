@@ -12,8 +12,8 @@ Restart a container
 \fB\-\-target\fR \fI<TARGET>\fR
 the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
 .TP
-\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 10]
-seconds the container\*(Aqs processes have to end after SIGTERM before they are killed (default 10)
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 10s]
+how long the container\*(Aqs processes have to end after SIGTERM before they are killed — 10s, 1m; a bare number = seconds (default 10s)
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
 true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it

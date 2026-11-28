@@ -4,18 +4,18 @@
 .SH NAME
 aoex\-vcft\-restore\-container \- Restore a container from a backup — a card whose steps call prot
 .SH SYNOPSIS
-\fBaoex\-vcft\-restore\-container\fR <\fB\-\-target\fR> [\fB\-\-chain\fR] [\fB\-\-package\-id\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-restore\-container\fR <\fB\-\-target\fR> [\fB\-\-source\fR] [\fB\-\-package\-id\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Restore a container from a backup — a card whose steps call prot.
 .PP
-docs/md/backups.md: the card\*(Aqs one step is `aoex prot restore \-\-source <chain> \-\-target <container\-uri>`; prot unpacks the package and makes the container again through vcft.
+docs/md/backups.md: the card\*(Aqs one step is `aoex prot restore \-\-source <chain> \-\-target <container\-uri>`; prot unpacks the package and makes the container again through vcft. The chain is \-\-source (the old \-\-chain is rewritten for one release).
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
 the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
 .TP
-\fB\-\-chain\fR \fI<CHAIN>\fR
-the prot chain of the backups (a local directory); empty = one chain per object under prot\*(Aqs chains, $AO_DATA/prot/chains/container/<name>
+\fB\-\-source\fR \fI<SOURCE>\fR
+the prot chain the restore reads (a local directory); empty = the object\*(Aqs chain under prot\*(Aqs chains, $AO_DATA/prot/chains/container/<name>
 .TP
 \fB\-\-package\-id\fR \fI<PACKAGE_ID>\fR
 the recovery point — a package of the chain; empty = the newest

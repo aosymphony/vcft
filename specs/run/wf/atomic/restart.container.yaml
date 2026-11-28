@@ -14,7 +14,7 @@ variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
-  TIMEOUT: '10'  # seconds the container's processes have to end after SIGTERM before they are killed (default 10)
+  TIMEOUT: '10s'  # how long the container's processes have to end after SIGTERM before they are killed — 10s, 1m; a bare number = seconds (default 10s)
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it

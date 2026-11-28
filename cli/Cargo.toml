@@ -23,6 +23,8 @@ path = "src/main.rs"
 
 [dependencies]
 vcft-lib-core = { path = "../lib/core" }
+# the fleet value kinds: --timeout a duration (fndn_prim::value)
+fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.27" }
 # the Podman provider (podman)
 vcft-podman   = { path = "../lib/podman" }
 # the container types beside the OCI and system engines: gVisor, Kata, Firecracker, WasmEdge, Spin, Shifter, FreeBSD jails, zones, Windows containers

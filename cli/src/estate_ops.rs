@@ -91,7 +91,7 @@ fn copy_0600(from: &Path, to: &Path) -> Result<(), String> {
     std::fs::rename(&tmp, to).map_err(|e| format!("{}: {e}", to.display()))
 }
 
-/// `import platforms [--target <node>] [--reach <node>]`.
+/// `import platforms [--node <node>] [--reach <node>]`.
 pub fn import_platforms(ctx: &Ctx, target: Option<&String>, reach: Option<&String>) -> Done {
     let fail = |reason: String| {
         say(msgs::FAILED, &[("command", &ctx.command), ("target", &estate::this_node()), ("reason", &reason)]);

@@ -9,12 +9,12 @@ description: |-
   Back up a volume into a chain — a card whose steps call prot
 runner: shell
 parameters:
-  TARGET: {required: true}
+  SOURCE: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the volume — <engine-uri>/volume/<name> (podman:///user/volume/data), or its name on the default engine
-  CHAIN: ''  # the prot chain of the backups (a local directory); empty = one chain per object under prot's chains, $AO_DATA/prot/chains/container/<name>
+  SOURCE: ''  # the volume backed up — <engine-uri>/volume/<name> (podman:///user/volume/data), or its name on the default engine
+  TARGET: ''  # the prot chain the backup writes (a local directory); empty = one chain per object under prot's chains, $AO_DATA/prot/chains/container/<name>
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
@@ -22,5 +22,5 @@ variables:
 tasks:
 - name: volume
   command: >-
-    aoex vcft backup volume --target "${TARGET}" --chain "${CHAIN}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft backup volume --source "${SOURCE}" --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}
