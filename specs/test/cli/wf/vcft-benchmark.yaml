@@ -1,0 +1,92 @@
+# AO workflow — scenario: vcft-benchmark
+#
+# THE VCFT BENCHMARK (docs/md/benchmarks.md) on this host, small:
+#
+# * `aoex vcft list benchmarks`: the card vcft;
+# * `aoex vcft run benchmark vcft` (a dry run by default): the plan — the run's own store, the warm
+#   and cold starts, the pulls, the density, the execs, the record with its gates — nothing
+#   measured, nothing written;
+# * the self-tests: vcft-bench-test.sh (the script in the card's steps against a stand-in podman: the
+#   record, density failures, a refused arti login, the watchdog, the benchmark lock's flag, a TERM)
+#   and report.py's (the families' phase documents);
+# * a SMOKE run through the workflow engine, in the card's steps: real rootless podman in a store of
+#   the run's own — 3 warm and 3 cold starts, 5 containers at once, 3 execs (no network: the image
+#   from the account's store) — every phase measured and summarised, nothing recorded, nothing of the
+#   run left, the account's containers untouched;
+# * a recorded run (starts and execs): its record in $AO_DATA/bench/vcft with the metrics, the gates
+#   and the environment.
+# tests: run benchmark, list benchmarks, run benchmark vcft
+name: vcft-benchmark
+description: |-
+  Scenario: the vcft benchmark on this host, small — the card listed, its plan (a dry run), the self-tests of its script and of report.py's phase documents, a smoke run through the workflow engine with real rootless podman in a store of the run's own (starts, density, execs), and a recorded run with its metrics, gates and environment in the bench store.
+runner: shell
+variables:
+  REPO: ''      # the checkout under test — run-cli-case.sh exports it. Required.
+  SCRATCH: ''   # the captured output. Required.
+sandbox:
+  env:
+    SCRATCH: $CASE_TMP
+tier: journey
+kinds: [integration]
+audience: container
+needs:
+  - "the benchmarks of family ao (op/ao fleet/nodes/bench beside the checkout, or the component bench installed); SKIPs (77) without"
+  - "rootless podman and the image docker.io/library/alpine:3.20 in the account's store for the real runs (no network); SKIPs (77) without"
+tasks:
+- name: the-card-listed
+  command: >-
+    set -e; cd "${REPO}";
+    { [ -f "${REPO}/../ao/fleet/nodes/bench/phase.sh" ] || [ -f "${REPO}/../bnch/scripts/nodes/phase.sh" ] || [ -f "${AO_HOME:-/nonexistent}/ao/fleet/nodes/bench/phase.sh" ] || [ -f "${AO_HOME:-/nonexistent}/bnch/scripts/nodes/phase.sh" ]; } || { echo "SKIP: the benchmark frame (lib.sh, phase.sh, report.py) is not here"; exit 77; };
+    aoex vcft list benchmarks --output json > "${SCRATCH}/list.json";
+    python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); b=d if isinstance(d,list) else d.get("benchmarks",d); n=[x["name"] for x in b]; assert n==["vcft"], n' "${SCRATCH}/list.json"
+- name: the-plan
+  depends_on: [the-card-listed]
+  command: >-
+    set -e; cd "${REPO}"; mkdir -p "${SCRATCH}/tmp"; export TMPDIR="${SCRATCH}/tmp";
+    aoex vcft run benchmark vcft BENCH_VCFT_DENSITY=7 BENCH_VCFT_ARTI_IMAGE=127.0.0.1:7490/containers/library/alpine:3.20 > "${SCRATCH}/vcft.plan" 2>&1;
+    grep -q 'vcft-lat.sh start-warm 20' "${SCRATCH}/vcft.plan";
+    grep -q 'vcft-lat.sh start-cold 20' "${SCRATCH}/vcft.plan";
+    test "$(grep -c 'vcft-lat.sh run1 1' "${SCRATCH}/vcft.plan")" = 7;
+    grep -q 'password-stdin 127.0.0.1:7490 <' "${SCRATCH}/vcft.plan";
+    grep -q -- '--gate vcft.exec.p50=max:500' "${SCRATCH}/vcft.plan";
+    grep -q '^DONE ' "${SCRATCH}/vcft.plan";
+    test ! -d "$AO_DATA/bench"
+- name: the-self-tests
+  depends_on: [the-card-listed]
+  command: >-
+    set -e; mkdir -p "${SCRATCH}/tmp"; export TMPDIR="${SCRATCH}/tmp";
+    bash "${REPO}/scripts/bench/vcft-bench.sh" --self-test > "${SCRATCH}/self-test.out" 2>&1 || { tail -20 "${SCRATCH}/self-test.out"; exit 1; };
+    grep -q '^vcft-bench-test: every check held' "${SCRATCH}/self-test.out";
+    L="${REPO}/../ao/fleet/nodes/bench"; for c in "${REPO}/../bnch/scripts/nodes" "${AO_HOME}/bnch/scripts/nodes" "${AO_HOME}/ao/fleet/nodes/bench"; do [ -f "$L/report.py" ] || L="$c"; done;
+    python3 -I "$L/report.py" self-test > "${SCRATCH}/report-self-test.out";
+    grep -q "the families' phase documents" "${SCRATCH}/report-self-test.out"
+- name: a-smoke-run-in-steps
+  depends_on: [the-plan, the-self-tests]
+  command: >-
+    set -e; cd "${REPO}"; mkdir -p "${SCRATCH}/tmp"; export TMPDIR="${SCRATCH}/tmp";
+    command -v podman > /dev/null && podman image exists docker.io/library/alpine:3.20 || { echo "SKIP: rootless podman with docker.io/library/alpine:3.20 in the account's store"; exit 77; };
+    aoex vcft run benchmark vcft --dry-run false BENCH_SMOKE=true BENCH_VCFT_SCENARIOS=start,density,exec > "${SCRATCH}/smoke.out" 2>&1 || { tail -30 "${SCRATCH}/smoke.out"; exit 1; };
+    grep -q '^DONE  *vcft' "${SCRATCH}/smoke.out";
+    out=""; for d in "${SCRATCH}"/tmp/ao-bench-vcft*/bench; do [ -f "$d/summary.json" ] && out="$d"; done; test -n "$out";
+    python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); m={x["name"]:x for x in d["metrics"]}; assert m["vcft.start.warm.p50"]["value"]>0 and m["vcft.start.cold.p50"]["value"]>0, m; assert m["vcft.density.containers"]["value"]==5 and m["vcft.density.failed"]["value"]==0, m; assert m["vcft.exec.p50"]["value"]>0, m; assert d["parameters"]["BENCH_SMOKE"]=="true" and d["config"].startswith("smoke"), d["config"]' "$out/summary.json";
+    test ! -d "$AO_DATA/bench/vcft";
+    test -z "$(find "$out" -maxdepth 1 -name 'bench-*-*')";
+    names="$(podman ps -a --format '{{.Names}}')"; test -z "$(grep '^aobench-' <<< "$names" || true)"
+- name: a-recorded-run
+  depends_on: [a-smoke-run-in-steps]
+  command: >-
+    set -e; cd "${REPO}"; mkdir -p "${SCRATCH}/tmp"; export TMPDIR="${SCRATCH}/tmp";
+    aoex vcft run benchmark vcft --dry-run false BENCH_VCFT_SCENARIOS=start,exec BENCH_VCFT_REPEAT=2 BENCH_VCFT_EXECS=2 BENCH_MAX_MS_VCFT_START_WARM=60000 BENCH_MAX_MS_VCFT_EXEC=60000 BENCH_RELEASE=v0.0.1 > "${SCRATCH}/run.out" 2>&1 || { tail -30 "${SCRATCH}/run.out"; exit 1; };
+    grep -q '^DONE  *vcft' "${SCRATCH}/run.out";
+    python3 -c 'import glob,json,sys; f=glob.glob(sys.argv[1]+"/*.json"); assert len(f)==1, f; r=json.load(open(f[0])); assert (r["kind"],r["name"],r["family"],r["release"])==("bench","vcft","vcft","v0.0.1"), r; m={x["name"]:x for x in r["metrics"]}; g=m["vcft.start.warm.p50"]; assert g["unit"]=="ms" and g["direction"]=="max" and g["pass"] is True, g; e=r["environment"]; assert e["vcft.repeat"]==2 and e["vcft.storage_driver"]=="overlay", e; assert r["verdict"]["vcft"]["pass"], r["verdict"]' "$AO_DATA/bench/vcft"
+edges:
+- from: the-card-listed
+  to: the-plan
+- from: the-card-listed
+  to: the-self-tests
+- from: the-plan
+  to: a-smoke-run-in-steps
+- from: the-self-tests
+  to: a-smoke-run-in-steps
+- from: a-smoke-run-in-steps
+  to: a-recorded-run
