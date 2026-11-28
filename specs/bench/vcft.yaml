@@ -79,7 +79,7 @@ variables:
   BENCH_VARIANT: ''                # a named variant of vcft (the configuration's vcft.bench.variants.<name>: vcft-smoke, vcft-full; `--variant <name>`) — empty = none: the configuration alone
   REPO: ''                         # the family's checkout or installed subtree (scripts/bench under it); default $AO_HOME/vcft
   SCRATCH: ''                      # the run's working directory (raw outputs; the store unless BENCH_VCFT_STORE names another place). Required.
-  BENCH_RESULTS: ''                # where the record is kept — default vcft in the bench store (the estate's: ao.bench.store)
+  BENCH_RESULTS: ''                # where the record is kept — default vcft in the bench store (the estate's: bnch.bench.store)
   BENCH_RELEASE: ''                # the release the run measures — default the checkout's tag (git describe), else AO_RELEASE
   BENCH_CONFIG: ''                 # a label for this configuration — default the scenarios, image, repeats and density
   BENCH_VCFT_SCENARIOS: 'start,pull,density,exec'   # start (warm + cold), pull (upstream, arti), density (N at once), exec
