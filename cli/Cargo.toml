@@ -43,6 +43,7 @@ vcft-kube     = { path = "../lib/kube" }
 invt-lib = { workspace = true }
 # THE HTTP LEG: the estate node API (signature, transport)
 fndn-http = { workspace = true }
+fndn-prim.workspace = true
 # THE FLEET POLICY (set | get policy, --policy P) and the REST API
 # (`aoex vcft serve`, the shared activity API of ao-clap)
 command-spec = { workspace = true, features = ["rest"] }

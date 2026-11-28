@@ -216,7 +216,7 @@ fn truth(flag: &str, o: Option<&String>, default: bool) -> Result<bool, u8> {
     }
 }
 
-/// A CPU limit (`1`, `1.5`) or a memory limit with its unit (`512M`, `1G`).
+/// A CPU limit (`1`, `1.5`) or a memory limit with its unit (`512MiB`, `1GiB`).
 fn check_limits(cpus: &str, memory: &str) -> Result<(), u8> {
     if !cpus.is_empty() && !cpus.parse::<f64>().is_ok_and(|c| c > 0.0) {
         return Err(bad("cpus", cpus, "a number of CPUs above zero (1, 1.5)"));
@@ -288,7 +288,7 @@ pub fn create(ctx: &Ctx, target: Option<&String>, spec: &Spec, start: bool) -> D
         tty,
         runtime: text(spec.runtime),
         cpus: c.clone(),
-        memory: m.clone(),
+        memory: out::engine_memory(&m),
         volumes: spec.volumes.clone(),
         networks: spec.networks.clone(),
         publish: spec.publish.clone(),
@@ -454,7 +454,7 @@ pub fn update(ctx: &Ctx, target: Option<&String>, cpus: Option<&String>, memory:
     if ca.is_empty() && ma.is_empty() {
         return Err(refuse(ctx, &on.uri, &notes.join("; ")));
     }
-    let calls = vec![plan::update(&on.name, &ca, &ma)];
+    let calls = vec![plan::update(&on.name, &ca, &out::engine_memory(&ma))];
     if ctx.dry {
         return preview(ctx, &on.engine, &on.uri, &calls, &d.state, &format!("the limits would change{}", notes.iter().map(|n| format!("; {n}")).collect::<String>()));
     }
@@ -772,8 +772,8 @@ mod tests {
     // tests: update container, create container
     #[test]
     fn limits_are_numbers_and_sizes() {
-        assert!(check_limits("1", "1G").is_ok());
-        assert!(check_limits("1.5", "512M").is_ok());
+        assert!(check_limits("1", "1GiB").is_ok() && check_limits("1", "1G").is_err());
+        assert!(check_limits("1.5", "512MiB").is_ok());
         assert!(check_limits("", "").is_ok());
     }
 }

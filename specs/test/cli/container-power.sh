@@ -67,9 +67,9 @@ rc=0; "$bin" kill container --target "$e/web" > "$work/kill-exited.txt" 2>&1 || 
 test "$rc" != 0
 
 "$bin" start container --target "$e/web" > /dev/null 2>&1
-"$bin" update container --target "$e/web" --memory 2G > "$work/update.txt" 2>&1
-grep -q '1 GiB → 2G memory' "$work/update.txt"
-grep -qx 'update|--memory|2G|web' <<<"$(calls)"
+"$bin" update container --target "$e/web" --memory 2GiB > "$work/update.txt" 2>&1
+grep -q '1 GiB → 2GiB memory' "$work/update.txt"
+grep -qx 'update|--memory|2g|web' <<<"$(calls)"
 rc=0; "$bin" update container --target "$e/web" --memory 2 > "$work/update-bad.txt" 2>&1 || rc=$?
 test "$rc" != 0
 "$bin" update container --target "$e/web" > "$work/update-none.txt" 2>&1

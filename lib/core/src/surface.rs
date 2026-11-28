@@ -51,9 +51,9 @@ const ARGS: Flag = Flag { long: "args", value: "ARGS", takes: Takes::One, help: 
 const TTY: Flag = Flag { long: "tty", value: "TTY", takes: Takes::Default("true"), help: "true = a terminal and stdin kept open (a shell image such as ubuntu keeps running, ready for the console); false = the image's command runs detached" };
 const RUNTIME: Flag = Flag { long: "runtime", value: "RUNTIME", takes: Takes::One, help: "the runtime class: crun · runc · youki · kata · gvisor · wasm; empty = the engine's default" };
 const CPUS_CREATE: Flag = Flag { long: "cpus", value: "CPUS", takes: Takes::Default("1"), help: "the CPU limit (1.5 = one and a half CPUs; default 1)" };
-const MEMORY_CREATE: Flag = Flag { long: "memory", value: "MEMORY", takes: Takes::Default("1G"), help: "the memory limit, with its unit (512M, 2G; default 1G)" };
+const MEMORY_CREATE: Flag = Flag { long: "memory", value: "MEMORY", takes: Takes::Default("1GiB"), help: "the memory limit, with its unit (512MiB, 2GiB; default 1GiB)" };
 const CPUS: Flag = Flag { long: "cpus", value: "CPUS", takes: Takes::One, help: "the CPU limit (1.5 = one and a half CPUs); empty = unchanged" };
-const MEMORY: Flag = Flag { long: "memory", value: "MEMORY", takes: Takes::One, help: "the memory limit, with its unit (512M, 2G); empty = unchanged" };
+const MEMORY: Flag = Flag { long: "memory", value: "MEMORY", takes: Takes::One, help: "the memory limit, with its unit (512MiB, 2GiB); empty = unchanged" };
 const VOLUME: Flag = Flag { long: "volume", value: "VOLUME", takes: Takes::Many, help: "a mount: <volume-or-path>:<path-inside>[:ro]; repeatable" };
 const NETWORK: Flag = Flag { long: "network", value: "NETWORK", takes: Takes::Many, help: "a network the container joins; repeatable; none = the engine's default network" };
 const PUBLISH: Flag = Flag { long: "publish", value: "PUBLISH", takes: Takes::Many, help: "a published port: [<host-address>:]<host-port>:<container-port>[/tcp|udp]; repeatable" };
@@ -164,7 +164,7 @@ const SHOW_SUBS: &[Cmd] = &[
 ];
 
 const CREATE_SUBS: &[Cmd] = &[
-    of("container", "Create a container from an image, without starting it", "The container is made on the engine its --target names (<engine-uri>/<name>), stopped. --image is pulled first when the engine does not hold it, verified by its digest. With --tty true (the default) a terminal and stdin are kept open, so a shell image (ubuntu) keeps running once started and the console has a shell to join. --cpus 1 and --memory 1G unless given.", 0, CT_CREATE),
+    of("container", "Create a container from an image, without starting it", "The container is made on the engine its --target names (<engine-uri>/<name>), stopped. --image is pulled first when the engine does not hold it, verified by its digest. With --tty true (the default) a terminal and stdin are kept open, so a shell image (ubuntu) keeps running once started and the console has a shell to join. --cpus 1 and --memory 1GiB unless given.", 0, CT_CREATE),
     of("pod", "Create a pod", "", 0, &[POD, PUBLISH, LABEL, DRY_RUN, OUTPUT]),
     of("image", "Create an image: from the base-image catalogue, a registry, a Containerfile, a container or an archive", "--source says where from: base:<name> (`list base-images`), a registry reference, dir:<path>, container:<container-uri>, archive:<path>. A pull is verified by its digest (the registry's index, or the one pinned). docs/md/images.md.", 0, &[SOURCE_CREATE, IMAGE_TARGET, DIGEST, FILE, BUILD_ARG, LABEL, DRY_RUN, OUTPUT]),
     of("volume", "Create a volume", "", 0, &[VOLUME_OBJ, LABEL, DRY_RUN, OUTPUT]),

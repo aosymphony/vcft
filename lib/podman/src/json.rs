@@ -504,29 +504,14 @@ impl Stats {
     }
     /// The memory in use, in bytes (`1.065GB / 269.5GB` → 1 065 000 000).
     pub fn mem_bytes(&self) -> Option<u64> {
-        size_bytes(self.mem_usage.split('/').next()?.trim())
+        podman_bytes(self.mem_usage.split('/').next()?.trim())
     }
 }
 
-/// A size as podman writes it (`496.6MB`, `1.065GB`, `12kB`, `0B`, `3GiB`) in bytes.
-pub fn size_bytes(t: &str) -> Option<u64> {
-    let t = t.trim();
-    let at = t.find(|c: char| !(c.is_ascii_digit() || c == '.'))?;
-    let (n, unit) = t.split_at(at);
-    let n: f64 = n.parse().ok()?;
-    let m: f64 = match unit.trim() {
-        "B" => 1.0,
-        "kB" | "KB" => 1e3,
-        "MB" => 1e6,
-        "GB" => 1e9,
-        "TB" => 1e12,
-        "KiB" => 1024.0,
-        "MiB" => 1024.0 * 1024.0,
-        "GiB" => 1024.0 * 1024.0 * 1024.0,
-        "TiB" => 1024.0 * 1024.0 * 1024.0 * 1024.0,
-        _ => return None,
-    };
-    Some((n * m).round() as u64)
+/// A size as podman writes it (`496.6MB`, `1.065GB`, `12kB`, `0B`, `3GiB`) in
+/// bytes — `Bytes::parse_tool(Podman)`.
+pub fn podman_bytes(t: &str) -> Option<u64> {
+    fndn_prim::value::Bytes::parse_tool(fndn_prim::value::Tool::Podman, t).map(|b| b.get())
 }
 
 pub fn stats(text: &str) -> Result<Vec<Stats>, String> {

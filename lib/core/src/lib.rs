@@ -39,7 +39,7 @@ pub enum Takes {
     /// a command acts on); no default
     Must,
     /// one value with its default — what the command takes when the call
-    /// gives none (create: --cpus 1, --memory 1G)
+    /// gives none (create: --cpus 1, --memory 1GiB)
     Default(&'static str),
     /// the flag may be given more than once
     Many,

@@ -594,7 +594,7 @@ commands:
           engine does not hold it, verified by its digest. With --tty true
           (the default) a terminal and stdin are kept open, so a shell
           image (ubuntu) keeps running once started and the console has a
-          shell to join. --cpus 1 and --memory 1G unless given.
+          shell to join. --cpus 1 and --memory 1GiB unless given.
         parameters:
           target:
             help: |-
@@ -650,10 +650,11 @@ commands:
             default: '1'
           memory:
             help: |-
-              the memory limit, with its unit (512M, 2G; default 1G)
+              the memory limit, with its unit (512MiB, 2GiB; default
+              1GiB)
             type: string
             value: MEMORY
-            default: 1G
+            default: 1GiB
           volume:
             help: |-
               a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
@@ -2698,10 +2699,11 @@ commands:
             default: '1'
           memory:
             help: |-
-              the memory limit, with its unit (512M, 2G; default 1G)
+              the memory limit, with its unit (512MiB, 2GiB; default
+              1GiB)
             type: string
             value: MEMORY
-            default: 1G
+            default: 1GiB
           volume:
             help: |-
               a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
@@ -4249,7 +4251,7 @@ commands:
             value: CPUS
           memory:
             help: |-
-              the memory limit, with its unit (512M, 2G); empty =
+              the memory limit, with its unit (512MiB, 2GiB); empty =
               unchanged
             type: string
             value: MEMORY

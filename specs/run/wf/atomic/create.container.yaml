@@ -21,7 +21,7 @@ variables:
   TTY: 'true'  # true = a terminal and stdin kept open (a shell image such as ubuntu keeps running, ready for the console); false = the image's command runs detached
   RUNTIME: ''  # the runtime class: crun · runc · youki · kata · gvisor · wasm; empty = the engine's default
   CPUS: '1'  # the CPU limit (1.5 = one and a half CPUs; default 1)
-  MEMORY: '1G'  # the memory limit, with its unit (512M, 2G; default 1G)
+  MEMORY: '1GiB'  # the memory limit, with its unit (512MiB, 2GiB; default 1GiB)
   VOLUME: ''  # a mount: <volume-or-path>:<path-inside>[:ro]; repeatable
   NETWORK: ''  # a network the container joins; repeatable; none = the engine's default network
   PUBLISH: ''  # a published port: [<host-address>:]<host-port>:<container-port>[/tcp|udp]; repeatable
