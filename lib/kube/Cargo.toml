@@ -10,6 +10,8 @@ description = "vcft's Kubernetes provider (Kubernetes, OpenShift / OKD, K3s): a 
 publish = false
 
 [dependencies]
+# THE HTTP LEG (fndn-http): the API calls, in-process
+fndn-http.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 serde_yaml.workspace = true
