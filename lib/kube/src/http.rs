@@ -1,12 +1,11 @@
-//! THE TRANSPORT of the API's calls: [`Curl`] in production — curl reads
-//! its whole request (URL, headers with the token, body) from its standard
-//! input, so no secret is on a command line — and [`Recorded`] in the
-//! tests: answers recorded from a real cluster, and the calls made kept
-//! for the test to read.
+//! THE TRANSPORT of the API's calls: [`Client`] in production — the
+//! fleet's one HTTP leg (fndn-http: in-process, the token never on a
+//! command line or in a file; https or loopback; the credentials' CA,
+//! client certificate or `insecure`) — and [`Recorded`] in the tests:
+//! answers recorded from a real cluster, and the calls made kept for the
+//! test to read.
 
 use std::collections::BTreeMap;
-use std::io::{Read, Write};
-use std::process::{Command, Stdio};
 use std::sync::Mutex;
 
 use crate::cred::Tls;
@@ -52,62 +51,32 @@ pub trait Http: Send + Sync {
     fn stream(&self, r: &Req, sink: &mut dyn FnMut(&[u8]) -> bool) -> Result<(), String>;
 }
 
-pub struct Curl {
+pub struct Client {
     pub tls: Tls,
     /// seconds for a whole call
     pub timeout: u32,
-    pub binary: String,
 }
 
-impl Curl {
-    pub fn new(tls: Tls, timeout: u32) -> Curl {
-        Curl { tls, timeout: if timeout == 0 { 30 } else { timeout }, binary: "curl".into() }
+impl Client {
+    pub fn new(tls: Tls, timeout: u32) -> Client {
+        Client { tls, timeout: if timeout == 0 { 30 } else { timeout } }
     }
 }
 
-/// A value quoted for curl's configuration.
-fn q(s: &str) -> String {
-    let mut o = String::with_capacity(s.len() + 2);
-    o.push('"');
-    for c in s.chars() {
-        match c {
-            '\\' => o.push_str("\\\\"),
-            '"' => o.push_str("\\\""),
-            '\n' => o.push_str("\\n"),
-            '\r' => o.push_str("\\r"),
-            '\t' => o.push_str("\\t"),
-            c => o.push(c),
-        }
-    }
-    o.push('"');
-    o
-}
-
-/// The configuration curl reads for one request.
-pub fn curl_config(r: &Req, tls: &Tls, timeout: Option<u32>) -> String {
-    let mut cfg = format!("url = {}\nrequest = {}\nsilent\nshow-error\nconnect-timeout = 10\n", q(&r.url), q(&r.method));
-    match timeout {
-        // a whole answer: its status after the body, on a line of its own
-        Some(t) => cfg.push_str(&format!("max-time = {t}\nwrite-out = \"\\n%{{http_code}}\"\n")),
-        // a stream: as it comes, an HTTP error is curl's failure
-        None => cfg.push_str("no-buffer\nfail\n"),
+/// The fndn-http request of a call (`timeout` None: a stream, no total timeout).
+pub fn request(r: &Req, tls: &Tls, timeout: Option<u32>) -> Result<fndn_http::Request, String> {
+    let method = fndn_http::Method::parse(&r.method).ok_or_else(|| format!("{} {}: no HTTP method", r.method, strip_query(&r.url)))?;
+    let mut q = fndn_http::Request::new(method, &r.url).map_err(|e| e.to_string())?.connect_timeout(std::time::Duration::from_secs(10));
+    if let Some(t) = timeout {
+        q = q.timeout(std::time::Duration::from_secs(t as u64));
     }
     for (k, v) in &r.headers {
-        cfg.push_str(&format!("header = {}\n", q(&format!("{k}: {v}"))));
+        q = q.header(k.as_str(), v.as_str());
     }
     if let Some(b) = &r.body {
-        cfg.push_str(&format!("data-binary = {}\n", q(b)));
+        q = q.bytes(b.as_bytes().to_vec());
     }
-    if let Some(ca) = &tls.ca {
-        cfg.push_str(&format!("cacert = {}\n", q(&ca.display().to_string())));
-    }
-    if let (Some(c), Some(k)) = (&tls.cert, &tls.key) {
-        cfg.push_str(&format!("cert = {}\nkey = {}\n", q(&c.display().to_string()), q(&k.display().to_string())));
-    }
-    if tls.insecure {
-        cfg.push_str("insecure\n");
-    }
-    cfg
+    Ok(q.tls(fndn_http::TlsOpts { ca_file: tls.ca.clone(), cert_file: tls.cert.clone().filter(|_| tls.key.is_some()), key_file: tls.key.clone().filter(|_| tls.cert.is_some()), insecure: tls.insecure }))
 }
 
 /// A URL as it may be said: without its query.
@@ -115,52 +84,19 @@ pub fn strip_query(u: &str) -> &str {
     u.split('?').next().unwrap_or(u)
 }
 
-fn curl_said(stderr: &[u8]) -> String {
-    let t = String::from_utf8_lossy(stderr);
-    let t = t.trim();
-    t.strip_prefix("curl: ").unwrap_or(t).to_string()
-}
-
-impl Http for Curl {
+impl Http for Client {
     fn call(&self, r: &Req) -> Result<Resp, String> {
-        let mut child = Command::new(&self.binary).args(["--config", "-"]).env("LC_ALL", "C").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| format!("curl: {e}"))?;
-        child.stdin.take().ok_or("curl: no stdin")?.write_all(curl_config(r, &self.tls, Some(self.timeout)).as_bytes()).map_err(|e| format!("curl: {e}"))?;
-        let out = child.wait_with_output().map_err(|e| format!("curl: {e}"))?;
-        if !out.status.success() {
-            return Err(format!("{} {}: {}", r.method, strip_query(&r.url), curl_said(&out.stderr)));
-        }
-        let text = String::from_utf8_lossy(&out.stdout);
-        let (body, code) = text.rsplit_once('\n').ok_or_else(|| format!("{} {}: no HTTP answer", r.method, strip_query(&r.url)))?;
-        let status = code.trim().parse::<u16>().map_err(|_| format!("{} {}: no HTTP status", r.method, strip_query(&r.url)))?;
-        Ok(Resp { status, body: body.to_string() })
+        let a = fndn_http::Http::blocking().send(request(r, &self.tls, Some(self.timeout))?).map_err(|e| e.to_string())?;
+        Ok(Resp { status: a.status, body: a.text() })
     }
 
     fn stream(&self, r: &Req, sink: &mut dyn FnMut(&[u8]) -> bool) -> Result<(), String> {
-        let mut child = Command::new(&self.binary).args(["--config", "-"]).env("LC_ALL", "C").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| format!("curl: {e}"))?;
-        child.stdin.take().ok_or("curl: no stdin")?.write_all(curl_config(r, &self.tls, None).as_bytes()).map_err(|e| format!("curl: {e}"))?;
-        let mut out = child.stdout.take().ok_or("curl: no stdout")?;
-        let mut buf = [0u8; 8192];
-        let mut stopped = false;
-        loop {
-            match out.read(&mut buf) {
-                Ok(0) => break,
-                Ok(n) => {
-                    if !sink(&buf[..n]) {
-                        stopped = true;
-                        let _ = child.kill();
-                        break;
-                    }
-                }
-                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
-                Err(_) => break,
-            }
+        let a = fndn_http::Http::blocking().stream(request(r, &self.tls, None)?, sink).map_err(|e| e.to_string())?;
+        // as it comes, an HTTP error is the stream's failure
+        if !a.is_success() {
+            return Err(format!("{} {}: the server answered HTTP {}: {}", r.method, strip_query(&r.url), a.status, a.text().trim().chars().take(300).collect::<String>()));
         }
-        let res = child.wait_with_output().map_err(|e| format!("curl: {e}"))?;
-        // curl's 18 is a stream the server ended mid-chunk: the log's end
-        if stopped || res.status.success() || res.status.code() == Some(18) {
-            return Ok(());
-        }
-        Err(format!("{} {}: {}", r.method, strip_query(&r.url), curl_said(&res.stderr)))
+        Ok(())
     }
 }
 
@@ -233,16 +169,21 @@ mod tests {
     use super::*;
 
     #[test]
-    fn curl_reads_its_request_from_its_configuration_never_its_arguments() {
-        let r = Req::new("PATCH", "https://k:6443/apis/apps/v1/namespaces/shop/deployments/web").header("Authorization", "Bearer s3cr3t").body("application/merge-patch+json", "{\"a\":\"b \\\" c\"}".into());
+    fn a_call_is_one_in_process_request_with_the_credentials_tls() {
+        let r = Req::new("PATCH", "https://k:6443/apis/apps/v1/namespaces/shop/deployments/web").header("Authorization", "Bearer s3cr3t").body("application/merge-patch+json", "{\"a\":\"b\"}".into());
         let tls = Tls { ca: Some("/etc/ca.pem".into()), cert: Some("/c.pem".into()), key: Some("/k.pem".into()), insecure: false };
-        let cfg = curl_config(&r, &tls, Some(30));
-        for want in ["url = \"https://k:6443/apis/apps/v1/namespaces/shop/deployments/web\"", "request = \"PATCH\"", "header = \"Authorization: Bearer s3cr3t\"", "header = \"Content-Type: application/merge-patch+json\"", "data-binary = \"{\\\"a\\\":\\\"b \\\\\\\" c\\\"}\"", "cacert = \"/etc/ca.pem\"", "cert = \"/c.pem\"", "key = \"/k.pem\"", "max-time = 30", "write-out = \"\\n%{http_code}\""] {
-            assert!(cfg.contains(want), "{want} not in\n{cfg}");
-        }
-        assert!(!cfg.contains("insecure"));
-        let s = curl_config(&Req::new("GET", "https://k/x"), &Tls { insecure: true, ..Tls::default() }, None);
-        assert!(s.contains("no-buffer\nfail\n") && s.contains("insecure\n") && !s.contains("max-time"), "{s}");
+        let q = request(&r, &tls, Some(30)).unwrap();
+        assert_eq!(q.method, fndn_http::Method::Patch);
+        assert_eq!(q.url.as_str(), "https://k:6443/apis/apps/v1/namespaces/shop/deployments/web");
+        assert!(q.headers.contains(&("Authorization".into(), "Bearer s3cr3t".into())));
+        assert!(q.headers.contains(&("Content-Type".into(), "application/merge-patch+json".into())));
+        assert_eq!(q.timeout, std::time::Duration::from_secs(30));
+        assert_eq!(q.tls.ca_file.as_deref(), Some(std::path::Path::new("/etc/ca.pem")));
+        assert_eq!(q.tls.cert_file.as_deref(), Some(std::path::Path::new("/c.pem")));
+        assert!(!q.tls.insecure);
+        let s = request(&Req::new("GET", "https://k/x"), &Tls { insecure: true, ..Tls::default() }, None).unwrap();
+        assert!(s.tls.insecure && s.tls.cert_file.is_none());
+        assert!(request(&Req::new("BREW", "https://k/x"), &Tls::default(), None).is_err());
         assert_eq!(strip_query("https://k/x?a=b"), "https://k/x");
     }
 

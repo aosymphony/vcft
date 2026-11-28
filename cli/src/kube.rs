@@ -35,7 +35,7 @@ use crate::{events, msgs, out};
 pub fn client(platform: &kube::Platform) -> kube::Result<Client> {
     let cred = kube::cred::read_cred(&crate::platform::cred_file(&platform.uri))?;
     let access = kube::cred::access(platform, &cred)?;
-    let http = kube::http::Curl::new(access.tls.clone(), 30);
+    let http = kube::http::Client::new(access.tls.clone(), 30);
     Ok(Client::new(platform.clone(), access, Box::new(http)))
 }
 

@@ -12,6 +12,8 @@ publish = false
 [dependencies]
 # THE FLEET PRIMITIVES (open leaf): the one env dialect
 fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.30" }
+# THE HTTP LEG (fndn-http): the API calls, in-process
+fndn-http.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 serde_yaml.workspace = true

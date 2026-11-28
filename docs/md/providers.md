@@ -195,7 +195,7 @@ topic: providers
 
 - A value set directly wins over the kubeconfig's.
 - A kubeconfig whose user logs in through an exec plugin is refused: vcft runs no plugin; a service account's token is the way.
-- No token is ever on a command line, in a message, in an event or in an answer: curl reads its whole request from its standard input, and the terminal's upgrade carries the token inside the TLS stream.
+- No token is ever on a command line, in a file, in a message, in an event or in an answer: the API calls go through the fleet's one HTTP leg (fndn-http, in-process; https, or http to a loopback address), and the terminal's upgrade carries the token inside the TLS stream.
 
 ### What vcft does on a cluster
 
