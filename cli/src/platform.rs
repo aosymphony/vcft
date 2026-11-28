@@ -691,7 +691,7 @@ pub fn power(ctx: &Ctx, target: &str, op: crate::container::Power, timeout: Opti
     let o = on(target)?;
     let t = match timeout.map(|x| x.trim().to_string()).filter(|x| !x.is_empty()) {
         None => 10,
-        Some(x) => x.parse::<u64>().map_err(|_| bad("timeout", &x, "seconds (10)"))?,
+        Some(x) => fndn_prim::value::Duration::parse(&x).map_err(|_| bad("timeout", &x, "a duration (10s, 1m; a bare number = seconds)"))?.as_secs(),
     };
     let sig = signal.map(|x| x.trim().to_ascii_uppercase()).filter(|x| !x.is_empty()).unwrap_or_else(|| "KILL".into());
     if !sig.chars().all(|c| c.is_ascii_alphanumeric() || c == '+' || c == '-') {
