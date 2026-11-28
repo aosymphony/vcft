@@ -6,7 +6,7 @@
 # upstream and through arti (the node's read token), N containers started at once (density), and the
 # latency of an exec.
 #
-# A benchmark measures; its results are METRICS (op/ao docs/md/benchmarks.md; vcft's own page:
+# A benchmark measures; its results are METRICS (bnch docs/md/benchmarks.md; vcft's own page:
 # docs/md/benchmarks.md). Its steps drive scripts/bench/vcft-bench.sh (the family's script, on the
 # frame of the benchmarks: the family bnch, scripts/nodes lib.sh, phase.sh, report.py):
 #   preflight   the read-only checks (the engine, arti's token, the free space, leftovers); a dry run
