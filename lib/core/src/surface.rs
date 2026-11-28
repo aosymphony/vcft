@@ -64,7 +64,7 @@ const FORCE: Flag = Flag { long: "force", value: "FORCE", takes: Takes::Switch, 
 const FORCE_IMAGE: Flag = Flag { long: "force", value: "FORCE", takes: Takes::Switch, help: "also an image containers are made from (they are deleted with it)" };
 const FOLLOW: Flag = Flag { long: "follow", value: "FOLLOW", takes: Takes::Switch, help: "keep printing as it comes, until stopped" };
 const TAIL: Flag = Flag { long: "tail", value: "TAIL", takes: Takes::Default("200"), help: "the last this many lines (0 = the whole log; default 200)" };
-const TIMEOUT: Flag = Flag { long: "timeout", value: "TIMEOUT", takes: Takes::Default("10"), help: "seconds the container's processes have to end after SIGTERM before they are killed (default 10)" };
+const TIMEOUT: Flag = Flag { long: "timeout", value: "TIMEOUT", takes: Takes::Default("10s"), help: "how long the container's processes have to end after SIGTERM before they are killed — 10s, 1m; a bare number = seconds (default 10s)" };
 const SIGNAL: Flag = Flag { long: "signal", value: "SIGNAL", takes: Takes::Default("KILL"), help: "the signal sent (KILL, TERM, HUP, INT, USR1 …; default KILL)" };
 const EXEC_COMMAND: Flag = Flag { long: "command", value: "COMMAND", takes: Takes::One, help: "the command run inside, as a shell line; empty = a shell (bash where the image has it, else sh)" };
 const EXEC_TTY: Flag = Flag { long: "tty", value: "TTY", takes: Takes::One, help: "true = an interactive terminal (the console's session); false = the command's output; empty = a terminal when stdin is one" };
@@ -92,12 +92,16 @@ const STATE_FILTER: Flag = Flag { long: "state", value: "STATE_FILTER", takes: T
 const OWNER_FILTER: Flag = Flag { long: "owner", value: "OWNER_FILTER", takes: Takes::One, help: "keep the containers of this owner (the lab's owner, else the AO family that owns it — ao.owner); none = the containers without one; empty = every container" };
 const CONTAINER_CLASS: Flag = Flag { long: "class", value: "CONTAINER_CLASS", takes: Takes::One, help: "the class of the platform's containers — infra · service · lab · test (the label class=<class>; a container's own label wins); empty = none given" };
 const REACH: Flag = Flag { long: "reach", value: "REACH", takes: Takes::One, help: "the one node of the estate that reaches the platform (a lab on that node's loopback or its internal address) — commands about it are handed to that node; empty = every node reaches it" };
-const FROM_NODE: Flag = Flag { long: "target", value: "FROM_NODE", takes: Takes::One, help: "the node whose own registry is imported — the node the command runs on; empty = this node" };
+const FROM_NODE: Flag = Flag { long: "node", value: "NODE", takes: Takes::One, help: "the node whose own registry is imported — the node the command runs on; empty = this node" };
 const LIMIT: Flag = Flag { long: "limit", value: "LIMIT", takes: Takes::One, help: "at most this many events, the newest first; empty = 100" };
 const RT_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help: "the name of the runtime class" };
 const KEY: Flag = Flag { long: "key", value: "KEY_REF", takes: Takes::Must, help: "the signing or verification key (a key reference, never the key itself)" };
 const SCANNER: Flag = Flag { long: "scanner", value: "SCANNER", takes: Takes::One, help: "the vulnerability scanner: trivy · grype; empty = the first installed" };
-const CHAIN: Flag = Flag { long: "chain", value: "CHAIN", takes: Takes::One, help: "the prot chain of the backups (a local directory); empty = one chain per object under prot's chains, $AO_DATA/prot/chains/container/<name>" };
+const CHAIN_WRITTEN: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the prot chain the backup writes (a local directory); empty = one chain per object under prot's chains, $AO_DATA/prot/chains/container/<name>" };
+const CHAIN_READ: Flag = Flag { long: "source", value: "SOURCE", takes: Takes::One, help: "the prot chain the restore reads (a local directory); empty = the object's chain under prot's chains, $AO_DATA/prot/chains/container/<name>" };
+const CONTAINER_BACKED_UP: Flag = Flag { long: "source", value: "SOURCE", takes: Takes::Must, help: "the container backed up — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine" };
+const VOLUME_BACKED_UP: Flag = Flag { long: "source", value: "SOURCE", takes: Takes::Must, help: "the volume backed up — <engine-uri>/volume/<name> (podman:///user/volume/data), or its name on the default engine" };
+const POD_BACKED_UP: Flag = Flag { long: "source", value: "SOURCE", takes: Takes::Must, help: "the pod backed up — <engine-uri>/pod/<name> (podman:///user/pod/web), or its name on the default engine" };
 const CONSISTENCY: Flag = Flag { long: "consistency", value: "CONSISTENCY", takes: Takes::Default("auto"), help: "auto (a checkpoint of the running state where the engine is rootful, else its filesystem committed with the container paused) · checkpoint (refused rootless) · commit" };
 const PACKAGE_ID: Flag = Flag { long: "package-id", value: "PACKAGE_ID", takes: Takes::One, help: "the recovery point — a package of the chain; empty = the newest" };
 
@@ -105,7 +109,7 @@ const PACKAGE_ID: Flag = Flag { long: "package-id", value: "PACKAGE_ID", takes: 
 /// host; a URI is no path and passes): typed `path` in the spec, judged by
 /// the router's PATH VALUES rule — absolute, or resolved once at a shell.
 /// The other `--source` / `--target` flags name objects by URI or name.
-pub(crate) const PATH_VALUED: &[Flag] = &[SOURCE_DIR, SOURCE_ARCHIVE, SOURCE_STACK, ARCHIVE_OUT, CHAIN];
+pub(crate) const PATH_VALUED: &[Flag] = &[SOURCE_DIR, SOURCE_ARCHIVE, SOURCE_STACK, ARCHIVE_OUT, CHAIN_WRITTEN, CHAIN_READ];
 
 /// Is `f` one of [`PATH_VALUED`]?
 pub(crate) fn is_path_valued(f: &Flag) -> bool {
@@ -230,14 +234,14 @@ const COMMANDS: &[Cmd] = &[
     Cmd { name: "register", about: "Register a runtime class", long: "", phase: 0, flags: &[], subs: &[of("runtime", "Register a runtime class in an engine", "", 2, &[ENGINE, RT_NAME, OUTPUT])] },
     Cmd { name: "unregister", about: "Unregister a runtime class", long: "", phase: 0, flags: &[], subs: &[of("runtime", "Unregister a runtime class from an engine", "", 2, &[ENGINE, RT_NAME, OUTPUT])] },
     Cmd { name: "backup", about: "Back up through prot: container, volume, pod", long: "", phase: 0, flags: &[], subs: &[
-        of("container", "Back up a container into a chain — a card whose steps call prot", "docs/md/backups.md: the card's one step is `aoex prot backup --source-type container --source <container-uri> --target-type fs --target <chain> --target-copy-policy none`; prot's container kind takes a snapshot, saves its image and exports its volumes through vcft, and packs them into the chain.", 4, &[CONTAINER, CHAIN, CONSISTENCY, DRY_RUN, OUTPUT]),
-        of("volume", "Back up a volume into a chain — a card whose steps call prot", "", 4, &[VOLUME_OBJ, CHAIN, DRY_RUN, OUTPUT]),
-        of("pod", "Back up a pod, its containers and their volumes into a chain — a card whose steps call prot", "", 4, &[POD, CHAIN, DRY_RUN, OUTPUT]),
+        of("container", "Back up a container into a chain — a card whose steps call prot", "docs/md/backups.md: the card's one step is `aoex prot backup --source-type container --source <container-uri> --target-type fs --target <chain> --target-copy-policy none`; prot's container kind takes a snapshot, saves its image and exports its volumes through vcft, and packs them into the chain. The container is --source, the chain --target (the old --target <container> --chain <chain> is rewritten for one release).", 4, &[CONTAINER_BACKED_UP, CHAIN_WRITTEN, CONSISTENCY, DRY_RUN, OUTPUT]),
+        of("volume", "Back up a volume into a chain — a card whose steps call prot", "", 4, &[VOLUME_BACKED_UP, CHAIN_WRITTEN, DRY_RUN, OUTPUT]),
+        of("pod", "Back up a pod, its containers and their volumes into a chain — a card whose steps call prot", "", 4, &[POD_BACKED_UP, CHAIN_WRITTEN, DRY_RUN, OUTPUT]),
     ] },
     Cmd { name: "restore", about: "Restore from a backup through prot: container, volume, pod", long: "", phase: 0, flags: &[], subs: &[
-        of("container", "Restore a container from a backup — a card whose steps call prot", "docs/md/backups.md: the card's one step is `aoex prot restore --source <chain> --target <container-uri>`; prot unpacks the package and makes the container again through vcft.", 4, &[CONTAINER, CHAIN, PACKAGE_ID, DRY_RUN, OUTPUT]),
-        of("volume", "Restore a volume from a backup — a card whose steps call prot", "", 4, &[VOLUME_OBJ, CHAIN, PACKAGE_ID, DRY_RUN, OUTPUT]),
-        of("pod", "Restore a pod from a backup — a card whose steps call prot", "", 4, &[POD, CHAIN, PACKAGE_ID, DRY_RUN, OUTPUT]),
+        of("container", "Restore a container from a backup — a card whose steps call prot", "docs/md/backups.md: the card's one step is `aoex prot restore --source <chain> --target <container-uri>`; prot unpacks the package and makes the container again through vcft. The chain is --source (the old --chain is rewritten for one release).", 4, &[CONTAINER, CHAIN_READ, PACKAGE_ID, DRY_RUN, OUTPUT]),
+        of("volume", "Restore a volume from a backup — a card whose steps call prot", "", 4, &[VOLUME_OBJ, CHAIN_READ, PACKAGE_ID, DRY_RUN, OUTPUT]),
+        of("pod", "Restore a pod from a backup — a card whose steps call prot", "", 4, &[POD, CHAIN_READ, PACKAGE_ID, DRY_RUN, OUTPUT]),
     ] },
     Cmd { name: "info", about: "What vcft is, and which of its commands are built", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "docs", about: "The documents of vcft, or one of them", long: "", phase: 0, flags: &[Flag { long: "name", value: "NAME", takes: Takes::One, help: "one document by its name (architecture, commands …); empty = the list" }, OUTPUT], subs: &[] },

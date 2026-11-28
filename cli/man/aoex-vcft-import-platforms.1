@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-import\-platforms \- Move this node\*(Aqs own platform registry and credentials into the estate\*(Aqs (once per node)
 .SH SYNOPSIS
-\fBaoex\-vcft\-import\-platforms\fR [\fB\-\-target\fR] [\fB\-\-reach\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-import\-platforms\fR [\fB\-\-node\fR] [\fB\-\-reach\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Move this node\*(Aqs own platform registry and credentials into the estate\*(Aqs (once per node).
 .PP
 Before the estate store a node kept its own registry ($AO_HOME/config/vcft/engines.yaml) and credentials ($AO_HOME/config/vcft/credentials). Run on each node once, as the daemons\*(Aq account: every platform goes into the estate\*(Aqs registry — the node\*(Aqs own Podman (podman:///system, podman:///user) under podman+node://<node>/… (only when it carries labels: else it is a platform by itself), a platform on the node\*(Aqs loopback with reach: <node>, any other reached from every node (or from the one \-\-reach names); its credentials files are copied 0600 into the estate store. A platform already there is skipped; the same address reached from two nodes is a conflict (exit 1, nothing of it written). The node\*(Aqs own files stay; \-\-dry\-run shows what would happen.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<FROM_NODE>\fR
+\fB\-\-node\fR \fI<NODE>\fR
 the node whose own registry is imported — the node the command runs on; empty = this node
 .TP
 \fB\-\-reach\fR \fI<REACH>\fR

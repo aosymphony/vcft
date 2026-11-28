@@ -2,19 +2,19 @@
 # backup container.sh — standalone shell form of ../../../specs/run/wf/atomic/backup.container.yaml.
 # Back up a container into a chain — a card whose steps call prot
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): SOURCE
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --chain, --consistency, --dry-run, --output, --time-limit, --memory-
-# limit
+# --target, --consistency, --dry-run, --output, --time-limit,
+# --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${SOURCE:?required — set the SOURCE environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
-CHAIN="${CHAIN:-}"
+TARGET="${TARGET:-}"
 CONSISTENCY="${CONSISTENCY:-auto}"
 DRY_RUN="${DRY_RUN:-false}"
 OUTPUT="${OUTPUT:-text}"
@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
-    --chain) CHAIN="$2"; shift 2 ;;
+    --target) TARGET="$2"; shift 2 ;;
     --consistency) CONSISTENCY="$2"; shift 2 ;;
     --dry-run) DRY_RUN="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
@@ -39,6 +39,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: container"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft backup container --target "${TARGET}" --chain "${CHAIN}" --consistency "${CONSISTENCY}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft backup container --source "${SOURCE}" --target "${TARGET}" --consistency "${CONSISTENCY}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "backup container complete."

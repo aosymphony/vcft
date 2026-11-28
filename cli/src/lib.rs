@@ -332,7 +332,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
             }
             platform::add(&ctx, t, one(sm, "name"), one(sm, "credentials"), &l, one(sm, "reach"))
         }
-        "import platforms" => estate_ops::import_platforms(&ctx, t, one(sm, "reach")),
+        "import platforms" => estate_ops::import_platforms(&ctx, one(sm, "node"), one(sm, "reach")),
         "remove platform" => platform::remove(&ctx, t),
         "verify platform" => platform::verify(&ctx, t),
         // the containers

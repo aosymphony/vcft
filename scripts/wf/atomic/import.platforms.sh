@@ -4,15 +4,14 @@
 # estate's (once per node)
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --from-node, --reach, --dry-run, --output, --time-limit, --memory-
-# limit
+# --node, --reach, --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
-FROM_NODE="${FROM_NODE:-}"
+NODE="${NODE:-}"
 REACH="${REACH:-}"
 DRY_RUN="${DRY_RUN:-false}"
 OUTPUT="${OUTPUT:-text}"
@@ -23,7 +22,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
-    --from-node) FROM_NODE="$2"; shift 2 ;;
+    --node) NODE="$2"; shift 2 ;;
     --reach) REACH="$2"; shift 2 ;;
     --dry-run) DRY_RUN="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
@@ -37,6 +36,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: platforms"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft import platforms --target "${FROM_NODE}" --reach "${REACH}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft import platforms --node "${NODE}" --reach "${REACH}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "import platforms complete."

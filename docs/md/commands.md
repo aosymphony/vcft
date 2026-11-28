@@ -135,7 +135,7 @@ topic: commands
 | `list …` | — | `--target` empty = every platform: in an estate every node's own Podman and the registered ones (the local Podman when there is none) |
 | `list containers` | — | `--node`, `--class`, `--engine`, `--state`, `--owner` empty = every row (`--class none`, `--owner none`: the rows without one; `--state stopped`: every state but running and paused) |
 | `add platform` | `--target` | `--name` empty = its host, `--credentials` empty = none given, `--class` empty = none, `--reach` empty = every node reaches it |
-| `import platforms` | — | `--target` empty = this node (another node is refused: its files are that node's), `--reach` empty = this node for a platform on its loopback, else every node |
+| `import platforms` | — | `--node` empty = this node (another node is refused: its files are that node's), `--reach` empty = this node for a platform on its loopback, else every node |
 | `create volume`, `create network`, `create pod` | `--target` | `--label` none, `create network --subnet` empty = the engine's choice |
 | `export volume` | `--target` | `--archive` empty = `$AO_DATA/vcft/exports/<volume>-<time>.tar` |
 | `import volume`, `load image` | `--target` / `--source` | — |

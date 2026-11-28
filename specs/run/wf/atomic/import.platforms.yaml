@@ -11,7 +11,7 @@ runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  FROM_NODE: ''  # the node whose own registry is imported — the node the command runs on; empty = this node
+  NODE: ''  # the node whose own registry is imported — the node the command runs on; empty = this node
   REACH: ''  # the one node of the estate that reaches the platform (a lab on that node's loopback or its internal address) — commands about it are handed to that node; empty = every node reaches it
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
@@ -20,5 +20,5 @@ variables:
 tasks:
 - name: platforms
   command: >-
-    aoex vcft import platforms --target "${FROM_NODE}" --reach "${REACH}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft import platforms --node "${NODE}" --reach "${REACH}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

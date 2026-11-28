@@ -4,16 +4,16 @@
 .SH NAME
 aoex\-vcft\-backup\-pod \- Back up a pod, its containers and their volumes into a chain — a card whose steps call prot
 .SH SYNOPSIS
-\fBaoex\-vcft\-backup\-pod\fR <\fB\-\-target\fR> [\fB\-\-chain\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-backup\-pod\fR <\fB\-\-source\fR> [\fB\-\-target\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Back up a pod, its containers and their volumes into a chain — a card whose steps call prot
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
-the pod — <engine\-uri>/pod/<name> (podman:///user/pod/web), or its name on the default engine
+\fB\-\-source\fR \fI<SOURCE>\fR
+the pod backed up — <engine\-uri>/pod/<name> (podman:///user/pod/web), or its name on the default engine
 .TP
-\fB\-\-chain\fR \fI<CHAIN>\fR
-the prot chain of the backups (a local directory); empty = one chain per object under prot\*(Aqs chains, $AO_DATA/prot/chains/container/<name>
+\fB\-\-target\fR \fI<TARGET>\fR
+the prot chain the backup writes (a local directory); empty = one chain per object under prot\*(Aqs chains, $AO_DATA/prot/chains/container/<name>
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
 true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it

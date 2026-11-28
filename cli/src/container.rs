@@ -389,7 +389,7 @@ pub fn power(ctx: &Ctx, target: Option<&String>, op: Power, timeout: Option<&Str
     let on = resolve(&reg, target, "container")?;
     let t = match text(timeout) {
         s if s.is_empty() => 10,
-        s => s.parse::<u64>().map_err(|_| bad("timeout", &s, "seconds (10)"))?,
+        s => fndn_prim::value::Duration::parse(&s).map_err(|_| bad("timeout", &s, "a duration (10s, 1m; a bare number = seconds)"))?.as_secs(),
     };
     let sig = match text(signal).to_ascii_uppercase() {
         s if s.is_empty() => "KILL".to_string(),

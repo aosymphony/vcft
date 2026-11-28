@@ -4,7 +4,7 @@
 .SH NAME
 aoex\-vcft\-restore\-volume \- Restore a volume from a backup — a card whose steps call prot
 .SH SYNOPSIS
-\fBaoex\-vcft\-restore\-volume\fR <\fB\-\-target\fR> [\fB\-\-chain\fR] [\fB\-\-package\-id\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-restore\-volume\fR <\fB\-\-target\fR> [\fB\-\-source\fR] [\fB\-\-package\-id\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Restore a volume from a backup — a card whose steps call prot
 .SH OPTIONS
@@ -12,8 +12,8 @@ Restore a volume from a backup — a card whose steps call prot
 \fB\-\-target\fR \fI<TARGET>\fR
 the volume — <engine\-uri>/volume/<name> (podman:///user/volume/data), or its name on the default engine
 .TP
-\fB\-\-chain\fR \fI<CHAIN>\fR
-the prot chain of the backups (a local directory); empty = one chain per object under prot\*(Aqs chains, $AO_DATA/prot/chains/container/<name>
+\fB\-\-source\fR \fI<SOURCE>\fR
+the prot chain the restore reads (a local directory); empty = the object\*(Aqs chain under prot\*(Aqs chains, $AO_DATA/prot/chains/container/<name>
 .TP
 \fB\-\-package\-id\fR \fI<PACKAGE_ID>\fR
 the recovery point — a package of the chain; empty = the newest
