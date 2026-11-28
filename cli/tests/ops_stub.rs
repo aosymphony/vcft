@@ -187,14 +187,13 @@ fn the_power_acts_from_each_state() {
 // tests: list events
 #[test]
 fn an_act_under_a_session_is_recorded_under_the_sessions_account() {
-    use std::os::unix::fs::PermissionsExt;
     let e = Estate::new();
     // ao-user's stand-in ($AO_HOME/bin): whoami names the account of the session it is handed, and of no other
     let bin = e.d.path().join("home/bin");
     std::fs::create_dir_all(&bin).unwrap();
     let who = bin.join("aoex-user");
     std::fs::write(&who, "#!/bin/sh\n[ \"$1\" = whoami ] || exit 2\n[ -e \"$AO_SESSION_FILE\" ] && exit 2\ncase \"$AO_SESSION\" in\n  tok-adm) echo '{\"user\":\"adm\",\"roles\":[\"administrator\"]}' ;;\n  *) echo 'the session is not valid' >&2; exit 1 ;;\nesac\n").unwrap();
-    std::fs::set_permissions(&who, std::fs::Permissions::from_mode(0o755)).unwrap();
+    make_executable(&who);
     let act = |verb: &str, session: Option<&str>, user: Option<&str>| {
         let mut c = e.cmd(&[verb, "container", "--target", "web"]);
         c.env_remove("AO_USER").env_remove("USER").env_remove("LOGNAME");
@@ -336,4 +335,20 @@ fn the_engine_registry() {
     e.json(&["remove", "engine", "--target", "podman://h1"]);
     let o = e.run(&["remove", "engine", "--target", "podman://h1"]);
     assert_eq!(o.status.code(), Some(1));
+}
+
+/// MAKE A FILE THIS TEST WROTE RUNNABLE, without "Text file busy": a file
+/// written by this process is, for a moment, open for writing in every child
+/// another test's thread forks just then (the descriptor is closed at that
+/// child's exec, not at its fork) — and running a file someone holds open for
+/// writing is ETXTBSY. So the file that is run is a fresh copy a child process
+/// (`install`) writes and this process only renames into place: no process of
+/// this test ever holds the executable open for writing.
+fn make_executable(path: impl AsRef<std::path::Path>) {
+    let path = path.as_ref();
+    let mut fresh = path.as_os_str().to_owned();
+    fresh.push(".fresh");
+    let st = std::process::Command::new("install").args(["-m", "755"]).arg(path).arg(&fresh).status().expect("run install");
+    assert!(st.success(), "install {} failed", path.display());
+    std::fs::rename(&fresh, path).unwrap();
 }

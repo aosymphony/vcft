@@ -153,17 +153,44 @@ fn serve_is_the_familys_rest_api() {
     let e = Estate::new();
     let o = e.run(&["serve", "--help"]);
     assert!(text(&o).contains(&format!("the REST API of {FAMILY}")), "{}", text(&o));
-    let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
     let mut child = e
-        .cmd(&["serve", "--listen", &format!("127.0.0.1:{port}")])
+        .cmd(&["serve", "--listen", "127.0.0.1:0"])
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .spawn()
         .unwrap();
+    let port = served_port(&mut child);
     let health = get(port, &format!("/api/v1/{FAMILY}/health"));
     let list = get(port, &format!("/api/v1/{FAMILY}"));
     let _ = Command::new("kill").arg(child.id().to_string()).status();
     let _ = child.wait();
     assert!(health.starts_with("HTTP/1.1 200") && health.contains("\"ok\":true"), "{health}");
     assert!(list.starts_with("HTTP/1.1 200") && list.contains("\"name\":"), "{list}");
+}
+
+/// THE PORT THE SERVER SAYS IT LISTENS ON. The test asks for port 0: the OS
+/// chooses the port at the server's own bind, and the server holds it from
+/// then on. A port the test chose itself — a listener bound and dropped —
+/// is free for anyone until the server binds it: on a busy host a neighbour
+/// takes it in between, and the test talks to a stranger (or the server
+/// cannot bind). The rest of the server's stderr is read away on a thread,
+/// so the server never waits on a full pipe.
+fn served_port(child: &mut std::process::Child) -> u16 {
+    use std::io::BufRead;
+    let mut err = std::io::BufReader::new(child.stderr.take().expect("the server's stderr is piped"));
+    let mut said = String::new();
+    loop {
+        let mut line = String::new();
+        if err.read_line(&mut line).unwrap_or(0) == 0 {
+            panic!("the server ended without saying where it listens:\n{said}");
+        }
+        if let Some(at) = line.find("listens on http://127.0.0.1:") {
+            let digits: String = line[at + "listens on http://127.0.0.1:".len()..].chars().take_while(|c| c.is_ascii_digit()).collect();
+            std::thread::spawn(move || {
+                let _ = std::io::copy(&mut err, &mut std::io::sink());
+            });
+            return digits.parse().expect("a port");
+        }
+        said.push_str(&line);
+    }
 }
