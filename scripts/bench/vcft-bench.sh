@@ -57,7 +57,7 @@
 # the login), the containers aobench-<run id>-*. The cleanup trap removes exactly these on every
 # way out (the store through `podman unshare`, its files belong to the account's sub-ids).
 #
-# THE WATCHDOG, THE LOCK, THE RECORD: the frame's (op/ao fleet/nodes/bench phase.sh): a phase still
+# THE WATCHDOG, THE LOCK, THE RECORD: the frame's (op/bnch scripts/nodes phase.sh): a phase still
 # running BENCH_VCFT_LIMIT seconds after its start (1800; smoke 300) is stopped and recorded as hung
 # (exit 4); a recorded run holds the estate's benchmark lock; the record goes into the bench store
 # (vcft/), registered as the run's result of kind metric.
@@ -86,7 +86,7 @@ _lib() {
   return 1
 }
 if [ "${1:-}" = --self-test ]; then exec bash "$HERE/vcft-bench-test.sh"; fi
-BENCH_LIB="$(_lib)" || { printf 'MISSING: the benchmark framework (lib.sh, phase.sh, report.py) — set BENCH_LIB, or install the benchmarks of family ao (aoex ao install host bench)\n' >&2; exit 3; }
+BENCH_LIB="$(_lib)" || { printf 'MISSING: the benchmark framework (lib.sh, phase.sh, report.py) — set BENCH_LIB, or install the family bnch (aoex install bnch)\n' >&2; exit 3; }
 export BENCH_CATALOGUES="${BENCH_CATALOGUES:-$REPO_ROOT/specs/configs/settings.yaml}"
 . "$BENCH_LIB/lib.sh"
 . "$BENCH_LIB/phase.sh"
