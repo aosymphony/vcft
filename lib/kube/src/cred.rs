@@ -67,20 +67,9 @@ pub fn cred_file(dir: &Path, p: &Platform) -> PathBuf {
 
 /// `KEY=value` lines (`#` comments, blank lines, `export ` and quotes allowed).
 pub fn parse_env(text: &str) -> BTreeMap<String, String> {
-    let mut m = BTreeMap::new();
-    for l in text.lines() {
-        let l = l.trim();
-        let l = l.strip_prefix("export ").unwrap_or(l);
-        if l.is_empty() || l.starts_with('#') {
-            continue;
-        }
-        if let Some((k, v)) = l.split_once('=') {
-            let v = v.trim();
-            let v = if v.len() >= 2 && ((v.starts_with('"') && v.ends_with('"')) || (v.starts_with('\'') && v.ends_with('\''))) { &v[1..v.len() - 1] } else { v };
-            m.insert(k.trim().to_string(), v.to_string());
-        }
-    }
-    m
+    // the fleet's one env dialect (fndn_prim::read: the last assignment wins,
+    // matched quotes only, `export `, an inline ` #` comment)
+    fndn_prim::read::EnvMap::parse(text).into_map()
 }
 
 fn private(file: &Path, what: &str) -> Result<()> {
