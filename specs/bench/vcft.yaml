@@ -107,7 +107,7 @@ sandbox:
     SCRATCH: $CASE_TMP
 # WHO RUNS IT, AND WHAT IT NEEDS
 audience: live
-permission: operate
+permission: benchmark
 needs:
   - "rootless podman with the account's sub-ids (/etc/subuid, /etc/subgid)"
   - "the family bnch (scripts/nodes lib.sh, phase.sh, report.py) or BENCH_LIB naming them"

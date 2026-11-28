@@ -159,6 +159,7 @@ scripts/bench/vcft-bench.sh --smoke --out /tmp/cb            # the whole smoke r
 scripts/bench/vcft-bench.sh --self-test                      # the self-tests, no container
 ```
 
+- Who may: `aoex bnch run` (the plan too — a dry run is checked as the run) needs the permission `benchmark`, the benchmarks' own right (the card's `permission: benchmark`); `list`, `history`, `compare` need `read` — bnch's [`benchmarks.md`](../../../bnch/docs/md/benchmarks.md#who-may).
 - Exit: 0 every threshold met · 1 a threshold missed · 2 a phase failed · 3 a prerequisite missing · 4 a phase hung · 75 the benchmark lock is held by another run.
 
 ## A real run on the nodes
