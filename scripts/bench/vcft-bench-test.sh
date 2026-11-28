@@ -18,7 +18,7 @@ fails=0; n=0
 ok() { n=$((n + 1)); }
 bad() { n=$((n + 1)); fails=$((fails + 1)); printf 'FAIL: %s\n' "$*" >&2; }
 check() { local what="$1"; shift; if "$@"; then ok; else bad "$what"; fi; }
-export STANDIN_LOG="$T/podman.log" STANDIN_HOME="$T" STANDIN_ACCOUNT_HAS=1 BENCH_VCFT_ENGINE="$HERE/fixtures/stand-in-podman.sh"
+export STANDIN_LOG="$T/podman.log" STANDIN_PIDS="$T/standin.pids" STANDIN_HOME="$T" STANDIN_ACCOUNT_HAS=1 BENCH_VCFT_ENGINE="$HERE/fixtures/stand-in-podman.sh"
 export AO_DATA="$T/data" AO_HOME="$T/home" XDG_RUNTIME_DIR="$T/xdg"
 export BENCH_VCFT_REPEAT=3 BENCH_VCFT_PULLS=2 BENCH_VCFT_DENSITY=4 BENCH_VCFT_EXECS=3 BENCH_RELEASE=v0.0.1 BENCH_WATCH_POLL=1
 export BENCH_VCFT_ARTI_IMAGE=127.0.0.1:17490/bench/library/alpine:3.20 BENCH_VCFT_ARTI_TOKEN_FILE="$T/read-token"
@@ -26,7 +26,17 @@ unset BENCH_SMOKE BENCH_LOCK_HELPER BENCH_QUIET_FLAG AO_BENCH_STORE AO_RESULTS B
 mkdir -p "$AO_DATA" "$AO_HOME" "$XDG_RUNTIME_DIR"; printf 'arti-secret-token-123\n' >"$T/read-token"; chmod 600 "$T/read-token"
 left() { find "$1" "$XDG_RUNTIME_DIR" -maxdepth 2 \( -name 'bench-*-*' -o -name 'aobench-*' \) 2>/dev/null | grep -v '/raw' | head -3; }
 jq_() { python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); m={x['name']:x for x in d.get('metrics',[])}; print(eval(sys.argv[2]))" "$@"; }
-sleeping() { ps -eo pid=,args= | grep -F "sleep 100000" | grep -v grep || true; }
+# the stand-ins THIS test started that still sleep: the PIDs in $STANDIN_PIDS, alive, still `sleep`,
+# with this test's own STANDIN_PIDS in their environment (a test run in parallel has its own)
+sleeping() {
+  local p e
+  for p in $(cat "$STANDIN_PIDS" 2>/dev/null); do
+    [ "$(cat "/proc/$p/comm" 2>/dev/null)" = sleep ] || continue
+    e="$(tr '\0' '\n' <"/proc/$p/environ" 2>/dev/null)"
+    grep -qxF "STANDIN_PIDS=$STANDIN_PIDS" <<<"$e" && echo "$p"
+  done
+  return 0
+}
 
 # ---- the usage, the syntax, bad arguments ---------------------------------------------------------
 check "bash -n" bash -n "$B"
