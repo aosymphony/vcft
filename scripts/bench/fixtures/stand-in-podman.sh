@@ -6,6 +6,9 @@
 #   STANDIN_FAIL_DENSITY=K      every K-th detached run fails
 #   STANDIN_LOGIN_REFUSE=1      a login is refused
 set -uo pipefail
+# a hung verb: its PID goes to $STANDIN_PIDS (the test's own file) before the sleep takes it over (exec),
+# so the test finds its own stand-ins — never another test's sleeping ones
+hang() { [ -n "${STANDIN_PIDS:-}" ] && echo "$BASHPID" >>"$STANDIN_PIDS"; exec sleep 100000; }
 printf '%s\n' "$*" >>"${STANDIN_LOG:-/dev/null}"
 root=""; while [ $# -gt 0 ]; do
   case "$1" in --root) root="$2"; shift 2 ;; --runroot|--storage-driver) shift 2 ;; *) break ;; esac
@@ -28,7 +31,7 @@ case "$cmd" in
   rmi) touch "$S/images/x"; rm -f "$S/images/$(img "${!#}")" ;;
   login) cat >/dev/null; [ "${STANDIN_LOGIN_REFUSE:-0}" = 1 ] && { echo "login refused" >&2; exit 1; }; a=""; while [ $# -gt 0 ]; do [ "$1" = --authfile ] && a="$2"; shift; done; [ -n "$a" ] && echo '{"auths":{}}' >"$a"; echo "Login Succeeded!" ;;
   run)
-    [ "${STANDIN_HANG:-}" = run ] && exec sleep 100000
+    [ "${STANDIN_HANG:-}" = run ] && hang
     name=""; det=0; args=("$@")
     while [ $# -gt 0 ]; do case "$1" in --name) name="$2"; shift 2 ;; -d) det=1; shift ;; --rm|-q) shift ;; --pull|--authfile) shift 2 ;; --tls-verify=*) shift ;; *) break ;; esac; done
     image="$1"
@@ -37,7 +40,7 @@ case "$cmd" in
       k="${name##*-d}"; [ -n "${STANDIN_FAIL_DENSITY:-}" ] && [[ "$k" =~ ^[0-9]+$ ]] && [ $((k % STANDIN_FAIL_DENSITY)) = 0 ] && { echo "standin: cannot start $name" >&2; exit 125; }
       echo running >"$S/containers/$name"; echo "standin-id-$name"
     fi ;;
-  exec) [ "${STANDIN_HANG:-}" = exec ] && exec sleep 100000; [ -e "$S/containers/$1" ] || { echo "no container $1" >&2; exit 125; } ;;
+  exec) [ "${STANDIN_HANG:-}" = exec ] && hang; [ -e "$S/containers/$1" ] || { echo "no container $1" >&2; exit 125; } ;;
   ps) ls "$S/containers" 2>/dev/null ;;
   rm) while [ $# -gt 0 ]; do case "$1" in -f|-t0) ;; *) rm -f "$S/containers/$1" ;; esac; shift; done ;;
   stats) for c in $(ls "$S/containers" 2>/dev/null); do echo "$c 1.5MB / 269.5GB"; done ;;
