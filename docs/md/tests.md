@@ -18,7 +18,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 15 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 168 |
+| unit tests | `#[test]` in the crates' `src/` | 169 |
 | integration tests | `#[test]` in the crates' `tests/` | 69 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
@@ -26,7 +26,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 43 | 57 | 0 |
+| `aoex-vcft` | 44 | 57 | 0 |
 | `vcft-docker` | 6 | 0 | 0 |
 | `vcft-engines` | 23 | 0 | 0 |
 | `vcft-kube` | 22 | 11 | 0 |
@@ -89,6 +89,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `check` | cli | `estate` | asserted | THE ESTATE: one container table over the nodes (docs/md/estate.md). |
 | `check` | unit | `aoex-vcft` `a_containers_class_is_its_label_its_platforms_its_lab_or_what_it_is_recognised_as` | test | a containers class is its label its platforms its lab or what it is recognised as |
 | `check` | unit | `aoex-vcft` `check_names_an_owner_missing_a_node_not_allowed_and_infrastructure_down` | test | check names an owner missing a node not allowed and infrastructure down |
+| `check` | unit | `aoex-vcft` `the_access_check_reads_the_command_with_the_familys_tree` | test | the access check reads the command with the familys tree |
 | `check` | unit | `vcft-lib-core` `the_catalogues_and_the_table_agree` | test | the catalogues and the table agree |
 | `check` | unit | `vcft-kube` `openssl_checks_the_certificate_and_takes_no_secret` | test | openssl checks the certificate and takes no secret |
 | `check` | integration | `aoex-vcft` `check_config_and_docs_answer` | test | check config and docs answer |
@@ -234,7 +235,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list containers` | unit | `aoex-vcft` `a_nodes_podman_is_read_from_its_uri` | test | a nodes podman is read from its uri |
 | `list containers` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
 | `list containers` | unit | `aoex-vcft` `a_row_says_where_it_runs_on_which_engine_its_class_and_whose_it_is` | test | a row says where it runs on which engine its class and whose it is |
-| `list containers` | unit | 5 more in `vcft-kube`, `vcft-lib-core`, `vcft-podman`, `vcft-types` | test | |
+| `list containers` | unit | 6 more in `aoex-vcft`, `vcft-kube`, `vcft-lib-core`, `vcft-podman`, `vcft-types` | test | |
 | `list containers` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `list containers` | integration | `aoex-vcft` `the_cri_of_rootless_containerd_through_crictl` | test | the cri of rootless containerd through crictl |
 | `list containers` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
@@ -510,9 +511,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `start container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
 | `start container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `start container` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
+| `start container` | unit | `aoex-vcft` `the_access_check_reads_the_command_with_the_familys_tree` | test | the access check reads the command with the familys tree |
 | `start container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
-| `start container` | unit | `vcft-lib-core` `a_released_form_whose_words_changed_runs_as_its_new_form` | test | a released form whose words changed runs as its new form |
-| `start container` | unit | 1 more in `vcft-engines` | test | |
+| `start container` | unit | 2 more in `vcft-engines`, `vcft-lib-core` | test | |
 | `start container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `start container` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `start container` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
