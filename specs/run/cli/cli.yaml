@@ -211,7 +211,7 @@ commands:
             help: |-
               the stack's definition — a compose file, a quadlet
               directory or a kube YAML
-            type: string
+            type: path
             value: SOURCE
             required: true
           target:
@@ -278,7 +278,7 @@ commands:
               the prot chain of the backups (a local directory); empty
               = one chain per object under prot's chains,
               $AO_DATA/prot/chains/container/<name>
-            type: string
+            type: path
             value: CHAIN
           consistency:
             help: |-
@@ -326,7 +326,7 @@ commands:
               the prot chain of the backups (a local directory); empty
               = one chain per object under prot's chains,
               $AO_DATA/prot/chains/container/<name>
-            type: string
+            type: path
             value: CHAIN
           dry-run:
             help: |-
@@ -363,7 +363,7 @@ commands:
               the prot chain of the backups (a local directory); empty
               = one chain per object under prot's chains,
               $AO_DATA/prot/chains/container/<name>
-            type: string
+            type: path
             value: CHAIN
           dry-run:
             help: |-
@@ -395,7 +395,7 @@ commands:
             help: |-
               the build context — a directory holding a
               Containerfile or Dockerfile
-            type: string
+            type: path
             value: SOURCE
             required: true
           target:
@@ -1314,7 +1314,7 @@ commands:
             help: |-
               the archive written (a .tar of this host); empty =
               $AO_DATA/vcft/exports/<name>-<time>.tar
-            type: string
+            type: path
             value: ARCHIVE
           dry-run:
             help: |-
@@ -1445,7 +1445,7 @@ commands:
             help: |-
               the archive read — an OCI or docker archive (.tar) of
               this host
-            type: string
+            type: path
             value: SOURCE
             required: true
           dry-run:
@@ -1961,7 +1961,7 @@ commands:
             help: |-
               the archive read — an OCI or docker archive (.tar) of
               this host
-            type: string
+            type: path
             value: SOURCE
             required: true
           target:
@@ -2473,7 +2473,7 @@ commands:
               the prot chain of the backups (a local directory); empty
               = one chain per object under prot's chains,
               $AO_DATA/prot/chains/container/<name>
-            type: string
+            type: path
             value: CHAIN
           package-id:
             help: |-
@@ -2516,7 +2516,7 @@ commands:
               the prot chain of the backups (a local directory); empty
               = one chain per object under prot's chains,
               $AO_DATA/prot/chains/container/<name>
-            type: string
+            type: path
             value: CHAIN
           package-id:
             help: |-
@@ -2559,7 +2559,7 @@ commands:
               the prot chain of the backups (a local directory); empty
               = one chain per object under prot's chains,
               $AO_DATA/prot/chains/container/<name>
-            type: string
+            type: path
             value: CHAIN
           package-id:
             help: |-
@@ -2780,7 +2780,7 @@ commands:
             help: |-
               the archive written (a .tar of this host); empty =
               $AO_DATA/vcft/exports/<name>-<time>.tar
-            type: string
+            type: path
             value: ARCHIVE
           dry-run:
             help: |-
