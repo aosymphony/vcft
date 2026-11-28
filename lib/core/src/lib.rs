@@ -122,7 +122,12 @@ pub const MSG_CHECK_OK: u16 = 1007;
 pub const MSG_CHECK_FINDING: u16 = 1008;
 
 fn arg_of(f: &Flag) -> Arg {
-    let a = Arg::new(f.long).long(f.long).help(f.help);
+    let mut a = Arg::new(f.long).long(f.long).help(f.help);
+    // A FILESYSTEM PATH held as text (surface::PATH_VALUED): typed `path` in
+    // the spec and judged by the router's PATH VALUES rule (P-parameters row 4)
+    if surface::is_path_valued(f) {
+        a = a.value_hint(clap::ValueHint::AnyPath);
+    }
     match f.takes {
         Takes::Switch if f.long == "dry-run" => a
             .value_name(f.value)
