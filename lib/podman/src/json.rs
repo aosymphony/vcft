@@ -66,19 +66,7 @@ pub fn time_of(secs: i64) -> String {
     if secs <= 0 {
         return String::new();
     }
-    let days = secs.div_euclid(86_400);
-    let rem = secs.rem_euclid(86_400);
-    let z = days + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z.rem_euclid(146_097);
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let y = yoe + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    let y = if m <= 2 { y + 1 } else { y };
-    format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60)
+    fndn_prim::time::rfc3339(secs)
 }
 
 /// A port as typed: `0.0.0.0:8080->80/tcp`.
@@ -757,5 +745,37 @@ mod tests {
         assert_eq!(platform_digest(r#"{"schemaVersion":2,"config":{}}"#, "linux", "amd64").unwrap(), None, "one manifest, no index");
         assert_eq!(time_of(-62135596800), "");
         assert_eq!(time_of(1_794_946_262), "2026-11-17T20:11:02Z");
+    }
+}
+
+/// `time_of` before `fndn_prim::time` (the old copy) against the primitive over
+/// the shared corpus: the answers differ only by the expected divergences.
+#[cfg(test)]
+mod civil_differential_time_of {
+    #[allow(unused_imports)]
+    use super::*;
+
+    fn legacy_time_of(secs: i64) -> String {
+        if secs <= 0 {
+            return String::new();
+        }
+        let days = secs.div_euclid(86_400);
+        let rem = secs.rem_euclid(86_400);
+        let z = days + 719_468;
+        let era = z.div_euclid(146_097);
+        let doe = z.rem_euclid(146_097);
+        let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+        let y = yoe + era * 400;
+        let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+        let mp = (5 * doy + 2) / 153;
+        let d = doy - (153 * mp + 2) / 5 + 1;
+        let m = if mp < 10 { mp + 3 } else { mp - 9 };
+        let y = if m <= 2 { y + 1 } else { y };
+        format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60)
+    }
+
+    #[test]
+    fn same_as_before() {
+        fndn_prim::fixtures::assert_divergences("civil", "op/vcft lib/podman json.rs time_of", &fndn_prim::fixtures::unix_seconds(true), |s| legacy_time_of(s.parse().unwrap()), |s| super::time_of(s.parse().unwrap()), &[]);
     }
 }
