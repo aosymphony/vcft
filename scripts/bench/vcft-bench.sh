@@ -62,9 +62,9 @@
 # (exit 4); a recorded run holds the estate's benchmark lock; the record goes into the bench store
 # (vcft/), registered as the run's result of kind metric.
 #
-# THE FRAMEWORK: lib.sh, phase.sh, report.py and remote-facts.sh of the benchmarks (BENCH_LIB, else
-# $AO_HOME/bnch/scripts/nodes, else ../../../bnch/scripts/nodes or ../../../ao/fleet/nodes/bench from this script, else
-# $AO_HOME/ao/fleet/nodes/bench).
+# THE FRAMEWORK: lib.sh, phase.sh, report.py and remote-facts.sh of the family bnch (BENCH_LIB, else
+# $AO_HOME/bnch/scripts/nodes, else ../../../bnch/scripts/nodes from this script — the fleet's op/bnch
+# beside the checkout and the installed subtree alike).
 #
 # Every knob also comes from the card's variables (the environment): BENCH_VCFT_SCENARIOS,
 # BENCH_VCFT_IMAGE, BENCH_VCFT_ARTI_IMAGE, BENCH_VCFT_ARTI_TOKEN_FILE, BENCH_VCFT_ARTI_USER,
@@ -80,7 +80,7 @@ REPO_ROOT="$(cd "$HERE/../.." && pwd)"
 _lib() {
   local d
   for d in "${BENCH_LIB:-}" "${AO_HOME:+$AO_HOME/bnch/scripts/nodes}" "$REPO_ROOT/../bnch/scripts/nodes" \
-           "$REPO_ROOT/../ao/fleet/nodes/bench" "${AO_HOME:-/appl/ao}/ao/fleet/nodes/bench"; do
+           "${AO_HOME:-/appl/ao}/bnch/scripts/nodes"; do
     [ -n "$d" ] && [ -f "$d/lib.sh" ] && [ -f "$d/phase.sh" ] && [ -f "$d/report.py" ] && { (cd "$d" && pwd); return 0; }
   done
   return 1
