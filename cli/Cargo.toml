@@ -25,8 +25,6 @@ path = "src/main.rs"
 # the fleet primitives (fndn_prim)
 fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.27" }
 vcft-lib-core = { path = "../lib/core" }
-# the fleet value kinds: --timeout a duration (fndn_prim::value)
-fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.27" }
 # the Podman provider (podman)
 vcft-podman   = { path = "../lib/podman" }
 # the container types beside the OCI and system engines: gVisor, Kata, Firecracker, WasmEdge, Spin, Shifter, FreeBSD jails, zones, Windows containers
@@ -45,7 +43,6 @@ vcft-kube     = { path = "../lib/kube" }
 invt-lib = { workspace = true }
 # THE HTTP LEG: the estate node API (signature, transport)
 fndn-http = { workspace = true }
-fndn-prim.workspace = true
 # THE FLEET POLICY (set | get policy, --policy P) and the REST API
 # (`aoex vcft serve`, the shared activity API of ao-clap)
 command-spec = { workspace = true, features = ["rest"] }
