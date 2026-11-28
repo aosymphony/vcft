@@ -171,7 +171,10 @@ pub fn main_with(ext: ext::Ext) -> ExitCode {
     // permission, four eyes for a destructive one on env=prod) — before the
     // shared parser, whose own check then has nothing left to do
     let card = |verbs: &[String], args: &[String]| rights::card_with(verbs, args, &labels_of, ext.four_eyes);
-    if command_spec::access::gate("vcft", &card) {
+    // the command as vcft's own parser reads it: its clap tree (ao-clap
+    // `access::gate_shaped`), never the installed spec or none
+    let shape_tree = tree();
+    if command_spec::access::gate_shaped("vcft", &card, &command_spec::command_path::ClapShape(&shape_tree)) {
         let keep = command_spec::access::strip_mask(&argv);
         argv = argv.into_iter().zip(keep).filter(|(_, k)| *k).map(|(a, _)| a).collect();
     }
@@ -483,5 +486,23 @@ mod tests {
                 assert!(src.contains(&format!("\"{p}\" =>")), "{p} is built but not dispatched");
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod access_shape_tests {
+    /// THE ACCESS CHECK READS THE COMMAND WITH VCFT'S OWN CLAP TREE
+    /// (`access::gate_shaped`, as the shared parse does): the tree knows the
+    /// commands — the installed spec it read before may be absent (a built
+    /// binary) or of another release.
+    #[test]
+    fn the_access_check_reads_the_command_with_the_familys_tree() {
+        let v = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let tree = super::tree();
+        let shape = command_spec::command_path::ClapShape(&tree);
+        assert!(command_spec::command_path::Shape::node(&shape, &["start", "container"]), "start container is a command of the tree");
+        assert!(command_spec::command_path::Shape::node(&shape, &["list", "containers"]), "list containers is a command of the tree");
+        assert_eq!(command_spec::access::split_shaped(&v(&["start", "container", "--name", "web1"]), &shape).map(|(w, _)| w), Ok(v(&["start", "container"])));
+        assert_eq!(command_spec::access::split_shaped(&v(&["list", "containers"]), &shape).map(|(w, _)| w), Ok(v(&["list", "containers"])));
     }
 }
