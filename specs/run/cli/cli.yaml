@@ -1628,7 +1628,7 @@ commands:
               column: an AO node, a Kubernetes or Proxmox node, an
               engine's host); empty = every node
             type: string
-            value: NODE_FILTER
+            value: NODE
           class:
             help: |-
               keep the containers of this class: infra · service ·
