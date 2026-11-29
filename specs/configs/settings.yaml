@@ -563,7 +563,9 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/bench.env
-    env: AO_BENCH_MAX_MS_VCFT_START_WARM
+    env: AO_VCFT_BENCH_THRESHOLDS_MAX_MS_START_WARM
+    env_legacy: {name: AO_BENCH_MAX_MS_VCFT_START_WARM, until: v1.1.37}
+    parameter: bench-max-ms-vcft-start-warm
     label: 'warm start: at most ms (median)'
     type: int
     min: 1
@@ -576,7 +578,9 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/bench.env
-    env: AO_BENCH_MAX_MS_VCFT_EXEC
+    env: AO_VCFT_BENCH_THRESHOLDS_MAX_MS_EXEC
+    env_legacy: {name: AO_BENCH_MAX_MS_VCFT_EXEC, until: v1.1.37}
+    parameter: bench-max-ms-vcft-exec
     label: 'exec: at most ms (median)'
     type: int
     min: 1
@@ -589,7 +593,9 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/bench.env
-    env: AO_BENCH_MAX_S_VCFT_DENSITY
+    env: AO_VCFT_BENCH_THRESHOLDS_MAX_S_DENSITY
+    env_legacy: {name: AO_BENCH_MAX_S_VCFT_DENSITY, until: v1.1.37}
+    parameter: bench-max-s-vcft-density
     label: 'density: at most seconds'
     type: int
     min: 1
@@ -602,7 +608,9 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/bench.env
-    env: AO_BENCH_MIN_MBPS_VCFT_PULL_ARTI
+    env: AO_VCFT_BENCH_THRESHOLDS_MIN_MBPS_PULL_ARTI
+    env_legacy: {name: AO_BENCH_MIN_MBPS_VCFT_PULL_ARTI, until: v1.1.37}
+    parameter: bench-min-mbps-vcft-pull-arti
     label: 'pull through arti: at least MB/s'
     type: string
     default: '10'
@@ -614,7 +622,8 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/bench.env
-    env: AO_BENCH_VARIANT_VCFT_SMOKE
+    env: AO_VCFT_BENCH_VARIANTS_VCFT_SMOKE
+    env_legacy: {name: AO_BENCH_VARIANT_VCFT_SMOKE, until: v1.1.37}
     label: variant vcft-smoke
     type: string
     default: vcft BENCH_SMOKE=true
@@ -626,7 +635,8 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/bench.env
-    env: AO_BENCH_VARIANT_VCFT_FULL
+    env: AO_VCFT_BENCH_VARIANTS_VCFT_FULL
+    env_legacy: {name: AO_BENCH_VARIANT_VCFT_FULL, until: v1.1.37}
     label: variant vcft-full
     type: string
     default: vcft BENCH_VCFT_REPEAT=50 BENCH_VCFT_PULLS=5 BENCH_VCFT_DENSITY=200 BENCH_VCFT_EXECS=50
