@@ -374,7 +374,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         // the snapshots
         "list snapshots" => snapshot::list(&ctx, t),
         "show snapshot" => snapshot::show(&ctx, t, one(sm, "name")),
-        "create snapshot" => snapshot::create(&ctx, t, one(sm, "name"), one(sm, "kind"), one(sm, "leave-running"), one(sm, "retention")),
+        "create snapshot" => snapshot::create(&ctx, t, one(sm, "name"), one(sm, "snapshot-kind"), one(sm, "leave-running"), one(sm, "retention")),
         "revert snapshot" => snapshot::act(&ctx, t, one(sm, "name"), true),
         "delete snapshot" => snapshot::act(&ctx, t, one(sm, "name"), false),
         // the volumes, networks and pods

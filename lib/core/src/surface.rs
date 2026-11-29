@@ -72,7 +72,7 @@ const COMMIT_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::One,
 const NEW_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help: "the image's other name — a reference (localhost/web:1.2, quay.io/team/web:1.2)" };
 const PUSH_TO: Flag = Flag { long: "name", value: "NAME", takes: Takes::One, help: "where it is pushed — a reference in a registry; empty = the image's own name" };
 const SNAPSHOT_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help: "the name of the snapshot (unique per container)" };
-const SNAPSHOT_KIND: Flag = Flag { long: "kind", value: "SNAPSHOT_KIND", takes: Takes::Default("commit"), help: "commit = the container's filesystem as an image (any engine); checkpoint = its whole running state through CRIU (a rootful engine)" };
+const SNAPSHOT_KIND: Flag = Flag { long: "snapshot-kind", value: "SNAPSHOT_KIND", takes: Takes::Default("commit"), help: "commit = the container's filesystem as an image (any engine); checkpoint = its whole running state through CRIU (a rootful engine)" };
 const LEAVE_RUNNING: Flag = Flag { long: "leave-running", value: "LEAVE_RUNNING", takes: Takes::Default("true"), help: "a checkpoint leaves the container running (true) or stops it (false)" };
 const RETENTION: Flag = Flag { long: "retention", value: "RETENTION", takes: Takes::One, help: "how long the snapshot is kept (7d, 12h); empty = until deleted" };
 const ARCHIVE_OUT: Flag = Flag { long: "archive", value: "ARCHIVE", takes: Takes::One, help: "the archive written (a .tar of this host); empty = $AO_DATA/vcft/exports/<name>-<time>.tar" };
@@ -261,7 +261,7 @@ pub const RENAMES: &[(&[&str], &[&str], &[&str])] = &[
     (&["registry", "catalog"], &["list", "repositories"], &[]),
     (&["registry", "tags"], &["list", "tags"], &[]),
     (&["image", "sbom"], &["show", "sbom"], &[]),
-    (&["container", "checkpoint"], &["create", "snapshot"], &["--kind", "checkpoint"]),
+    (&["container", "checkpoint"], &["create", "snapshot"], &["--snapshot-kind", "checkpoint"]),
     (&["container", "restore"], &["revert", "snapshot"], &[]),
     (&["stats"], &["stats", "engine"], &[]),
 ];
@@ -322,8 +322,8 @@ mod tests {
         let (new, old, now) = verb_first(&v(&["engine", "check", "--target", "podman:///user"])).unwrap();
         assert_eq!((new, old.as_str(), now.as_str()), (v(&["verify", "engine", "--target", "podman:///user"]), "engine check", "verify engine"));
         let (new, _, now) = verb_first(&v(&["container", "checkpoint", "--target", "web", "--name", "c1"])).unwrap();
-        assert_eq!(new, v(&["create", "snapshot", "--target", "web", "--name", "c1", "--kind", "checkpoint"]));
-        assert_eq!(now, "create snapshot --kind checkpoint");
+        assert_eq!(new, v(&["create", "snapshot", "--target", "web", "--name", "c1", "--snapshot-kind", "checkpoint"]));
+        assert_eq!(now, "create snapshot --snapshot-kind checkpoint");
         assert_eq!(verb_first(&v(&["stats", "--target", "podman:///user"])).unwrap().0, v(&["stats", "engine", "--target", "podman:///user"]));
         assert_eq!(verb_first(&v(&["stats"])).unwrap().0, v(&["stats", "engine"]));
         assert!(verb_first(&v(&["stats", "container", "--target", "web"])).is_none(), "the new form is no released one");

@@ -29,7 +29,7 @@ topic: backups
 | `restore pod` | the same, `--target <engine-uri>/pod/<name>` | `--target` | as above |
 | `list backups` | `aoex prot recovery list --source <chain>` | — | `--target` empty = every chain under `$AO_DATA/prot/chains/container` |
 
-A backup reads the object (`--source`) and writes the chain (`--target`); a restore reads the chain (`--source`) and writes the object (`--target`) — as prot's backup and restore. The old spellings (`backup … --target <object> --chain <chain>`, `restore … --chain <chain>`) are rewritten with a warning for one release.
+A backup reads the object (`--source`) and writes the chain (`--target`); a restore reads the chain (`--source`) and writes the object (`--target`) — as prot's backup and restore. The old spellings (`backup … --target <object> --chain <chain>`, `restore … --chain <chain>`) are refused, the message naming the new flags.
 
 - One chain per container, by its name; its packages are its backups: `aoex prot recovery list`, `restore`, `restore drill`, `archive` work on it as on every prot chain.
 - `--consistency`: `auto` = a checkpoint of the running state where the engine is rootful (CRIU), else the container's filesystem committed with the container paused for that instant; `checkpoint` = refused on a rootless engine; `commit` = never a checkpoint.
