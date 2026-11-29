@@ -57,7 +57,7 @@ The card is `specs/bench/vcft.yaml`; its steps call `scripts/bench/vcft-bench.sh
 
 - Every step declares `dry_run: forwards`; the run id is kept in `$SCRATCH/bench/runid`; the measure's exit goes to `status.tsv`.
 - The frame is the family bnch's `lib.sh`, `phase.sh` and `report.py` (found as pkmg's and prot's are).
-- Installed: `aoex vcft install host bench` (the component `bench`, not in the default install); the frame comes with the family bnch (`aoex install bnch`).
+- Installed: `aoex vcft install host bench` (the component `bench`, not in the default install); the frame comes with the family bnch (`aoex install bnch` and its component `bench`: `aoex bnch install host bench`, which puts `scripts/nodes` in place).
 
 ## The parameters
 
@@ -167,7 +167,7 @@ scripts/bench/vcft-bench.sh --self-test                      # the self-tests, n
 | Need | What |
 |---|---|
 | rootless podman | the estate's account (aoadm) with its sub-ids; the run makes its own store, the account's containers are not touched |
-| the cards and scripts | `aoex vcft install host bench` and the family bnch (`aoex install bnch`) on the node |
+| the cards and scripts | `aoex vcft install host bench` and the family bnch with its node scripts (`aoex install bnch`, `aoex bnch install host bench`) on the node |
 | arti | the node's arti on 127.0.0.1:7490 and its read token (`fleet/nodes/install/arti-node.sh token`) readable by the account; the image in an arti repository (a remote of docker.io caches it at the first pull) |
 | the store | `BENCH_VCFT_STORE` on the storage to measure (local `/srv/local`, or CephFS) — the store's file system is in the record |
 | the image | in the account's store (no network) or reachable upstream |
