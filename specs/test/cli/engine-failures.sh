@@ -64,7 +64,7 @@ test "$(cstate web)" = running
 
 # an events file that cannot be written: said, and the command still succeeds
 mkdir "$work/ro"; chmod 0555 "$work/ro"
-AO_VCFT_EVENTS="$work/ro/sub/events.jsonl" "$bin" stop container --target "$e/web" --timeout 1 > "$work/noevents.txt" 2>&1
+AO_VCFT_EVENTS_FILE="$work/ro/sub/events.jsonl" "$bin" stop container --target "$e/web" --timeout 1 > "$work/noevents.txt" 2>&1
 test "$(cstate web)" = exited
 grep -q "$work/ro/sub/events.jsonl" "$work/noevents.txt"
 chmod 0755 "$work/ro"

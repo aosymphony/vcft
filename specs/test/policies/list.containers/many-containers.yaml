@@ -7,7 +7,7 @@ setup: |
   fx="${AO_REPO_ROOT:?the checkout (scripts/aoex.sh sets it)}/specs/test/cli/fixtures"
   S="$CASE_TMP/engine"; mkdir -p "$S" "$AO_HOME/config/vcft"
   printf '#!/bin/sh\nSTUB_DIR="%s" exec "%s" "$@"\n' "$S" "$fx/podman-stand-in.sh" > "$CASE_TMP/podman"; chmod +x "$CASE_TMP/podman"
-  printf 'AO_VCFT_PODMAN=%s\n' "$CASE_TMP/podman" > "$AO_HOME/config/vcft/vcft.env"
+  printf 'AO_VCFT_PODMAN_BINARY=%s\n' "$CASE_TMP/podman" > "$AO_HOME/config/vcft/vcft.env"
   printf sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec > "$S/index-digest"
   ctr() { echo "$2" > "$S/c.$1"; echo docker.io/library/ubuntu:24.04 > "$S/img.$1"; : > "$S/l.$1"; [ -z "${3:-}" ] || echo "$3" > "$S/l.$1"; }
   i=1; while [ $i -le 300 ]; do ctr "prod$i" running env=prod; i=$((i + 1)); done

@@ -49,8 +49,8 @@ impl Estate {
             .env("AO_USERS_FILE", self.0.path().join("no-accounts.toml"))
             .env("AO_VCFT_ENGINES_PATH", std::env::var("AO_VCFT_LIVE_ENGINES").unwrap_or_default())
             .env_remove("AO_SESSION")
-            .env_remove("AO_VCFT_ENGINE")
-            .env_remove("AO_VCFT_ENGINES")
+            .env_remove("AO_VCFT_ENGINE_DEFAULT")
+            .env_remove("AO_VCFT_ENGINES_FILE")
             .output()
             .unwrap()
     }

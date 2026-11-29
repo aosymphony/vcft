@@ -11,6 +11,8 @@ publish = false
 
 [dependencies]
 msgh-lib.workspace = true
+# the fleet primitives (fndn_prim::envname: a renamed setting variable read for one release)
+fndn-prim.workspace = true
 clap.workspace = true
 serde_json.workspace = true
 serde_yaml.workspace = true

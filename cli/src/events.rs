@@ -131,7 +131,7 @@ mod tests {
     fn events_are_read_newest_first_for_a_target_up_to_the_limit() {
         let d = tempfile::tempdir().unwrap();
         // the setting's environment name: this test's own file (no other test of this crate reads events)
-        std::env::set_var("AO_VCFT_EVENTS", d.path().join("events.jsonl"));
+        std::env::set_var("AO_VCFT_EVENTS_FILE", d.path().join("events.jsonl"));
         record("start container", "podman:///user/web", "ok", "exited → running");
         record("stop container", "podman:///user/web", "ok", "running → exited");
         record_with("exec container", "podman:///user/db", "opened", "", json!({ "session": "s-1", "command": "never overwritten" }));
@@ -140,7 +140,7 @@ mod tests {
         assert_eq!(all[0]["session"], "s-1");
         assert_eq!(read(Some("podman:///user/web"), 10).len(), 2);
         assert_eq!(read(None, 1)[0]["command"], "exec container");
-        std::env::remove_var("AO_VCFT_EVENTS");
+        std::env::remove_var("AO_VCFT_EVENTS_FILE");
     }
 
     // tests: list events

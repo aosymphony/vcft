@@ -16,7 +16,7 @@ settings:
     store: env-file
     file: config/vcft/runs.env
     env: AO_VCFT_RUNS_WL_LAUNCH
-    env_legacy: {name: AO_VCFT_WL_LAUNCH, until: v1.1.39}
+    env_retired: {name: AO_VCFT_WL_LAUNCH, until: v1.1.39}
     label: wl-launch
     type: enum
     values:
@@ -43,7 +43,7 @@ settings:
     store: env-file
     file: config/vcft/runs.env
     env: AO_VCFT_RUNS_WL_FAST
-    env_legacy: {name: AO_VCFT_WL_FAST, until: v1.1.39}
+    env_retired: {name: AO_VCFT_WL_FAST, until: v1.1.39}
     label: wl-fast
     type: enum
     values:
@@ -70,7 +70,8 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/vcft.env
-    env: AO_VCFT_ENGINE
+    env: AO_VCFT_ENGINE_DEFAULT
+    env_legacy: {name: AO_VCFT_ENGINE, until: v1.1.40}
     label: default engine
     type: string
     default: podman:///user
@@ -80,7 +81,7 @@ settings:
       (`pull image`, `create volume`): its endpoint URI — podman:///user
       (the caller's own Podman), podman:///system (the host's rootful
       Podman through its socket), podman://<host> (a remote one over ssh).
-      Read from the environment (AO_VCFT_ENGINE), then from
+      Read from the environment (AO_VCFT_ENGINE_DEFAULT), then from
       $AO_HOME/config/vcft/vcft.env.
     examples:
       - { value: podman:///user, gives: "the caller's own (rootless) Podman" }
@@ -142,7 +143,8 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/vcft.env
-    env: AO_VCFT_SYSTEM_PODMAN
+    env: AO_VCFT_ESTATE_SYSTEM_PODMAN
+    env_legacy: {name: AO_VCFT_SYSTEM_PODMAN, until: v1.1.40}
     label: "node rootful Podman"
     type: enum
     values:
@@ -398,7 +400,8 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/vcft.env
-    env: AO_VCFT_ENGINES
+    env: AO_VCFT_ENGINES_FILE
+    env_legacy: {name: AO_VCFT_ENGINES, until: v1.1.40}
     label: engines file
     type: path
     default: config/vcft/engines.yaml
@@ -408,7 +411,7 @@ settings:
       `aoex vcft add engine` registered, by its endpoint URI, with its short
       name and its labels. A list with no --target reads every registered
       engine (the caller's own Podman when none is). A relative path is under
-      $AO_HOME. Read from the environment (AO_VCFT_ENGINES), then from
+      $AO_HOME. Read from the environment (AO_VCFT_ENGINES_FILE), then from
       $AO_HOME/config/vcft/vcft.env.
     examples:
       - { value: config/vcft/engines.yaml, gives: "$AO_HOME/config/vcft/engines.yaml" }
@@ -418,7 +421,8 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/vcft.env
-    env: AO_VCFT_EVENTS
+    env: AO_VCFT_EVENTS_FILE
+    env_legacy: {name: AO_VCFT_EVENTS, until: v1.1.40}
     label: events file
     type: path
     default: vcft/events.jsonl
@@ -427,7 +431,7 @@ settings:
       failed and every console session, who asked and how it ended (`aoex
       vcft list events`). One JSON document per line; nothing is ever
       changed or deleted. A relative path is under $AO_DATA. Read from the
-      environment (AO_VCFT_EVENTS), then from $AO_HOME/config/vcft/vcft.env.
+      environment (AO_VCFT_EVENTS_FILE), then from $AO_HOME/config/vcft/vcft.env.
     examples:
       - { value: vcft/events.jsonl, gives: "$AO_DATA/vcft/events.jsonl" }
     applies: [next-command]
@@ -436,7 +440,8 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/vcft.env
-    env: AO_VCFT_CHECKPOINTS
+    env: AO_VCFT_CHECKPOINTS_DIR
+    env_legacy: {name: AO_VCFT_CHECKPOINTS, until: v1.1.40}
     label: checkpoints directory
     type: path
     default: vcft/checkpoints
@@ -444,7 +449,7 @@ settings:
       Where a checkpoint snapshot (CRIU, `create snapshot --snapshot-kind
       checkpoint`) is kept: <dir>/<engine>/<container>/<name>.tar.gz. A
       relative path is under $AO_DATA. Read from the environment
-      (AO_VCFT_CHECKPOINTS), then from $AO_HOME/config/vcft/vcft.env.
+      (AO_VCFT_CHECKPOINTS_DIR), then from $AO_HOME/config/vcft/vcft.env.
     examples:
       - { value: vcft/checkpoints, gives: "$AO_DATA/vcft/checkpoints" }
     applies: [next-command]
@@ -453,14 +458,15 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/vcft.env
-    env: AO_VCFT_EXPORTS
+    env: AO_VCFT_EXPORTS_DIR
+    env_legacy: {name: AO_VCFT_EXPORTS, until: v1.1.40}
     label: exports directory
     type: path
     default: vcft/exports
     help: >-
       Where `save image` and `export volume` write their archive when the
       call names none (<dir>/<name>-<time>.tar). A relative path is under
-      $AO_DATA. Read from the environment (AO_VCFT_EXPORTS), then from
+      $AO_DATA. Read from the environment (AO_VCFT_EXPORTS_DIR), then from
       $AO_HOME/config/vcft/vcft.env.
     examples:
       - { value: vcft/exports, gives: "$AO_DATA/vcft/exports" }
@@ -490,14 +496,15 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/vcft.env
-    env: AO_VCFT_PODMAN
+    env: AO_VCFT_PODMAN_BINARY
+    env_legacy: {name: AO_VCFT_PODMAN, until: v1.1.40}
     label: podman
     type: path
     default: podman
     help: >-
       The podman program the Podman provider reaches its engines with (a
       name is looked up on PATH). Read from the environment
-      (AO_VCFT_PODMAN), then from $AO_HOME/config/vcft/vcft.env.
+      (AO_VCFT_PODMAN_BINARY), then from $AO_HOME/config/vcft/vcft.env.
     examples:
       - { value: podman, gives: "the podman on PATH" }
       - { value: /usr/bin/podman, gives: "this one" }

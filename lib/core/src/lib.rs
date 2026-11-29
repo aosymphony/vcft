@@ -359,22 +359,35 @@ pub fn docs(f: &Family, name: Option<&str>, output: &str) -> bool {
 // ── config ─────────────────────────────────────────────────────────────
 
 /// The value in force of one setting: the process environment, else its
-/// environment file under $AO_HOME, else its default.
+/// environment file under $AO_HOME, else its default. A renamed variable
+/// (the catalogue's `env_legacy`) is read under its former name after both
+/// until its release, with a warning (`fndn_prim::envname::lookup_renamed`;
+/// `aoex cfgs migrate envs` renames it in a node's file).
 fn value_in_force(s: &serde_yaml::Value) -> (String, &'static str) {
     let get = |k: &str| s.get(k).and_then(serde_yaml::Value::as_str).unwrap_or("").to_string();
     let env = get("env");
-    if let Some(v) = (!env.is_empty()).then(|| std::env::var(&env).ok()).flatten() {
-        return (v, "environment");
-    }
     let file = get("file");
-    if let (false, Some(h)) = (file.is_empty() || env.is_empty(), ao_home()) {
-        if let Ok(text) = std::fs::read_to_string(h.join(&file)) {
-            for l in text.lines() {
-                if let Some(v) = l.trim().strip_prefix(&format!("{env}=")) {
-                    return (v.trim_matches('"').to_string(), "file");
-                }
-            }
+    let text = match (file.is_empty() || env.is_empty(), ao_home()) {
+        (false, Some(h)) => std::fs::read_to_string(h.join(&file)).unwrap_or_default(),
+        _ => String::new(),
+    };
+    let in_file = |k: &str| text.lines().find_map(|l| l.trim().strip_prefix(&format!("{k}=")).map(|v| v.trim_matches('"').to_string()));
+    let from = std::cell::Cell::new("file");
+    let one = |k: &str| match std::env::var(k).ok() {
+        Some(v) => {
+            from.set("environment");
+            Some(v)
         }
+        None => in_file(k),
+    };
+    let former = s.get("env_legacy").and_then(|l| Some((l.get("name")?.as_str()?.to_string(), l.get("until")?.as_str()?.to_string())));
+    let found = match (&former, env.is_empty()) {
+        (_, true) => None,
+        (Some((name, until)), false) => fndn_prim::envname::lookup_renamed(one, &env, name, until),
+        (None, false) => one(&env),
+    };
+    if let Some(v) = found {
+        return (v, from.get());
     }
     let d = s.get("default").map(|d| match d {
         serde_yaml::Value::String(x) => x.clone(),

@@ -13,7 +13,7 @@
 [ "${AO_VCFT_LIVE:-}" = 1 ] || { echo "SKIP: live — set AO_VCFT_LIVE=1 on a host with podman and a store of the test's own"; exit 77; }
 command -v podman > /dev/null || { echo "SKIP: podman is not installed"; exit 77; }
 [ -n "${CONTAINERS_STORAGE_CONF:-}" ] && [ -n "${CONTAINERS_CONF:-}" ] || { echo "SKIP: CONTAINERS_STORAGE_CONF and CONTAINERS_CONF must name a store of the test's own"; exit 77; }
-unset AO_VCFT_PODMAN STUB_DIR
+unset AO_VCFT_PODMAN_BINARY STUB_DIR
 export AO_VCFT_PODMAN_TIMEOUT=300
 image="${AO_VCFT_LIVE_IMAGE:-docker.io/library/alpine:latest}"
 ctr="vcft-cli-$$"; e="podman:///user"; t="$e/$ctr"; vol="$ctr-vol"; net="$ctr-net"

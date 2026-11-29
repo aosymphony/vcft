@@ -1,6 +1,6 @@
 #!/bin/bash
 # A STAND-IN FOR podman — the container engine of the CLI scenarios
-# (specs/test/cli: the setting vcft.podman.binary / AO_VCFT_PODMAN names
+# (specs/test/cli: the setting vcft.podman.binary / AO_VCFT_PODMAN_BINARY names
 # it). No engine is asked: every call is appended to $STUB_DIR/calls (one
 # line, the words joined by |), and the engine's objects are files there:
 #   c.<name>    a container — its state word; l.<name> its labels (k=v

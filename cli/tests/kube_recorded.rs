@@ -137,9 +137,9 @@ impl Estate {
             .env("AO_USERS_FILE", self.d.path().join("no-accounts.toml"))
             .env("PATH", "/usr/bin:/bin")
             .env_remove("AO_SESSION")
-            .env_remove("AO_VCFT_ENGINE")
-            .env_remove("AO_VCFT_ENGINES")
-            .env_remove("AO_VCFT_EVENTS")
+            .env_remove("AO_VCFT_ENGINE_DEFAULT")
+            .env_remove("AO_VCFT_ENGINES_FILE")
+            .env_remove("AO_VCFT_EVENTS_FILE")
             .env_remove("AO_CFGS_CATALOGUE_ROOT")
             .output()
             .unwrap();

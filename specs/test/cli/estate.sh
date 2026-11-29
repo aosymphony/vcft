@@ -20,7 +20,7 @@
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 # every node's rootful Podman through its socket (invt.collect.system-podman,
 # the estate's setting; the peer's stand-in inherits it)
-export AO_INVT_SYSTEM_PODMAN=socket
+export AO_INVT_COLLECT_SYSTEM_PODMAN=socket
 me="$(id -un)"
 store="$tmp/estate"
 mkdir -p "$store/nodes"

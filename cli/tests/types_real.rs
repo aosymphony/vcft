@@ -49,7 +49,7 @@ impl Estate {
         Estate(tempfile::tempdir().unwrap())
     }
     fn run(&self, args: &[&str]) -> Output {
-        Command::new(BIN).args(args).env("AO_HOME", self.0.path().join("home")).env("AO_DATA", self.0.path().join("data")).env("AO_USERS_FILE", self.0.path().join("no-accounts.toml")).env_remove("AO_SESSION").env_remove("AO_VCFT_ENGINE").env_remove("AO_VCFT_ENGINES").output().unwrap()
+        Command::new(BIN).args(args).env("AO_HOME", self.0.path().join("home")).env("AO_DATA", self.0.path().join("data")).env("AO_USERS_FILE", self.0.path().join("no-accounts.toml")).env_remove("AO_SESSION").env_remove("AO_VCFT_ENGINE_DEFAULT").env_remove("AO_VCFT_ENGINES_FILE").output().unwrap()
     }
     fn ok(&self, args: &[&str]) -> String {
         let o = self.run(args);
