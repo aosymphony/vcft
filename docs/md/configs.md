@@ -13,8 +13,8 @@ topic: configs
 
 | Setting | Environment | File | Default | What |
 |---|---|---|---|---|
-| `vcft.runs.wl-launch` | `AO_VCFT_WL_LAUNCH` | `$AO_HOME/config/vcft/runs.env` | default | how a run of vcft reaches the workload engine wlen (daemon · spawn) |
-| `vcft.runs.wl-fast` | `AO_VCFT_WL_FAST` | `$AO_HOME/config/vcft/runs.env` | default | whether a step of vcft runs as a fast wlen run |
+| `vcft.runs.wl-launch` | `AO_VCFT_RUNS_WL_LAUNCH` | `$AO_HOME/config/vcft/runs.env` | default | how a run of vcft reaches the workload engine wlen (daemon · spawn) |
+| `vcft.runs.wl-fast` | `AO_VCFT_RUNS_WL_FAST` | `$AO_HOME/config/vcft/runs.env` | default | whether a step of vcft runs as a fast wlen run |
 | `vcft.engine.default` | `AO_VCFT_ENGINE` | `$AO_HOME/config/vcft/vcft.env` | `podman:///user` | the engine of a bare name and of a command given no engine |
 | `vcft.engines.file` | `AO_VCFT_ENGINES` | `$AO_HOME/config/vcft/vcft.env` | `config/vcft/engines.yaml` | DEPRECATED, removed in the next release: where a single node kept its engine registry before (under `$AO_HOME` when relative) — `aoex invt import registry --from vcft` finds it there; vcft keeps no registry of its own (the platforms are the estate inventory's rows, family invt) |
 | `vcft.estate.store`, `vcft.estate.system-podman`, `vcft.class.<class>.acts`, `.match`, `.nodes` | `AO_VCFT_ESTATE_STORE`, `AO_VCFT_SYSTEM_PODMAN`, `AO_VCFT_CLASS_<CLASS>_ACTS`, `_MATCH`, `_NODES` | `$AO_HOME/config/vcft/vcft.env` | — | DEPRECATED, removed in the next release: read as `invt.estate.store`, `invt.collect.system-podman` (default `sudo`), `invt.class.<class>.acts`, `.match`, `.nodes` (family invt) where those are not set, with `VCFT1093W` |
