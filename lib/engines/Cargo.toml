@@ -11,10 +11,10 @@ publish = false
 
 [dependencies]
 # the fleet primitives (fndn_prim)
-fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.32" }
+fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.33" }
 serde.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
-fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.32", features = ["fixtures"] }
+fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.33", features = ["fixtures"] }
 tempfile.workspace = true
