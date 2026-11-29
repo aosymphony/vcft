@@ -150,10 +150,10 @@ test -f "$store/vcft/credentials/incus/client.crt"
 test "$(jq -r '.written | length' "$work/import2.json")" = 0
 rc=0; "$bin" import platforms --node ao02 > "$work/import-other.txt" 2>&1 || rc=$?
 test "$rc" = 2
-# the old spelling --target <node>: rewritten to --node for one release, with a warning
+# old-spelling: --target <node> had its release; refused since v1.1.34 (exit 2), naming --node
 rc=0; "$bin" import platforms --target ao02 > "$work/import-old.txt" 2>&1 || rc=$?
 test "$rc" = 2
-grep -q -- '--target is an old spelling — write --node' "$work/import-old.txt"
+grep -q -- '--target is an old spelling, refused since v1.1.34 — write --node' "$work/import-old.txt"
 "$bin" list platforms --output json > "$work/platforms2.json" 2> /dev/null
 test "$(jq -r '.platforms[] | select(.uri == "kubernetes://kubevirt-lab:16443") | "\(.class)|\(.reach)"' "$work/platforms2.json")" = 'test|any'
 

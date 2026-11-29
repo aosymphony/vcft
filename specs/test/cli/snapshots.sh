@@ -33,12 +33,12 @@ rc=0; "$bin" revert snapshot --target "$e/web" --name nosuch > "$work/revert-non
 test "$rc" != 0
 
 # a checkpoint needs a rootful engine: refused before the engine is asked
-rc=0; "$bin" create snapshot --target "$e/web" --name cp1 --kind checkpoint > "$work/checkpoint.txt" 2>&1 || rc=$?
+rc=0; "$bin" create snapshot --target "$e/web" --name cp1 --snapshot-kind checkpoint > "$work/checkpoint.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'VCFT1052E' "$work/checkpoint.txt"
 if grep -q 'checkpoint' <<<"$(calls)"; then echo "snapshots.sh:39: this must not have happened" >&2; exit 1; fi
 touch "$STUB_DIR/rootful"
-"$bin" create snapshot --target "$e/web" --name cp2 --kind checkpoint --output json > "$work/cp2.json" 2> /dev/null
+"$bin" create snapshot --target "$e/web" --name cp2 --snapshot-kind checkpoint --output json > "$work/cp2.json" 2> /dev/null
 test "$(jq -r '.kind' "$work/cp2.json")" = checkpoint
 grep -q '^container|checkpoint|--export|' <<<"$(calls)"
 "$bin" list snapshots --target "$e/web" --output json > "$work/list2.json" 2> /dev/null

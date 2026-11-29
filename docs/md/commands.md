@@ -12,7 +12,7 @@ topic: commands
 - The table is generated from the command (`aoex vcft info --output json`); `aoex vcft <command> --help` gives each one's parameters.
 - Verb first, the object after it (`aoex vcft start container`).
 - The other order is the same command (`aoex vcft container start`, `aoex vcft image list` for `list images`): both syntax orders are accepted, the call is normalized to the verb-first form before it is checked and run.
-- The released forms whose words changed are read for one version and say VCFT1010W with the new form: `engine check` → `verify engine`, `registry catalog` → `list repositories`, `registry tags` → `list tags`, `image sbom` → `show sbom`, `container checkpoint` → `create snapshot --kind checkpoint`, `container restore` → `revert snapshot`, `stats` → `stats engine`.
+- The released forms whose words changed are read for one version and say VCFT1010W with the new form: `engine check` → `verify engine`, `registry catalog` → `list repositories`, `registry tags` → `list tags`, `image sbom` → `show sbom`, `container checkpoint` → `create snapshot --snapshot-kind checkpoint`, `container restore` → `revert snapshot`, `stats` → `stats engine`.
 - built = it runs; a command of a later phase answers `VCFT1001E` "not built yet" and exits 2.
 - A must is what the command refuses to run without (the object it acts on, the image a container is made from); every other parameter has a working default, so a command given its musts runs.
 - An object is named by its endpoint URI (`podman:///user/web`); a bare name (`web`) is the object on the default engine (`vcft.engine.default`, `podman:///user`).
@@ -130,7 +130,7 @@ topic: commands
 | `list workloads` | — | `--target` empty = every registered Kubernetes platform |
 | `pull image` | `--source` (the reference) | `--target` empty = the default engine, `--digest` empty = the digest the registry's index names for this host's platform |
 | `create image` | `--source` (`base:<name>`, a registry reference, `dir:<path>`, `container:<uri>`, `archive:<path>`) | `--target` empty = the source's own name (base and registry), `localhost/<dir>:latest` (build), `localhost/vcft/<container>:<time>` (commit), the archive's name (load) |
-| `create snapshot` | `--target` (the container), `--name` | `--kind commit`, `--leave-running true` (checkpoint), `--retention` empty = until deleted |
+| `create snapshot` | `--target` (the container), `--name` | `--snapshot-kind commit`, `--leave-running true` (checkpoint), `--retention` empty = until deleted |
 | `revert snapshot`, `show snapshot`, `delete snapshot` | `--target`, `--name` | — |
 | `list …` | — | `--target` empty = every platform: in an estate every node's own Podman and the registered ones (the local Podman when there is none) |
 | `list containers` | — | `--node`, `--class`, `--engine`, `--state`, `--owner` empty = every row (`--class none`, `--owner none`: the rows without one; `--state stopped`: every state but running and paused) |

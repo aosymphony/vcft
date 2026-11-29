@@ -208,7 +208,7 @@ pub fn create(ctx: &Ctx, target: Option<&String>, name: Option<&String>, kind: O
     let n = snapshot_name(name)?;
     let k = kind.map(|k| k.trim().to_ascii_lowercase()).filter(|k| !k.is_empty()).unwrap_or_else(|| "commit".into());
     if k != "commit" && k != "checkpoint" {
-        return Err(bad("kind", &k, "commit or checkpoint"));
+        return Err(bad("snapshot-kind", &k, "commit or checkpoint"));
     }
     let lr = match leave_running.map(|v| v.trim().to_ascii_lowercase()).unwrap_or_default().as_str() {
         "" | "true" | "yes" | "1" => true,

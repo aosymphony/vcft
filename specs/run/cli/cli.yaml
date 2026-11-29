@@ -910,7 +910,7 @@ commands:
             type: string
             value: NAME
             required: true
-          kind:
+          snapshot-kind:
             help: |-
               commit = the container's filesystem as an image (any
               engine); checkpoint = its whole running state through
@@ -3167,7 +3167,7 @@ commands:
               Take a snapshot of a container: its filesystem as an image
               (commit) or its whole state (checkpoint, CRIU)
             parameters:
-            - kind
+            - snapshot-kind
             - leave-running
             - retention
             - output

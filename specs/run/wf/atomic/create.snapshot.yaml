@@ -26,5 +26,5 @@ variables:
 tasks:
 - name: snapshot
   command: >-
-    aoex vcft create snapshot --target "${TARGET}" --name "${NAME}" --kind "${SNAPSHOT_KIND}" --leave-running "${LEAVE_RUNNING}" --retention "${RETENTION}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft create snapshot --target "${TARGET}" --name "${NAME}" --snapshot-kind "${SNAPSHOT_KIND}" --leave-running "${LEAVE_RUNNING}" --retention "${RETENTION}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

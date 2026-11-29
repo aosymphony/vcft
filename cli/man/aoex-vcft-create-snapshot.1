@@ -4,7 +4,7 @@
 .SH NAME
 aoex\-vcft\-create\-snapshot \- Take a snapshot of a container: its filesystem as an image (commit) or its whole state (checkpoint, CRIU)
 .SH SYNOPSIS
-\fBaoex\-vcft\-create\-snapshot\fR <\fB\-\-target\fR> <\fB\-\-name\fR> [\fB\-\-kind\fR] [\fB\-\-leave\-running\fR] [\fB\-\-retention\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-create\-snapshot\fR <\fB\-\-target\fR> <\fB\-\-name\fR> [\fB\-\-snapshot\-kind\fR] [\fB\-\-leave\-running\fR] [\fB\-\-retention\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Take a snapshot of a container: its filesystem as an image (commit) or its whole state (checkpoint, CRIU).
 .PP
@@ -17,7 +17,7 @@ the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or
 \fB\-\-name\fR \fI<NAME>\fR
 the name of the snapshot (unique per container)
 .TP
-\fB\-\-kind\fR \fI<SNAPSHOT_KIND>\fR [default: commit]
+\fB\-\-snapshot\-kind\fR \fI<SNAPSHOT_KIND>\fR [default: commit]
 commit = the container\*(Aqs filesystem as an image (any engine); checkpoint = its whole running state through CRIU (a rootful engine)
 .TP
 \fB\-\-leave\-running\fR \fI<LEAVE_RUNNING>\fR [default: true]
