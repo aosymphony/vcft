@@ -252,16 +252,16 @@ fn snapshots_commit_and_revert_and_a_rootless_checkpoint_is_refused() {
     let order: Vec<&str> = c.lines().filter(|l| ["tag|", "container|clone|", "rm|", "rename|", "start|"].iter().any(|p| l.starts_with(p))).collect();
     assert_eq!(order, vec!["tag|localhost/vcft-snapshot/web:before-patch|localhost/vcft/web:reverted-before-patch", "container|clone|web|web-vcft-revert|localhost/vcft/web:reverted-before-patch", "rm|--force|--time|0|web", "rename|web-vcft-revert|web", "start|web"], "{c}");
     e.forget_calls();
-    let o = e.run(&["create", "snapshot", "--target", "web", "--name", "cp1", "--kind", "checkpoint"]);
+    let o = e.run(&["create", "snapshot", "--target", "web", "--name", "cp1", "--snapshot-kind", "checkpoint"]);
     assert_eq!(o.status.code(), Some(1));
     assert!(text(&o).contains("VCFT1052E"), "{}", text(&o));
     assert!(!e.calls().contains("checkpoint"), "the engine is not asked: {}", e.calls());
     // the released form of a checkpoint runs as its new form
     let o = e.run(&["container", "checkpoint", "--target", "web", "--name", "cp2"]);
-    assert!(text(&o).contains("VCFT1010W") && text(&o).contains("create snapshot --kind checkpoint") && text(&o).contains("VCFT1052E"), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1010W") && text(&o).contains("create snapshot --snapshot-kind checkpoint") && text(&o).contains("VCFT1052E"), "{}", text(&o));
     // rootful: the checkpoint is taken
     std::fs::write(e.stub().join("rootful"), "").unwrap();
-    let v = e.json(&["create", "snapshot", "--target", "web", "--name", "cp3", "--kind", "checkpoint"]);
+    let v = e.json(&["create", "snapshot", "--target", "web", "--name", "cp3", "--snapshot-kind", "checkpoint"]);
     assert_eq!(v["kind"], "checkpoint");
     assert!(e.calls().contains("container|checkpoint|--export|"), "{}", e.calls());
     let l = e.json(&["list", "snapshots", "--target", "web"]);
