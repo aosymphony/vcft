@@ -439,7 +439,7 @@ settings:
     type: path
     default: vcft/checkpoints
     help: >-
-      Where a checkpoint snapshot (CRIU, `create snapshot --kind
+      Where a checkpoint snapshot (CRIU, `create snapshot --snapshot-kind
       checkpoint`) is kept: <dir>/<engine>/<container>/<name>.tar.gz. A
       relative path is under $AO_DATA. Read from the environment
       (AO_VCFT_CHECKPOINTS), then from $AO_HOME/config/vcft/vcft.env.
@@ -564,7 +564,7 @@ settings:
     store: env-file
     file: config/vcft/bench.env
     env: AO_VCFT_BENCH_THRESHOLDS_MAX_MS_START_WARM
-    env_legacy: {name: AO_BENCH_MAX_MS_VCFT_START_WARM, until: v1.1.37}
+    env_retired: {name: AO_BENCH_MAX_MS_VCFT_START_WARM, until: v1.1.37}
     parameter: bench-max-ms-vcft-start-warm
     label: 'warm start: at most ms (median)'
     type: int
@@ -579,7 +579,7 @@ settings:
     store: env-file
     file: config/vcft/bench.env
     env: AO_VCFT_BENCH_THRESHOLDS_MAX_MS_EXEC
-    env_legacy: {name: AO_BENCH_MAX_MS_VCFT_EXEC, until: v1.1.37}
+    env_retired: {name: AO_BENCH_MAX_MS_VCFT_EXEC, until: v1.1.37}
     parameter: bench-max-ms-vcft-exec
     label: 'exec: at most ms (median)'
     type: int
@@ -594,7 +594,7 @@ settings:
     store: env-file
     file: config/vcft/bench.env
     env: AO_VCFT_BENCH_THRESHOLDS_MAX_S_DENSITY
-    env_legacy: {name: AO_BENCH_MAX_S_VCFT_DENSITY, until: v1.1.37}
+    env_retired: {name: AO_BENCH_MAX_S_VCFT_DENSITY, until: v1.1.37}
     parameter: bench-max-s-vcft-density
     label: 'density: at most seconds'
     type: int
@@ -609,7 +609,7 @@ settings:
     store: env-file
     file: config/vcft/bench.env
     env: AO_VCFT_BENCH_THRESHOLDS_MIN_MBPS_PULL_ARTI
-    env_legacy: {name: AO_BENCH_MIN_MBPS_VCFT_PULL_ARTI, until: v1.1.37}
+    env_retired: {name: AO_BENCH_MIN_MBPS_VCFT_PULL_ARTI, until: v1.1.37}
     parameter: bench-min-mbps-vcft-pull-arti
     label: 'pull through arti: at least MB/s'
     type: string
@@ -623,7 +623,7 @@ settings:
     store: env-file
     file: config/vcft/bench.env
     env: AO_VCFT_BENCH_VARIANTS_VCFT_SMOKE
-    env_legacy: {name: AO_BENCH_VARIANT_VCFT_SMOKE, until: v1.1.37}
+    env_retired: {name: AO_BENCH_VARIANT_VCFT_SMOKE, until: v1.1.37}
     label: variant vcft-smoke
     type: string
     default: vcft BENCH_SMOKE=true
@@ -636,7 +636,7 @@ settings:
     store: env-file
     file: config/vcft/bench.env
     env: AO_VCFT_BENCH_VARIANTS_VCFT_FULL
-    env_legacy: {name: AO_BENCH_VARIANT_VCFT_FULL, until: v1.1.37}
+    env_retired: {name: AO_BENCH_VARIANT_VCFT_FULL, until: v1.1.37}
     label: variant vcft-full
     type: string
     default: vcft BENCH_VCFT_REPEAT=50 BENCH_VCFT_PULLS=5 BENCH_VCFT_DENSITY=200 BENCH_VCFT_EXECS=50
