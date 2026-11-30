@@ -18,7 +18,7 @@ k="${AO_VCFT_KUBE_TARGET:?the platform URI}"; k="${k%/}"
 cred="${AO_VCFT_KUBE_CREDENTIALS:?the credentials file}"
 ns="${AO_VCFT_KUBE_NAMESPACE:-}"
 command -v curl > /dev/null && command -v openssl > /dev/null && command -v jq > /dev/null || { echo "SKIP: curl, openssl and jq are needed"; exit 77; }
-unset AO_VCFT_PODMAN STUB_DIR
+unset AO_VCFT_PODMAN_BINARY STUB_DIR
 # the commands run as under the workload engine (no wlen in a case's estate)
 export WLEN_FAST=1
 step() { echo "== $*"; }

@@ -13,6 +13,8 @@ publish = false
 # the fleet's roots (fndn_prim::place)
 fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.38" }
 msgh-lib.workspace = true
+# the fleet primitives (fndn_prim::envname: a renamed setting variable read for one release)
+fndn-prim.workspace = true
 clap.workspace = true
 serde_json.workspace = true
 serde_yaml.workspace = true

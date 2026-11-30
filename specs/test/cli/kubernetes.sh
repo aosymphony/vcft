@@ -12,7 +12,7 @@
 # engine's verb refused; credentials others may read refused.
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 command -v python3 > /dev/null && command -v curl > /dev/null || { echo "SKIP: python3 and curl are needed"; exit 77; }
-unset AO_VCFT_PODMAN
+unset AO_VCFT_PODMAN_BINARY
 api="$tmp/kube"; mkdir -p "$api"
 python3 "$here/fixtures/kubernetes-stand-in.py" "$root/lib/kube/tests/fixtures" "$api" &
 api_pid=$!

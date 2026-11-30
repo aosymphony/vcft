@@ -33,8 +33,8 @@ impl Estate {
             .env("AO_DATA", self.0.path().join("data"))
             .env("AO_USERS_FILE", self.0.path().join("no-accounts.toml"))
             .env_remove("AO_SESSION")
-            .env_remove("AO_VCFT_ENGINE")
-            .env_remove("AO_VCFT_ENGINES")
+            .env_remove("AO_VCFT_ENGINE_DEFAULT")
+            .env_remove("AO_VCFT_ENGINES_FILE")
             .output()
             .unwrap()
     }

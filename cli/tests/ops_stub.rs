@@ -47,7 +47,7 @@ impl Estate {
             .env("HOME", self.d.path().join("user"))
             .env("AO_USERS_FILE", self.d.path().join("no-accounts.toml"))
             .env("PATH", "/usr/bin:/bin")
-            .env("AO_VCFT_PODMAN", STUB)
+            .env("AO_VCFT_PODMAN_BINARY", STUB)
             .env("AO_VCFT_PODMAN_TIMEOUT", "20")
             .env("STUB_DIR", self.stub())
             .env_remove("AO_SESSION")
@@ -61,9 +61,9 @@ impl Estate {
             .env_remove("AO_ACCESS_CALLER")
             .env_remove("AO_RUN_ID")
             .env_remove("AO_STEP_ID")
-            .env_remove("AO_VCFT_ENGINE")
-            .env_remove("AO_VCFT_ENGINES")
-            .env_remove("AO_VCFT_EVENTS")
+            .env_remove("AO_VCFT_ENGINE_DEFAULT")
+            .env_remove("AO_VCFT_ENGINES_FILE")
+            .env_remove("AO_VCFT_EVENTS_FILE")
             .env_remove("AO_CFGS_CATALOGUE_ROOT")
             // hermetic under the gate: its plugin directory holds the real
             // ao-user (the stand-in in $AO_HOME/bin must answer), and a
