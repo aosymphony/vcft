@@ -10,11 +10,9 @@ description = "The command table of `aoex vcft` and the verbs every VIFT family 
 publish = false
 
 [dependencies]
-# the fleet's roots (fndn_prim::place)
+# the fleet primitives: its roots (fndn_prim::place), a renamed setting variable read for one release (fndn_prim::envname)
 fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.38" }
 msgh-lib.workspace = true
-# the fleet primitives (fndn_prim::envname: a renamed setting variable read for one release)
-fndn-prim.workspace = true
 clap.workspace = true
 serde_json.workspace = true
 serde_yaml.workspace = true
