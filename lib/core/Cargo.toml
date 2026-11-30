@@ -11,11 +11,11 @@ publish = false
 
 [dependencies]
 # the fleet's roots (fndn_prim::place)
-fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.33" }
+fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.36" }
 msgh-lib.workspace = true
 clap.workspace = true
 serde_json.workspace = true
 serde_yaml.workspace = true
 
 [dev-dependencies]
-fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.33", features = ["fixtures"] }
+fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.36", features = ["fixtures"] }
