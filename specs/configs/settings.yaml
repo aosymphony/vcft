@@ -15,7 +15,8 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/runs.env
-    env: AO_VCFT_WL_LAUNCH
+    env: AO_VCFT_RUNS_WL_LAUNCH
+    env_legacy: {name: AO_VCFT_WL_LAUNCH, until: v1.1.39}
     label: wl-launch
     type: enum
     values:
@@ -30,7 +31,7 @@ settings:
       step takes a slot; nested steps run in their parent's slot; standing
       steps run on wlen's `standing` partition. wlen is the default workload
       engine and part of every install. Read from the environment
-      (AO_VCFT_WL_LAUNCH), then from $AO_HOME/config/vcft/runs.env. The run
+      (AO_VCFT_RUNS_WL_LAUNCH), then from $AO_HOME/config/vcft/runs.env. The run
       record says how (workload_launch daemon · spawn · in-slot, wl_fallback).
     examples:
       - { value: default, gives: "as the fleet default says (daemon, spawned where no daemon runs)" }
@@ -41,7 +42,8 @@ settings:
     scope: estate
     store: env-file
     file: config/vcft/runs.env
-    env: AO_VCFT_WL_FAST
+    env: AO_VCFT_RUNS_WL_FAST
+    env_legacy: {name: AO_VCFT_WL_FAST, until: v1.1.39}
     label: wl-fast
     type: enum
     values:
@@ -56,7 +58,7 @@ settings:
       --fast` — unless it needs the scheduler (a named partition, a resource
       request, a wlen policy, `standing: true`, a serve or watch command). A
       fast step takes no slot; wlen admits it against the node's cpu, memory
-      and io pressure. Read from the environment (AO_VCFT_WL_FAST), then from
+      and io pressure. Read from the environment (AO_VCFT_RUNS_WL_FAST), then from
       $AO_HOME/config/vcft/runs.env. The run record says it (wl_fast true ·
       false).
     examples:
