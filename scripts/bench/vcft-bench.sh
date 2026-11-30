@@ -86,7 +86,7 @@ _lib() {
   return 1
 }
 if [ "${1:-}" = --self-test ]; then exec bash "$HERE/vcft-bench-test.sh"; fi
-BENCH_LIB="$(_lib)" || { printf 'MISSING: the benchmark framework (lib.sh, phase.sh, report.py) — set BENCH_LIB, or install the family bnch with its node scripts (aoex install bnch; aoex bnch install host bench)\n' >&2; exit 3; }
+BENCH_LIB="$(_lib)" || { printf 'MISSING: the benchmark framework (lib.sh, phase.sh, report.py) — set BENCH_LIB, or install the family bnch with its node scripts (aoex install bnch; aoex install bnch host bench)\n' >&2; exit 3; }
 export BENCH_CATALOGUES="${BENCH_CATALOGUES:-$REPO_ROOT/specs/configs/settings.yaml}"
 . "$BENCH_LIB/lib.sh"
 . "$BENCH_LIB/phase.sh"
