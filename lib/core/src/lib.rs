@@ -21,6 +21,8 @@
 
 pub mod providers;
 pub mod surface;
+#[cfg(test)]
+mod prim_roots_diff;
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -260,10 +262,6 @@ pub fn report(output: &str, v: &Value, text: &str) {
     }
 }
 
-fn ao_home() -> Option<PathBuf> {
-    std::env::var_os("AO_HOME").filter(|h| !h.is_empty()).map(PathBuf::from)
-}
-
 // ── info ───────────────────────────────────────────────────────────────
 
 /// What the family is, the release the binary was built from (`release`,
@@ -312,7 +310,7 @@ pub fn info(f: &Family, release: &str, output: &str) {
 /// the binary was built from.
 pub fn docs_dirs(f: &Family) -> Vec<PathBuf> {
     let mut out = Vec::new();
-    if let Some(h) = ao_home() {
+    if let Some(h) = fndn_prim::place::home_given(&|k| std::env::var(k).ok()) {
         out.push(h.join(f.code).join("docs").join("md"));
     }
     out.push(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/md"));
@@ -367,7 +365,7 @@ fn value_in_force(s: &serde_yaml::Value) -> (String, &'static str) {
         return (v, "environment");
     }
     let file = get("file");
-    if let (false, Some(h)) = (file.is_empty() || env.is_empty(), ao_home()) {
+    if let (false, Some(h)) = (file.is_empty() || env.is_empty(), fndn_prim::place::home_given(&|k| std::env::var(k).ok())) {
         if let Ok(text) = std::fs::read_to_string(h.join(&file)) {
             for l in text.lines() {
                 if let Some(v) = l.trim().strip_prefix(&format!("{env}=")) {
@@ -420,7 +418,7 @@ pub fn setting(f: &Family, key: &str) -> Option<String> {
 
 /// $AO_HOME (default /appl/ao).
 pub fn ao_home_dir() -> PathBuf {
-    ao_home().unwrap_or_else(|| PathBuf::from("/appl/ao"))
+    fndn_prim::place::ao_home(&|k| std::env::var(k).ok())
 }
 
 // ── check ──────────────────────────────────────────────────────────────
