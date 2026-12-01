@@ -71,7 +71,7 @@ settings:
     store: env-file
     file: config/vcft/vcft.env
     env: AO_VCFT_ENGINE_DEFAULT
-    env_legacy: {name: AO_VCFT_ENGINE, until: v1.1.40}
+    env_retired: {name: AO_VCFT_ENGINE, until: v1.1.40}
     label: default engine
     type: string
     default: podman:///user
@@ -144,7 +144,7 @@ settings:
     store: env-file
     file: config/vcft/vcft.env
     env: AO_VCFT_ESTATE_SYSTEM_PODMAN
-    env_legacy: {name: AO_VCFT_SYSTEM_PODMAN, until: v1.1.40}
+    env_retired: {name: AO_VCFT_SYSTEM_PODMAN, until: v1.1.40}
     label: "node rootful Podman"
     type: enum
     values:
@@ -401,7 +401,7 @@ settings:
     store: env-file
     file: config/vcft/vcft.env
     env: AO_VCFT_ENGINES_FILE
-    env_legacy: {name: AO_VCFT_ENGINES, until: v1.1.40}
+    env_retired: {name: AO_VCFT_ENGINES, until: v1.1.40}
     label: engines file
     type: path
     default: config/vcft/engines.yaml
@@ -422,7 +422,7 @@ settings:
     store: env-file
     file: config/vcft/vcft.env
     env: AO_VCFT_EVENTS_FILE
-    env_legacy: {name: AO_VCFT_EVENTS, until: v1.1.40}
+    env_retired: {name: AO_VCFT_EVENTS, until: v1.1.40}
     label: events file
     type: path
     default: vcft/events.jsonl
@@ -441,7 +441,7 @@ settings:
     store: env-file
     file: config/vcft/vcft.env
     env: AO_VCFT_CHECKPOINTS_DIR
-    env_legacy: {name: AO_VCFT_CHECKPOINTS, until: v1.1.40}
+    env_retired: {name: AO_VCFT_CHECKPOINTS, until: v1.1.40}
     label: checkpoints directory
     type: path
     default: vcft/checkpoints
@@ -459,7 +459,7 @@ settings:
     store: env-file
     file: config/vcft/vcft.env
     env: AO_VCFT_EXPORTS_DIR
-    env_legacy: {name: AO_VCFT_EXPORTS, until: v1.1.40}
+    env_retired: {name: AO_VCFT_EXPORTS, until: v1.1.40}
     label: exports directory
     type: path
     default: vcft/exports
@@ -497,7 +497,7 @@ settings:
     store: env-file
     file: config/vcft/vcft.env
     env: AO_VCFT_PODMAN_BINARY
-    env_legacy: {name: AO_VCFT_PODMAN, until: v1.1.40}
+    env_retired: {name: AO_VCFT_PODMAN, until: v1.1.40}
     label: podman
     type: path
     default: podman
