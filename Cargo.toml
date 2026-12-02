@@ -22,14 +22,14 @@ authors      = ["AOmation GmbH <info@aomation.de>"]
 readme       = "README.md"
 
 [workspace.dependencies]
-command-spec = { git = "https://github.com/aosymphony/clap.git", tag = "v1.1.40", features = ["clap-bridge"] }
-msgh-lib     = { git = "https://github.com/aosymphony/msgh.git", tag = "v1.1.40" }
-vvft-remote  = { git = "https://github.com/aosymphony/vvft.git", tag = "v1.1.40" }
-invt-lib     = { git = "https://github.com/aosymphony/invt.git", tag = "v1.1.40" }
+command-spec = { git = "https://github.com/aosymphony/clap.git", tag = "v1.1.41", features = ["clap-bridge"] }
+msgh-lib     = { git = "https://github.com/aosymphony/msgh.git", tag = "v1.1.41" }
+vvft-remote  = { git = "https://github.com/aosymphony/vvft.git", tag = "v1.1.41" }
+invt-lib     = { git = "https://github.com/aosymphony/invt.git", tag = "v1.1.41" }
 # THE HTTP LEG (fndn-http, open): the node API's signature and transport
-fndn-http    = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.40" }
+fndn-http    = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.41" }
 # the fleet's value kinds: a size carries its unit (Bytes), tools get their own form
-fndn-prim    = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.40" }
+fndn-prim    = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.41" }
 clap         = { version = "4", features = ["derive", "env", "string"] }
 clap_mangen  = "0.2"
 serde        = { version = "1", features = ["derive"] }
