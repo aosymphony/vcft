@@ -128,9 +128,10 @@ pub fn show_container(ctx: &Ctx, target: Option<&String>) -> Done {
     let reg = registry()?;
     let on = resolve(&reg, target, "container")?;
     let d = read(ctx, &on)?;
+    let software = crate::software::public(&d.id, &d.image_id);
     let mounts: Vec<String> = d.mounts.iter().map(|m| format!("{}:{}", m["name"].as_str().filter(|n| !n.is_empty()).or(m["source"].as_str()).unwrap_or(""), m["destination"].as_str().unwrap_or(""))).collect();
     let text = format!(
-        "{} — {}\nstate: {}{}\nimage: {} ({})\ncommand: {}\nlimits: {} CPU, {} memory\nports: {}\nmounts: {}\nnetworks: {} {}\nenvironment: {}\nlabels: {}\nowner: {}\ncreated {}, started {}",
+        "{} — {}\nstate: {}{}\nimage: {} ({})\ncommand: {}\nlimits: {} CPU, {} memory\nports: {}\nmounts: {}\nnetworks: {} {}\nenvironment: {}\nlabels: {}\nowner: {}\ncreated {}, started {}\nsoftware: {}",
         on.name,
         on.uri,
         d.state,
@@ -148,9 +149,11 @@ pub fn show_container(ctx: &Ctx, target: Option<&String>) -> Done {
         ops::fmt_labels(&d.labels),
         owner(&d.labels).unwrap_or_else(|| "the customer".into()),
         d.created,
-        if d.started.is_empty() { "never".into() } else { d.started.clone() }
+        if d.started.is_empty() { "never".into() } else { d.started.clone() },
+        crate::software::line(&software)
     );
     let mut v = detail_json(&on, &d);
+    v["software"] = software;
     v["settings"] = crate::update::settings(&on.engine, &on.name);
     ctx.report(&v, &text);
     Ok(())
@@ -917,7 +920,7 @@ pub fn direct_child(entry: &str, path: &str) -> Option<String> {
 /// THE ENGINE'S COPY OUT: `<podman|docker> cp <container>:<path> -`, its
 /// stdout read by `read` (which says whether it read all); a refusal is the
 /// engine's last line. A read that stopped early ends the engine's copy.
-fn copy_out(on: &On, path: &str, read: impl FnOnce(&mut dyn std::io::Read) -> Result<bool, String>) -> Result<bool, String> {
+pub(crate) fn copy_out(on: &On, path: &str, read: impl FnOnce(&mut dyn std::io::Read) -> Result<bool, String>) -> Result<bool, String> {
     let mut c = std::process::Command::new(&on.engine.tools.podman);
     pm::session::apply(&mut c);
     let src = format!("{}:{}", on.name, if path == "/" { "/." } else { path });
@@ -949,7 +952,7 @@ fn copy_out(on: &On, path: &str, read: impl FnOnce(&mut dyn std::io::Read) -> Re
 }
 
 /// Is a target one whose files are not copied out without exec?
-fn files_not_offered(ctx: &Ctx, target: Option<&String>) -> Option<Done> {
+pub(crate) fn files_not_offered(ctx: &Ctx, target: Option<&String>) -> Option<Done> {
     let reg = registry().ok()?;
     match crate::engines::at(ctx, &reg, target)? {
         Ok(at) => Some(Err(refuse(ctx, &at.uri, "this engine's files are not copied out without exec — list files and show file are Podman's and Docker's"))),

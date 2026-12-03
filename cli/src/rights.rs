@@ -5,8 +5,8 @@
 //! | operations | permission |
 //! |---|---|
 //! | list, show, status, logs, top, stats, verify, probe, info, docs, config, check | read |
-//! | start, stop, restart, scale, kill, pause, unpause, exec, attach (the console) | operate |
-//! | create, run, update, delete, commit, revert, pull, build, tag, push, load, save, prune, export, import, backup, restore | change |
+//! | start, stop, restart, scale, kill, pause, unpause, exec, attach (the console), detect | operate |
+//! | create, run, update, rollback, delete, commit, revert, pull, build, tag, push, load, save, prune, export, import, backup, restore | change |
 //! | add engine, remove engine, add platform, remove platform | configure |
 //!
 //! FOUR EYES (an approval by a second person, `--approval <id>`) are the
@@ -26,7 +26,7 @@ pub fn permission(path: &[String]) -> &'static str {
     let object = path.get(1).map(String::as_str).unwrap_or("");
     match verb {
         "list" | "show" | "status" | "logs" | "top" | "stats" | "verify" | "probe" | "info" | "docs" | "config" | "check" | "help" | "" => "read",
-        "start" | "stop" | "restart" | "scale" | "kill" | "pause" | "unpause" | "exec" | "attach" => "operate",
+        "start" | "stop" | "restart" | "scale" | "kill" | "pause" | "unpause" | "exec" | "attach" | "detect" => "operate",
         "add" | "remove" if object == "engine" || object == "platform" => "configure",
         _ => "change",
     }
@@ -73,6 +73,9 @@ mod tests {
         assert_eq!(permission(&v(&["start", "container"])), "operate");
         assert_eq!(permission(&v(&["exec", "container"])), "operate", "the console");
         assert_eq!(permission(&v(&["create", "container"])), "change");
+        assert_eq!(permission(&v(&["update", "workload"])), "change");
+        assert_eq!(permission(&v(&["rollback", "container"])), "change");
+        assert_eq!(permission(&v(&["detect", "software"])), "operate");
         assert_eq!(permission(&v(&["pull", "image"])), "change");
         assert_eq!(permission(&v(&["revert", "snapshot"])), "change");
         assert_eq!(permission(&v(&["add", "engine"])), "configure");

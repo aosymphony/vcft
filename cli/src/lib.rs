@@ -50,6 +50,7 @@ mod registry;
 mod session;
 pub mod rights;
 mod snapshot;
+mod software;
 mod types;
 mod update;
 
@@ -379,6 +380,8 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "commit container" => container::commit(&ctx, t, one(sm, "name")),
         "logs container" => container::logs(&ctx, t, switch(sm, "follow"), one(sm, "tail")),
         "top container" => container::top(&ctx, t),
+        "detect software" => software::detect(&ctx, t),
+        "list software" => software::list(&ctx, t),
         "list files" => container::list_files(&ctx, t, one(sm, "path")),
         "show file" => container::show_file(&ctx, t, one(sm, "path"), one(sm, "file")),
         "stats container" => container::stats(&ctx, t, switch(sm, "follow")),
