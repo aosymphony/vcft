@@ -204,8 +204,21 @@ commands:
     commands:
       stack:
         about: |-
-          Bring a stack up from its compose file, quadlet directory or
-          kube YAML
+          Bring a stack up, or change it, from its compose file, quadlet
+          directory or kube YAML
+        about_long: |-
+          Bring a stack up, or change it, from its compose file, quadlet
+          directory or kube YAML.
+
+          Only what changed is made again; what a new definition does not
+          have any more is removed. A stack that does not come up, or not
+          healthy, within --timeout is taken back to its former
+          definition. A compose file is read by vcft itself: a key it does
+          not carry over is refused by its name, and variables come from
+          the .env beside the file. Quadlets go to systemd's directory of
+          the engine's account and run as its units; a Kubernetes YAML is
+          played by Podman. Images are pulled by their digest. vcft keeps
+          the definition (mode 0600) and the one before.
         parameters:
           source:
             help: |-
@@ -221,6 +234,34 @@ commands:
               engine (vcft.engine.default)
             type: string
             value: TARGET
+          name:
+            help: |-
+              the stack's name; empty = the one its file says, else
+              its directory's or its file's
+            type: string
+            value: STACK_NAME
+          pull:
+            help: |-
+              also pull the newer images of the references it holds
+              already
+          timeout:
+            help: |-
+              how long the new one has to run and become healthy
+              before the former one is put back — 30s, 2m; a bare
+              number = seconds (default 2m)
+            type: string
+            value: TIMEOUT
+            default: 2m
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -685,12 +726,44 @@ commands:
             type: string
             value: ENV
             repeatable: true
+          secret:
+            help: |-
+              a secret of the engine: <name> (the file
+              /run/secrets/<name>) or <name>=<VARIABLE>; repeatable
+            type: string
+            value: CONTAINER_SECRET
+            repeatable: true
           label:
             help: |-
               a label k=v (env=prod, owner=team-a); repeatable
             type: string
             value: LABEL
             repeatable: true
+          restart:
+            help: |-
+              when the engine starts it again: no, always,
+              unless-stopped, on-failure or on-failure:<times>; empty
+              = no, or unchanged
+            type: string
+            value: CONTAINER_RESTART
+          health-cmd:
+            help: |-
+              the health check: a command run inside, 0 = healthy;
+              none = no check; empty = the image's, or unchanged
+            type: string
+            value: HEALTH_CMD
+          health-interval:
+            help: |-
+              how often it is checked — 30s, 1m; a bare number =
+              seconds; empty = 30s, or unchanged
+            type: string
+            value: HEALTH_INTERVAL
+          health-retries:
+            help: |-
+              how many failed checks make it unhealthy; empty = 3, or
+              unchanged
+            type: string
+            value: HEALTH_RETRIES
           pod:
             help: |-
               the pod the container joins — its name on the
@@ -1175,6 +1248,16 @@ commands:
             help: |-
               also a running one (stopped first; on env=prod with an
               approval)
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -1218,6 +1301,45 @@ commands:
             possible_values:
             - text
             - json
+  detect:
+    about: 'Find what is there: software'
+    compiled: true
+    commands:
+      software:
+        about: |-
+          Read which operating system, application and packages a
+          container or an image has, in their exact versions
+        about_long: |-
+          Read which operating system, application and packages a
+          container or an image has, in their exact versions.
+
+          Read from its own files, copied out by the engine (os-release;
+          the databases of dpkg, apk and rpm) — nothing runs in it. The
+          application is the program it starts: the version is that of the
+          package that owns the program, else what the image declares of
+          itself (its variable <PROGRAM>_VERSION, its label
+          org.opencontainers.image.version). The answer names the source
+          of each; what no source says is unknown, with the reason. An
+          image is read through a container of it that never starts and is
+          removed. It is kept for `show container`, `show image` and `list
+          software`. Podman's and Docker's containers.
+        parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name> — or the image
+              — <engine-uri>/image/<reference>
+            type: string
+            value: TARGET
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   docs:
     about: The documents of vcft, or one of them
     parameters:
@@ -1251,6 +1373,16 @@ commands:
             type: string
             value: TARGET
             required: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -1527,9 +1659,10 @@ commands:
             - json
   list:
     about: |-
-      List: containers, pods, workloads, images, base-images, volumes,
-      networks, platforms, engines, snapshots, events, backups,
-      stacks, registries, repositories, tags, runtimes
+      List: containers, pods, workloads, software, images,
+      base-images, volumes, networks, platforms, engines, snapshots,
+      events, backups, stacks, registries, repositories, tags,
+      runtimes
     compiled: true
     commands:
       backups:
@@ -1911,10 +2044,46 @@ commands:
             possible_values:
             - text
             - json
+      software:
+        about: |-
+          List the software of a container or an image as it was last
+          read: its operating system, its application, its packages, each
+          with where its version was read
+        about_long: |-
+          List the software of a container or an image as it was last
+          read: its operating system, its application, its packages, each
+          with where its version was read.
+
+          `detect software` reads it. A container that was not read itself
+          shows what its image has.
+        parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name> — or the image
+              — <engine-uri>/image/<reference>
+            type: string
+            value: TARGET
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
       stacks:
         about: |-
           List the stacks an engine runs (compose projects, quadlet units,
           kube plays)
+        about_long: |-
+          List the stacks an engine runs (compose projects, quadlet units,
+          kube plays).
+
+          Those vcft brought up, with their definition in force, and those
+          others made: compose projects and systemd units, by their
+          labels.
         parameters:
           target:
             help: |-
@@ -2679,6 +2848,190 @@ commands:
             possible_values:
             - text
             - json
+  rollback:
+    about: |-
+      Go back to what was there before an update: container, pod,
+      stack, workload
+    compiled: true
+    commands:
+      container:
+        about: Put the former container back — the one the last update kept
+        about_long: |-
+          Put the former container back — the one the last update kept.
+
+          The two change over: the container of now is kept as
+          <name>-vcft-previous, so a second rollback goes forward again.
+          Its volumes are not touched.
+        parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          timeout:
+            help: |-
+              how long the new one has to run and become healthy
+              before the former one is put back — 30s, 2m; a bare
+              number = seconds (default 2m)
+            type: string
+            value: TIMEOUT
+            default: 2m
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      pod:
+        about: |-
+          Make a pod's containers again from the images they had before
+          the last update
+        parameters:
+          target:
+            help: |-
+              the pod — <engine-uri>/pod/<name>
+              (podman:///user/pod/web), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+          timeout:
+            help: |-
+              how long the new one has to run and become healthy
+              before the former one is put back — 30s, 2m; a bare
+              number = seconds (default 2m)
+            type: string
+            value: TIMEOUT
+            default: 2m
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      stack:
+        about: Return a stack to its former definition, with the images it ran
+        about_long: |-
+          Return a stack to its former definition, with the images it ran.
+
+          The two change over, so a second rollback goes forward again.
+          Its volumes are not touched.
+        parameters:
+          target:
+            help: |-
+              the stack — <engine-uri>/stack/<name>
+            type: string
+            value: TARGET
+            required: true
+          timeout:
+            help: |-
+              how long the new one has to run and become healthy
+              before the former one is put back — 30s, 2m; a bare
+              number = seconds (default 2m)
+            type: string
+            value: TIMEOUT
+            default: 2m
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      workload:
+        about: Return a Kubernetes workload to a former revision
+        about_long: |-
+          Return a Kubernetes workload to a former revision.
+
+          Its whole pod template is the former one's again — images,
+          variables, limits; the controller replaces the pods in its own
+          order. A Deployment keeps its revisions as ReplicaSets, a
+          StatefulSet and a DaemonSet as ControllerRevisions (the
+          credentials must list them).
+        parameters:
+          target:
+            help: |-
+              the workload —
+              <platform-uri>/<namespace>/deployment/<name> (also
+              statefulset, daemonset), e.g.
+              kubernetes://api.k8s:6443/shop/deployment/web
+            type: string
+            value: TARGET
+            required: true
+          revision:
+            help: |-
+              the revision it returns to (a number); empty = the one
+              before
+            type: string
+            value: WORKLOAD_REVISION
+          timeout:
+            help: |-
+              how long the new one has to run and become healthy
+              before the former one is put back — 30s, 2m; a bare
+              number = seconds (default 2m)
+            type: string
+            value: TIMEOUT
+            default: 2m
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   run:
     about: Create a container and start it
     compiled: true
@@ -2777,12 +3130,44 @@ commands:
             type: string
             value: ENV
             repeatable: true
+          secret:
+            help: |-
+              a secret of the engine: <name> (the file
+              /run/secrets/<name>) or <name>=<VARIABLE>; repeatable
+            type: string
+            value: CONTAINER_SECRET
+            repeatable: true
           label:
             help: |-
               a label k=v (env=prod, owner=team-a); repeatable
             type: string
             value: LABEL
             repeatable: true
+          restart:
+            help: |-
+              when the engine starts it again: no, always,
+              unless-stopped, on-failure or on-failure:<times>; empty
+              = no, or unchanged
+            type: string
+            value: CONTAINER_RESTART
+          health-cmd:
+            help: |-
+              the health check: a command run inside, 0 = healthy;
+              none = no check; empty = the image's, or unchanged
+            type: string
+            value: HEALTH_CMD
+          health-interval:
+            help: |-
+              how often it is checked — 30s, 1m; a bare number =
+              seconds; empty = 30s, or unchanged
+            type: string
+            value: HEALTH_INTERVAL
+          health-retries:
+            help: |-
+              how many failed checks make it unhealthy; empty = 3, or
+              unchanged
+            type: string
+            value: HEALTH_RETRIES
           pod:
             help: |-
               the pod the container joins — its name on the
@@ -2962,6 +3347,7 @@ commands:
             - list engines
             - list snapshots
             - list files
+            - list software
             - list events
             - list backups
             - list stacks
@@ -3014,6 +3400,9 @@ commands:
             - stats engine
             - status container
             - update container
+            - update pod
+            - update stack
+            - update workload
             - update registry
             - commit container
             - revert snapshot
@@ -3041,6 +3430,11 @@ commands:
             - remove engine
             - remove registry
             - probe engine
+            - detect software
+            - rollback container
+            - rollback pod
+            - rollback stack
+            - rollback workload
             - apply stack
             - down stack
             - register runtime
@@ -3107,9 +3501,11 @@ commands:
             - output
           apply stack:
             about: |-
-              Bring a stack up from its compose file, quadlet directory or
-              kube YAML
+              Bring a stack up, or change it, from its compose file, quadlet
+              directory or kube YAML
             parameters:
+            - pull
+            - timeout
             - output
           attach container:
             about: |-
@@ -3179,7 +3575,12 @@ commands:
             - network
             - publish
             - env
+            - secret
             - label
+            - restart
+            - health-cmd
+            - health-interval
+            - health-retries
             - pod
             - output
           create image:
@@ -3252,6 +3653,12 @@ commands:
             about: Delete a volume (its data is lost)
             parameters:
             - force
+            - output
+          detect software:
+            about: |-
+              Read which operating system, application and packages a
+              container or an image has, in their exact versions
+            parameters:
             - output
           docs:
             about: The documents of vcft, or one of them
@@ -3376,6 +3783,13 @@ commands:
               owner
             parameters:
             - output
+          list software:
+            about: |-
+              List the software of a container or an image as it was last
+              read: its operating system, its application, its packages, each
+              with where its version was read
+            parameters:
+            - output
           list stacks:
             about: |-
               List the stacks an engine runs (compose projects, quadlet units,
@@ -3491,6 +3905,31 @@ commands:
               Revert a container to a snapshot (on env=prod with an approval)
             parameters:
             - output
+          rollback container:
+            about: |-
+              Put the former container back — the one the last update kept
+            parameters:
+            - timeout
+            - output
+          rollback pod:
+            about: |-
+              Make a pod's containers again from the images they had before
+              the last update
+            parameters:
+            - timeout
+            - output
+          rollback stack:
+            about: |-
+              Return a stack to its former definition, with the images it ran
+            parameters:
+            - timeout
+            - output
+          rollback workload:
+            about: Return a Kubernetes workload to a former revision
+            parameters:
+            - revision
+            - timeout
+            - output
           run container:
             about: Create a container from an image and start it
             parameters:
@@ -3504,7 +3943,12 @@ commands:
             - network
             - publish
             - env
+            - secret
             - label
+            - restart
+            - health-cmd
+            - health-interval
+            - health-retries
             - pod
             - output
           save image:
@@ -3579,7 +4023,9 @@ commands:
             parameters:
             - output
           show stack:
-            about: 'One stack: its file, its containers, their state'
+            about: |-
+              One stack: its file, its containers, their state, the former
+              definition it can return to
             parameters:
             - output
           show volume:
@@ -3644,15 +4090,47 @@ commands:
             - output
           update container:
             about: |-
-              Change a container's CPU and memory limits (at once, a running
-              one too)
+              Change a container: its image, limits, ports, mounts, networks,
+              variables, health check
             parameters:
+            - image
+            - pull
             - cpus
             - memory
+            - volume
+            - network
+            - publish
+            - env
+            - secret
+            - label
+            - restart
+            - health-cmd
+            - health-interval
+            - health-retries
+            - timeout
+            - output
+          update pod:
+            about: Give a pod's containers a newer image
+            parameters:
+            - image
+            - pull
+            - timeout
             - output
           update registry:
             about: Change a registry's connection
             parameters:
+            - output
+          update stack:
+            about: Pull the newer images of a stack and make what changed again
+            parameters:
+            - timeout
+            - output
+          update workload:
+            about: |-
+              Give a Kubernetes workload another image — the rolling update
+            parameters:
+            - image
+            - timeout
             - output
           verify engine:
             about: Check that vcft reaches an engine with its connection
@@ -3921,7 +4399,9 @@ commands:
             - text
             - json
       stack:
-        about: 'One stack: its file, its containers, their state'
+        about: |-
+          One stack: its file, its containers, their state, the former
+          definition it can return to
         parameters:
           target:
             help: |-
@@ -4331,13 +4811,27 @@ commands:
             - text
             - json
   update:
-    about: 'Change: container, registry'
+    about: 'Change: container, pod, stack, workload, registry'
     compiled: true
     commands:
       container:
         about: |-
-          Change a container's CPU and memory limits (at once, a running
-          one too)
+          Change a container: its image, limits, ports, mounts, networks,
+          variables, health check
+        about_long: |-
+          Change a container: its image, limits, ports, mounts, networks,
+          variables, health check.
+
+          The limits and the restart policy change at once, a running
+          container keeps running. Everything else needs a new container:
+          it is made beside the old one with every setting kept, compared
+          with it, and takes its name; it must run and be healthy within
+          --timeout, else the former one is put back. The former one is
+          kept, stopped, as <name>-vcft-previous (`rollback container`). A
+          pull is verified by its digest. A container of a systemd unit (a
+          quadlet) is made by its unit: --pull takes the newer image and
+          restarts the unit. The label io.containers.autoupdate (registry,
+          local) says what an update without --image does.
         parameters:
           target:
             help: |-
@@ -4347,6 +4841,17 @@ commands:
             type: string
             value: TARGET
             required: true
+          image:
+            help: |-
+              the image it is made from now on — a reference
+              (docker.io/library/nginx:1.28) or an image id; pulled
+              first when the engine lacks it, verified by its digest;
+              empty = the one it has
+            type: string
+            value: IMAGE_NEXT
+          pull:
+            help: |-
+              pull the image it has again and take the newer one
           cpus:
             help: |-
               the CPU limit (1.5 = one and a half CPUs); empty =
@@ -4359,6 +4864,138 @@ commands:
               unchanged
             type: string
             value: MEMORY
+          volume:
+            help: |-
+              the mounts instead of the ones it has:
+              <volume-or-path>:<path-inside>[:ro]; repeatable; none =
+              none
+            type: string
+            value: VOLUME
+            repeatable: true
+          network:
+            help: |-
+              the networks instead of the ones it has; repeatable;
+              none = the engine's default network
+            type: string
+            value: NETWORK
+            repeatable: true
+          publish:
+            help: |-
+              the published ports instead of the ones it has:
+              [<host-address>:]<host-port>:<container-port>[/tcp|udp];
+              repeatable; none = none
+            type: string
+            value: PUBLISH
+            repeatable: true
+          env:
+            help: |-
+              an environment variable set (K=V) or taken out (K-); a
+              secret by reference, never its value; repeatable
+            type: string
+            value: ENV
+            repeatable: true
+          secret:
+            help: |-
+              the secrets instead of the ones it has: <name> (the file
+              /run/secrets/<name>) or <name>=<VARIABLE>; repeatable;
+              none = none
+            type: string
+            value: CONTAINER_SECRET
+            repeatable: true
+          label:
+            help: |-
+              a label set (k=v) or taken out (k-); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          restart:
+            help: |-
+              when the engine starts it again: no, always,
+              unless-stopped, on-failure or on-failure:<times>; empty
+              = no, or unchanged
+            type: string
+            value: CONTAINER_RESTART
+          health-cmd:
+            help: |-
+              the health check: a command run inside, 0 = healthy;
+              none = no check; empty = the image's, or unchanged
+            type: string
+            value: HEALTH_CMD
+          health-interval:
+            help: |-
+              how often it is checked — 30s, 1m; a bare number =
+              seconds; empty = 30s, or unchanged
+            type: string
+            value: HEALTH_INTERVAL
+          health-retries:
+            help: |-
+              how many failed checks make it unhealthy; empty = 3, or
+              unchanged
+            type: string
+            value: HEALTH_RETRIES
+          timeout:
+            help: |-
+              how long the new one has to run and become healthy
+              before the former one is put back — 30s, 2m; a bare
+              number = seconds (default 2m)
+            type: string
+            value: TIMEOUT
+            default: 2m
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      pod:
+        about: Give a pod's containers a newer image
+        about_long: |-
+          Give a pod's containers a newer image.
+
+          Each container is made again from the image --image names for
+          it, or with --pull from the newest of the image it has; one that
+          does not become healthy puts the ones before it back. `rollback
+          pod` returns to the former images.
+        parameters:
+          target:
+            help: |-
+              the pod — <engine-uri>/pod/<name>
+              (podman:///user/pod/web), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+          image:
+            help: |-
+              a container's next image: <container>=<reference>;
+              repeatable
+            type: string
+            value: IMAGE_NEXT
+            repeatable: true
+          pull:
+            help: |-
+              pull the image it has again and take the newer one
+          timeout:
+            help: |-
+              how long the new one has to run and become healthy
+              before the former one is put back — 30s, 2m; a bare
+              number = seconds (default 2m)
+            type: string
+            value: TIMEOUT
+            default: 2m
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -4388,6 +5025,100 @@ commands:
             type: string
             value: TARGET
             required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      stack:
+        about: Pull the newer images of a stack and make what changed again
+        about_long: |-
+          Pull the newer images of a stack and make what changed again.
+
+          A container whose image is the same keeps running.
+        parameters:
+          target:
+            help: |-
+              the stack — <engine-uri>/stack/<name>
+            type: string
+            value: TARGET
+            required: true
+          timeout:
+            help: |-
+              how long the new one has to run and become healthy
+              before the former one is put back — 30s, 2m; a bare
+              number = seconds (default 2m)
+            type: string
+            value: TIMEOUT
+            default: 2m
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      workload:
+        about: Give a Kubernetes workload another image — the rolling update
+        about_long: |-
+          Give a Kubernetes workload another image — the rolling update.
+
+          The pod template's containers get the image; the controller
+          replaces the pods in its own order, and the command ends when
+          every pod is a new one, or with the reason when that is not so
+          within --timeout (the former pods keep serving until then).
+          `rollback workload` returns.
+        parameters:
+          target:
+            help: |-
+              the workload —
+              <platform-uri>/<namespace>/deployment/<name> (also
+              statefulset, daemonset), e.g.
+              kubernetes://api.k8s:6443/shop/deployment/web
+            type: string
+            value: TARGET
+            required: true
+          image:
+            help: |-
+              the next image: <reference> (a workload of one
+              container) or <container>=<reference>; repeatable
+            type: string
+            value: IMAGE_NEXT
+            repeatable: true
+          timeout:
+            help: |-
+              how long the new one has to run and become healthy
+              before the former one is put back — 30s, 2m; a bare
+              number = seconds (default 2m)
+            type: string
+            value: TIMEOUT
+            default: 2m
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program

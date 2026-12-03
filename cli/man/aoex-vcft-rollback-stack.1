@@ -1,0 +1,47 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-rollback-stack 1  "aoex-vcft-rollback-stack " 
+.SH NAME
+aoex\-vcft\-rollback\-stack \- Return a stack to its former definition, with the images it ran
+.SH SYNOPSIS
+\fBaoex\-vcft\-rollback\-stack\fR <\fB\-\-target\fR> [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Return a stack to its former definition, with the images it ran.
+.PP
+The two change over, so a second rollback goes forward again. Its volumes are not touched.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the stack — <engine\-uri>/stack/<name>
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 2m]
+how long the new one has to run and become healthy before the former one is put back — 30s, 2m; a bare number = seconds (default 2m)
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

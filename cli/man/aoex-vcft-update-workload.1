@@ -1,0 +1,50 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-update-workload 1  "aoex-vcft-update-workload " 
+.SH NAME
+aoex\-vcft\-update\-workload \- Give a Kubernetes workload another image — the rolling update
+.SH SYNOPSIS
+\fBaoex\-vcft\-update\-workload\fR <\fB\-\-target\fR> [\fB\-\-image\fR] [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Give a Kubernetes workload another image — the rolling update.
+.PP
+The pod template\*(Aqs containers get the image; the controller replaces the pods in its own order, and the command ends when every pod is a new one, or with the reason when that is not so within \-\-timeout (the former pods keep serving until then). `rollback workload` returns.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the workload — <platform\-uri>/<namespace>/deployment/<name> (also statefulset, daemonset), e.g. kubernetes://api.k8s:6443/shop/deployment/web
+.TP
+\fB\-\-image\fR \fI<IMAGE_NEXT>\fR
+the next image: <reference> (a workload of one container) or <container>=<reference>; repeatable
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 2m]
+how long the new one has to run and become healthy before the former one is put back — 30s, 2m; a bare number = seconds (default 2m)
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

@@ -2,21 +2,62 @@
 .el .ds Aq '
 .TH aoex-vcft-update-container 1  "aoex-vcft-update-container " 
 .SH NAME
-aoex\-vcft\-update\-container \- Change a container\*(Aqs CPU and memory limits (at once, a running one too)
+aoex\-vcft\-update\-container \- Change a container: its image, limits, ports, mounts, networks, variables, health check
 .SH SYNOPSIS
-\fBaoex\-vcft\-update\-container\fR <\fB\-\-target\fR> [\fB\-\-cpus\fR] [\fB\-\-memory\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-update\-container\fR <\fB\-\-target\fR> [\fB\-\-image\fR] [\fB\-\-pull\fR] [\fB\-\-cpus\fR] [\fB\-\-memory\fR] [\fB\-\-volume\fR] [\fB\-\-network\fR] [\fB\-\-publish\fR] [\fB\-\-env\fR] [\fB\-\-secret\fR] [\fB\-\-label\fR] [\fB\-\-restart\fR] [\fB\-\-health\-cmd\fR] [\fB\-\-health\-interval\fR] [\fB\-\-health\-retries\fR] [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Change a container\*(Aqs CPU and memory limits (at once, a running one too)
+Change a container: its image, limits, ports, mounts, networks, variables, health check.
+.PP
+The limits and the restart policy change at once, a running container keeps running. Everything else needs a new container: it is made beside the old one with every setting kept, compared with it, and takes its name; it must run and be healthy within \-\-timeout, else the former one is put back. The former one is kept, stopped, as <name>\-vcft\-previous (`rollback container`). A pull is verified by its digest. A container of a systemd unit (a quadlet) is made by its unit: \-\-pull takes the newer image and restarts the unit. The label io.containers.autoupdate (registry, local) says what an update without \-\-image does.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
 the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+.TP
+\fB\-\-image\fR \fI<IMAGE_NEXT>\fR
+the image it is made from now on — a reference (docker.io/library/nginx:1.28) or an image id; pulled first when the engine lacks it, verified by its digest; empty = the one it has
+.TP
+\fB\-\-pull\fR
+pull the image it has again and take the newer one
 .TP
 \fB\-\-cpus\fR \fI<CPUS>\fR
 the CPU limit (1.5 = one and a half CPUs); empty = unchanged
 .TP
 \fB\-\-memory\fR \fI<MEMORY>\fR
 the memory limit, with its unit (512MiB, 2GiB); empty = unchanged
+.TP
+\fB\-\-volume\fR \fI<VOLUME>\fR
+the mounts instead of the ones it has: <volume\-or\-path>:<path\-inside>[:ro]; repeatable; none = none
+.TP
+\fB\-\-network\fR \fI<NETWORK>\fR
+the networks instead of the ones it has; repeatable; none = the engine\*(Aqs default network
+.TP
+\fB\-\-publish\fR \fI<PUBLISH>\fR
+the published ports instead of the ones it has: [<host\-address>:]<host\-port>:<container\-port>[/tcp|udp]; repeatable; none = none
+.TP
+\fB\-\-env\fR \fI<ENV>\fR
+an environment variable set (K=V) or taken out (K\-); a secret by reference, never its value; repeatable
+.TP
+\fB\-\-secret\fR \fI<CONTAINER_SECRET>\fR
+the secrets instead of the ones it has: <name> (the file /run/secrets/<name>) or <name>=<VARIABLE>; repeatable; none = none
+.TP
+\fB\-\-label\fR \fI<LABEL>\fR
+a label set (k=v) or taken out (k\-); repeatable
+.TP
+\fB\-\-restart\fR \fI<CONTAINER_RESTART>\fR
+when the engine starts it again: no, always, unless\-stopped, on\-failure or on\-failure:<times>; empty = no, or unchanged
+.TP
+\fB\-\-health\-cmd\fR \fI<HEALTH_CMD>\fR
+the health check: a command run inside, 0 = healthy; none = no check; empty = the image\*(Aqs, or unchanged
+.TP
+\fB\-\-health\-interval\fR \fI<HEALTH_INTERVAL>\fR
+how often it is checked — 30s, 1m; a bare number = seconds; empty = 30s, or unchanged
+.TP
+\fB\-\-health\-retries\fR \fI<HEALTH_RETRIES>\fR
+how many failed checks make it unhealthy; empty = 3, or unchanged
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 2m]
+how long the new one has to run and become healthy before the former one is put back — 30s, 2m; a bare number = seconds (default 2m)
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
 true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
@@ -45,4 +86,4 @@ json
 .RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)

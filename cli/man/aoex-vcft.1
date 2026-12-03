@@ -21,7 +21,7 @@ Print version
 .SH SUBCOMMANDS
 .TP
 aoex\-vcft\-list(1)
-List: containers, pods, workloads, images, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
+List: containers, pods, workloads, software, images, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
 .TP
 aoex\-vcft\-show(1)
 Show one: container, pod, image, volume, network, engine, snapshot, stack, registry, runtime, sbom
@@ -75,7 +75,7 @@ aoex\-vcft\-status(1)
 A container\*(Aqs state
 .TP
 aoex\-vcft\-update(1)
-Change: container, registry
+Change: container, pod, stack, workload, registry
 .TP
 aoex\-vcft\-commit(1)
 Make an image of a container
@@ -133,6 +133,12 @@ Take off: platform, engine, registry
 .TP
 aoex\-vcft\-probe(1)
 Ask whether it runs: engine
+.TP
+aoex\-vcft\-detect(1)
+Find what is there: software
+.TP
+aoex\-vcft\-rollback(1)
+Go back to what was there before an update: container, pod, stack, workload
 .TP
 aoex\-vcft\-apply(1)
 Bring a stack up

@@ -4,7 +4,7 @@
 .SH NAME
 aoex\-vcft\-run\-container \- Create a container from an image and start it
 .SH SYNOPSIS
-\fBaoex\-vcft\-run\-container\fR <\fB\-\-target\fR> <\fB\-\-image\fR> [\fB\-\-command\fR] [\fB\-\-args\fR] [\fB\-\-tty\fR] [\fB\-\-runtime\fR] [\fB\-\-cpus\fR] [\fB\-\-memory\fR] [\fB\-\-volume\fR] [\fB\-\-network\fR] [\fB\-\-publish\fR] [\fB\-\-env\fR] [\fB\-\-label\fR] [\fB\-\-pod\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-run\-container\fR <\fB\-\-target\fR> <\fB\-\-image\fR> [\fB\-\-command\fR] [\fB\-\-args\fR] [\fB\-\-tty\fR] [\fB\-\-runtime\fR] [\fB\-\-cpus\fR] [\fB\-\-memory\fR] [\fB\-\-volume\fR] [\fB\-\-network\fR] [\fB\-\-publish\fR] [\fB\-\-env\fR] [\fB\-\-secret\fR] [\fB\-\-label\fR] [\fB\-\-restart\fR] [\fB\-\-health\-cmd\fR] [\fB\-\-health\-interval\fR] [\fB\-\-health\-retries\fR] [\fB\-\-pod\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Create a container from an image and start it.
 .PP
@@ -47,8 +47,23 @@ a published port: [<host\-address>:]<host\-port>:<container\-port>[/tcp|udp]; re
 \fB\-\-env\fR \fI<ENV>\fR
 an environment variable K=V (a secret by reference, never its value); repeatable
 .TP
+\fB\-\-secret\fR \fI<CONTAINER_SECRET>\fR
+a secret of the engine: <name> (the file /run/secrets/<name>) or <name>=<VARIABLE>; repeatable
+.TP
 \fB\-\-label\fR \fI<LABEL>\fR
 a label k=v (env=prod, owner=team\-a); repeatable
+.TP
+\fB\-\-restart\fR \fI<CONTAINER_RESTART>\fR
+when the engine starts it again: no, always, unless\-stopped, on\-failure or on\-failure:<times>; empty = no, or unchanged
+.TP
+\fB\-\-health\-cmd\fR \fI<HEALTH_CMD>\fR
+the health check: a command run inside, 0 = healthy; none = no check; empty = the image\*(Aqs, or unchanged
+.TP
+\fB\-\-health\-interval\fR \fI<HEALTH_INTERVAL>\fR
+how often it is checked — 30s, 1m; a bare number = seconds; empty = 30s, or unchanged
+.TP
+\fB\-\-health\-retries\fR \fI<HEALTH_RETRIES>\fR
+how many failed checks make it unhealthy; empty = 3, or unchanged
 .TP
 \fB\-\-pod\fR \fI<POD>\fR
 the pod the container joins — its name on the container\*(Aqs engine; empty = none

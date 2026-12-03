@@ -2,11 +2,11 @@
 .el .ds Aq '
 .TH aoex-vcft-list 1  "aoex-vcft-list " 
 .SH NAME
-aoex\-vcft\-list \- List: containers, pods, workloads, images, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
+aoex\-vcft\-list \- List: containers, pods, workloads, software, images, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
 .SH SYNOPSIS
 \fBaoex\-vcft\-list\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-List: containers, pods, workloads, images, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
+List: containers, pods, workloads, software, images, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
@@ -45,6 +45,9 @@ List a container\*(Aqs snapshots (commit and checkpoint), with their owner
 .TP
 aoex\-vcft\-list\-files(1)
 List a directory of a container, read only: its entries\*(Aq names, kinds, sizes, modes, owners and times
+.TP
+aoex\-vcft\-list\-software(1)
+List the software of a container or an image as it was last read: its operating system, its application, its packages, each with where its version was read
 .TP
 aoex\-vcft\-list\-events(1)
 List vcft\*(Aqs own events: every change it made or refused, every console session, who asked, how it ended

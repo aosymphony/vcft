@@ -1,0 +1,31 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-list-software 1  "aoex-vcft-list-software " 
+.SH NAME
+aoex\-vcft\-list\-software \- List the software of a container or an image as it was last read: its operating system, its application, its packages, each with where its version was read
+.SH SYNOPSIS
+\fBaoex\-vcft\-list\-software\fR <\fB\-\-target\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+List the software of a container or an image as it was last read: its operating system, its application, its packages, each with where its version was read.
+.PP
+`detect software` reads it. A container that was not read itself shows what its image has.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the container — <engine\-uri>/<name> — or the image — <engine\-uri>/image/<reference>
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
