@@ -233,10 +233,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list containers` | unit | `aoex-vcft` `a_containers_class_is_its_label_its_platforms_its_lab_or_what_it_is_recognised_as` | test | a containers class is its label its platforms its lab or what it is recognised as |
 | `list containers` | unit | `aoex-vcft` `the_quadlets_of_the_daemons_account_on_ao02_are_services` | test | the quadlets of the daemons account on ao02 are services |
 | `list containers` | unit | `aoex-vcft` `the_gate_reads_the_classes_of_a_container_a_pod_and_a_workload` | test | the gate reads the classes of a container a pod and a workload |
-| `list containers` | unit | `aoex-vcft` `a_directory_lists_its_own_entries_from_the_copied_tar` | test | a directory lists its own entries from the copied tar |
 | `list containers` | unit | `aoex-vcft` `a_nodes_podman_is_read_from_its_uri` | test | a nodes podman is read from its uri |
 | `list containers` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
-| `list containers` | unit | 7 more in `aoex-vcft`, `vcft-kube`, `vcft-lib-core`, `vcft-podman`, `vcft-types` | test | |
+| `list containers` | unit | `aoex-vcft` `a_row_says_where_it_runs_on_which_engine_its_class_and_whose_it_is` | test | a row says where it runs on which engine its class and whose it is |
+| `list containers` | unit | 6 more in `aoex-vcft`, `vcft-kube`, `vcft-lib-core`, `vcft-podman`, `vcft-types` | test | |
 | `list containers` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `list containers` | integration | `aoex-vcft` `the_cri_of_rootless_containerd_through_crictl` | test | the cri of rootless containerd through crictl |
 | `list containers` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
@@ -279,6 +279,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list events` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `list files` | cli | `files` | asserted | kinds: functional A CONTAINER'S FILES, READ ONLY (the viewer's file browser, user 2026-12-03): list files names a directory's entries — kind, size, mode, owner, link — and show file prints a text file or copies any file… |
 | `list files` | cli | `viewer-access` | asserted | kinds: functional needs: aoex user on PATH (the accounts of the case's own estate) A VIEWER LOOKS, NEVER EXECS (user 2026-12-03, the permission read and view-sessions): an account with the role viewer reads a container… |
+| `list files` | unit | `aoex-vcft` `a_directory_lists_its_own_entries_from_the_copied_tar` | test | a directory lists its own entries from the copied tar |
+| `list files` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `list images` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `list images` | cli | `container-lifecycle` | asserted | A container is created from an image the engine does not hold: the image is pulled by the digest the registry's index names, checked and tagged |
 | `list images` | cli | `images` | asserted | The images of an engine: built from a Containerfile (build image, and create image from a directory, a reference and a container), listed, shown, given a second name, saved to an archive and loaded back, pushed under an… |
@@ -485,6 +487,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `show engine` | integration | `aoex-vcft` `the_engine_is_shown_probed_verified_and_its_containers_measured` | test | the engine is shown probed verified and its containers measured |
 | `show file` | cli | `files` | asserted | kinds: functional A CONTAINER'S FILES, READ ONLY (the viewer's file browser, user 2026-12-03): list files names a directory's entries — kind, size, mode, owner, link — and show file prints a text file or copies any file… |
 | `show file` | cli | `viewer-access` | asserted | kinds: functional needs: aoex user on PATH (the accounts of the case's own estate) A VIEWER LOOKS, NEVER EXECS (user 2026-12-03, the permission read and view-sessions): an account with the role viewer reads a container… |
+| `show file` | unit | `aoex-vcft` `a_file_is_read_whole_up_to_its_bound` | test | a file is read whole up to its bound |
+| `show file` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `show image` | cli | `images` | asserted | The images of an engine: built from a Containerfile (build image, and create image from a directory, a reference and a container), listed, shown, given a second name, saved to an archive and loaded back, pushed under an… |
 | `show image` | unit | `aoex-vcft` `digests_and_what_an_image_carries` | test | digests and what an image carries |
 | `show image` | unit | `vcft-podman` `images_volumes_networks_pods` | test | images volumes networks pods |
@@ -652,9 +656,7 @@ A required kind without a test, and the rule that requires it.
 
 | command | missing | required because |
 |---|---|---|
-| `list files` | unit | a spec command of a family with Rust crates |
 | `list files` | integration | the endpoint parameter --target |
-| `show file` | unit | a spec command of a family with Rust crates |
 | `show file` | integration | the endpoint parameter --target |
 
 ## 5. Called, the result not checked

@@ -1160,6 +1160,7 @@ mod files_tests {
         t
     }
 
+    // tests: list files
     #[test]
     fn a_directory_lists_its_own_entries_from_the_copied_tar() {
         let mut rows = Vec::new();
@@ -1175,6 +1176,7 @@ mod files_tests {
         assert!(!read_tar(&etc()[..], 1024, &|_| false, |_, _| {}, 0).unwrap());
     }
 
+    // tests: show file
     #[test]
     fn a_file_is_read_whole_up_to_its_bound() {
         let mut got = None;
