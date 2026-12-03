@@ -17,12 +17,14 @@ use vcft_podman::{self as pm, plan, uri, Engine};
 use crate::compose::{self, Compose, Service};
 use crate::ops::{bad, done, engine_failed, engine_of, engines_of, gather, not_owned, preview, refuse, registry, resolve, say, unreached_note, Ctx, Done, On};
 use crate::registry::Entry;
-use crate::update::{failed, limit as limit_of, swap_calls, systemctl};
+use crate::update::{failed, limit as limit_of, raw, swap_calls, systemctl};
 use crate::{events, image, msgs, out};
 
 /// The label compose programs mark a project's containers with.
 const PROJECT: &str = "com.docker.compose.project";
 const UNIT: &str = "PODMAN_SYSTEMD_UNIT";
+/// What a container was made from: another definition makes it again.
+const MARK: &str = "ao.vcft.stack";
 const QUADLET: &[&str] = &["container", "pod", "network", "volume", "kube", "image", "build"];
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
@@ -70,6 +72,21 @@ fn write(p: &Path, t: &str) -> Result<(), String> {
 
 fn store(engine: &str, name: &str, which: &str, s: &Stack) -> Result<(), String> {
     write(&dir(engine, name).join(format!("{which}.json")), &serde_json::to_string_pretty(s).unwrap_or_default())
+}
+
+/// A service's definition as one number (FNV-1a). Of its variables only the
+/// names: a label is read by everybody, and a short password is found by trying.
+fn mark(x: &Service) -> String {
+    let names: Vec<&str> = x.env.iter().map(|e| e.split('=').next().unwrap_or("")).collect();
+    let t = format!("{:?}", (&x.image, &x.options, &x.command, names));
+    format!("{:016x}", t.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)))
+}
+
+/// Whether a service's container is what its definition makes.
+fn as_defined(e: &Engine, x: &Service) -> bool {
+    let Ok(v) = raw(e, "container", &x.container) else { return false };
+    let env: Vec<&str> = v.pointer("/Config/Env").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).collect();
+    v.pointer(&format!("/Config/Labels/{MARK}")).and_then(Value::as_str) == Some(mark(x).as_str()) && x.env.iter().all(|w| !w.contains('=') || env.contains(&w.as_str()))
 }
 
 /// The names of the stacks kept for an engine.
@@ -205,7 +222,7 @@ impl Up<'_> {
     }
 
     fn create(&self, x: &Service, image: &str, name: &str) -> Result<Vec<String>, String> {
-        let mut c = vec!["create".to_string(), format!("--name={name}"), "--pull=never".into()];
+        let mut c = vec!["create".to_string(), format!("--name={name}"), "--pull=never".into(), format!("--label={MARK}={}", mark(x))];
         c.extend(x.options.iter().cloned());
         // a variable of several lines has no line of an env file
         c.extend(x.env.iter().filter(|e| e.contains('\n')).map(|e| format!("--env={e}")));
@@ -259,7 +276,7 @@ impl Up<'_> {
             let image = self.image_of(s, &x.name, &x.image)?;
             s.images.insert(x.name.clone(), image.clone());
             let now = self.e.container(&x.container).ok();
-            let same = old.and_then(|o| o.compose.services.iter().find(|y| y.name == x.name)).is_some_and(|y| Service { after: vec![], pull: String::new(), ..y.clone() } == Service { after: vec![], pull: String::new(), ..x.clone() });
+            let same = now.is_some() && as_defined(self.e, x);
             match &now {
                 Some(d) if same && d.image_id == image => {
                     if d.state != "running" && !(d.state == "exited" && d.exit_code == 0 && matches!(x.restart.as_str(), "" | "no")) {
@@ -477,7 +494,7 @@ fn change(ctx: &Ctx, on: &On, mut s: Stack, pull: bool, pinned: bool, limit: Dur
         match s.kind.as_str() {
             "compose" => {
                 for x in &s.compose.services {
-                    let same = live.is_some_and(|o| o.compose.services.contains(x)) && on.engine.container_exists(&x.container);
+                    let same = as_defined(&on.engine, x);
                     if !same || pinned {
                         calls.push(up.create(x, s.images.get(&x.name).filter(|_| pinned).unwrap_or(&x.image), &x.container).unwrap_or_default());
                     }

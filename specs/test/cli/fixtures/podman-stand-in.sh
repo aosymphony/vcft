@@ -4,7 +4,8 @@
 # it). No engine is asked: every call is appended to $STUB_DIR/calls (one
 # line, the words joined by |), and the engine's objects are files there:
 #   c.<name>    a container — its state word; l.<name> its labels (k=v
-#               lines); img.<name> its image
+#               lines); img.<name> its image; w.<name> the words that made it;
+#               id.<name> its id, where the case names one (else id-<name>)
 #   i.<key>     an image — its digest (key = the reference with / : @ as _);
 #               n.<key> its name; il.<key> its labels
 #   v.<name>    a volume — its labels; vd.<name> its data (what import put)
@@ -40,6 +41,8 @@ key() { echo "$1" | tr '/:@' '___'; }
 labels_json() { local f="$D/l.$1" first=1; printf '{'; [ -f "$f" ] && while IFS='=' read -r k v; do [ $first = 1 ] || printf ','; first=0; printf '"%s":"%s"' "$k" "$v"; done < "$f"; printf '}'; }
 file_json() { local first=1 k v; printf '{'; [ -f "$1" ] && while IFS='=' read -r k v; do [ -n "$k" ] || continue; [ $first = 1 ] || printf ','; first=0; printf '"%s":"%s"' "$k" "$v"; done < "$1"; printf '}'; }
 nosuch() { echo "Error: no such container \"$1\"" >&2; exit 125; }
+# an image's id is imgid-<its key>; a container's words as podman keeps them
+words_json() { [ -f "$D/w.$1" ] && jq -cRn '[inputs]' < "$D/w.$1" || echo null; }
 rootless=true; [ -e "$D/rootful" ] && rootless=false
 case "$1" in
   info) echo "{\"host\":{\"arch\":\"amd64\",\"os\":\"linux\",\"hostname\":\"stubhost\",\"cgroupVersion\":\"v2\",\"cgroupControllers\":[\"memory\",\"pids\"],\"security\":{\"rootless\":$rootless},\"ociRuntime\":{\"name\":\"crun\",\"version\":\"crun 1.27 +CRIU\"},\"cpus\":8,\"memTotal\":17179869184,\"memFree\":8589934592},\"store\":{\"graphRoot\":\"/stub/root\",\"runRoot\":\"/stub/run\",\"graphDriverName\":\"overlay\",\"containerStore\":{\"number\":0},\"imageStore\":{\"number\":0}},\"version\":{\"Version\":\"5.8.2\",\"APIVersion\":\"5.8.2\"}}" ;;
@@ -55,36 +58,44 @@ case "$1" in
         shift 2; printf '['; first=1
         for a in "$@"; do n="${a#id-}"; [ -e "$D/c.$n" ] || nosuch "$a"; s="$(cat "$D/c.$n")"; r=false; [ "$s" = running ] && r=true; p=false; [ "$s" = paused ] && p=true
           [ $first = 1 ] || printf ','; first=0
-          printf '{"Id":"id-%s","Name":"%s","ImageName":"%s","Image":"img","State":{"Status":"%s","Running":%s,"Paused":%s,"ExitCode":0,"StartedAt":"2026-11-18T10:00:00Z","FinishedAt":"0001-01-01T00:00:00Z"},"Config":{"Cmd":["/bin/bash"],"Tty":true,"Env":["PATH=/bin"],"Labels":%s},"HostConfig":{"Memory":1073741824,"NanoCpus":0},"Mounts":[],"NetworkSettings":{"Networks":{"podman":{"IPAddress":"10.88.0.2"}}}}' "$n" "$n" "$(cat "$D/img.$n" 2>/dev/null)" "$s" $r $p "$(labels_json "$n")"
+          printf '{"Id":"%s","Name":"%s","ImageName":"%s","Image":"%s","State":{"Status":"%s","Running":%s,"Paused":%s,"ExitCode":0,"StartedAt":"2026-11-18T10:00:00Z","FinishedAt":"0001-01-01T00:00:00Z"},"Config":{"Cmd":["/bin/bash"],"Tty":true,"Env":%s,"Labels":%s,"CreateCommand":%s},"HostConfig":{"Memory":1073741824,"NanoCpus":0},"Mounts":[],"NetworkSettings":{"Networks":{"podman":{"IPAddress":"10.88.0.2"}}}}' "$(cat "$D/id.$n" 2>/dev/null || echo "id-$n")" "$n" "$(cat "$D/img.$n" 2>/dev/null)" "imgid-$(key "$(cat "$D/img.$n" 2>/dev/null)")" "$s" $r $p "$( (echo PATH=/bin; cat "$D/e.$n" 2>/dev/null) | jq -cRn '[inputs]')" "$(labels_json "$n")" "$(words_json "$n")"
         done; echo ']' ;;
       clone) [ -e "$D/c.$3" ] || nosuch "$3"; echo created > "$D/c.$4"; echo "$5" > "$D/img.$4"; cp "$D/l.$3" "$D/l.$4" 2>/dev/null; echo "id-$4" ;;
       checkpoint) if [ "$rootless" = true ]; then echo "Error: checkpointing a container requires root" >&2; exit 125; fi; touch "$4" ;;
       *) echo "Error: stub: container $2" >&2; exit 125 ;;
     esac ;;
   create)
+    printf '%s\n' podman "$@" > "$D/w.pending"
     shift; name=""; img=""
     while [ $# -gt 0 ]; do case "$1" in
       --name) name="$2"; shift 2 ;;
       --label) echo "$2" >> "$D/l.pending"; shift 2 ;;
-      --interactive|--tty) shift ;;
+      --name=*) name="${1#*=}"; shift ;;
+      --env-file=*) cp "${1#*=}" "$D/e.pending"; shift ;;
+      --label=*) echo "${1#*=}" >> "$D/l.pending"; shift ;;
+      --interactive|--tty|--*=*) shift ;;
       --*) shift 2 ;;
       *) img="$1"; break ;;
     esac; done
-    echo created > "$D/c.$name"; echo "$img" > "$D/img.$name"; [ -f "$D/l.pending" ] && mv "$D/l.pending" "$D/l.$name"; echo "id-$name" ;;
+    [ -e "$D/c.$name" ] && { echo "Error: creating container storage: the container name \"$name\" is already in use" >&2; exit 125; }
+    case "$img" in imgid-*) img="$(cat "$D/n.${img#imgid-}" 2> /dev/null || echo "$img")" ;; esac
+    echo created > "$D/c.$name"; echo "$img" > "$D/img.$name"; mv "$D/w.pending" "$D/w.$name"; mv "$D/e.pending" "$D/e.$name" 2>/dev/null; [ -f "$D/l.pending" ] && mv "$D/l.pending" "$D/l.$name"; echo "id-$name" ;;
   start) [ -e "$D/c.$2" ] || nosuch "$2"; echo running > "$D/c.$2"; echo "$2" ;;
   stop) n="${@: -1}"; [ -e "$D/c.$n" ] || nosuch "$n"; echo exited > "$D/c.$n"; echo "$n" ;;
   restart) n="${@: -1}"; echo running > "$D/c.$n"; echo "$n" ;;
   kill) n="${@: -1}"; echo exited > "$D/c.$n"; echo "$n" ;;
   pause) echo paused > "$D/c.$2"; echo "$2" ;;
   unpause) echo running > "$D/c.$2"; echo "$2" ;;
-  rm) n="${@: -1}"; [ -e "$D/c.$n" ] || nosuch "$n"; rm -f "$D/c.$n" "$D/l.$n" "$D/img.$n"; echo "$n" ;;
-  rename) mv "$D/c.$2" "$D/c.$3"; mv "$D/img.$2" "$D/img.$3" 2>/dev/null; mv "$D/l.$2" "$D/l.$3" 2>/dev/null; true ;;
+  rm) n="${@: -1}"; [ -e "$D/c.$n" ] || nosuch "$n"; rm -f "$D/c.$n" "$D/l.$n" "$D/img.$n" "$D/w.$n" "$D/e.$n"; echo "$n" ;;
+  rename) mv "$D/c.$2" "$D/c.$3"; mv "$D/img.$2" "$D/img.$3" 2>/dev/null; mv "$D/l.$2" "$D/l.$3" 2>/dev/null; mv "$D/w.$2" "$D/w.$3" 2>/dev/null; mv "$D/e.$2" "$D/e.$3" 2>/dev/null; true ;;
   update) echo "id" ;;
   commit) n="${@: -2:1}"; img="${@: -1}"; k="$(key "$img")"; echo "sha256:$(printf '%064d' 7)" > "$D/i.$k"; echo "$img" > "$D/n.$k"; : > "$D/il.$k"
     shift; while [ $# -gt 2 ]; do [ "$1" = --change ] && { echo "${2#LABEL }" >> "$D/il.$k"; shift 2; continue; }; shift; done; echo "commitid" ;;
   tag) [ -e "$D/i.$(key "$2")" ] || { echo "Error: $2: image not known" >&2; exit 125; }; cp "$D/i.$(key "$2")" "$D/i.$(key "$3")"; echo "$3" > "$D/n.$(key "$3")" ;;
   rmi) n="${@: -1}"; n="${n#imgid-}"; [ -e "$D/i.$(key "$n")" ] || { echo "Error: $n: image not known" >&2; exit 1; }; rm -f "$D/i.$(key "$n")" "$D/n.$(key "$n")" "$D/il.$(key "$n")" ;;
+  secret) [ "$2" = inspect ] && { [ -e "$D/s.$3" ] || exit 1; }; [ "$2" = create ] && : > "$D/s.${@: -2:1}"; [ "$2" = rm ] && rm -f "$D/s.$3"; true ;;
   image)
+    set -- "$1" "$2" "${3#imgid-}" "${@:4}"
     case "$2" in
       exists) [ -e "$D/i.$(key "$3")" ] || exit 1 ;;
       inspect) f="$D/i.$(key "$3")"; [ -e "$f" ] || { echo "Error: $3: image not known" >&2; exit 125; }
@@ -129,7 +140,7 @@ case "$1" in
       inspect) [ -e "$D/net.$3" ] || { echo "Error: unable to find network with name or ID $3: network not found" >&2; exit 125; }; printf '['; net_json "$3"; echo ']' ;;
       exists) [ -e "$D/net.$3" ] || exit 1 ;;
       create) shift 2; subnet="10.89.0.0/24"; internal=false
-        while [ $# -gt 1 ]; do case "$1" in --subnet) subnet="$2"; shift 2 ;; --internal) internal=true; shift ;; --label) shift 2 ;; *) shift ;; esac; done
+        while [ $# -gt 1 ]; do case "$1" in --*=*) shift ;; --subnet) subnet="$2"; shift 2 ;; --internal) internal=true; shift ;; --label) shift 2 ;; *) shift ;; esac; done
         [ -e "$D/net.$1" ] && { echo "Error: network name $1 already used: network already exists" >&2; exit 125; }
         printf '%s\n%s\n' "$subnet" "$internal" > "$D/net.$1"; echo "$1" ;;
       rm) n="${@: -1}"; [ -e "$D/net.$n" ] || { echo "Error: unable to find network with name or ID $n: network not found" >&2; exit 1; }; rm -f "$D/net.$n"; echo "$n" ;;

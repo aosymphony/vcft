@@ -93,7 +93,7 @@ fn instead(flag: &str, given: &[String]) -> Result<Option<Vec<String>>, u8> {
 
 // ── one container ──────────────────────────────────────────────────────
 
-fn raw(e: &Engine, what: &str, name: &str) -> pm::Result<Value> {
+pub fn raw(e: &Engine, what: &str, name: &str) -> pm::Result<Value> {
     let t = e.call(&[what.to_string(), "inspect".into(), name.into()])?;
     Ok(serde_json::from_str::<Value>(&t).ok().and_then(|v| v.get(0).cloned()).unwrap_or(Value::Null))
 }
@@ -566,6 +566,9 @@ pub fn pod(ctx: &Ctx, target: Option<&String>, images: &[String], pull: bool, ti
             let pl = plan_one(ctx, &c, &change, d, old)?;
             plans.push((c, change, pl));
         }
+    }
+    if what.is_empty() {
+        return Err(refuse(ctx, &on.uri, "the pod has no container of its own to update"));
     }
     let state = p.status.to_ascii_lowercase();
     if ctx.dry {

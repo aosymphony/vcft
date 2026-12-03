@@ -32,7 +32,7 @@ jq -e --arg k "$k" '.platforms[] | select(.uri == $k) | .provider == "kubernetes
 
 step "verify platform: reached, the rights asked"
 vrc=0; "$bin" verify platform --target "$k" --output json > "$work/verify.json" 2> "$work/verify.err" || vrc=$?
-jq -e '.reached == true and (.version | startswith("v")) and (.rights | length) == 16 and .type == "orchestrator"' "$work/verify.json" > /dev/null
+jq -e '.reached == true and (.version | startswith("v")) and (.rights | length) == 18 and .type == "orchestrator"' "$work/verify.json" > /dev/null
 jq -r '"   \(.distribution) \(.version), by \(.auth); levels: \(.levels | join(", ") | if . == "" then "none" else . end); \(.missing) right(s) missing; \(.nodes // "?") node(s), \(.namespaces // "?") namespace(s), \(.containers // "?") container(s)"' "$work/verify.json"
 # every missing right names its grant, and is said as a warning
 test "$(jq '[.rights[] | select(.allowed | not) | select(.grant == "")] | length' "$work/verify.json")" = 0

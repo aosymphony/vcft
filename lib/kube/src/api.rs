@@ -271,11 +271,13 @@ pub const RIGHTS: &[Right] = &[
     right("read", "list", "apps", "deployments", "", false, "list workloads"),
     right("read", "list", "apps", "statefulsets", "", false, "list workloads"),
     right("read", "list", "apps", "daemonsets", "", false, "list workloads"),
-    right("operate", "patch", "apps", "deployments", "", false, "restart workload (a Deployment)"),
-    right("operate", "patch", "apps", "statefulsets", "", false, "restart workload (a StatefulSet)"),
-    right("operate", "patch", "apps", "daemonsets", "", false, "restart workload (a DaemonSet)"),
+    right("operate", "patch", "apps", "deployments", "", false, "restart, update and rollback workload (a Deployment)"),
+    right("operate", "patch", "apps", "statefulsets", "", false, "restart, update and rollback workload (a StatefulSet)"),
+    right("operate", "patch", "apps", "daemonsets", "", false, "restart, update and rollback workload (a DaemonSet)"),
     right("operate", "patch", "apps", "deployments", "scale", false, "scale workload (a Deployment)"),
     right("operate", "patch", "apps", "statefulsets", "scale", false, "scale workload (a StatefulSet)"),
+    right("operate", "list", "apps", "replicasets", "", false, "rollback workload (a Deployment's revisions)"),
+    right("operate", "list", "apps", "controllerrevisions", "", false, "rollback workload (a StatefulSet's and a DaemonSet's revisions)"),
     right("operate", "delete", "", "pods", "", false, "delete pod"),
     right("console", "get", "", "pods", "exec", false, "exec container, the console (the websocket's upgrade)"),
     right("console", "create", "", "pods", "exec", false, "exec container, the console"),
@@ -695,7 +697,7 @@ mod tests {
     fn a_right_names_the_rule_that_grants_it() {
         let r = RIGHTS.iter().find(|r| r.resource == "pods" && r.subresource == "exec" && r.verb == "create").unwrap();
         assert_eq!((r.level, r.object().as_str(), r.grant().as_str()), ("console", "pods/exec", r#"apiGroups: [""], resources: ["pods/exec"], verbs: ["create"]"#));
-        assert_eq!(RIGHTS.len(), 16);
+        assert_eq!(RIGHTS.len(), 18);
         assert_eq!(RIGHTS.iter().filter(|r| r.cluster).map(|r| r.resource).collect::<Vec<_>>(), ["namespaces", "nodes"]);
         assert_eq!(distribution("kubernetes", "v1.33.5+k3s1"), "K3s");
         assert_eq!(distribution("k3s", "v1.33.5"), "K3s");

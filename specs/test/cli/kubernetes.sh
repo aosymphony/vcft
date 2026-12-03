@@ -7,7 +7,7 @@
 # engines; its containers, pods and
 # workloads listed; a container shown, its status and its log read; a
 # workload restarted (the rollout restart's patch), scaled (the scale's
-# patch) and a pod deleted — each previewed by a dry run that asks and
+# patch), given another image and returned to a former revision, and a pod deleted — each previewed by a dry run that asks and
 # changes nothing; a bare pod's restart, a DaemonSet's scale and an
 # engine's verb refused; credentials others may read refused.
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
@@ -38,7 +38,7 @@ changes() { grep -v '^GET \|selfsubjectaccessreviews' "$api/calls" 2> /dev/null 
 "$bin" verify platform --target "$k" > "$work/verify.txt" 2>&1
 grep -q "VCFT1090S.*platform $k reached: Kubernetes v1.37.0, by token, for the cluster; the levels its credentials hold: read, operate, console" "$work/verify.txt"
 grep -q '^console  create pods/exec *the cluster  yes ' "$work/verify.txt"
-test "$(grep -c selfsubjectaccessreviews "$api/calls")" = 16
+test "$(grep -c selfsubjectaccessreviews "$api/calls")" = 18
 ! grep -q 'stand-in-token' "$work/verify.txt" || exit 1
 # a reader: reached (exit 0), every missing grant named
 touch "$api/reader"
@@ -113,12 +113,29 @@ grep -q 'has no replicas to scale' "$work/scale-ds.txt"
 rc=0; "$bin" scale workload --target "$n/deployment/web" > "$work/scale-none.txt" 2>&1 || rc=$?
 test "$rc" != 0
 
+# the rolling update to another image, and the way back to a former revision
+l="$k/lane"; before="$(changes | wc -l)"
+"$bin" update workload --target "$l/deployment/web" --image app=docker.io/library/nginx:1.29 --dry-run > "$work/update-dry.txt" 2>&1
+grep -q 'would call: PATCH .*"image":"docker.io/library/nginx:1.29","name":"app"' "$work/update-dry.txt"
+test "$(changes | wc -l)" = "$before"
+"$bin" update workload --target "$l/deployment/web" --image app=docker.io/library/nginx:1.29 > "$work/update.txt" 2>&1
+grep -q 'app: docker.io/library/nginx:[^ ]* → docker.io/library/nginx:1.29' "$work/update.txt"
+rc=0; "$bin" update workload --target "$l/deployment/web" --image docker.io/library/nginx:1.29 > "$work/update-which.txt" 2>&1 || rc=$?
+test "$rc" = 1
+grep -q '<container>=<image> of this workload (app, side)' "$work/update-which.txt"
+"$bin" rollback workload --target "$l/deployment/web" > "$work/rollback.txt" 2>&1
+grep -q '(revision 4)' "$work/rollback.txt"
+"$bin" rollback workload --target "$l/statefulset/db" > "$work/rollback-sts.txt" 2>&1
+rc=0; "$bin" rollback workload --target "$l/deployment/web" --revision 99 > "$work/rollback-none.txt" 2>&1 || rc=$?
+test "$rc" = 1
+test "$(changes | wc -l)" = $((before + 3))
+
 "$bin" delete pod --target "$n/pod/$pod" --dry-run true > "$work/delete-dry.txt" 2>&1
 grep -q "would call: DELETE http://127.0.0.1:$port/api/v1/namespaces/vcft-test/pods/$pod" "$work/delete-dry.txt"
 "$bin" delete pod --target "$n/pod/$pod" > "$work/delete.txt" 2>&1
 grep -q "$n/pod/$pod: Running → deleted — its deployment/web starts another in its place" "$work/delete.txt"
 grep -q "^DELETE /api/v1/namespaces/vcft-test/pods/$pod " <<<"$(changes)"
-test "$(changes | wc -l)" = 4
+test "$(changes | wc -l)" = 7
 
 # an engine's verb a cluster has none of: refused, nothing asked
 : > "$api/calls"
@@ -128,7 +145,7 @@ grep -q 'VCFT1029E.*is not done on a Kubernetes platform' "$work/pause.txt"
 test ! -s "$api/calls"
 # every change is in the events
 "$bin" list events --output json > "$work/events.json" 2> /dev/null
-for c in "restart workload" "restart container" "scale workload" "delete pod" "add platform"; do
+for c in "restart workload" "restart container" "scale workload" "update workload" "rollback workload" "delete pod" "add platform"; do
     jq -e --arg c "$c" '[.events[] | select(.command == $c and .outcome == "ok")] | length > 0' "$work/events.json" > /dev/null
 done
 # credentials others may read are refused
