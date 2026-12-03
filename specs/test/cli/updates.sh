@@ -53,6 +53,8 @@ test "$(jq -r '.software.os' "$work/none.json")" = unknown
 printf "%064d" 5 > "$STUB_DIR/id.web"; fs="$STUB_DIR/fs.web"; mkdir -p "$fs/usr/lib" "$fs/etc" "$fs/lib/apk/db"
 printf 'NAME="Alpine Linux"\nVERSION_ID=3.21.3\nPRETTY_NAME="Alpine Linux v3.21"\n' > "$fs/usr/lib/os-release"
 printf 'P:busybox\nV:1.37.0-r12\nA:x86_64\nF:bin\nR:busybox\n\nP:bash\nV:5.2.37-r0\nA:x86_64\nF:bin\nR:bash\n\n' > "$fs/lib/apk/db/installed"
+"$bin" detect software --target "$t" --dry-run > "$work/software-dry.txt" 2>&1
+! grep -q '^cp|' <<<"$(calls)" || exit 1
 "$bin" detect software --target "$t" --output json > "$work/software.json" 2> "$work/software.err"
 test "$(jq -r '[.software.os, .software.os_source, .software.packages_source, .software.application] | join("|")' "$work/software.json")" = 'Alpine Linux v3.21|os-release|apk|unknown'
 test "$(jq -r '.packages[] | select(.name == "busybox") | .version' "$work/software.json")" = 1.37.0-r12

@@ -15,7 +15,7 @@ variables:
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   SOURCE: ''  # the stack's definition — a compose file, a quadlet directory or a kube YAML
   TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
-  NAME: ''  # the stack's name; empty = the one its file says, else its directory's or its file's
+  STACK_NAME: ''  # the stack's name; empty = the one its file says, else its directory's or its file's
   PULL: 'false'  # also pull the newer images of the references it holds already — true | false
   TIMEOUT: '2m'  # how long the new one has to run and become healthy before the former one is put back — 30s, 2m; a bare number = seconds (default 2m)
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
@@ -25,5 +25,5 @@ variables:
 tasks:
 - name: stack
   command: >-
-    aoex vcft apply stack --source "${SOURCE}" --target "${TARGET}" --name "${NAME}" --pull "${PULL}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft apply stack --source "${SOURCE}" --target "${TARGET}" --name "${STACK_NAME}" --pull "${PULL}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

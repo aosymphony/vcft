@@ -35,11 +35,12 @@ topic: commands
 | `list` | `files` | execute | List a directory of a container, read only: its entries' names, kinds, sizes, modes, owners and times | built |
 | `list` | `events` | execute | List vcft's own events: every change it made or refused, every console session, who asked, how it ended | built |
 | `list` | `backups` | execute | List the backups prot holds of a container, a volume or a pod | P4 |
-| `list` | `stacks` | execute | List the stacks an engine runs (compose projects, quadlet units, kube plays) | P2 |
+| `list` | `stacks` | execute | List the stacks an engine runs (compose projects, quadlet units, kube plays) | built |
 | `list` | `registries` | execute | List the registries vcft knows | P1 |
 | `list` | `repositories` | execute | The repositories a registry holds | P1 |
 | `list` | `tags` | execute | The tags of one repository | P1 |
 | `list` | `runtimes` | execute | List the runtime classes registered in an engine (crun, runc, kata, gvisor, wasm shims) | P2 |
+| `list` | `software` | execute | List the software of a container or an image as it was last read: its operating system, its application, its packages, each with where its version was read | built |
 | `show` | `container` | execute | One container: its image, state, command, limits, mounts, ports, networks, labels and owner | built |
 | `show` | `pod` | execute | One pod: its containers, its network, its state | built |
 | `show` | `image` | execute | One image: its digest, size, layers, labels, history, the containers made from it | built |
@@ -48,7 +49,7 @@ topic: commands
 | `show` | `engine` | execute | One engine: its provider, its connection, its version, rootful or rootless, its store | built |
 | `show` | `snapshot` | execute | One snapshot: its kind, when, what it holds, its owner and retention | built |
 | `show` | `file` | execute | Show one file of a container, read only — or copy it out to a file of this host | built |
-| `show` | `stack` | execute | One stack: its file, its containers, their state | P2 |
+| `show` | `stack` | execute | One stack: its file, its containers, their state, the former definition it can return to | built |
 | `show` | `registry` | execute | One registry: its address, its connection, its kind (Harbor, Quay, Zot, distribution …) | P1 |
 | `show` | `runtime` | execute | One runtime class: its binary, its isolation, its checks | P2 |
 | `show` | `sbom` | execute | The software bill of materials of an image | P4 |
@@ -63,8 +64,8 @@ topic: commands
 | `stop` | `container`, `pod` | execute | Stop a container, a pod's containers | built |
 | `restart` | `container`, `pod`, `workload` | execute | Restart a container, a pod's containers, a workload of a Kubernetes platform (the rollout restart) | built |
 | `scale` | `workload` | execute | Scale a Deployment or a StatefulSet of a Kubernetes platform to a number of replicas | built |
-| `kill` | `container` | execute | Send a signal to a container's processes (KILL by default) | built |
-| `pause` | `container` | execute | Pause a container's processes | built |
+| `kill` | `container` | execute | Send a signal to a container's processes (KILL by default; on env=prod with an approval) | built |
+| `pause` | `container` | execute | Pause a container's processes (they stay in memory) | built |
 | `unpause` | `container` | execute | Resume a paused container | built |
 | `delete` | `container` | execute | Delete a container (--force: a running one too) | built |
 | `delete` | `pod` | execute | Delete a pod and its containers | built |
@@ -72,32 +73,39 @@ topic: commands
 | `delete` | `volume` | execute | Delete a volume (its data is lost) | built |
 | `delete` | `network` | execute | Delete a network | built |
 | `delete` | `snapshot` | execute | Delete a snapshot | built |
-| `delete` | `stack` | execute | Delete a stack with its volumes | P2 |
+| `delete` | `stack` | execute | Delete a stack with its volumes | built |
 | `logs` | `container` | execute | A container's log (--follow: as it comes) | built |
 | `exec` | `container` | execute | Run a command inside a container — a shell by default (an audited session) | built |
-| `attach` | `container` | execute | Attach to a container's console (an audited session) | built |
+| `attach` | `container` | execute | Attach to a container's console — its main process (an audited session; Ctrl-P Ctrl-Q detaches) | built |
 | `top` | `container` | execute | The processes inside a container | built |
 | `stats` | `container` | execute | A container's CPU, memory, I/O and network use | built |
-| `stats` | `engine` | execute | The CPU, memory, I/O and network use of an engine's containers | built |
+| `stats` | `engine` | execute | The CPU, memory, I/O and network use of an engine's running containers | built |
 | `status` | `container` | execute | A container's state, its exit code and its health check | built |
-| `update` | `container` | execute | Change a running container's CPU and memory limits | built |
+| `update` | `container` | execute | Change a container: its image, limits, ports, mounts, networks, variables, health check | built |
 | `update` | `registry` | execute | Change a registry's connection | P1 |
+| `update` | `pod` | execute | Give a pod's containers a newer image | built |
+| `update` | `stack` | execute | Pull the newer images of a stack and make what changed again | built |
+| `update` | `workload` | execute | Give a Kubernetes workload another image — the rolling update | built |
+| `rollback` | `container` | execute | Put the former container back — the one the last update kept | built |
+| `rollback` | `pod` | execute | Make a pod's containers again from the images they had before the last update | built |
+| `rollback` | `stack` | execute | Return a stack to its former definition, with the images it ran | built |
+| `rollback` | `workload` | execute | Return a Kubernetes workload to a former revision | built |
 | `commit` | `container` | execute | Make an image of a container's filesystem | built |
 | `revert` | `snapshot` | execute | Revert a container to a snapshot (on env=prod with an approval) | built |
 | `pull` | `image` | execute | Pull an image into an engine, verified by its digest | built |
 | `build` | `image` | execute | Build an image from a Containerfile directory | built |
 | `tag` | `image` | execute | Give an image another name | built |
-| `push` | `image` | execute | Push an image to a registry | built |
+| `push` | `image` | execute | Push an image to a registry (its credentials are the engine's) | built |
 | `load` | `image` | execute | Load an image from an archive (OCI or docker archive) | built |
 | `save` | `image` | execute | Save an image to an archive (OCI archive) | built |
-| `prune` | `images` | execute | Delete the images no container uses | built |
+| `prune` | `images` | execute | Delete the images no container uses (the untagged ones; --all every unused one; a snapshot's never) | built |
 | `copy` | `image` | execute | Copy an image from one registry to another | P1 |
 | `convert` | `image` | execute | Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs, to an Incus image | P2 |
 | `sign` | `image` | execute | Sign an image (cosign, Notation) | P4 |
 | `verify` | `image` | execute | Verify an image's signature against the trust policy | P4 |
 | `scan` | `image` | execute | Scan an image for known vulnerabilities | P4 |
 | `export` | `volume` | execute | Export a volume's content to an archive | built |
-| `import` | `volume` | execute | Import an archive into a volume | built |
+| `import` | `volume` | execute | Import an archive into a volume (made when it is not there) | built |
 | `import` | `platforms` | execute | Move this node's own platform registry and credentials into the estate's (once per node) | built |
 | `add` | `platform` | execute | Put a container engine under management: register it, with its credentials | built |
 | `add` | `engine` | execute | Register an engine vcft manages, by its endpoint URI | built |
@@ -108,8 +116,9 @@ topic: commands
 | `verify` | `platform` | execute | Test a platform's connection: its version, its nodes, its containers and images (read-only) | built |
 | `verify` | `engine` | execute | Check that vcft reaches an engine with its connection | built |
 | `probe` | `engine` | execute | Ask an engine whether it runs (running, stopped, not installed, unknown) | built |
-| `apply` | `stack` | execute | Bring a stack up from its compose file, quadlet directory or kube YAML | P2 |
-| `down` | `stack` | execute | Take a stack down (its containers stopped and removed, its volumes kept) | P2 |
+| `detect` | `software` | execute | Read which operating system, application and packages a container or an image has, in their exact versions | built |
+| `apply` | `stack` | execute | Bring a stack up, or change it, from its compose file, quadlet directory or kube YAML | built |
+| `down` | `stack` | execute | Take a stack down (its containers stopped and removed, its volumes kept) | built |
 | `register` | `runtime` | execute | Register a runtime class in an engine | P2 |
 | `unregister` | `runtime` | execute | Unregister a runtime class from an engine | P2 |
 | `backup` | `container`, `volume`, `pod` | protect | Back up a container, a volume or a pod into a chain — a card whose steps call prot | P4 |
@@ -127,7 +136,13 @@ topic: commands
 |---|---|---|
 | `create container`, `run container` | `--target` (the container: `<engine-uri>/<name>`), `--image` | `--cpus 1`, `--memory 1GiB`, `--tty true` (a shell image keeps running), `--command` (a shell line) empty = the image's own, `--args` (the words of the image's own entrypoint, not with `--command`) empty = the image's own, `--runtime` empty = the engine's |
 | `start`, `stop`, `restart`, `pause`, `unpause`, `kill`, `delete`, `show`, `status`, `top`, `logs`, `stats`, `exec`, `attach`, `commit` `container` | `--target` | `stop --timeout 10`, `kill --signal KILL`, `logs --tail 200`, `exec --command` empty = a shell, `commit --name` empty = `localhost/vcft/<container>:<time>` |
-| `update container` | `--target` | `--cpus`, `--memory` empty = unchanged |
+| `update container` | `--target` | every other one empty = unchanged; a list (`--publish`, `--volume`, `--network`, `--secret`) replaces the one it has, `none` empties it; `--timeout 2m` |
+| `update pod` | `--target` and `--image <container>=<image>` or `--pull` | `--timeout 2m` |
+| `update workload` | `--target`, `--image` (`<container>=<image>` where it has several) | `--timeout 2m` |
+| `rollback container`, `rollback pod`, `rollback stack`, `rollback workload` | `--target` | `rollback workload --revision` empty = the one before |
+| `apply stack` | `--source` (a compose file, a quadlet directory, a Kubernetes YAML) | `--target` empty = the default engine, `--name` empty = the one its file says, else its directory's or its file's |
+| `update`, `show`, `down`, `delete` `stack` | `--target` (`<engine-uri>/stack/<name>`) | `delete stack --force` false = only one that is down |
+| `detect software` | `--target` (a container or an image) | — |
 | `restart workload`, `scale workload` | `--target` (the workload: `<platform-uri>/<namespace>/deployment/<name>`; a restart also takes a pod or a container of it), `scale`: `--replicas` | — |
 | `list workloads` | — | `--target` empty = every registered Kubernetes platform |
 | `pull image` | `--source` (the reference) | `--target` empty = the default engine, `--digest` empty = the digest the registry's index names for this host's platform |
@@ -144,6 +159,35 @@ topic: commands
 | `save image` | `--target` | `--archive` empty = `$AO_DATA/vcft/exports/<image>-<time>.tar` |
 | `add engine`, `remove engine` | `--target` | `add engine --name` empty = its host, or `user` / `system` |
 
+## Updates and the way back
+
+- `update container --image <reference>` (or `--pull`: the newer image of the same name) makes the container again with everything it was made with. The new one starts in its place; one that ends, or does not become healthy within `--timeout`, is taken back and the former one runs again.
+- Ports, volumes, networks, variables, labels, secrets and the health check change the same way. CPU, memory and the restart policy change at once, without a new container.
+- The former container stays, stopped, as `<name>-vcft-previous`; `rollback container` puts it back, a second rollback goes forward again.
+- A container another program made (a compose program, a Kubernetes YAML) is refused where what made it is not known to the engine; the message says what updates it.
+- A container of a systemd unit takes the newer image of its name (`--pull`, or the label `io.containers.autoupdate`): its unit is started again. Its other settings are changed in the unit's file.
+- `update pod` does the same for the containers of a pod; their former images are kept.
+- `update workload` is the cluster's own rolling update. A rollout that does not finish is named with the cluster's reason; `rollback workload` returns to the revision before, or to `--revision`.
+- Docker Engine platforms have no update by image.
+- A secret is given by its name in the engine's secret store (`--secret db=PASSWORD`), never by its value.
+
+## Stacks
+
+- `apply stack` brings up what a compose file, a directory of quadlets or a Kubernetes YAML defines, in the order its parts wait for each other. Applied again, only what changed is made again.
+- A compose key vcft does not carry over is refused by its name; nothing is left out silently.
+- A definition that does not come up is taken back by itself.
+- vcft keeps the definition in force and the one before in `$AO_DATA/vcft/stacks` (mode 0600: a definition may hold passwords). `rollback stack` brings the former one back with the images it ran.
+- `update stack` pulls the newer images of the same names. `down stack` keeps the volumes and the definition, `delete stack` takes both.
+- `list stacks` also names the compose projects and systemd units others made; those are shown, not changed.
+
+## The software and its versions
+
+- `detect software` reads the operating system and the packages from the container's or the image's own files (os-release; the databases of dpkg, apk and rpm). Nothing runs in it.
+- The application is the program it starts. Its version is that of the package that owns the program, else what the image declares of itself (its variable `<PROGRAM>_VERSION`, its label `org.opencontainers.image.version`).
+- Each version names its source. What is not found is `unknown`, with the reason.
+- A label may come from the image it is based on: read the source beside the version.
+- Kubernetes containers are not read.
+
 ## Examples
 
 ```sh
@@ -159,6 +203,11 @@ aoex vcft list files --target podman:///user/ao-example-ctr --path /etc         
 aoex vcft show file --target podman:///user/ao-example-ctr --path /etc/os-release
 aoex vcft show file --target podman:///user/ao-example-ctr --path /var/log/app.log --file ./app.log   # copied out, a new file 0600
 aoex vcft create snapshot --target podman:///user/ao-example-ctr --name before-patch
+aoex vcft update container --target podman:///user/web --image docker.io/library/nginx:1.28 --dry-run
+aoex vcft rollback container --target podman:///user/web
+aoex vcft detect software --target podman:///user/web
+aoex vcft apply stack --source ./shop/compose.yaml
+aoex vcft rollback stack --target podman:///user/stack/shop
 aoex vcft container stop --target podman:///user/ao-example-ctr     # the other order: stop container
 aoex vcft set policy --command "pull image" --name trusted --label trust=signed
 ```

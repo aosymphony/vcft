@@ -11,9 +11,9 @@
 - The first live slice is built on Podman (`lib/podman`): containers, images (pull verified by digest, build, commit, load, save, the base-image catalogue), volumes, networks, pods, snapshots (commit; CRIU checkpoint on a rootful engine), the engine registry and vcft's events.
 - Platforms: `add|verify|remove platform` puts a container engine under management with its credentials (0600, written by vcft); Docker Engine (`lib/docker`: the Engine API over a unix socket, TCP with TLS or ssh) and Proxmox LXC (`lib/proxmox`: the Proxmox VE API) list their containers, start, stop and restart them and open a session in them; every other engine of the provider table is offered with its phase.
 - The engines beside Podman have their clients in `lib/engines`: containerd (and its CRI), CRI-O, Incus, LXD, LXC, systemd-nspawn, Apptainer and wasmtime — containers listed, started, stopped and restarted where the engine has the act, their logs read, the audited session opened; OpenVZ / Virtuozzo, Enroot and Charliecloud are declared and answer why ([`docs/md/providers.md`](docs/md/providers.md)).
-- 69 of 98 commands are built; every other one answers `VCFT1001E` "not built yet (phase Pn …)" and exits 2.
+- 89 of 113 commands are built; every other one answers `VCFT1001E` "not built yet (phase Pn …)" and exits 2.
 - `aoex vcft info` lists every command with its phase; [`docs/md/commands.md`](docs/md/commands.md) is the same table.
-- The GUI has the Containers, Images, Volumes, Networks, Pods and Events views, the container console and the image wizard.
+- The GUI has the Containers, Stacks, Images, Volumes, Networks, Pods and Events views, the container console and the image wizard.
 
 ## The command
 

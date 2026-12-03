@@ -26,7 +26,7 @@ variables:
   NETWORK: ''  # a network the container joins; repeatable; none = the engine's default network
   PUBLISH: ''  # a published port: [<host-address>:]<host-port>:<container-port>[/tcp|udp]; repeatable
   ENV: ''  # an environment variable K=V (a secret by reference, never its value); repeatable
-  SECRET: ''  # a secret of the engine: <name> (the file /run/secrets/<name>) or <name>=<VARIABLE>; repeatable
+  CONTAINER_SECRET: ''  # a secret of the engine: <name> (the file /run/secrets/<name>) or <name>=<VARIABLE>; repeatable
   LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
   CONTAINER_RESTART: ''  # when the engine starts it again: no, always, unless-stopped, on-failure or on-failure:<times>; empty = no, or unchanged
   HEALTH_CMD: ''  # the health check: a command run inside, 0 = healthy; none = no check; empty = the image's, or unchanged
@@ -40,5 +40,5 @@ variables:
 tasks:
 - name: container
   command: >-
-    aoex vcft run container --target "${TARGET}" --image "${IMAGE}" --command "${COMMAND}" --args "${ARGS}" --tty "${TTY}" --runtime "${RUNTIME}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --secret "${SECRET}" --label "${LABEL}" --restart "${CONTAINER_RESTART}" --health-cmd "${HEALTH_CMD}" --health-interval "${HEALTH_INTERVAL}" --health-retries "${HEALTH_RETRIES}" --pod "${POD}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft run container --target "${TARGET}" --image "${IMAGE}" --command "${COMMAND}" --args "${ARGS}" --tty "${TTY}" --runtime "${RUNTIME}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --secret "${CONTAINER_SECRET}" --label "${LABEL}" --restart "${CONTAINER_RESTART}" --health-cmd "${HEALTH_CMD}" --health-interval "${HEALTH_INTERVAL}" --health-retries "${HEALTH_RETRIES}" --pod "${POD}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

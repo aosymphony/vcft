@@ -225,7 +225,8 @@ topic: providers
 | read | `list namespaces`, `list nodes` (cluster-wide; not needed to manage one namespace) | the counts of `verify engine` |
 | read | `list pods`, `get pods`, `get pods/log` | `list containers`, `list pods`, `show`, `status`, `logs container` |
 | read | `list deployments`, `list statefulsets`, `list daemonsets` (group `apps`) | `list workloads` |
-| operate | `patch deployments`, `patch statefulsets`, `patch daemonsets` (group `apps`) | `restart workload` |
+| operate | `patch deployments`, `patch statefulsets`, `patch daemonsets` (group `apps`) | `restart workload`, `update workload`, `rollback workload` |
+| operate | `list replicasets`, `list controllerrevisions` (group `apps`) | `rollback workload` |
 | operate | `patch deployments/scale`, `patch statefulsets/scale` (group `apps`) | `scale workload` |
 | operate | `delete pods` | `delete pod` |
 | console | `get pods/exec`, `create pods/exec` | `exec container`, the console |

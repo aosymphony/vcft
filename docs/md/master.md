@@ -27,17 +27,17 @@ kind: overview
 
 ## Where it stands
 
-- vcft's first live slice is built on Podman: containers (the whole lifecycle, logs, exec, top, stats, update, commit), images (pull verified by digest, build, tag, push, load, save, prune, the base-image catalogue, `create image` from five sources), volumes, networks, pods, snapshots (commit; checkpoint on a rootful engine), the engine registry and vcft's events.
-- The GUI has vcft's Containers, Images, Volumes, Networks, Pods and Events views, the container console (a terminal, the log, the power acts, full screen) and the image wizard.
+- vcft's first live slice is built on Podman: containers (the whole lifecycle, logs, exec, top, stats, update to another image and rollback, commit), stacks, images (pull verified by digest, build, tag, push, load, save, prune, the base-image catalogue, `create image` from five sources), volumes, networks, pods, snapshots (commit; checkpoint on a rootful engine), the engine registry and vcft's events.
+- The GUI has vcft's Containers, Stacks, Images, Volumes, Networks, Pods and Events views, the container console (a terminal, the log, the power acts, full screen) and the image wizard.
 - The commands are verb first (`aoex vcft start container`); the other order is the same command.
 - A command of a later phase answers `VCFT1001E` "not built yet (phase Pn …)" and exits 2; it never pretends to have done something; an engine whose provider is not built answers `VCFT1015E`.
 - `aoex vcft info` lists every command with its phase.
 
 | Phase | What it brings | Commands |
 |---|---|---|
-| P0 | the skeleton and the first live slice on Podman; the platforms, with Docker Engine and Proxmox LXC reached over their APIs — built | 69 |
+| P0 | the skeleton and the first live slice on Podman; the platforms, with Docker Engine and Proxmox LXC reached over their APIs; updates with the way back, stacks — built | 89 |
 | P1 | the rest of the first slice: registries, copy | 8 |
-| P2 | the open breadth: stacks, runtimes, convert | 10 |
+| P2 | the open breadth: runtimes, convert | 5 |
 | P4 | the integration: backup and restore through prot, signing, scanning | 11 |
 
 ## The editions

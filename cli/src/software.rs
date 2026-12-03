@@ -311,6 +311,9 @@ fn named(ctx: &Ctx, target: Option<&String>) -> Result<(On, bool, String, String
 
 pub fn detect(ctx: &Ctx, target: Option<&String>) -> Done {
     let (on, image, cid, iid) = named(ctx, target)?;
+    if ctx.dry {
+        return crate::ops::preview(ctx, &on.engine, &on.uri, &[], "", "its os-release and package databases would be copied out and read; nothing was read");
+    }
     let no = |e: String| crate::ops::refuse(ctx, &on.uri, &format!("unknown — {e}"));
     let inspect = |kind: &str, name: &str| -> Result<Value, String> {
         let t = on.engine.call(&[kind.to_string(), "inspect".into(), name.to_string()]).map_err(|e| e.message)?;

@@ -65,8 +65,8 @@ topic: estate
 
 | Handed over | Not handed over (exit 2, VCFT1078E: run it on the node) |
 |---|---|
-| `list` containers, pods, images, volumes, networks, snapshots, workloads; `show` container, pod, image, volume, network, engine, snapshot; `status`, `logs`, `top`, `stats container`; `stats engine`; `verify platform`, `verify engine`, `probe engine` | `create container`, `run container` (the image pulled there, the command line's files) |
-| `start`, `stop`, `restart`, `kill`, `pause`, `unpause`, `delete`, `update container`; `start`, `stop`, `restart pod`; `restart workload`, `scale workload` | `exec container`, `attach container` (a terminal of this node) |
+| `list` containers, pods, images, volumes, networks, snapshots, workloads, stacks, software; `show` container, pod, image, volume, network, engine, snapshot; `status`, `logs`, `top`, `stats container`; `stats engine`; `verify platform`, `verify engine`, `probe engine` | `create container`, `run container` (the image pulled there, the command line's files) |
+| `start`, `stop`, `restart`, `kill`, `pause`, `unpause`, `delete`, `update container`; `start`, `stop`, `restart pod`; `restart workload`, `scale workload`; `rollback container`; `update`, `rollback` pod and workload; `detect software`; `update`, `rollback`, `down`, `delete stack` | `apply stack` (its file is the calling node's); `exec container`, `attach container` (a terminal of this node) |
 | `create`, `revert`, `delete snapshot` | `build`, `load`, `save`, `pull image`; `export`, `import volume` (files of the calling node) |
 
 ## 5 · The account's own Podman session

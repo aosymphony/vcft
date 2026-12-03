@@ -14,7 +14,7 @@ variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   TARGET: ''  # the pod — <engine-uri>/pod/<name> (podman:///user/pod/web), or its name on the default engine
-  IMAGE: ''  # a container's next image: <container>=<reference>; repeatable
+  IMAGE_NEXT: ''  # a container's next image: <container>=<reference>; repeatable
   PULL: 'false'  # pull the image it has again and take the newer one — true | false
   TIMEOUT: '2m'  # how long the new one has to run and become healthy before the former one is put back — 30s, 2m; a bare number = seconds (default 2m)
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
@@ -24,5 +24,5 @@ variables:
 tasks:
 - name: pod
   command: >-
-    aoex vcft update pod --target "${TARGET}" --image "${IMAGE}" --pull "${PULL}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft update pod --target "${TARGET}" --image "${IMAGE_NEXT}" --pull "${PULL}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

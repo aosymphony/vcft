@@ -45,4 +45,4 @@ kind: architecture
 | `container-deploy` | pull image → verify image (signature policy) → scan image (severity gate) → create container → start container → moni bind | P4 |
 | `image-promote` | copy image from registry A to B after verify, scan and approve | P4 |
 | `image-hygiene` | scheduled: prune images, report the old tags | P4 |
-| `stack-update` | pull → recreate, with rollback | P4 |
+| `stack-update` | `update stack`, with `rollback stack`, in a maintenance window | P4 |

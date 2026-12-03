@@ -33,9 +33,9 @@ kind: analysis
 
 | Row | Capability | vcft | Proxmox VE (LXC) | Cockpit (cockpit-podman) | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
 |---|---|---|---|---|---|---|---|---|---|
-| C1 | OCI container lifecycle: create, run, start, stop, restart, kill, pause, delete, update | **full** — Podman (rootless, rootful, remote); other engines P1–P2 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| C1 | OCI container lifecycle: create, run, start, stop, restart, kill, pause, delete, update | **full** — Podman (rootless, rootful, remote), update to another image with the way back; other engines P1–P2 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C2 | Logs, stats, top, exec and attach (exec and attach audited) | **full** — Podman; exec and attach audited (events: opened, closed) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| C3 | Pods | **partial** — Podman pods: list, show, create, start, stop, restart, delete | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
+| C3 | Pods | **partial** — Podman pods: list, show, create, start, stop, restart, update, rollback, delete | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
 | C4 | Engines: Podman (rootful and rootless), Docker, containerd, CRI-O (read) | **partial** — Podman built; Docker P1, containerd and CRI-O P2 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C5 | System containers: LXC, Incus, LXD, systemd-nspawn, Proxmox LXC, OpenVZ | **missing** — P2–P3 | to verify | to verify | to verify | n/a — out of its scope | to verify | to verify | to verify |
 | C6 | Sandboxed runtimes: Kata, gVisor, firecracker-containerd as runtime classes | **missing** — P4 | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
@@ -45,7 +45,7 @@ kind: analysis
 | C10 | Registries as connections: catalogue, tags | **missing** — P1 | n/a — out of its scope | to verify | to verify | to verify | to verify | to verify | to verify |
 | C11 | Image signing and verification as policy (cosign, Notation) | **missing** — P4 | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
 | C12 | Vulnerability scanning with a severity gate, SBOM | **missing** — P4 | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
-| C13 | Stacks: compose, quadlet, kube play | **missing** — P2 | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
+| C13 | Stacks: compose, quadlet, kube play | **full** — Podman: apply, update, rollback, down, delete | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
 | C14 | Checkpoint and restore (CRIU); system container snapshots | **partial** — commit snapshots on any engine; CRIU checkpoints on a rootful engine; system containers P2 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C15 | Rights per operation and scope, the same on CLI, REST and GUI | **full** — one permission per operation on CLI, REST and GUI (`rights.rs`) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C16 | AO's own containers marked read-only with their owner | **full** — label ao.owner: listed with its owner, changed by its owner only | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
