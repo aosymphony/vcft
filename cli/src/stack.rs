@@ -41,6 +41,7 @@ struct Stack {
     images: BTreeMap<String, String>,
     /// the pods of a kube YAML
     pods: Vec<String>,
+    pod_ids: Vec<String>,
 }
 
 // ── what is kept ───────────────────────────────────────────────────────
@@ -379,16 +380,18 @@ impl Up<'_> {
         let o = r?;
         let mut said = Report::new();
         s.pods.clear();
+        s.pod_ids.clear();
         let mut on = false;
         for l in o.lines().map(str::trim) {
             on = if l.ends_with(':') { matches!(l, "Pod:" | "Pods:") } else { on };
             if on && !l.is_empty() && l.chars().all(|c| c.is_ascii_hexdigit()) {
                 let p = self.e.pod(l).map_err(|x| x.message)?;
+                s.pods.push(p.name.clone());
+                s.pod_ids.push(p.id);
                 for (c, _) in &p.containers {
                     settle(self.e, c, "healthy", self.limit)?;
                 }
                 said.push((p.name.clone(), if old.is_some_and(|o| o.pods.contains(&p.name)) { "updated" } else { "started" }.into()));
-                s.pods.push(p.name);
             }
         }
         for p in old.map(|o| o.pods.as_slice()).unwrap_or_default().iter().filter(|p| !s.pods.contains(p)) {
@@ -613,7 +616,7 @@ fn rows(entry: &Entry, cs: &[pm::json::Container]) -> Vec<Value> {
         let prev = load(&entry.uri, &n, "previous").map(|p| p.applied);
         own.insert(n.clone(), (json!({ "kind": s.kind, "source": s.source, "applied": s.applied, "down": s.down, "previous": prev, "by": "vcft" }), vec![]));
         let units: Vec<String> = s.files.keys().filter_map(|f| unit(f)).collect();
-        let mine = |c: &&pm::json::Container| !c.infra && (s.pods.contains(&c.pod_name) || c.labels.get(UNIT).is_some_and(|u| units.contains(u)) || (s.kind == "compose" && c.labels.get(PROJECT) == Some(&n)));
+        let mine = |c: &&pm::json::Container| !c.infra && ((!c.pod.is_empty() && s.pod_ids.contains(&c.pod)) || c.labels.get(UNIT).is_some_and(|u| units.contains(u)) || (s.kind == "compose" && c.labels.get(PROJECT) == Some(&n)));
         own.entry(n.clone()).and_modify(|e| e.1 = cs.iter().filter(mine).map(part).collect());
     }
     let seen: Vec<String> = own.values().flat_map(|(_, l)| l.iter().filter_map(|c| c["name"].as_str().map(str::to_string))).collect();
