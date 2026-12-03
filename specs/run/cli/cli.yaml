@@ -1718,6 +1718,47 @@ commands:
             possible_values:
             - text
             - json
+      files:
+        about: |-
+          List a directory of a container, read only: its entries' names,
+          kinds, sizes, modes, owners and times
+        about_long: |-
+          List a directory of a container, read only: its entries' names,
+          kinds, sizes, modes, owners and times.
+
+          Copied out of the container by its engine (podman cp / docker cp
+          <container>:<path> -, a tar stream read here) — nothing runs
+          in the container, no exec, no attach: what a viewer (the
+          permission read) may look at. A container stopped or running
+          alike. The listing stops after 64 MiB of the container's files
+          and says so — name a deeper directory. Podman and Docker; a
+          Kubernetes container's files are copied through exec, so they
+          are not offered there.
+        parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          path:
+            help: |-
+              the directory in the container, absolute (default /):
+              its entries — name, kind, size, mode, owner, changed
+            type: string
+            value: CONTAINER_PATH
+            default: /
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
       images:
         about: List the images of the registered engines
         parameters:
@@ -2920,6 +2961,7 @@ commands:
             - list platforms
             - list engines
             - list snapshots
+            - list files
             - list events
             - list backups
             - list stacks
@@ -2934,6 +2976,7 @@ commands:
             - show network
             - show engine
             - show snapshot
+            - show file
             - show stack
             - show registry
             - show runtime
@@ -3288,6 +3331,13 @@ commands:
             parameters:
             - limit
             - output
+          list files:
+            about: |-
+              List a directory of a container, read only: its entries' names,
+              kinds, sizes, modes, owners and times
+            parameters:
+            - path
+            - output
           list images:
             about: List the images of the registered engines
             parameters:
@@ -3486,6 +3536,14 @@ commands:
               or rootless, its store
             parameters:
             - output
+          show file:
+            about: |-
+              Show one file of a container, read only — or copy it out to a
+              file of this host
+            parameters:
+            - path
+            - file
+            - output
           show image:
             about: |-
               One image: its digest, size, layers, labels, history, the
@@ -3651,6 +3709,52 @@ commands:
               engine (vcft.engine.default)
             type: string
             value: TARGET
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      file:
+        about: |-
+          Show one file of a container, read only — or copy it out to a
+          file of this host
+        about_long: |-
+          Show one file of a container, read only — or copy it out to a
+          file of this host.
+
+          Copied out by the container's engine (podman cp / docker cp
+          <container>:<path> -) — nothing runs in the container, no
+          exec: a viewer's way to read a configuration or a log file. Text
+          up to 1 MiB is shown; --file copies any file up to 1 GiB to a
+          new file of this host (mode 0600). A directory is listed with
+          `list files`; a link says where it points. Podman and Docker;
+          not a Kubernetes container (its files are copied through exec).
+        parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          path:
+            help: |-
+              the file in the container, absolute (/etc/os-release)
+            type: string
+            value: CONTAINER_PATH
+            required: true
+          file:
+            help: |-
+              a file of this host the container's file is copied to
+              (made new, mode 0600; at most 1 GiB); empty = the file
+              is shown (text, at most 1 MiB)
+            type: string
+            value: LOCAL_FILE
           output:
             help: |-
               text for a person, json for a program

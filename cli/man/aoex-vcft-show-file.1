@@ -1,0 +1,37 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-show-file 1  "aoex-vcft-show-file " 
+.SH NAME
+aoex\-vcft\-show\-file \- Show one file of a container, read only — or copy it out to a file of this host
+.SH SYNOPSIS
+\fBaoex\-vcft\-show\-file\fR <\fB\-\-target\fR> <\fB\-\-path\fR> [\fB\-\-file\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Show one file of a container, read only — or copy it out to a file of this host.
+.PP
+Copied out by the container\*(Aqs engine (podman cp / docker cp <container>:<path> \-) — nothing runs in the container, no exec: a viewer\*(Aqs way to read a configuration or a log file. Text up to 1 MiB is shown; \-\-file copies any file up to 1 GiB to a new file of this host (mode 0600). A directory is listed with `list files`; a link says where it points. Podman and Docker; not a Kubernetes container (its files are copied through exec).
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+.TP
+\fB\-\-path\fR \fI<CONTAINER_PATH>\fR
+the file in the container, absolute (/etc/os\-release)
+.TP
+\fB\-\-file\fR \fI<LOCAL_FILE>\fR
+a file of this host the container\*(Aqs file is copied to (made new, mode 0600; at most 1 GiB); empty = the file is shown (text, at most 1 MiB)
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

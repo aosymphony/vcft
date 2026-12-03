@@ -118,6 +118,10 @@ pub(crate) fn is_path_valued(f: &Flag) -> bool {
 
 const CT_CREATE: &[Flag] = &[CONTAINER, IMAGE, COMMAND, ARGS, TTY, RUNTIME, CPUS_CREATE, MEMORY_CREATE, VOLUME, NETWORK, PUBLISH, ENV, LABEL, IN_POD, DRY_RUN, OUTPUT];
 const CT_ONE: &[Flag] = &[CONTAINER, OUTPUT];
+/// a container's files, read only: the directory listed, the file shown or copied out
+const FILES_PATH: Flag = Flag { long: "path", value: "CONTAINER_PATH", takes: Takes::Default("/"), help: "the directory in the container, absolute (default /): its entries — name, kind, size, mode, owner, changed" };
+const FILE_PATH: Flag = Flag { long: "path", value: "CONTAINER_PATH", takes: Takes::Must, help: "the file in the container, absolute (/etc/os-release)" };
+const COPY_TO: Flag = Flag { long: "file", value: "LOCAL_FILE", takes: Takes::One, help: "a file of this host the container's file is copied to (made new, mode 0600; at most 1 GiB); empty = the file is shown (text, at most 1 MiB)" };
 const CT_ACT: &[Flag] = &[CONTAINER, DRY_RUN, OUTPUT];
 const SNAPSHOT_ACT: &[Flag] = &[CONTAINER, SNAPSHOT_NAME, DRY_RUN, OUTPUT];
 
@@ -144,6 +148,7 @@ const LIST_SUBS: &[Cmd] = &[
     of("platforms", "List the platforms — the container engines under management — and every provider vcft offers", "The registered platforms (`add platform`), each with its provider, whether its client is built, its transport and whether credentials are stored (never their values) — and the whole provider table: every container engine vcft knows, built or with the phase that builds its client.", 0, &[OUTPUT]),
     of("engines", "List the engines vcft manages and the state of each", "The registered engines (`add engine`) — the caller's own Podman when none is registered — each with its provider and the state from a cheap probe: running, stopped, not installed, unknown, or not built for a provider whose client is a later phase.", 0, &[OUTPUT]),
     of("snapshots", "List a container's snapshots (commit and checkpoint), with their owner", "", 0, &[SNAPSHOTS_OF, OUTPUT]),
+    of("files", "List a directory of a container, read only: its entries' names, kinds, sizes, modes, owners and times", "Copied out of the container by its engine (podman cp / docker cp <container>:<path> -, a tar stream read here) — nothing runs in the container, no exec, no attach: what a viewer (the permission read) may look at. A container stopped or running alike. The listing stops after 64 MiB of the container's files and says so — name a deeper directory. Podman and Docker; a Kubernetes container's files are copied through exec, so they are not offered there.", 0, &[CONTAINER, FILES_PATH, OUTPUT]),
     of("events", "List vcft's own events: every change it made or refused, every console session, who asked, how it ended", "The append-only record of vcft's operations ($AO_DATA/vcft/events.jsonl). No event is ever changed or deleted.", 0, &[EVENTS_OF, LIMIT, OUTPUT]),
     of("backups", "List the backups prot holds of a container, a volume or a pod", "A card whose step is `aoex prot recovery list` (docs/md/backups.md).", 4, &[BACKUP_OF, OUTPUT]),
     of("stacks", "List the stacks an engine runs (compose projects, quadlet units, kube plays)", "", 2, &[ENGINES, OUTPUT]),
@@ -161,6 +166,7 @@ const SHOW_SUBS: &[Cmd] = &[
     of("network", "One network: its driver, subnet and the containers on it", "", 0, &[NETWORK_OBJ, OUTPUT]),
     of("engine", "One engine: its provider, its connection, its version, rootful or rootless, its store", "", 0, &[ENGINE, OUTPUT]),
     of("snapshot", "One snapshot: its kind, when, what it holds, its owner and retention", "", 0, &[CONTAINER, SNAPSHOT_NAME, OUTPUT]),
+    of("file", "Show one file of a container, read only — or copy it out to a file of this host", "Copied out by the container's engine (podman cp / docker cp <container>:<path> -) — nothing runs in the container, no exec: a viewer's way to read a configuration or a log file. Text up to 1 MiB is shown; --file copies any file up to 1 GiB to a new file of this host (mode 0600). A directory is listed with `list files`; a link says where it points. Podman and Docker; not a Kubernetes container (its files are copied through exec).", 0, &[CONTAINER, FILE_PATH, COPY_TO, OUTPUT]),
     of("stack", "One stack: its file, its containers, their state", "", 2, &[STACK_OBJ, OUTPUT]),
     of("registry", "One registry: its address, its connection, its kind (Harbor, Quay, Zot, distribution …)", "", 1, &[REGISTRY_OBJ, OUTPUT]),
     of("runtime", "One runtime class: its binary, its isolation, its checks", "", 2, &[ENGINE, RT_NAME, OUTPUT]),

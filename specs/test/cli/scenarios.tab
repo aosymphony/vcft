@@ -13,6 +13,8 @@ platforms            journey-fake  platforms.sh
 container-power      journey-fake  container-power.sh
 container-lifecycle  journey-fake  container-lifecycle.sh
 sessions             journey-fake  sessions.sh
+files                journey-fake  files.sh
+viewer-access        journey-fake  viewer-access.sh
 images               journey-fake  images.sh
 volumes              journey-fake  volumes.sh
 networks             journey-fake  networks.sh

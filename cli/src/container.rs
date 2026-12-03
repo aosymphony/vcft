@@ -777,3 +777,427 @@ mod tests {
         assert!(check_limits("", "").is_ok());
     }
 }
+
+// ── a container's files, read only: listed and copied out (no exec) ──────
+//
+// VIEWER ACCESS (user 2026-12-03: "within the VMs or containers only
+// read-only"): the engine copies the path out of the container as a tar
+// stream (`podman cp` / `docker cp <container>:<path> -`) — nothing runs in
+// the container, no exec, no attach, so the permission is `read`. The stream
+// is read here, header by header; a listing keeps the directory's own
+// entries and stops after a bound of the container's bytes.
+
+/// How much of a container's files a listing reads at most (MiB).
+pub const LIST_MAX_MIB: u64 = 64;
+/// The largest file `show file` prints, and the largest it copies out.
+pub const SHOW_MAX: u64 = 1 << 20;
+pub const COPY_MAX: u64 = 1 << 30;
+
+/// One entry of a tar stream.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct TarEntry {
+    pub name: String,
+    /// file, directory, link, hardlink, device, fifo
+    pub kind: &'static str,
+    pub size: u64,
+    pub mode: u32,
+    pub uid: u64,
+    pub gid: u64,
+    pub mtime: i64,
+    pub link: String,
+}
+
+fn octal(b: &[u8]) -> u64 {
+    // GNU's base-256 for large numbers: the high bit of the first byte
+    if b.first().is_some_and(|x| x & 0x80 != 0) {
+        return b[1..].iter().fold(0u64, |a, x| (a << 8) | u64::from(*x));
+    }
+    let s: String = b.iter().take_while(|c| **c != 0).map(|c| *c as char).collect();
+    u64::from_str_radix(s.trim(), 8).unwrap_or(0)
+}
+
+fn cstr(b: &[u8]) -> String {
+    String::from_utf8_lossy(&b[..b.iter().position(|c| *c == 0).unwrap_or(b.len())]).to_string()
+}
+
+/// READ A TAR STREAM: `keep(entry)` says whether an entry's data is wanted
+/// (handed to `data`, at most `data_max` bytes); the rest is read past.
+/// Stops after `read_max` bytes of the stream (`Ok(false)`: not all read).
+pub fn read_tar<R: std::io::Read>(mut r: R, read_max: u64, keep: &dyn Fn(&TarEntry) -> bool, mut each: impl FnMut(TarEntry, Option<Vec<u8>>), data_max: u64) -> Result<bool, String> {
+    let mut read: u64 = 0;
+    let mut block = [0u8; 512];
+    let mut long_name: Option<String> = None;
+    let mut long_link: Option<String> = None;
+    let mut pax: Vec<(String, String)> = Vec::new();
+    loop {
+        if read >= read_max {
+            return Ok(false);
+        }
+        match r.read_exact(&mut block) {
+            Ok(()) => read += 512,
+            Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof => return Ok(true),
+            Err(e) => return Err(e.to_string()),
+        }
+        if block.iter().all(|b| *b == 0) {
+            return Ok(true);
+        }
+        let size = octal(&block[124..136]);
+        let flag = block[156];
+        let padded = size.div_ceil(512) * 512;
+        let mut take = |want: bool, max: u64, read: &mut u64| -> Result<Option<Vec<u8>>, String> {
+            let mut left = padded;
+            let mut got = Vec::new();
+            let mut buf = [0u8; 8192];
+            while left > 0 {
+                let n = (left as usize).min(buf.len());
+                r.read_exact(&mut buf[..n]).map_err(|e| e.to_string())?;
+                *read += n as u64;
+                if want && (got.len() as u64) < size.min(max) {
+                    let room = (size.min(max) as usize).saturating_sub(got.len());
+                    got.extend_from_slice(&buf[..n.min(room)]);
+                }
+                left -= n as u64;
+            }
+            Ok(want.then_some(got))
+        };
+        match flag {
+            b'L' | b'K' => {
+                let d = take(true, 1 << 16, &mut read)?.unwrap_or_default();
+                let v = cstr(&d);
+                if flag == b'L' { long_name = Some(v) } else { long_link = Some(v) }
+                continue;
+            }
+            b'x' => {
+                let d = take(true, 1 << 20, &mut read)?.unwrap_or_default();
+                pax = String::from_utf8_lossy(&d).lines().filter_map(|l| l.split_once(' ').and_then(|(_, kv)| kv.split_once('='))).map(|(k, v)| (k.to_string(), v.to_string())).collect();
+                continue;
+            }
+            b'g' => {
+                take(false, 0, &mut read)?;
+                continue;
+            }
+            _ => {}
+        }
+        let prefix = cstr(&block[345..500]);
+        let base = cstr(&block[0..100]);
+        let mut name = if prefix.is_empty() { base } else { format!("{prefix}/{base}") };
+        let mut link = cstr(&block[157..257]);
+        if let Some(n) = long_name.take() {
+            name = n;
+        }
+        if let Some(l) = long_link.take() {
+            link = l;
+        }
+        let mut e = TarEntry {
+            kind: match flag {
+                b'5' => "directory",
+                b'2' => "link",
+                b'1' => "hardlink",
+                b'3' | b'4' => "device",
+                b'6' => "fifo",
+                _ => "file",
+            },
+            size,
+            mode: octal(&block[100..108]) as u32,
+            uid: octal(&block[108..116]),
+            gid: octal(&block[116..124]),
+            mtime: octal(&block[136..148]) as i64,
+            ..TarEntry::default()
+        };
+        for (k, v) in pax.drain(..) {
+            match k.as_str() {
+                "path" => name = v,
+                "linkpath" => link = v,
+                "size" => e.size = v.parse().unwrap_or(e.size),
+                _ => {}
+            }
+        }
+        e.name = name.trim_end_matches('/').to_string();
+        e.link = link;
+        let want = keep(&e);
+        let d = take(want, data_max, &mut read)?;
+        each(e, d);
+    }
+}
+
+/// A container's path as the engine copies it: absolute, no `..`, one line.
+pub fn container_path(p: &str) -> Result<String, String> {
+    let p = p.trim();
+    if !p.starts_with('/') || p.chars().any(|c| c.is_control()) || p.split('/').any(|s| s == "..") || p.len() > 4096 {
+        return Err("an absolute path in the container, without .. (/etc, /var/log/app.log)".into());
+    }
+    let p = p.trim_end_matches('/');
+    Ok(if p.is_empty() { "/".into() } else { p.to_string() })
+}
+
+/// The directory's own entries of a copied-out tree: the tar of `path`
+/// names its entries `<last part of path>/…` (`/` gives `./…` or none).
+pub fn direct_child(entry: &str, path: &str) -> Option<String> {
+    let top = path.rsplit('/').find(|s| !s.is_empty()).unwrap_or("");
+    let rest = if top.is_empty() {
+        entry.trim_start_matches("./").to_string()
+    } else {
+        entry.strip_prefix(&format!("{top}/"))?.to_string()
+    };
+    (!rest.is_empty() && rest != "." && !rest.contains('/')).then_some(rest)
+}
+
+/// THE ENGINE'S COPY OUT: `<podman|docker> cp <container>:<path> -`, its
+/// stdout read by `read` (which says whether it read all); a refusal is the
+/// engine's last line. A read that stopped early ends the engine's copy.
+fn copy_out(on: &On, path: &str, read: impl FnOnce(&mut dyn std::io::Read) -> Result<bool, String>) -> Result<bool, String> {
+    let mut c = std::process::Command::new(&on.engine.tools.podman);
+    pm::session::apply(&mut c);
+    let src = format!("{}:{}", on.name, if path == "/" { "/." } else { path });
+    let mut child = c
+        .args(on.engine.argv(&["cp".to_string(), src, "-".to_string()]))
+        .env("LC_ALL", "C")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("{}: {e}", on.engine.tools.podman.display()))?;
+    let mut out = child.stdout.take().ok_or("no output of the engine")?;
+    let r = read(&mut out);
+    if !matches!(r, Ok(true)) {
+        let _ = child.kill();
+    } else {
+        // the rest of the stream (the tar's end blocks) is read away
+        let _ = std::io::copy(&mut out, &mut std::io::sink());
+    }
+    drop(out);
+    let o = child.wait_with_output().map_err(|e| e.to_string())?;
+    let err = String::from_utf8_lossy(&o.stderr).to_string();
+    match r {
+        Ok(true) if !o.status.success() => Err(if err.trim().is_empty() { format!("the engine's copy ended with {}", o.status) } else { crate::estate::last_line(&err) }),
+        Ok(v) => Ok(v),
+        Err(_) if !err.trim().is_empty() => Err(crate::estate::last_line(&err)),
+        Err(e) => Err(e),
+    }
+}
+
+/// Is a target one whose files are not copied out without exec?
+fn files_not_offered(ctx: &Ctx, target: Option<&String>) -> Option<Done> {
+    let reg = registry().ok()?;
+    match crate::engines::at(ctx, &reg, target)? {
+        Ok(at) => Some(Err(refuse(ctx, &at.uri, "this engine's files are not copied out without exec — list files and show file are Podman's and Docker's"))),
+        Err(c) => Some(Err(c)),
+    }
+}
+
+/// A Unix time as UTC, RFC 3339 (`2026-12-03T01:20:00Z`).
+pub fn utc(secs: i64) -> String {
+    let (days, rem) = (secs.div_euclid(86_400), secs.rem_euclid(86_400));
+    // civil from days (Howard Hinnant)
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60)
+}
+
+fn mode_word(kind: &str, mode: u32) -> String {
+    let k = match kind {
+        "directory" => 'd',
+        "link" => 'l',
+        "device" => 'c',
+        "fifo" => 'p',
+        _ => '-',
+    };
+    let bits: String = (0..9).rev().map(|i| if mode & (1 << i) != 0 { ['x', 'w', 'r'][i % 3] } else { '-' }).collect();
+    format!("{k}{bits}")
+}
+
+/// `list files --target <container> --path <dir>` — read only (no exec).
+pub fn list_files(ctx: &Ctx, target: Option<&String>, path: Option<&String>) -> Done {
+    if let Some(r) = files_not_offered(ctx, target) {
+        return r;
+    }
+    let reg = registry()?;
+    let on = resolve(&reg, target, "container")?;
+    let p = container_path(path.map(String::as_str).unwrap_or("/")).map_err(|why| bad("path", path.map(String::as_str).unwrap_or(""), &why))?;
+    let mut rows: Vec<TarEntry> = Vec::new();
+    let mut single: Option<TarEntry> = None;
+    let max = LIST_MAX_MIB << 20;
+    let whole = copy_out(&on, &p, |r| {
+        read_tar(r, max, &|_| false, |e, _| {
+            if let Some(n) = direct_child(&e.name, &p) {
+                rows.push(TarEntry { name: n, ..e });
+            } else if single.is_none() {
+                single = Some(e);
+            }
+        }, 0)
+    })
+    .map_err(|why| refuse(ctx, &on.uri, &format!("{p}: {why}")))?;
+    // a file, not a directory: its own entry
+    if rows.is_empty() {
+        if let Some(s) = single.filter(|s| s.kind != "directory") {
+            rows.push(TarEntry { name: p.rsplit('/').next().unwrap_or("").to_string(), ..s });
+        }
+    }
+    rows.sort_by(|a, b| (a.kind != "directory", &a.name).cmp(&(b.kind != "directory", &b.name)));
+    let objs: Vec<Value> = rows
+        .iter()
+        .map(|e| json!({ "name": e.name, "kind": e.kind, "size": e.size, "mode": format!("{:04o}", e.mode & 0o7777), "uid": e.uid, "gid": e.gid, "changed": utc(e.mtime), "link": e.link }))
+        .collect();
+    let table: Vec<Vec<String>> = rows
+        .iter()
+        .map(|e| {
+            vec![
+                mode_word(e.kind, e.mode),
+                format!("{}:{}", e.uid, e.gid),
+                if e.kind == "file" { out::bytes(e.size) } else { String::new() },
+                utc(e.mtime).get(..16).unwrap_or("").replace('T', " "),
+                if e.link.is_empty() { e.name.clone() } else { format!("{} -> {}", e.name, e.link) },
+            ]
+        })
+        .collect();
+    let note = if whole { String::new() } else { format!("\nthe listing stopped after {} MiB of the container's files — name a deeper directory", max >> 20) };
+    ctx.report(
+        &json!({ "target": on.uri, "path": p, "entries": objs, "complete": whole }),
+        &format!("{}:{p} — {} entr{}{note}\n{}", on.uri, rows.len(), if rows.len() == 1 { "y" } else { "ies" }, out::table(&["MODE", "OWNER", "SIZE", "CHANGED", "NAME"], &table)),
+    );
+    Ok(())
+}
+
+/// `show file --target <container> --path <file> [--file <local>]` — read
+/// only (no exec): shown, or copied out to a new file of this host.
+pub fn show_file(ctx: &Ctx, target: Option<&String>, path: Option<&String>, file: Option<&String>) -> Done {
+    if let Some(r) = files_not_offered(ctx, target) {
+        return r;
+    }
+    let reg = registry()?;
+    let on = resolve(&reg, target, "container")?;
+    let given = path.map(String::as_str).unwrap_or("");
+    let p = container_path(given).map_err(|why| bad("path", given, &why))?;
+    let to = file.map(|f| f.trim().to_string()).filter(|f| !f.is_empty());
+    let max = if to.is_some() { COPY_MAX } else { SHOW_MAX };
+    let mut found: Option<(TarEntry, Vec<u8>)> = None;
+    copy_out(&on, &p, |r| {
+        read_tar(r, max + (1 << 20), &|e| e.kind == "file", |e, d| {
+            if found.is_none() {
+                found = Some((e, d.unwrap_or_default()));
+            }
+        }, max)
+    })
+    .map_err(|why| refuse(ctx, &on.uri, &format!("{p}: {why}")))?;
+    let Some((e, data)) = found else {
+        return Err(refuse(ctx, &on.uri, &format!("{p}: the engine copied nothing out")));
+    };
+    match e.kind {
+        "directory" => return Err(refuse(ctx, &on.uri, &format!("{p} is a directory — `aoex vcft list files --target {} --path {p}` lists it", on.uri))),
+        "link" => {
+            ctx.report(&json!({ "target": on.uri, "path": p, "kind": "link", "link": e.link }), &format!("{}:{p} is a link to {}", on.uri, e.link));
+            return Ok(());
+        }
+        "file" => {}
+        k => return Err(refuse(ctx, &on.uri, &format!("{p} is a {k}, no file to show"))),
+    }
+    if e.size > max {
+        return Err(refuse(ctx, &on.uri, &format!("{p} has {} — {} at most{}", out::bytes(e.size), out::bytes(max), if to.is_none() { "; --file copies up to 1 GiB out" } else { "" })));
+    }
+    if let Some(f) = to {
+        use std::io::Write as _;
+        use std::os::unix::fs::OpenOptionsExt as _;
+        let mut w = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&f).map_err(|err| bad("file", &f, &format!("a new file of this host: {err}")))?;
+        w.write_all(&data).map_err(|err| bad("file", &f, &err.to_string()))?;
+        events::record(&ctx.command, &on.uri, "ok", &format!("{p} copied out to {f} ({} bytes)", data.len()));
+        ctx.report(&json!({ "target": on.uri, "path": p, "file": f, "size": data.len() }), &format!("{}:{p} copied to {f} ({})", on.uri, out::bytes(data.len() as u64)));
+        return Ok(());
+    }
+    // text: UTF-8 without a NUL byte (a binary's header is often both ASCII and NUL)
+    let Some(text) = String::from_utf8(data).ok().filter(|s| !s.contains('\0')) else {
+        return Err(refuse(ctx, &on.uri, &format!("{p} is not text — --file copies it out")));
+    };
+    if ctx.json() {
+        ctx.report(&json!({ "target": on.uri, "path": p, "size": e.size, "text": text }), "");
+    } else {
+        print!("{text}");
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod files_tests {
+    use super::*;
+
+    /// a ustar header + data, padded
+    fn ent(name: &str, kind: u8, data: &[u8], link: &str) -> Vec<u8> {
+        let mut h = [0u8; 512];
+        h[..name.len()].copy_from_slice(name.as_bytes());
+        h[100..107].copy_from_slice(format!("{:07o}", 0o644).as_bytes());
+        h[108..115].copy_from_slice(b"0000000");
+        h[116..123].copy_from_slice(b"0000000");
+        h[124..135].copy_from_slice(format!("{:011o}", data.len()).as_bytes());
+        h[136..147].copy_from_slice(format!("{:011o}", 1_796_000_000u64).as_bytes());
+        h[156] = kind;
+        h[157..157 + link.len()].copy_from_slice(link.as_bytes());
+        h[257..263].copy_from_slice(b"ustar\0");
+        let mut v = h.to_vec();
+        v.extend_from_slice(data);
+        v.resize(v.len().div_ceil(512) * 512, 0);
+        v
+    }
+
+    fn etc() -> Vec<u8> {
+        let mut t = Vec::new();
+        t.extend(ent("etc/", b'5', b"", ""));
+        t.extend(ent("etc/os-release", b'0', b"NAME=\"Alpine Linux\"\nVERSION_ID=3.20.3\n", ""));
+        t.extend(ent("etc/apk/", b'5', b"", ""));
+        t.extend(ent("etc/apk/world", b'0', b"busybox\n", ""));
+        t.extend(ent("etc/mtab", b'2', b"", "../proc/mounts"));
+        t.extend([0u8; 1024]);
+        t
+    }
+
+    #[test]
+    fn a_directory_lists_its_own_entries_from_the_copied_tar() {
+        let mut rows = Vec::new();
+        let whole = read_tar(&etc()[..], 1 << 20, &|_| false, |e, _| {
+            if let Some(n) = direct_child(&e.name, "/etc") {
+                rows.push((n, e.kind, e.size, e.link));
+            }
+        }, 0)
+        .unwrap();
+        assert!(whole);
+        assert_eq!(rows, vec![("os-release".to_string(), "file", 38, String::new()), ("apk".into(), "directory", 0, String::new()), ("mtab".into(), "link", 0, "../proc/mounts".into())]);
+        // a bound on what is read: the listing says it is not all
+        assert!(!read_tar(&etc()[..], 1024, &|_| false, |_, _| {}, 0).unwrap());
+    }
+
+    #[test]
+    fn a_file_is_read_whole_up_to_its_bound() {
+        let mut got = None;
+        read_tar(&etc()[..], 1 << 20, &|e| e.name == "etc/os-release", |e, d| {
+            if d.is_some() {
+                got = Some((e.name, d.unwrap()));
+            }
+        }, 1 << 20)
+        .unwrap();
+        assert_eq!(got, Some(("etc/os-release".into(), b"NAME=\"Alpine Linux\"\nVERSION_ID=3.20.3\n".to_vec())));
+        let mut cut = Vec::new();
+        read_tar(&etc()[..], 1 << 20, &|e| e.name == "etc/os-release", |_, d| cut.extend(d.unwrap_or_default()), 4).unwrap();
+        assert_eq!(cut, b"NAME");
+    }
+
+    #[test]
+    fn a_containers_path_is_absolute_and_stays_inside() {
+        assert_eq!(container_path("/etc/").unwrap(), "/etc");
+        assert_eq!(container_path("/").unwrap(), "/");
+        assert!(container_path("etc").is_err());
+        assert!(container_path("/etc/../root").is_err());
+        assert!(container_path("/etc\n/x").is_err());
+        assert_eq!(direct_child("./etc", "/"), Some("etc".into()));
+        assert_eq!(direct_child(".", "/"), None, "the tar's own top is no entry");
+        assert_eq!(direct_child("etc/apk/world", "/etc"), None);
+        assert_eq!(mode_word("directory", 0o755), "drwxr-xr-x");
+        assert_eq!(mode_word("file", 0o640), "-rw-r-----");
+        assert_eq!(utc(0), "1970-01-01T00:00:00Z");
+        assert_eq!(utc(1_796_256_000), "2026-12-03T00:00:00Z");
+    }
+}

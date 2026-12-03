@@ -1,0 +1,34 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-list-files 1  "aoex-vcft-list-files " 
+.SH NAME
+aoex\-vcft\-list\-files \- List a directory of a container, read only: its entries\*(Aq names, kinds, sizes, modes, owners and times
+.SH SYNOPSIS
+\fBaoex\-vcft\-list\-files\fR <\fB\-\-target\fR> [\fB\-\-path\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+List a directory of a container, read only: its entries\*(Aq names, kinds, sizes, modes, owners and times.
+.PP
+Copied out of the container by its engine (podman cp / docker cp <container>:<path> \-, a tar stream read here) — nothing runs in the container, no exec, no attach: what a viewer (the permission read) may look at. A container stopped or running alike. The listing stops after 64 MiB of the container\*(Aqs files and says so — name a deeper directory. Podman and Docker; a Kubernetes container\*(Aqs files are copied through exec, so they are not offered there.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+.TP
+\fB\-\-path\fR \fI<CONTAINER_PATH>\fR [default: /]
+the directory in the container, absolute (default /): its entries — name, kind, size, mode, owner, changed
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

@@ -169,5 +169,10 @@ case "$1" in
   untag) rm -f "$D/i.$(key "$3")" "$D/n.$(key "$3")" "$D/il.$(key "$3")" ;;
   attach) [ -e "$D/c.$2" ] || nosuch "$2"; echo "attached to $2" ;;
   exec) [ -e "$D/exec-exit" ] && exit "$(cat "$D/exec-exit")"; echo "exec-output" ;;
+  # cp NAME:PATH - — a container's files copied out as a tar (its files: $D/fs.NAME/, made by the case)
+  cp) n="${2%%:*}"; p="${2#*:}"; [ -e "$D/c.$n" ] || nosuch "$n"; echo "cp|$n|$p" >> "$D/calls"
+    [ "$p" = "/." ] && { tar -C "$D/fs.$n" -cf - . ; exit 0; }
+    [ -e "$D/fs.$n$p" ] || [ -L "$D/fs.$n$p" ] || { echo "Error: \"$p\" could not be found on container $n: no such file or directory" >&2; exit 125; }
+    tar -C "$D/fs.$n$(dirname "$p")" -cf - "$(basename "$p")" ;;
   *) echo "Error: stub: $1" >&2; exit 125 ;;
 esac

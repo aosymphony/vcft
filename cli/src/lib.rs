@@ -355,6 +355,8 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "commit container" => container::commit(&ctx, t, one(sm, "name")),
         "logs container" => container::logs(&ctx, t, switch(sm, "follow"), one(sm, "tail")),
         "top container" => container::top(&ctx, t),
+        "list files" => container::list_files(&ctx, t, one(sm, "path")),
+        "show file" => container::show_file(&ctx, t, one(sm, "path"), one(sm, "file")),
         "stats container" => container::stats(&ctx, t, switch(sm, "follow")),
         "exec container" => container::exec(&ctx, t, one(sm, "command"), one(sm, "tty")),
         "attach container" => container::attach(&ctx, t),
