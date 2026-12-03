@@ -1,0 +1,31 @@
+# AO example workflow — the example IS this file.
+# Run it with: scripts/aoex.sh vcft example vcft-container-update
+#
+# The container `ao-example-ctr` of the example `vcft-ubuntu-container` made
+# again from another image, its software read in its exact versions, and the
+# former container put back. `vcft-ubuntu-container-cleanup` takes it away.
+
+name: vcft-container-update
+description: |-
+  Make the container ao-example-ctr again from a newer image, read which software it has, and roll back.
+runner: shell
+variables:
+  CONTAINER: 'podman:///user/ao-example-ctr'      # --target: the container
+  IMAGE: 'docker.io/library/ubuntu:26.04'         # --image: what it is made from now on
+tasks:
+- name: update-container
+  # the former one is kept, stopped; one that does not start is taken back
+  command: >-
+    aoex vcft update container --target "${CONTAINER}" --image "${IMAGE}"
+- name: detect-software
+  # read from its own files; nothing runs in it
+  command: >-
+    aoex vcft detect software --target "${CONTAINER}"
+- name: rollback-container
+  command: >-
+    aoex vcft rollback container --target "${CONTAINER}"
+edges:
+- from: update-container
+  to: detect-software
+- from: detect-software
+  to: rollback-container

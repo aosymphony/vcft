@@ -40,6 +40,10 @@ container alone running
 rc=0; "$bin" rollback container --target "$e/alone" > "$work/alone.txt" 2>&1 || rc=$?
 test "$rc" = 1
 
+container gone exited; container gone-vcft-previous exited
+"$bin" delete container --target "$e/gone" > "$work/gone.txt" 2>&1
+test ! -e "$STUB_DIR/c.gone"; test ! -e "$STUB_DIR/c.gone-vcft-previous"
+
 # a pod without containers has nothing to update
 "$bin" create pod --target "$e/pod/p1" > /dev/null 2>&1
 rc=0; "$bin" update pod --target "$e/pod/p1" --pull > "$work/pod.txt" 2>&1 || rc=$?

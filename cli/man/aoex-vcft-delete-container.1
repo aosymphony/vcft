@@ -6,7 +6,9 @@ aoex\-vcft\-delete\-container \- Delete a container (\-\-force: a running one to
 .SH SYNOPSIS
 \fBaoex\-vcft\-delete\-container\fR <\fB\-\-target\fR> [\fB\-\-force\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Delete a container (\-\-force: a running one too)
+Delete a container (\-\-force: a running one too).
+.PP
+The former container an update set aside (<name>\-vcft\-previous) is deleted with it; its volumes and snapshots stay.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
@@ -42,4 +44,4 @@ json
 .RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)

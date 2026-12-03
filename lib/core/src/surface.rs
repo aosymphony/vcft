@@ -205,7 +205,7 @@ const CREATE_SUBS: &[Cmd] = &[
 ];
 
 const DELETE_SUBS: &[Cmd] = &[
-    of("container", "Delete a container (--force: a running one too)", "", 0, &[CONTAINER, FORCE, DRY_RUN, OUTPUT]),
+    of("container", "Delete a container (--force: a running one too)", "The former container an update set aside (<name>-vcft-previous) is deleted with it; its volumes and snapshots stay.", 0, &[CONTAINER, FORCE, DRY_RUN, OUTPUT]),
     of("pod", "Delete a pod and its containers", "", 0, &[POD, FORCE, DRY_RUN, OUTPUT]),
     of("image", "Delete an image from an engine", "", 0, &[IMAGE_OBJ, FORCE_IMAGE, DRY_RUN, OUTPUT]),
     of("volume", "Delete a volume (its data is lost)", "", 0, &[VOLUME_OBJ, FORCE, DRY_RUN, OUTPUT]),

@@ -163,7 +163,7 @@ topic: commands
 
 - `update container --image <reference>` (or `--pull`: the newer image of the same name) makes the container again with everything it was made with. The new one starts in its place; one that ends, or does not become healthy within `--timeout`, is taken back and the former one runs again.
 - Ports, volumes, networks, variables, labels, secrets and the health check change the same way. CPU, memory and the restart policy change at once, without a new container.
-- The former container stays, stopped, as `<name>-vcft-previous`; `rollback container` puts it back, a second rollback goes forward again.
+- The former container stays, stopped, as `<name>-vcft-previous`; `rollback container` puts it back, a second rollback goes forward again. `delete container` deletes both.
 - A container another program made (a compose program, a Kubernetes YAML) is refused where what made it is not known to the engine; the message says what updates it.
 - A container of a systemd unit takes the newer image of its name (`--pull`, or the label `io.containers.autoupdate`): its unit is started again. Its other settings are changed in the unit's file.
 - `update pod` does the same for the containers of a pod; their former images are kept.

@@ -437,7 +437,13 @@ pub fn delete(ctx: &Ctx, target: Option<&String>, force: bool) -> Done {
     if (d.state == "running" || d.state == "paused") && !force {
         return Err(refuse(ctx, &on.uri, &format!("the container is {} — stop it first, or --force", d.state)));
     }
-    let calls = vec![plan::rm(&on.name, force)];
+    let mut calls = vec![plan::rm(&on.name, force)];
+    // what `update container` set aside goes with it: a new container of this
+    // name has no former one
+    let former = crate::update::previous(&on.name);
+    if on.engine.container(&former).is_ok_and(|p| !matches!(p.state.as_str(), "running" | "paused")) {
+        calls.push(plan::rm(&former, false));
+    }
     if ctx.dry {
         return preview(ctx, &on.engine, &on.uri, &calls, &d.state, "the container would be deleted (its volumes and snapshots stay)");
     }

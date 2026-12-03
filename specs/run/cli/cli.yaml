@@ -1065,6 +1065,11 @@ commands:
     commands:
       container:
         about: 'Delete a container (--force: a running one too)'
+        about_long: |-
+          Delete a container (--force: a running one too).
+
+          The former container an update set aside (<name>-vcft-previous)
+          is deleted with it; its volumes and snapshots stay.
         parameters:
           target:
             help: |-
