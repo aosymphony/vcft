@@ -51,6 +51,7 @@ mod session;
 pub mod rights;
 mod snapshot;
 mod types;
+mod update;
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -265,7 +266,8 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
     let (path, sm) = chosen(m);
     let ctx = ops::Ctx { output: output(sm), dry: switch(sm, "dry-run"), command: path.clone() };
     let t = one(sm, "target");
-    let spec = || container::Spec {
+    let options = || update::options(&|k| one(sm, k).cloned());
+    let spec = |options| container::Spec {
         image: one(sm, "image"),
         command: one(sm, "command"),
         args: one(sm, "args"),
@@ -278,6 +280,8 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         publish: many(sm, "publish"),
         env: many(sm, "env"),
         labels: many(sm, "label"),
+        secrets: many(sm, "secret"),
+        options,
         pod: one(sm, "pod"),
     };
     // a target of another node's platform: handed to that node
@@ -342,8 +346,8 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         }
         "show container" => container::show_container(&ctx, t),
         "status container" => container::status_container(&ctx, t),
-        "create container" => container::create(&ctx, t, &spec(), false),
-        "run container" => container::create(&ctx, t, &spec(), true),
+        "create container" => container::create(&ctx, t, &spec(options()?), false),
+        "run container" => container::create(&ctx, t, &spec(options()?), true),
         "start container" => container::power(&ctx, t, Power::Start, None, None),
         "stop container" => container::power(&ctx, t, Power::Stop, one(sm, "timeout"), None),
         "restart container" => container::power(&ctx, t, Power::Restart, one(sm, "timeout"), None),
@@ -351,7 +355,27 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "pause container" => container::power(&ctx, t, Power::Pause, None, None),
         "unpause container" => container::power(&ctx, t, Power::Unpause, None, None),
         "delete container" => container::delete(&ctx, t, switch(sm, "force")),
-        "update container" => container::update(&ctx, t, one(sm, "cpus"), one(sm, "memory")),
+        "update container" => update::container(
+            &ctx,
+            t,
+            &update::Given {
+                image: one(sm, "image"),
+                pull: switch(sm, "pull"),
+                cpus: one(sm, "cpus"),
+                memory: one(sm, "memory"),
+                volumes: many(sm, "volume"),
+                networks: many(sm, "network"),
+                publish: many(sm, "publish"),
+                env: many(sm, "env"),
+                labels: many(sm, "label"),
+                secrets: many(sm, "secret"),
+                options: options()?,
+                timeout: one(sm, "timeout"),
+            },
+        ),
+        "rollback container" => update::rollback(&ctx, t, one(sm, "timeout")),
+        "update pod" => update::pod(&ctx, t, &many(sm, "image"), switch(sm, "pull"), one(sm, "timeout")),
+        "rollback pod" => update::rollback_pod(&ctx, t, one(sm, "timeout")),
         "commit container" => container::commit(&ctx, t, one(sm, "name")),
         "logs container" => container::logs(&ctx, t, switch(sm, "follow"), one(sm, "tail")),
         "top container" => container::top(&ctx, t),

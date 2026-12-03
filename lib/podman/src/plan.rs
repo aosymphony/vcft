@@ -25,6 +25,10 @@ pub struct NewContainer {
     pub publish: Vec<String>,
     pub env: Vec<String>,
     pub labels: Vec<(String, String)>,
+    /// as podman takes them
+    pub secrets: Vec<String>,
+    /// podman's own options: (restart, always), (health-cmd, …)
+    pub options: Vec<(String, String)>,
     pub pod: String,
 }
 
@@ -56,6 +60,12 @@ pub fn create(c: &NewContainer) -> Vec<String> {
     }
     for (k, x) in &c.labels {
         a.extend(["--label".to_string(), format!("{k}={x}")]);
+    }
+    for x in &c.secrets {
+        a.extend(v(&["--secret", x]));
+    }
+    for (k, x) in &c.options {
+        a.extend([format!("--{k}"), x.clone()]);
     }
     if !c.pod.is_empty() {
         a.extend(v(&["--pod", &c.pod]));

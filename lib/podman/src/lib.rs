@@ -13,12 +13,14 @@
 //! * [`uri`] — vcft's endpoint URIs of engines and their objects;
 //! * [`json`] — what podman answers, read;
 //! * [`plan`] — the calls a change makes (what a dry run shows);
+//! * [`recreate`] — a container made again, from another image or with other settings;
 //! * [`catalog`] — the base-image catalogue;
 //! * [`Engine`] — one engine: its reads and the changes it runs.
 
 pub mod catalog;
 pub mod json;
 pub mod plan;
+pub mod recreate;
 pub mod session;
 pub mod uri;
 

@@ -150,7 +150,9 @@ pub fn show_container(ctx: &Ctx, target: Option<&String>) -> Done {
         d.created,
         if d.started.is_empty() { "never".into() } else { d.started.clone() }
     );
-    ctx.report(&detail_json(&on, &d), &text);
+    let mut v = detail_json(&on, &d);
+    v["settings"] = crate::update::settings(&on.engine, &on.name);
+    ctx.report(&v, &text);
     Ok(())
 }
 
@@ -199,10 +201,14 @@ pub struct Spec<'a> {
     pub publish: Vec<String>,
     pub env: Vec<String>,
     pub labels: Vec<String>,
+    /// `<name>` or `<name>=<VARIABLE>`
+    pub secrets: Vec<String>,
+    /// podman's own options: the restart policy, the health check
+    pub options: Vec<(String, String)>,
     pub pod: Option<&'a String>,
 }
 
-fn text(o: Option<&String>) -> String {
+pub(crate) fn text(o: Option<&String>) -> String {
     o.map(|s| s.trim().to_string()).unwrap_or_default()
 }
 
@@ -217,7 +223,7 @@ fn truth(flag: &str, o: Option<&String>, default: bool) -> Result<bool, u8> {
 }
 
 /// A CPU limit (`1`, `1.5`) or a memory limit with its unit (`512MiB`, `1GiB`).
-fn check_limits(cpus: &str, memory: &str) -> Result<(), u8> {
+pub(crate) fn check_limits(cpus: &str, memory: &str) -> Result<(), u8> {
     if !cpus.is_empty() && !cpus.parse::<f64>().is_ok_and(|c| c > 0.0) {
         return Err(bad("cpus", cpus, "a number of CPUs above zero (1, 1.5)"));
     }
@@ -230,7 +236,7 @@ fn check_limits(cpus: &str, memory: &str) -> Result<(), u8> {
 /// The limits the engine can set: a limit whose cgroup controller the
 /// engine lacks (a rootless engine without delegation) is left out and
 /// said. (cpus, memory, what was left out)
-fn applicable(engine: &Engine, cpus: &str, memory: &str) -> (String, String, Vec<String>) {
+pub(crate) fn applicable(engine: &Engine, cpus: &str, memory: &str) -> (String, String, Vec<String>) {
     let ctl = engine.info().map(|i| i.cgroup_controllers).unwrap_or_default();
     let mut notes = Vec::new();
     let has = |c: &str| ctl.is_empty() || ctl.iter().any(|x| x == c);
@@ -294,6 +300,8 @@ pub fn create(ctx: &Ctx, target: Option<&String>, spec: &Spec, start: bool) -> D
         publish: spec.publish.clone(),
         env: spec.env.clone(),
         labels: lbl,
+        secrets: crate::update::secrets(&spec.secrets)?,
+        options: spec.options.clone(),
         pod: text(spec.pod),
     };
     let held = on.engine.image_exists(&img);
@@ -434,42 +442,6 @@ pub fn delete(ctx: &Ctx, target: Option<&String>, force: bool) -> Done {
     say(msgs::DELETED, &[("kind", "container"), ("target", &on.uri), ("detail", " — its volumes and snapshots stay")]);
     events::record(&ctx.command, &on.uri, "ok", &format!("deleted ({})", d.state));
     ctx.report(&json!({ "ok": true, "command": ctx.command, "target": on.uri, "state_before": d.state }), &format!("{}: deleted", on.uri));
-    Ok(())
-}
-
-pub fn update(ctx: &Ctx, target: Option<&String>, cpus: Option<&String>, memory: Option<&String>) -> Done {
-    let reg = registry()?;
-    let on = resolve(&reg, target, "container")?;
-    let (c, m) = (text(cpus), text(memory));
-    check_limits(&c, &m)?;
-    let d = read(ctx, &on)?;
-    not_owned(ctx, &on.uri, &d.labels)?;
-    if c.is_empty() && m.is_empty() {
-        if ctx.dry {
-            return preview(ctx, &on.engine, &on.uri, &[], &d.state, "nothing to change — no --cpus, no --memory");
-        }
-        return done(ctx, &on.uri, &d.state, &d.state, "nothing to change", Value::Null);
-    }
-    let (ca, ma, notes) = applicable(&on.engine, &c, &m);
-    if ca.is_empty() && ma.is_empty() {
-        return Err(refuse(ctx, &on.uri, &notes.join("; ")));
-    }
-    let calls = vec![plan::update(&on.name, &ca, &out::engine_memory(&ma))];
-    if ctx.dry {
-        return preview(ctx, &on.engine, &on.uri, &calls, &d.state, &format!("the limits would change{}", notes.iter().map(|n| format!("; {n}")).collect::<String>()));
-    }
-    run_calls(ctx, &on.engine, &on.uri, &calls)?;
-    let mut changes = Vec::new();
-    if !ca.is_empty() {
-        changes.push(format!("{} → {ca} CPU", if d.cpus() > 0.0 { d.cpus().to_string() } else { "no limit".into() }));
-    }
-    if !ma.is_empty() {
-        changes.push(format!("{} → {ma} memory", if d.memory_bytes > 0 { out::bytes(d.memory_bytes) } else { "no limit".into() }));
-    }
-    changes.extend(notes.iter().cloned());
-    say(msgs::UPDATED, &[("target", &on.uri), ("changes", &changes.join(", "))]);
-    events::record(&ctx.command, &on.uri, "ok", &changes.join("; "));
-    ctx.report(&json!({ "ok": true, "target": on.uri, "changes": changes }), &format!("{}: {}", on.uri, changes.join(", ")));
     Ok(())
 }
 
