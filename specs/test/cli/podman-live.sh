@@ -4,7 +4,8 @@
 # LIVE, against the real podman: an image pulled by its index digest, a
 # volume and a network made, a container run with them, a command executed
 # in it, paused and unpaused, snapshotted, changed and reverted (the
-# snapshot's file is back), its logs, processes and stats read, stopped and
+# snapshot's file is back), its logs, processes and stats read, its files
+# listed and copied out (never exec), stopped and
 # deleted with everything the case made — by exact name. Skips (77) without
 # AO_VCFT_LIVE=1, without podman, or when CONTAINERS_STORAGE_CONF and
 # CONTAINERS_CONF do not name a store of the test's own: the user's own
@@ -57,6 +58,13 @@ grep -qx snap "$work/marker.txt"
 test "$(jq -r '.snapshots[0].name' "$work/snaps.json")" = s1
 
 "$bin" restart container --target "$t" --timeout 1 > "$work/restart.txt" 2>&1
+# its files, read only: copied out by podman (cp), never exec
+"$bin" list files --target "$t" --path /etc > "$work/files.txt" 2>&1
+grep -Eq ' (passwd|os-release)$' "$work/files.txt"
+"$bin" show file --target "$t" --path /etc/passwd > "$work/passwd.txt" 2>&1
+grep -q '^root:' "$work/passwd.txt"
+"$bin" show file --target "$t" --path /bin/busybox --file "$work/busybox.copy" > /dev/null 2>&1 || "$bin" show file --target "$t" --path /bin/sh --file "$work/busybox.copy" > /dev/null 2>&1
+test -s "$work/busybox.copy" && test "$(stat -c %a "$work/busybox.copy")" = 600
 "$bin" stop container --target "$t" --timeout 1 > "$work/stop.txt" 2>&1
 "$bin" delete snapshot --target "$t" --name s1 > "$work/snap-delete.txt" 2>&1
 "$bin" delete container --target "$t" > "$work/delete.txt" 2>&1

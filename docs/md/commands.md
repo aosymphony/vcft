@@ -32,6 +32,7 @@ topic: commands
 | `list` | `platforms` | execute | List the platforms — the container engines under management — and every provider vcft offers | built |
 | `list` | `engines` | execute | List the engines vcft manages and the state of each | built |
 | `list` | `snapshots` | execute | List a container's snapshots (commit and checkpoint), with their owner | built |
+| `list` | `files` | execute | List a directory of a container, read only: its entries' names, kinds, sizes, modes, owners and times | built |
 | `list` | `events` | execute | List vcft's own events: every change it made or refused, every console session, who asked, how it ended | built |
 | `list` | `backups` | execute | List the backups prot holds of a container, a volume or a pod | P4 |
 | `list` | `stacks` | execute | List the stacks an engine runs (compose projects, quadlet units, kube plays) | P2 |
@@ -46,6 +47,7 @@ topic: commands
 | `show` | `network` | execute | One network: its driver, subnet and the containers on it | built |
 | `show` | `engine` | execute | One engine: its provider, its connection, its version, rootful or rootless, its store | built |
 | `show` | `snapshot` | execute | One snapshot: its kind, when, what it holds, its owner and retention | built |
+| `show` | `file` | execute | Show one file of a container, read only — or copy it out to a file of this host | built |
 | `show` | `stack` | execute | One stack: its file, its containers, their state | P2 |
 | `show` | `registry` | execute | One registry: its address, its connection, its kind (Harbor, Quay, Zot, distribution …) | P1 |
 | `show` | `runtime` | execute | One runtime class: its binary, its isolation, its checks | P2 |
@@ -153,6 +155,9 @@ aoex vcft pull image --source docker.io/library/ubuntu:24.04
 aoex vcft create container --target podman:///user/ao-example-ctr --image docker.io/library/ubuntu:24.04
 aoex vcft start container --target podman:///user/ao-example-ctr
 aoex vcft exec container --target podman:///user/ao-example-ctr --command 'cat /etc/os-release'
+aoex vcft list files --target podman:///user/ao-example-ctr --path /etc                  # read only: copied out, never exec (a viewer's)
+aoex vcft show file --target podman:///user/ao-example-ctr --path /etc/os-release
+aoex vcft show file --target podman:///user/ao-example-ctr --path /var/log/app.log --file ./app.log   # copied out, a new file 0600
 aoex vcft create snapshot --target podman:///user/ao-example-ctr --name before-patch
 aoex vcft container stop --target podman:///user/ao-example-ctr     # the other order: stop container
 aoex vcft set policy --command "pull image" --name trusted --label trust=signed

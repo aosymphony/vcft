@@ -67,6 +67,19 @@ topic: console
 - In full screen a slim bar sits at the top centre: the container's name and state, **Exit full screen**, and the power acts; it hides after two seconds without the mouse near the top edge and comes back when the mouse is there.
 - Esc leaves full screen (the browser's own key); the terminal keeps its session and resizes to the window again.
 
+## A viewer
+
+An account that holds `read` and `view-sessions` but not `operate` (the role viewer) looks into a container and changes nothing (op/ao rights-management.md).
+
+| a viewer may | a viewer may not |
+|---|---|
+| `show container`, `status container`, `logs container` (the Logs tab), `top container`, `stats container`, `show image`, `list files`, `show file` (a file copied out, `--file` to a new file of this host) | `exec container` and `attach container` (the Terminal tab — `operate`), the power acts, every change |
+
+- `list files` and `show file` copy the path out through the engine (`podman cp` / `docker cp <container>:<path> -`, a tar stream read by vcft): nothing runs in the container. Podman and Docker; a Kubernetes container's files are copied through exec and are not offered.
+- `logs`, `top` and `stats` run in the calling process, not as a wlen job (op/clap `wl_launch` LOOKS), so a viewer is not asked the `run` permission.
+- A viewer may WATCH an operator's terminal read only (op/vvft console.md "View only": `GET /api/v1/console/sessions`, `GET /api/v1/console/watch`); every look is in the daemon's audit lines.
+- Proven by the CLI scenarios `viewer-access` (accounts, the access check enforced: the reads pass, `exec`, `attach`, `stop`, `kill` are refused with exit 3 and the engine is never asked) and `files`.
+
 ## What is not here
 
 - A graphical desktop of a container (VNC, RDP) — a container's console is its terminal.

@@ -65,6 +65,11 @@ mod tests {
     fn each_operation_needs_its_permission() {
         assert_eq!(permission(&v(&["list", "containers"])), "read");
         assert_eq!(permission(&v(&["logs", "container"])), "read");
+        // a viewer's file browser: copied out, never exec — read; exec and attach stay operate
+        assert_eq!(permission(&v(&["list", "files"])), "read");
+        assert_eq!(permission(&v(&["show", "file"])), "read");
+        assert_eq!(permission(&v(&["exec", "container"])), "operate");
+        assert_eq!(permission(&v(&["attach", "container"])), "operate");
         assert_eq!(permission(&v(&["start", "container"])), "operate");
         assert_eq!(permission(&v(&["exec", "container"])), "operate", "the console");
         assert_eq!(permission(&v(&["create", "container"])), "change");
