@@ -33,6 +33,9 @@ test "$rc" != 0; grep -q 'is not text — --file copies it out' "$work/bin.txt"
 "$bin" show file --target "$e/web" --path /bin/tool --file "$work/tool.copy" > "$work/copy.txt" 2>&1
 cmp -s "$fs/bin/tool" "$work/tool.copy"
 test "$(stat -c %a "$work/tool.copy")" = 600
+# under the dry run's latch nothing is written to this host
+AO_DRY_RUN=1 "$bin" show file --target "$e/web" --path /bin/tool --file "$work/tool.dry" > "$work/dry.txt" 2>&1
+grep -q 'DRY RUN: .* would be copied to' "$work/dry.txt"; test ! -e "$work/tool.dry"
 rc=0; "$bin" show file --target "$e/web" --path /bin/tool --file "$work/tool.copy" > "$work/again.txt" 2>&1 || rc=$?
 test "$rc" != 0; grep -q 'a new file of this host' "$work/again.txt"
 rc=0; "$bin" show file --target "$e/web" --path /etc > "$work/dir.txt" 2>&1 || rc=$?

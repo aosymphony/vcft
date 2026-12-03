@@ -1103,6 +1103,11 @@ pub fn show_file(ctx: &Ctx, target: Option<&String>, path: Option<&String>, file
     }
     if let Some(f) = to {
         use std::io::Write as _;
+        // a dry run (the latch, or a read under it) copies nothing to this host
+        if ctx.dry || command_spec::dry_run::latched() {
+            ctx.report(&json!({ "target": on.uri, "path": p, "file": f, "size": data.len(), "dry_run": true }), &format!("DRY RUN: {}:{p} ({}) would be copied to {f}; nothing written", on.uri, out::bytes(data.len() as u64)));
+            return Ok(());
+        }
         use std::os::unix::fs::OpenOptionsExt as _;
         let mut w = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&f).map_err(|err| bad("file", &f, &format!("a new file of this host: {err}")))?;
         w.write_all(&data).map_err(|err| bad("file", &f, &err.to_string()))?;
