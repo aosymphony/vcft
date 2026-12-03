@@ -293,9 +293,9 @@ pub fn forwardable(path: &str) -> bool {
     matches!(
         path,
         "list containers" | "list pods" | "list images" | "list volumes" | "list networks" | "list snapshots" | "list workloads" | "show container" | "show pod" | "show image" | "show volume" | "show network"
-            | "show engine" | "show snapshot" | "status container" | "logs container" | "top container" | "list files" | "detect software" | "list software" | "stats container" | "stats engine" | "verify platform" | "verify engine" | "probe engine"
+            | "show engine" | "show snapshot" | "status container" | "logs container" | "top container" | "list files" | "show stack" | "detect software" | "list software" | "stats container" | "stats engine" | "verify platform" | "verify engine" | "probe engine"
             | "start container" | "stop container" | "restart container" | "kill container" | "pause container" | "unpause container" | "delete container" | "update container" | "update pod" | "rollback container" | "rollback pod" | "start pod" | "stop pod"
-            | "restart pod" | "restart workload" | "scale workload" | "update workload" | "rollback workload" | "create snapshot" | "revert snapshot" | "delete snapshot"
+            | "restart pod" | "restart workload" | "scale workload" | "update workload" | "rollback workload" | "apply stack" | "update stack" | "rollback stack" | "down stack" | "delete stack" | "create snapshot" | "revert snapshot" | "delete snapshot"
     )
 }
 

@@ -210,7 +210,7 @@ pub fn gate_target(ctx: &Ctx, path: &str, target: Option<&String>) -> Option<Res
     }
     let t = target.map(|t| t.trim()).filter(|t| !t.is_empty())?;
     // a Kubernetes platform does only its own acts (the others are refused there, asking nothing)
-    if vcft_kube::is(t) && !matches!(path, "restart container" | "restart pod" | "restart workload" | "scale workload" | "delete pod" | "exec container") {
+    if vcft_kube::is(t) && !matches!(path, "restart container" | "restart pod" | "restart workload" | "scale workload" | "update workload" | "rollback workload" | "delete pod" | "exec container") {
         return None;
     }
     let reg = crate::registry::load().ok()?;

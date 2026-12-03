@@ -143,7 +143,7 @@ fn policy(p: &str, name: &str) -> Vec<String> {
 /// `other` (made, not running) takes the place of `name`, which is kept as
 /// its previous one; a running one is followed by a running one. A restart
 /// policy stays with the name: the kept one never starts by itself.
-fn swap_calls(name: &str, other: &str, running: bool, restart: &str) -> (Vec<Vec<String>>, Vec<Vec<String>>) {
+pub fn swap_calls(name: &str, other: &str, running: bool, restart: &str) -> (Vec<Vec<String>>, Vec<Vec<String>>) {
     let aside = format!("{name}-vcft-old");
     let keeps = !matches!(restart, "" | "no");
     let mut go = Vec::new();
@@ -393,7 +393,7 @@ pub fn container(ctx: &Ctx, target: Option<&String>, g: &Given) -> Done {
     }
 }
 
-fn failed(ctx: &Ctx, target: &str, why: &str) -> u8 {
+pub fn failed(ctx: &Ctx, target: &str, why: &str) -> u8 {
     say(msgs::FAILED, &[("command", &ctx.command), ("target", target), ("reason", why)]);
     events::record(&ctx.command, target, "failed", why);
     1

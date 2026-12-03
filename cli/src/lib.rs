@@ -34,6 +34,7 @@
 
 mod container;
 mod classes;
+mod compose;
 mod engines;
 mod estate;
 mod estate_ops;
@@ -51,6 +52,7 @@ mod session;
 pub mod rights;
 mod snapshot;
 mod software;
+mod stack;
 mod types;
 mod update;
 
@@ -380,6 +382,13 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "commit container" => container::commit(&ctx, t, one(sm, "name")),
         "logs container" => container::logs(&ctx, t, switch(sm, "follow"), one(sm, "tail")),
         "top container" => container::top(&ctx, t),
+        "apply stack" => stack::apply(&ctx, one(sm, "source"), t, one(sm, "name"), switch(sm, "pull"), one(sm, "timeout")),
+        "update stack" => stack::update(&ctx, t, one(sm, "timeout")),
+        "rollback stack" => stack::rollback(&ctx, t, one(sm, "timeout")),
+        "down stack" => stack::down(&ctx, t, false, true),
+        "delete stack" => stack::down(&ctx, t, true, switch(sm, "force")),
+        "list stacks" => stack::list(&ctx, t),
+        "show stack" => stack::show(&ctx, t),
         "detect software" => software::detect(&ctx, t),
         "list software" => software::list(&ctx, t),
         "list files" => container::list_files(&ctx, t, one(sm, "path")),
@@ -427,7 +436,9 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         // a Kubernetes platform's workloads (kube::route takes a Kubernetes target before this)
         "list workloads" => kube::list_workloads(&ctx, t),
         "restart workload" => kube::no_workload(t),
-        "scale workload" | "update workload" | "rollback workload" => kube::no_workload(t),
+        "scale workload" => kube::no_workload(t),
+        "update workload" => kube::no_workload(t),
+        "rollback workload" => kube::no_workload(t),
         other => match core::unbuilt(&FAMILY, &other.split(' ').collect::<Vec<_>>()) {
             Some((p, c)) => core::refuse_unbuilt(&FAMILY, &p, c),
             None => {

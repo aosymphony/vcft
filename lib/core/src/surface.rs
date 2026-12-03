@@ -69,6 +69,8 @@ const IMAGE_NEXT: Flag = Flag { long: "image", value: "IMAGE_NEXT", takes: Takes
 const IMAGES_NEXT: Flag = Flag { long: "image", value: "IMAGE_NEXT", takes: Takes::Many, help: "a container's next image: <container>=<reference>; repeatable" };
 const IMAGES_WORKLOAD: Flag = Flag { long: "image", value: "IMAGE_NEXT", takes: Takes::Many, help: "the next image: <reference> (a workload of one container) or <container>=<reference>; repeatable" };
 const REVISION: Flag = Flag { long: "revision", value: "WORKLOAD_REVISION", takes: Takes::One, help: "the revision it returns to (a number); empty = the one before" };
+const PULL_STACK: Flag = Flag { long: "pull", value: "PULL", takes: Takes::Switch, help: "also pull the newer images of the references it holds already" };
+const STACK_NAME: Flag = Flag { long: "name", value: "STACK_NAME", takes: Takes::One, help: "the stack's name; empty = the one its file says, else its directory's or its file's" };
 const PULL: Flag = Flag { long: "pull", value: "PULL", takes: Takes::Switch, help: "pull the image it has again and take the newer one" };
 const PUBLISH_NEXT: Flag = Flag { long: "publish", value: "PUBLISH", takes: Takes::Many, help: "the published ports instead of the ones it has: [<host-address>:]<host-port>:<container-port>[/tcp|udp]; repeatable; none = none" };
 const VOLUME_NEXT: Flag = Flag { long: "volume", value: "VOLUME", takes: Takes::Many, help: "the mounts instead of the ones it has: <volume-or-path>:<path-inside>[:ro]; repeatable; none = none" };
@@ -171,7 +173,7 @@ const LIST_SUBS: &[Cmd] = &[
     of("software", "List the software of a container or an image as it was last read: its operating system, its application, its packages, each with where its version was read", "`detect software` reads it. A container that was not read itself shows what its image has.", 0, &[SOFTWARE_OF, OUTPUT]),
     of("events", "List vcft's own events: every change it made or refused, every console session, who asked, how it ended", "The append-only record of vcft's operations ($AO_DATA/vcft/events.jsonl). No event is ever changed or deleted.", 0, &[EVENTS_OF, LIMIT, OUTPUT]),
     of("backups", "List the backups prot holds of a container, a volume or a pod", "A card whose step is `aoex prot recovery list` (docs/md/backups.md).", 4, &[BACKUP_OF, OUTPUT]),
-    of("stacks", "List the stacks an engine runs (compose projects, quadlet units, kube plays)", "", 2, &[ENGINES, OUTPUT]),
+    of("stacks", "List the stacks an engine runs (compose projects, quadlet units, kube plays)", "Those vcft brought up, with their definition in force, and those others made: compose projects and systemd units, by their labels.", 0, &[ENGINES, OUTPUT]),
     of("registries", "List the registries vcft knows", "", 1, &[OUTPUT]),
     of("repositories", "The repositories a registry holds", "", 1, &[REGISTRY_OBJ, OUTPUT]),
     of("tags", "The tags of one repository", "", 1, &[REGISTRY_OBJ, OUTPUT]),
@@ -187,7 +189,7 @@ const SHOW_SUBS: &[Cmd] = &[
     of("engine", "One engine: its provider, its connection, its version, rootful or rootless, its store", "", 0, &[ENGINE, OUTPUT]),
     of("snapshot", "One snapshot: its kind, when, what it holds, its owner and retention", "", 0, &[CONTAINER, SNAPSHOT_NAME, OUTPUT]),
     of("file", "Show one file of a container, read only — or copy it out to a file of this host", "Copied out by the container's engine (podman cp / docker cp <container>:<path> -) — nothing runs in the container, no exec: a viewer's way to read a configuration or a log file. Text up to 1 MiB is shown; --file copies any file up to 1 GiB to a new file of this host (mode 0600). A directory is listed with `list files`; a link says where it points. Podman and Docker; not a Kubernetes container (its files are copied through exec).", 0, &[CONTAINER, FILE_PATH, COPY_TO, OUTPUT]),
-    of("stack", "One stack: its file, its containers, their state", "", 2, &[STACK_OBJ, OUTPUT]),
+    of("stack", "One stack: its file, its containers, their state, the former definition it can return to", "", 0, &[STACK_OBJ, OUTPUT]),
     of("registry", "One registry: its address, its connection, its kind (Harbor, Quay, Zot, distribution …)", "", 1, &[REGISTRY_OBJ, OUTPUT]),
     of("runtime", "One runtime class: its binary, its isolation, its checks", "", 2, &[ENGINE, RT_NAME, OUTPUT]),
     of("sbom", "The software bill of materials of an image", "", 4, &[IMAGE_OBJ, OUTPUT]),
@@ -209,7 +211,7 @@ const DELETE_SUBS: &[Cmd] = &[
     of("volume", "Delete a volume (its data is lost)", "", 0, &[VOLUME_OBJ, FORCE, DRY_RUN, OUTPUT]),
     of("network", "Delete a network", "", 0, &[NETWORK_OBJ, FORCE, DRY_RUN, OUTPUT]),
     of("snapshot", "Delete a snapshot", "", 0, SNAPSHOT_ACT),
-    of("stack", "Delete a stack with its volumes", "", 2, &[STACK_OBJ, FORCE, OUTPUT]),
+    of("stack", "Delete a stack with its volumes", "", 0, &[STACK_OBJ, FORCE, DRY_RUN, OUTPUT]),
 ];
 
 const fn on(name: &'static str, about: &'static str, flags: &'static [Flag]) -> Cmd {
@@ -235,9 +237,10 @@ const COMMANDS: &[Cmd] = &[
     Cmd { name: "top", about: "The processes inside a container", long: "", phase: 0, flags: &[], subs: &[on("container", "The processes inside a container", CT_ONE)] },
     Cmd { name: "stats", about: "Statistics: container, engine", long: "", phase: 0, flags: &[], subs: &[on("container", "A container's CPU, memory, I/O and network use", &[CONTAINER, FOLLOW, OUTPUT]), on("engine", "The CPU, memory, I/O and network use of an engine's running containers", &[ENGINES, FOLLOW, OUTPUT])] },
     Cmd { name: "status", about: "A container's state", long: "", phase: 0, flags: &[], subs: &[on("container", "A container's state, its exit code and its health check", CT_ONE)] },
-    Cmd { name: "update", about: "Change: container, pod, workload, registry", long: "", phase: 0, flags: &[], subs: &[
+    Cmd { name: "update", about: "Change: container, pod, stack, workload, registry", long: "", phase: 0, flags: &[], subs: &[
         of("container", "Change a container: its image, limits, ports, mounts, networks, variables, health check", "The limits and the restart policy change at once, a running container keeps running. Everything else needs a new container: it is made beside the old one with every setting kept, compared with it, and takes its name; it must run and be healthy within --timeout, else the former one is put back. The former one is kept, stopped, as <name>-vcft-previous (`rollback container`). A pull is verified by its digest. A container of a systemd unit (a quadlet) is made by its unit: --pull takes the newer image and restarts the unit. The label io.containers.autoupdate (registry, local) says what an update without --image does.", 0, CT_UPDATE),
         of("pod", "Give a pod's containers a newer image", "Each container is made again from the image --image names for it, or with --pull from the newest of the image it has; one that does not become healthy puts the ones before it back. `rollback pod` returns to the former images.", 0, &[POD, IMAGES_NEXT, PULL, HEALTHY_IN, DRY_RUN, OUTPUT]),
+        of("stack", "Pull the newer images of a stack and make what changed again", "A container whose image is the same keeps running.", 0, &[STACK_OBJ, HEALTHY_IN, DRY_RUN, OUTPUT]),
         of("workload", "Give a Kubernetes workload another image — the rolling update", "The pod template's containers get the image; the controller replaces the pods in its own order, and the command ends when every pod is a new one, or with the reason when that is not so within --timeout (the former pods keep serving until then). `rollback workload` returns.", 0, &[WORKLOAD, IMAGES_WORKLOAD, HEALTHY_IN, DRY_RUN, OUTPUT]),
         of("registry", "Change a registry's connection", "", 1, &[REGISTRY_OBJ, OUTPUT])] },
     Cmd { name: "commit", about: "Make an image of a container", long: "", phase: 0, flags: &[], subs: &[on("container", "Make an image of a container's filesystem", &[CONTAINER, COMMIT_NAME, DRY_RUN, OUTPUT])] },
@@ -260,13 +263,14 @@ const COMMANDS: &[Cmd] = &[
     Cmd { name: "remove", about: "Take off: platform, engine, registry", long: "", phase: 0, flags: &[], subs: &[on("platform", "Take a platform off vcft's registry and forget its credentials (its containers keep running)", &[PLATFORM_MUST, DRY_RUN, OUTPUT]), on("engine", "Take an engine off vcft's registry (its containers keep running)", &[ENGINE_MUST, DRY_RUN, OUTPUT]), of("registry", "Remove a registry", "", 1, &[REGISTRY_OBJ, OUTPUT])] },
     Cmd { name: "probe", about: "Ask whether it runs: engine", long: "", phase: 0, flags: &[], subs: &[on("engine", "Ask an engine whether it runs (running, stopped, not installed, unknown)", &[ENGINES, OUTPUT])] },
     Cmd { name: "detect", about: "Find what is there: software", long: "", phase: 0, flags: &[], subs: &[of("software", "Read which operating system, application and packages a container or an image has, in their exact versions", "Read from its own files, copied out by the engine (os-release; the databases of dpkg, apk and rpm) — nothing runs in it. The application is the program it starts: the version is that of the package that owns the program, else what the image declares of itself (its variable <PROGRAM>_VERSION, its label org.opencontainers.image.version). The answer names the source of each; what no source says is unknown, with the reason. An image is read through a container of it that never starts and is removed. It is kept for `show container`, `show image` and `list software`. Podman's and Docker's containers.", 0, &[SOFTWARE_OF, OUTPUT])] },
-    Cmd { name: "rollback", about: "Go back to what was there before an update: container, pod, workload", long: "", phase: 0, flags: &[], subs: &[
+    Cmd { name: "rollback", about: "Go back to what was there before an update: container, pod, stack, workload", long: "", phase: 0, flags: &[], subs: &[
         of("container", "Put the former container back — the one the last update kept", "The two change over: the container of now is kept as <name>-vcft-previous, so a second rollback goes forward again. Its volumes are not touched.", 0, &[CONTAINER, HEALTHY_IN, DRY_RUN, OUTPUT]),
         of("pod", "Make a pod's containers again from the images they had before the last update", "", 0, &[POD, HEALTHY_IN, DRY_RUN, OUTPUT]),
+        of("stack", "Return a stack to its former definition, with the images it ran", "The two change over, so a second rollback goes forward again. Its volumes are not touched.", 0, &[STACK_OBJ, HEALTHY_IN, DRY_RUN, OUTPUT]),
         of("workload", "Return a Kubernetes workload to a former revision", "Its whole pod template is the former one's again — images, variables, limits; the controller replaces the pods in its own order. A Deployment keeps its revisions as ReplicaSets, a StatefulSet and a DaemonSet as ControllerRevisions (the credentials must list them).", 0, &[WORKLOAD, REVISION, HEALTHY_IN, DRY_RUN, OUTPUT]),
     ] },
-    Cmd { name: "apply", about: "Bring a stack up", long: "", phase: 0, flags: &[], subs: &[of("stack", "Bring a stack up from its compose file, quadlet directory or kube YAML", "", 2, &[SOURCE_STACK, ENGINE, OUTPUT])] },
-    Cmd { name: "down", about: "Take a stack down", long: "", phase: 0, flags: &[], subs: &[of("stack", "Take a stack down (its containers stopped and removed, its volumes kept)", "", 2, &[STACK_OBJ, OUTPUT])] },
+    Cmd { name: "apply", about: "Bring a stack up", long: "", phase: 0, flags: &[], subs: &[of("stack", "Bring a stack up, or change it, from its compose file, quadlet directory or kube YAML", "Only what changed is made again; what a new definition does not have any more is removed. A stack that does not come up, or not healthy, within --timeout is taken back to its former definition. A compose file is read by vcft itself: a key it does not carry over is refused by its name, and variables come from the .env beside the file. Quadlets go to systemd's directory of the engine's account and run as its units; a Kubernetes YAML is played by Podman. Images are pulled by their digest. vcft keeps the definition (mode 0600) and the one before.", 0, &[SOURCE_STACK, ENGINE, STACK_NAME, PULL_STACK, HEALTHY_IN, DRY_RUN, OUTPUT])] },
+    Cmd { name: "down", about: "Take a stack down", long: "", phase: 0, flags: &[], subs: &[of("stack", "Take a stack down (its containers stopped and removed, its volumes kept)", "", 0, &[STACK_OBJ, DRY_RUN, OUTPUT])] },
     Cmd { name: "register", about: "Register a runtime class", long: "", phase: 0, flags: &[], subs: &[of("runtime", "Register a runtime class in an engine", "", 2, &[ENGINE, RT_NAME, OUTPUT])] },
     Cmd { name: "unregister", about: "Unregister a runtime class", long: "", phase: 0, flags: &[], subs: &[of("runtime", "Unregister a runtime class from an engine", "", 2, &[ENGINE, RT_NAME, OUTPUT])] },
     Cmd { name: "backup", about: "Back up through prot: container, volume, pod", long: "", phase: 0, flags: &[], subs: &[
