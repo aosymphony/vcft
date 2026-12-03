@@ -687,3 +687,19 @@ pub fn show(ctx: &Ctx, target: Option<&String>) -> Done {
     ctx.report(&v, &text);
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // tests: apply stack, update stack, rollback stack
+    #[test]
+    fn a_containers_mark_changes_with_its_definition_and_holds_no_value() {
+        let x = Service { name: "web".into(), image: "nginx:1".into(), env: vec!["PW=one".into()], ..Default::default() };
+        let m = mark(&x);
+        assert_eq!(m, mark(&Service { env: vec!["PW=two".into()], after: vec![("db".into(), "started".into())], ..x.clone() }));
+        for other in [Service { image: "nginx:2".into(), ..x.clone() }, Service { env: vec!["PX=one".into()], ..x.clone() }, Service { options: vec!["--publish=80:80".into()], ..x.clone() }] {
+            assert_ne!(m, mark(&other));
+        }
+    }
+}

@@ -648,6 +648,13 @@ mod tests {
         assert_eq!((m.as_str(), path.as_str(), body.to_string().as_str()), ("PATCH", "/apis/apps/v1/namespaces/shop/deployments/web/scale", r#"{"spec":{"replicas":0}}"#));
     }
 
+    // tests: update workload, rollback workload
+    #[test]
+    fn a_workloads_images_are_changed_in_its_template() {
+        let c = Client::image_call("shop", WorkloadKind::DaemonSet, "agent", &[("a".into(), "x:2".into()), ("b".into(), "y:3".into())]);
+        assert_eq!((c.path.as_str(), c.media), ("/apis/apps/v1/namespaces/shop/daemonsets/agent", "application/strategic-merge-patch+json"));
+        assert_eq!(images(&c.body["spec"]["template"]), ["x:2", "y:3"], "a former revision's images are read the same way");
+    }
     // tests: delete pod
     #[test]
     fn a_pods_delete_names_its_grace_period_only_when_forced() {

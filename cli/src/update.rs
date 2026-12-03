@@ -661,7 +661,7 @@ mod tests {
         a.iter().map(|s| s.to_string()).collect()
     }
 
-    // tests: update container, rollback container
+    // tests: update container, rollback container, update pod, rollback pod
     #[test]
     fn the_changeover_and_its_way_back() {
         let (go, back) = swap_calls("web", "web-vcft-next", true, "always");
