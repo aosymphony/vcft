@@ -177,7 +177,7 @@ pub fn is_act(path: &str) -> bool {
     matches!(
         path,
         "start container" | "stop container" | "restart container" | "kill container" | "pause container" | "unpause container" | "delete container" | "update container" | "update pod" | "rollback container" | "rollback pod" | "commit container"
-            | "exec container" | "attach container" | "start pod" | "stop pod" | "restart pod" | "delete pod" | "restart workload" | "scale workload" | "create snapshot" | "revert snapshot" | "delete snapshot"
+            | "exec container" | "attach container" | "start pod" | "stop pod" | "restart pod" | "delete pod" | "restart workload" | "scale workload" | "update workload" | "rollback workload" | "create snapshot" | "revert snapshot" | "delete snapshot"
     )
 }
 

@@ -295,7 +295,7 @@ pub fn forwardable(path: &str) -> bool {
         "list containers" | "list pods" | "list images" | "list volumes" | "list networks" | "list snapshots" | "list workloads" | "show container" | "show pod" | "show image" | "show volume" | "show network"
             | "show engine" | "show snapshot" | "status container" | "logs container" | "top container" | "list files" | "stats container" | "stats engine" | "verify platform" | "verify engine" | "probe engine"
             | "start container" | "stop container" | "restart container" | "kill container" | "pause container" | "unpause container" | "delete container" | "update container" | "update pod" | "rollback container" | "rollback pod" | "start pod" | "stop pod"
-            | "restart pod" | "restart workload" | "scale workload" | "create snapshot" | "revert snapshot" | "delete snapshot"
+            | "restart pod" | "restart workload" | "scale workload" | "update workload" | "rollback workload" | "create snapshot" | "revert snapshot" | "delete snapshot"
     )
 }
 

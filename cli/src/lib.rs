@@ -424,7 +424,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         // a Kubernetes platform's workloads (kube::route takes a Kubernetes target before this)
         "list workloads" => kube::list_workloads(&ctx, t),
         "restart workload" => kube::no_workload(t),
-        "scale workload" => kube::no_workload(t),
+        "scale workload" | "update workload" | "rollback workload" => kube::no_workload(t),
         other => match core::unbuilt(&FAMILY, &other.split(' ').collect::<Vec<_>>()) {
             Some((p, c)) => core::refuse_unbuilt(&FAMILY, &p, c),
             None => {
