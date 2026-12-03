@@ -14,12 +14,12 @@ variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
-  PATH_ARG: '/'  # the directory in the container, absolute (default /): its entries — name, kind, size, mode, owner, changed
+  CONTAINER_PATH: '/'  # the directory in the container, absolute (default /): its entries — name, kind, size, mode, owner, changed
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: files
   command: >-
-    aoex vcft list files --target "${TARGET}" --path "${PATH_ARG}" --output "${OUTPUT}"
+    aoex vcft list files --target "${TARGET}" --path "${CONTAINER_PATH}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}
