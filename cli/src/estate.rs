@@ -138,11 +138,10 @@ pub fn node(name: &str) -> Option<Node> {
 pub fn key() -> Result<Vec<u8>, String> {
     let s = store_there()?.ok_or("this estate has no store")?;
     let p = s.join("node.key");
-    let meta = std::fs::metadata(&p).map_err(|e| format!("the estate's node key {}: {e} — `aoex vvft add node` makes it", p.display()))?;
-    if meta.permissions().mode() & 0o077 != 0 {
-        return Err(format!("the estate's node key {} may be read by others (mode {:o}) — chmod 600 it", p.display(), meta.permissions().mode() & 0o777));
+    if !p.exists() {
+        return Err(format!("the estate's node key {} is not there — `aoex vvft add node` makes it", p.display()));
     }
-    let k = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?.trim().to_string();
+    let k = fndn_prim::secret::secret_text(&p).map_err(|e| format!("the estate's node key {e}"))?.trim().to_string();
     if k.len() < 32 {
         return Err(format!("the estate's node key {} is too short", p.display()));
     }
