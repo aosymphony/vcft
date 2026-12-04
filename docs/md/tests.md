@@ -18,7 +18,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 22 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 202 |
+| unit tests | `#[test]` in the crates' `src/` | 203 |
 | integration tests | `#[test]` in the crates' `tests/` | 78 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
@@ -26,7 +26,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 60 | 63 | 0 |
+| `aoex-vcft` | 61 | 63 | 0 |
 | `aoex-vcft-enterprise` | 1 | 1 | 0 |
 | `vcft-docker` | 6 | 0 | 0 |
 | `vcft-engines` | 24 | 0 | 0 |
@@ -40,7 +40,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 ## 2. The commands and their tests
 
-122 commands; 99 have every test kind their class requires.
+122 commands; 100 have every test kind their class requires.
 One row per command and test: the kind, the test, what it proves.
 A scenario with cases names them; `exit` in the check column means only the exit code is checked, `asserted` that the outcome is.
 `<family>:<scenario>` is a scenario of another family that calls the command.
@@ -585,6 +585,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `show registry` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `show runtime` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `show sbom` | cli | `image-scans` | asserted | THE IMAGE SCANS: without a vulnerability database an image is NOT SCANNED (exit 1), and neither is one in which the scanner knows no package. |
+| `show sbom` | unit | `aoex-vcft` `the_open_edition_registers_nothing` | test | the open edition registers nothing |
 | `show sbom` | integration | `aoex-vcft` `an_image_is_scanned_with_the_date_of_its_data_or_is_not_scanned` | test | an image is scanned with the date of its data or is not scanned |
 | `show scan` | cli | `image-scans` | asserted | THE IMAGE SCANS: without a vulnerability database an image is NOT SCANNED (exit 1), and neither is one in which the scanner knows no package. |
 | `show scan` | unit | `aoex-vcft` `a_scan_counts_what_was_found_and_nothing_known_is_no_scan` | test | a scan counts what was found and nothing known is no scan |
@@ -779,7 +780,6 @@ A required kind without a test, and the rule that requires it.
 |---|---|---|
 | `list files` | integration | the endpoint parameter --target |
 | `show file` | integration | the endpoint parameter --target |
-| `show sbom` | unit | a spec command of a family with Rust crates |
 
 ## 5. Called, the result not checked
 
