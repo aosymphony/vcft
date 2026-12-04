@@ -48,8 +48,8 @@ topic: providers
 | OCI registries | OCI distribution API (+ Harbor and Quay APIs for projects and robots) — the client is the suite's | open / commercial | P1 | vvft (KubeVirt containerDisk) |
 | Skopeo, Buildah | CLI | open | P1 | — |
 | CRIU | through Podman's checkpoint and restore (rootful engines) | open | built | — |
-| cosign, Notation | CLI | open | P4 | — |
-| Trivy, Grype, Syft | CLI | open | P4 | — |
+| Image signatures | read and written in the registry, in the form of cosign and podman; checked by vcft | open | built | — |
+| Trivy | run as a container (`scan image`, `show sbom`) | open | built | — |
 
 ## Podman — the built provider
 

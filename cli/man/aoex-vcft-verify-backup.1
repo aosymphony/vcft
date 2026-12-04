@@ -1,0 +1,53 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-verify-backup 1  "aoex-vcft-verify-backup " 
+.SH NAME
+aoex\-vcft\-verify\-backup \- Test a backup: restore it without a network, start it, check it and take it away
+.SH SYNOPSIS
+\fBaoex\-vcft\-verify\-backup\fR <\fB\-\-target\fR> [\fB\-\-source\fR] [\fB\-\-package\-id\fR] [\fB\-\-restore\-check\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Test a backup: restore it without a network, start it, check it and take it away.
+.PP
+docs/md/backups.md. Nothing of the running ones is touched. Exit 1 when it does not restore, does not run, or its check fails.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the container, volume or pod whose backup is tested — its endpoint URI, or a container\*(Aqs name on the default engine
+.TP
+\fB\-\-source\fR \fI<SOURCE>\fR
+the prot chain the restore reads (a local directory); empty = the object\*(Aqs chain under prot\*(Aqs chains, $AO_DATA/prot/chains/container/<name>
+.TP
+\fB\-\-package\-id\fR \fI<PACKAGE_ID>\fR
+the recovery point — a package of the chain; empty = the newest
+.TP
+\fB\-\-restore\-check\fR \fI<RESTORE_CHECK>\fR
+a shell command run in the restored container; it must end with 0; empty = the container must run, and be healthy where it has a health check
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

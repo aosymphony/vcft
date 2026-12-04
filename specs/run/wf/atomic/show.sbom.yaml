@@ -6,7 +6,7 @@ name: show sbom
 kind: atomic
 group: execute
 description: |-
-  The software bill of materials of an image
+  The packages of an image (a CycloneDX bill of materials)
 runner: shell
 parameters:
   TARGET: {required: true}

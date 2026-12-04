@@ -27,6 +27,8 @@ topic: commands
 | `list` | `workloads` | execute | List the workloads of the Kubernetes platforms: Deployments, StatefulSets and DaemonSets, their replicas wanted and ready, their images | built |
 | `list` | `images` | execute | List the images of the registered engines | built |
 | `list` | `base-images` | execute | List the catalogue of official base images (ubuntu, debian, alpine, fedora, rockylinux, almalinux, opensuse) | built |
+| `list` | `image-rules` | execute | List what an image must have before a container starts from it | built |
+| `list` | `scans` | execute | List the scanned images: how many known vulnerabilities, and the date of the database | built |
 | `list` | `volumes` | execute | List the volumes of the registered engines | built |
 | `list` | `networks` | execute | List the networks of the registered engines | built |
 | `list` | `platforms` | execute | List the platforms — the container engines under management — and every provider vcft offers | built |
@@ -34,7 +36,7 @@ topic: commands
 | `list` | `snapshots` | execute | List a container's snapshots (commit and checkpoint), with their owner | built |
 | `list` | `files` | execute | List a directory of a container, read only: its entries' names, kinds, sizes, modes, owners and times | built |
 | `list` | `events` | execute | List vcft's own events: every change it made or refused, every console session, who asked, how it ended | built |
-| `list` | `backups` | execute | List the backups prot holds of a container, a volume or a pod | P4 |
+| `list` | `backups` | execute | List the backups prot holds of the containers, volumes and pods | built |
 | `list` | `stacks` | execute | List the stacks an engine runs (compose projects, quadlet units, kube plays) | built |
 | `list` | `registries` | execute | List the registries vcft knows | P1 |
 | `list` | `repositories` | execute | The repositories a registry holds | P1 |
@@ -52,7 +54,8 @@ topic: commands
 | `show` | `stack` | execute | One stack: its file, its containers, their state, the former definition it can return to | built |
 | `show` | `registry` | execute | One registry: its address, its connection, its kind (Harbor, Quay, Zot, distribution …) | P1 |
 | `show` | `runtime` | execute | One runtime class: its binary, its isolation, its checks | P2 |
-| `show` | `sbom` | execute | The software bill of materials of an image | P4 |
+| `show` | `scan` | execute | The last scan of an image: its known vulnerabilities and the database's date | built |
+| `show` | `sbom` | execute | The packages of an image (a CycloneDX bill of materials; enterprise edition) | built |
 | `create` | `container` | execute | Create a container from an image, without starting it | built |
 | `create` | `pod` | execute | Create a pod | built |
 | `create` | `image` | execute | Create an image: from the base-image catalogue, a registry, a Containerfile, a container or an archive | built |
@@ -101,15 +104,18 @@ topic: commands
 | `prune` | `images` | execute | Delete the images no container uses (the untagged ones; --all every unused one; a snapshot's never) | built |
 | `copy` | `image` | execute | Copy an image from one registry to another | P1 |
 | `convert` | `image` | execute | Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs, to an Incus image | P2 |
-| `sign` | `image` | execute | Sign an image (cosign, Notation) | P4 |
-| `verify` | `image` | execute | Verify an image's signature against the trust policy | P4 |
-| `scan` | `image` | execute | Scan an image for known vulnerabilities | P4 |
+| `sign` | `image` | execute | Sign an image with a key | built |
+| `verify` | `image` | execute | Check that an image is signed with a key | built |
+| `scan` | `image` | execute | Scan an image for known vulnerabilities | built |
+| `scan` | `images` | execute | Scan every named image of an engine for known vulnerabilities | built |
 | `export` | `volume` | execute | Export a volume's content to an archive | built |
 | `import` | `volume` | execute | Import an archive into a volume (made when it is not there) | built |
 | `import` | `platforms` | execute | Move this node's own platform registry and credentials into the estate's (once per node) | built |
 | `add` | `platform` | execute | Put a container engine under management: register it, with its credentials | built |
+| `add` | `image-rule` | execute | Say which images must be signed, and with which key, before a container starts from them | built |
 | `add` | `engine` | execute | Register an engine vcft manages, by its endpoint URI | built |
 | `add` | `registry` | execute | Add a registry with its connection (credentials by reference) | P1 |
+| `remove` | `image-rule` | execute | Remove an image rule | built |
 | `remove` | `platform` | execute | Take a platform off vcft's registry and forget its credentials (its containers keep running) | built |
 | `remove` | `engine` | execute | Take an engine off vcft's registry (its containers keep running) | built |
 | `remove` | `registry` | execute | Remove a registry | P1 |
@@ -121,8 +127,9 @@ topic: commands
 | `down` | `stack` | execute | Take a stack down (its containers stopped and removed, its volumes kept) | built |
 | `register` | `runtime` | execute | Register a runtime class in an engine | P2 |
 | `unregister` | `runtime` | execute | Unregister a runtime class from an engine | P2 |
-| `backup` | `container`, `volume`, `pod` | protect | Back up a container, a volume or a pod into a chain — a card whose steps call prot | P4 |
-| `restore` | `container`, `volume`, `pod` | recover | Restore a container, a volume or a pod from a backup — a card whose steps call prot | P4 |
+| `backup` | `container`, `volume`, `pod` | protect | Back up a container, a volume or a pod through prot | built |
+| `restore` | `container`, `volume`, `pod` | recover | Restore a container, a volume or a pod from its backup | built |
+| `verify` | `backup` | recover | Test a backup: restore it without a network, start it, check it and take it away | built |
 | `info` |  | execute | What vcft is, and which of its commands are built | built |
 | `docs` |  | execute | The documents of vcft, or one of them | built |
 | `config` |  | execute | The settings of vcft and the value each has here | built |
@@ -213,4 +220,4 @@ aoex vcft set policy --command "pull image" --name trusted --label trust=signed
 ```
 
 - The example workflows run these end to end (`specs/example/wf`): `vcft-ubuntu-container` pulls the image, creates and starts the container; `vcft-ubuntu-container-cleanup` stops and deletes it, the image kept.
-- `aoex vcft backup container --target podman:///user/web` answers "not built yet" with its phase and exits 2 (its card comes with prot's container kind).
+- `aoex vcft copy image …` answers "not built yet" with its phase and exits 2.

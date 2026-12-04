@@ -33,6 +33,7 @@
 //! prod.
 
 mod container;
+mod checks;
 mod classes;
 mod compose;
 mod engines;
@@ -44,12 +45,14 @@ mod image;
 mod inventory;
 mod kube;
 mod msgs;
-mod ops;
+pub mod ops;
 mod out;
 mod platform;
 mod registry;
 mod session;
 pub mod rights;
+pub mod backup;
+pub mod scan;
 mod snapshot;
 mod software;
 mod stack;
@@ -129,8 +132,16 @@ fn labels_of(target: &str) -> Option<std::collections::BTreeMap<String, String>>
     on.engine.container(&on.name).ok().map(|d| d.labels)
 }
 
+/// THE READS whose verb is no read (the dry-run registry's `class: read`
+/// records of vcft, ao-ao specs/catalogs/dry-run.yaml): under the dry
+/// run's latch they run — never reported as not run.
+const READS: &[&str] = &["config", "docs", "logs container", "show scan", "stats container", "stats engine", "top container"];
+
 /// THE COMMAND, with what an edition registers (`ext`).
 pub fn main_with(ext: ext::Ext) -> ExitCode {
+    // the reads whose verb is no read run under the dry run's latch (READS)
+    command_spec::dry_run::declare_reads(READS);
+    ext::register(ext);
     // a reader that went away (`| head`) ends the command quietly, as a
     // shell tool does
     // SAFETY: restoring a signal's default disposition
@@ -287,14 +298,17 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         options,
         pod: one(sm, "pod"),
     };
+    // a backup reads its object and writes its chain
+    let object = if path.starts_with("backup ") { one(sm, "source") } else { t };
     // a target of another node's platform: handed to that node
-    if let Some(done) = elsewhere(&ctx, &path, t) {
+    if let Some(done) = elsewhere(&ctx, &path, object) {
         return done;
     }
     // an act on a container of a class that does not allow it is refused
-    if let Some(done) = classes::gate_target(&ctx, &path, t) {
+    if let Some(done) = classes::gate_target(&ctx, &path, object) {
         return done;
     }
+    checks::not_here(&path, t);
     // a Kubernetes platform's objects are reached by its own client
     if let Some(done) = kube::route(&ctx, &path, t, sm) {
         return done;
@@ -408,6 +422,27 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "delete image" => image::delete(&ctx, t, switch(sm, "force")),
         "load image" => image::load(&ctx, one(sm, "source"), t.map(String::as_str)),
         "save image" => image::save(&ctx, t, one(sm, "archive")),
+        "sign image" => checks::sign(&ctx, t, one(sm, "key")),
+        "verify image" => checks::verify(&ctx, t, one(sm, "key")),
+        "list image-rules" => checks::list(&ctx),
+        "add image-rule" => checks::add(&ctx, t, &many(sm, "key"), one(sm, "unsigned"), [one(sm, "vulnerable"), one(sm, "severity"), one(sm, "scan-age")]),
+        "backup container" => backup::backup(&ctx, "container", one(sm, "source"), t, one(sm, "consistency")),
+        "backup volume" => backup::backup(&ctx, "volume", one(sm, "source"), t, one(sm, "consistency")),
+        "backup pod" => backup::backup(&ctx, "pod", one(sm, "source"), t, one(sm, "consistency")),
+        "restore container" => backup::restore(&ctx, "container", t, one(sm, "source"), one(sm, "package-id")),
+        "restore volume" => backup::restore(&ctx, "volume", t, one(sm, "source"), one(sm, "package-id")),
+        "restore pod" => backup::restore(&ctx, "pod", t, one(sm, "source"), one(sm, "package-id")),
+        "list backups" => backup::list(&ctx, t),
+        "verify backup" => backup::verify(&ctx, t, one(sm, "source"), one(sm, "package-id"), one(sm, "restore-check")),
+        "scan image" => scan::image(&ctx, t),
+        "scan images" => scan::images(&ctx, t),
+        "list scans" => scan::list(&ctx),
+        "show scan" => scan::show(&ctx, t),
+        "show sbom" => match ext::registered().sbom {
+            Some(f) => f(&ctx, t),
+            None => Err(ops::refuse(&ctx, t.map_or("", |t| t), "the list of an image's packages is in the enterprise edition (vcft.enterprise)")),
+        },
+        "remove image-rule" => checks::remove(&ctx, t),
         "prune images" => image::prune(&ctx, t, switch(sm, "all")),
         // the snapshots
         "list snapshots" => snapshot::list(&ctx, t),

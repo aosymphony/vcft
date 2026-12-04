@@ -2,13 +2,13 @@
 .el .ds Aq '
 .TH aoex-vcft-backup-container 1  "aoex-vcft-backup-container " 
 .SH NAME
-aoex\-vcft\-backup\-container \- Back up a container into a chain — a card whose steps call prot
+aoex\-vcft\-backup\-container \- Back up a container: its definition, its image by digest and its volumes
 .SH SYNOPSIS
 \fBaoex\-vcft\-backup\-container\fR <\fB\-\-source\fR> [\fB\-\-target\fR] [\fB\-\-consistency\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Back up a container into a chain — a card whose steps call prot.
+Back up a container: its definition, its image by digest and its volumes.
 .PP
-docs/md/backups.md: the card\*(Aqs one step is `aoex prot backup \-\-source\-type container \-\-source <container\-uri> \-\-target\-type fs \-\-target <chain> \-\-target\-copy\-policy none`; prot\*(Aqs container kind takes a snapshot, saves its image and exports its volumes through vcft, and packs them into the chain. The container is \-\-source, the chain \-\-target (the old \-\-target <container> \-\-chain <chain> is rewritten for one release).
+docs/md/backups.md. prot writes the backup into its chain (aoex prot backup). Directories of the host the container uses are not in it and are named.
 .SH OPTIONS
 .TP
 \fB\-\-source\fR \fI<SOURCE>\fR
@@ -18,7 +18,7 @@ the container backed up — <engine\-uri>/<name> (podman:///user/web, podman://h
 the prot chain the backup writes (a local directory); empty = one chain per object under prot\*(Aqs chains, $AO_DATA/prot/chains/container/<name>
 .TP
 \fB\-\-consistency\fR \fI<CONSISTENCY>\fR [default: auto]
-auto (a checkpoint of the running state where the engine is rootful, else its filesystem committed with the container paused) · checkpoint (refused rootless) · commit
+auto (every container that uses the volumes is paused while they are read) · stop (stopped, then started: what its program writes at its end is in it) · crash (taken as it runs)
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
 true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it

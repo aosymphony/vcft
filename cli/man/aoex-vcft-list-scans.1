@@ -1,0 +1,28 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-list-scans 1  "aoex-vcft-list-scans " 
+.SH NAME
+aoex\-vcft\-list\-scans \- List the scanned images: how many known vulnerabilities, and the date of the database
+.SH SYNOPSIS
+\fBaoex\-vcft\-list\-scans\fR [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+List the scanned images: how many known vulnerabilities, and the date of the database.
+.PP
+docs/md/image\-scans.md
+.SH OPTIONS
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

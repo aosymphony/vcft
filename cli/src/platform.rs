@@ -718,6 +718,12 @@ pub fn power(ctx: &Ctx, target: &str, op: crate::container::Power, timeout: Opti
                 }
                 return ops::done(ctx, &o.uri, &before.state, &before.state, "nothing to do", Value::Null);
             }
+            if matches!(op, Power::Start | Power::Restart) {
+                crate::checks::before_start(ctx, &o.uri, || {
+                    let i = d.images().map_err(|e| e.message)?.into_iter().find(|i| i.id == before.image_id);
+                    Ok(crate::checks::Image::new(&before.image, i.map(|i| i.digests.iter().filter_map(|r| r.rsplit_once('@')).map(|(_, g)| g.to_string()).collect()).unwrap_or_default()))
+                })?;
+            }
             if ctx.dry {
                 return preview(ctx, &o.uri, &[call], &before.state, &format!("the container is {}", before.state));
             }

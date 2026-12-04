@@ -2,11 +2,13 @@
 .el .ds Aq '
 .TH aoex-vcft-backup-pod 1  "aoex-vcft-backup-pod " 
 .SH NAME
-aoex\-vcft\-backup\-pod \- Back up a pod, its containers and their volumes into a chain — a card whose steps call prot
+aoex\-vcft\-backup\-pod \- Back up a pod, its containers and their volumes
 .SH SYNOPSIS
-\fBaoex\-vcft\-backup\-pod\fR <\fB\-\-source\fR> [\fB\-\-target\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-backup\-pod\fR <\fB\-\-source\fR> [\fB\-\-target\fR] [\fB\-\-consistency\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Back up a pod, its containers and their volumes into a chain — a card whose steps call prot
+Back up a pod, its containers and their volumes.
+.PP
+docs/md/backups.md
 .SH OPTIONS
 .TP
 \fB\-\-source\fR \fI<SOURCE>\fR
@@ -14,6 +16,9 @@ the pod backed up — <engine\-uri>/pod/<name> (podman:///user/pod/web), or its 
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
 the prot chain the backup writes (a local directory); empty = one chain per object under prot\*(Aqs chains, $AO_DATA/prot/chains/container/<name>
+.TP
+\fB\-\-consistency\fR \fI<CONSISTENCY>\fR [default: auto]
+auto (every container that uses the volumes is paused while they are read) · stop (stopped, then started: what its program writes at its end is in it) · crash (taken as it runs)
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
 true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
@@ -42,4 +47,4 @@ json
 .RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)

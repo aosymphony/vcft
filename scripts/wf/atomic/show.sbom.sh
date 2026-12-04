@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # show sbom.sh — standalone shell form of ../../../specs/run/wf/atomic/show.sbom.yaml.
-# The software bill of materials of an image
+# The packages of an image (a CycloneDX bill of materials)
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,

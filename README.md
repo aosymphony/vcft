@@ -34,7 +34,7 @@ aoex vcft prune images
 aoex vcft export|import volume
 aoex vcft add|verify|remove platform                # an engine under management, with its credentials
 aoex vcft add|remove|verify|probe engine
-aoex vcft backup|restore container|volume|pod        # P4: cards calling prot
+aoex vcft backup|restore container|volume|pod        # through prot; verify backup tests one
 aoex vcft info | docs | config | check
 aoex vcft set|get policy
 aoex vcft serve
@@ -72,6 +72,8 @@ scripts/aoex.sh vcft generate man           # cli/man
 - [`docs/md/providers.md`](docs/md/providers.md)
 - [`docs/md/container-types.md`](docs/md/container-types.md)
 - [`docs/md/images.md`](docs/md/images.md)
+- [`docs/md/image-rules.md`](docs/md/image-rules.md)
+- [`docs/md/image-scans.md`](docs/md/image-scans.md)
 - [`docs/md/snapshots.md`](docs/md/snapshots.md)
 - [`docs/md/console.md`](docs/md/console.md)
 - [`docs/md/backups.md`](docs/md/backups.md)

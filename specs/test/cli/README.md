@@ -20,6 +20,9 @@ Its containers, images, volumes, networks and pods are files under `$STUB_DIR`, 
 | `sessions` | `exec container`, `attach container` |
 | `files` | `list files`, `show file` — a container's files copied out (cp <name>:<path> -), never exec: entries, text shown, a binary copied out (0600), the refusals |
 | `viewer-access` | an estate with accounts (AO_ACCESS_CLI=enforce): a viewer reads (`show container`, `status container`, `logs container`, `top container`, `stats container`, `list files`, `show file`) and is refused `exec container`, `attach container`, `stop container`, `kill container` with exit 3, the engine never asked; the operator's exec goes through |
+| `image-rules` | `add image-rule`, `list image-rules`, `remove image-rule`, `sign image`, `verify image` — and the starts they refuse |
+| `image-scans` | `scan image`, `scan images`, `list scans`, `show scan`, `show sbom` — and the starts a rule refuses by them |
+| `backups` | `backup`, `restore` `container`, `volume`, `pod`, `list backups`, `verify backup` |
 | `images` | `build image`, `create image`, `list images`, `show image`, `tag image`, `save image`, `load image`, `push image`, `prune images`, `delete image` |
 | `volumes` | `create volume`, `list volumes`, `show volume`, `import volume`, `export volume`, `delete volume` |
 | `networks` | `create network`, `list networks`, `show network`, `delete network` |

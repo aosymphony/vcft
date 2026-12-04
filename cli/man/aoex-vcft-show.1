@@ -2,11 +2,11 @@
 .el .ds Aq '
 .TH aoex-vcft-show 1  "aoex-vcft-show " 
 .SH NAME
-aoex\-vcft\-show \- Show one: container, pod, image, volume, network, engine, snapshot, stack, registry, runtime, sbom
+aoex\-vcft\-show \- Show one: container, pod, image, volume, network, engine, snapshot, stack, registry, runtime, scan, sbom
 .SH SYNOPSIS
 \fBaoex\-vcft\-show\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-Show one: container, pod, image, volume, network, engine, snapshot, stack, registry, runtime, sbom
+Show one: container, pod, image, volume, network, engine, snapshot, stack, registry, runtime, scan, sbom
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
@@ -46,8 +46,11 @@ One registry: its address, its connection, its kind (Harbor, Quay, Zot, distribu
 aoex\-vcft\-show\-runtime(1)
 One runtime class: its binary, its isolation, its checks
 .TP
+aoex\-vcft\-show\-scan(1)
+The last scan of an image: its known vulnerabilities and the database\*(Aqs date
+.TP
 aoex\-vcft\-show\-sbom(1)
-The software bill of materials of an image
+The packages of an image (a CycloneDX bill of materials)
 .TP
 aoex\-vcft\-show\-help(1)
 Print this message or the help of the given subcommand(s)

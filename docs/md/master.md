@@ -29,16 +29,17 @@ kind: overview
 
 - vcft's first live slice is built on Podman: containers (the whole lifecycle, logs, exec, top, stats, update to another image and rollback, commit), stacks, images (pull verified by digest, build, tag, push, load, save, prune, the base-image catalogue, `create image` from five sources), volumes, networks, pods, snapshots (commit; checkpoint on a rootful engine), the engine registry and vcft's events.
 - The GUI has vcft's Containers, Stacks, Images, Volumes, Networks, Pods and Events views, the container console (a terminal, the log, the power acts, full screen) and the image wizard.
+- [`image-rules.md`](image-rules.md) — which images must be signed before a container starts from them.
+- [`image-scans.md`](image-scans.md) — the known vulnerabilities of an image, and a limit.
 - The commands are verb first (`aoex vcft start container`); the other order is the same command.
 - A command of a later phase answers `VCFT1001E` "not built yet (phase Pn …)" and exits 2; it never pretends to have done something; an engine whose provider is not built answers `VCFT1015E`.
 - `aoex vcft info` lists every command with its phase.
 
 | Phase | What it brings | Commands |
 |---|---|---|
-| P0 | the skeleton and the first live slice on Podman; the platforms, with Docker Engine and Proxmox LXC reached over their APIs; updates with the way back, stacks — built | 89 |
+| P0 | the skeleton and the first live slice on Podman; the platforms, with Docker Engine and Proxmox LXC reached over their APIs; updates with the way back, stacks; image rules and scans; backups through prot — built | 107 |
 | P1 | the rest of the first slice: registries, copy | 8 |
 | P2 | the open breadth: runtimes, convert | 5 |
-| P4 | the integration: backup and restore through prot, signing, scanning | 11 |
 
 ## The editions
 
@@ -58,7 +59,7 @@ kind: overview
 - [`images.md`](images.md) — where an image comes from, the pull verified by digest, the image wizard.
 - [`snapshots.md`](snapshots.md) — a container's points in time: commit and checkpoint.
 - [`console.md`](console.md) — the container console in the GUI: terminal, log, power, full screen, the audit.
-- [`backups.md`](backups.md) — backup and restore of containers, volumes and pods: cards calling prot.
+- [`backups.md`](backups.md) — backup and restore of containers, volumes and pods: through prot, and the restore test.
 - [`plans.md`](plans.md) — the plans and projects the commands stand in.
 - [`schedules.md`](schedules.md) — when the commands run.
 - [`results.md`](results.md) — what a run leaves behind.

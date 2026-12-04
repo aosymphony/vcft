@@ -5,65 +5,63 @@ topic: backups
 
 # VCFT backups
 
-## A container, a volume or a pod backed up and restored — by prot, through vcft's cards
+## A container, a volume or a pod backed up, restored and tested — by prot
 
 *Consumers: operators, engineers, workflow authors*
 
+```sh
+aoex vcft backup container --source web
+aoex vcft list backups
+aoex vcft verify backup --target web --restore-check 'pg_isready'
+aoex vcft restore container --target web                     # lost: brought back
+aoex vcft restore container --target web2 --source $AO_DATA/prot/chains/container/web
+```
+
 ## The rule
 
-- Backup and restore are prot's: vcft holds no backup logic of its own.
-- vcft's `backup container|volume|pod`, `restore container|volume|pod` and `list backups` are CARDS (`specs/run/wf/base/`): each card's one step calls prot.
-- prot reaches the container through vcft's commands (vcft is the client per container engine): prot's container kind is the only place that knows how a container becomes a backup.
-- The same pattern as vvft's `backup vm`, `restore vm` and `list backups` (prot `docs/md/vm-backup.md`): the family's card is the front, prot's `backup` and `restore` cards pick their path by the source's or the target's kind.
-- Phase P4: the cards come with prot's container kind; until then the commands answer "not built yet" (`VCFT1001E`, exit 2).
+- The backups are prot's: vcft writes none itself. `aoex prot backup` packs them into a prot chain, `aoex prot restore` unpacks them, `aoex prot recovery list` lists them; they are verified, copied and archived as every prot chain.
+- vcft says what belongs to the object and makes it again.
 
-## vcft's cards (target)
+## What is in a backup
 
-| Card | Its one step | Musts | Defaults |
-|---|---|---|---|
-| `backup container` | `aoex prot backup --source-type container --source <container-uri> --target-type fs --target <chain> --target-copy-policy none --consistency <c>` | `--source` (the container) | `--target` (the chain) empty = `$AO_DATA/prot/chains/container/<name>`, `--consistency auto` |
-| `backup volume` | the same, `--source <engine-uri>/volume/<name>` | `--source` (the volume) | `--target` (the chain) empty = `$AO_DATA/prot/chains/container/volume-<name>` |
-| `backup pod` | the same, `--source <engine-uri>/pod/<name>` | `--source` (the pod) | `--target` (the chain) empty = `$AO_DATA/prot/chains/container/pod-<name>`; every container of the pod and their volumes |
-| `restore container` | `aoex prot restore --source <chain> --target <container-uri> --package-id <id> --identity auto` | `--target` | `--source` (the chain) as the backup's, `--package-id` empty = the newest |
-| `restore volume` | the same, `--target <engine-uri>/volume/<name>` | `--target` | as above |
-| `restore pod` | the same, `--target <engine-uri>/pod/<name>` | `--target` | as above |
-| `list backups` | `aoex prot recovery list --source <chain>` | — | `--target` empty = every chain under `$AO_DATA/prot/chains/container` |
+| Part | How |
+|---|---|
+| the definition | podman's own record of how the container (or the pod) was made: every option, its variables, its limits |
+| the image | by its digest; an image no registry has (`localhost/…`) is in the backup itself |
+| the volumes | every volume the container uses, named or not, with its content |
+| **not** in it | directories of the host (`-v /srv/www:/www`): the result names them, `aoex prot backup` takes them; what the program wrote outside its volumes: `create snapshot` keeps that |
 
-A backup reads the object (`--source`) and writes the chain (`--target`); a restore reads the chain (`--source`) and writes the object (`--target`) — as prot's backup and restore. The old spellings (`backup … --target <object> --chain <chain>`, `restore … --chain <chain>`) are refused, the message naming the new flags.
+- The definition holds the container's variables, so passwords given as such are in the backup too: give them as Podman secrets (`--secret`), or encrypt the chain.
+- A container made by another program (a compose library, a quadlet's unit) without podman's record is refused: that program makes it again; `backup volume` takes its data.
 
-- One chain per container, by its name; its packages are its backups: `aoex prot recovery list`, `restore`, `restore drill`, `archive` work on it as on every prot chain.
-- `--consistency`: `auto` = a checkpoint of the running state where the engine is rootful (CRIU), else the container's filesystem committed with the container paused for that instant; `checkpoint` = refused on a rootless engine; `commit` = never a checkpoint.
-- `--dry-run` passes to the prot step: the calls it would make, nothing written.
+## A consistent state
 
-## prot's container kind (target, in prot)
+| `--consistency` | While the volumes are read |
+|---|---|
+| `auto` | every running container that uses one of them is paused (all of a pod's, and others sharing the volume), and goes on right after |
+| `stop` | they are stopped and started again: what a program writes at its end is in it. For a database without a log of its own |
+| `crash` | they run on |
 
-| prot | Card | Steps | Chosen when |
-|---|---|---|---|
-| `backup` | `backup.yaml` | alternative `container`: `aoex prot backup container …` | the source is a container, a volume or a pod (`podman://…`) |
-| `backup container` (internal) | `backup.container.yaml` | `aoex prot backup container execute … \| aoex pkmg pack --source stream:- --source-type stream --target <chain> --target-type fs --target-copy-policy none` | — |
-| `restore` | `restore.yaml` | alternative `container`: `aoex prot restore container …` | the target is a container, a volume or a pod |
-| `restore container` (internal) | `restore.container.yaml` | `aoex pkmg unpack` of the package into `<work>/view` → `aoex prot restore container execute --view` | — |
+- The containers go on before prot packs, also when something fails.
+- Each backup is whole; it stands alone. Its place until it is packed: `$AO_DATA/vcft/backup`, readable by the owner only.
 
-### What `backup container execute` does
+## The chain
 
-| Step | What | vcft's command it calls |
-|---|---|---|
-| read | the container: its configuration, image, mounts, state | `aoex vcft show container --output json` |
-| hold | a point in time: a checkpoint (rootful) or a commit snapshot `prot-<tag>-<point>` | `aoex vcft create snapshot` |
-| image | the snapshot's image as an OCI archive (a checkpoint's archive as it is) | `aoex vcft save image` |
-| volumes | each named volume the container mounts, as a tar | `aoex vcft export volume` |
-| stream | `container.json` (the record), `image.oci.tar`, `volumes/<name>.tar` — the extract stream into `pkmg pack` | — |
-| release | the hold's snapshot deleted, also after a failure | `aoex vcft delete snapshot` |
+- `--target` empty: `$AO_DATA/prot/chains/container/<name>`, for a volume `volume-<name>`, for a pod `pod-<name>`. Each backup is a package of it.
+- Old backups stay until prot's retention takes them: `aoex prot housekeeping retention`.
 
-### What `restore container execute --view` does
+## Restore
 
-- `load image` of `image.oci.tar`, `create volume` + `import volume` of each `volumes/<name>.tar`, `create container` from `container.json` with `--image` the loaded one; a checkpoint's archive is restored running (`revert snapshot`, a rootful engine).
-- `--identity auto`: the backed-up name where `--target` names it and it is gone, else `<name>-restored`; a container that is there under the name is refused unless `--force-overwrite true`.
-- The restored container is labelled `ao.restored-from=<chain>#<package-id>`.
-- prot's restore drill makes the restored container without network (`--network none`) and runs the drill's check inside it.
+- Under its own name the container runs again when it ran at the backup, and must be healthy. Under another name it is made beside, with volumes of its own (`<name>-<volume>`), and not started: its ports may be in use.
+- Nothing that is there is written over: a container, a pod or a volume of the name refuses the restore. What a failed restore made is taken away.
+- The image comes from this engine, from the backup or from its registry by its digest.
+- The restored container has the label `ao.restored-from=<chain>#<package>`.
+- An image rule does not hold up a restore.
 
-## Where it stands
+## The restore test
 
-- Designed here, on the pattern vvft's `backup vm` follows (agent vm-backup: prot's `backup vm`, `restore vm`, the extract stream into `pkmg pack --source stream:-`).
-- Built when vm-backup's prot changes are on main: prot's container kind beside its VM kind, then vcft's cards in place of the planned commands.
-- The commands are in vcft's table at phase P4, so `aoex vcft backup container --help` shows them and a call answers "not built yet".
+`verify backup` restores the newest backup (or `--package-id`) under a name of its own without a network and without ports, starts it, waits until it runs and is healthy, runs `--restore-check` in it, and takes everything away. Directories of the host are there; what is written to them is thrown away. Exit 1 when it does not restore, does not run, or the check does not end with 0.
+
+## What it works on
+
+- Podman engines of this host, or reached over ssh. On another node of the estate the command is run there.

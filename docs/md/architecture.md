@@ -28,7 +28,7 @@ kind: architecture
 | `aoex-vcft` | `cli` | the command, a library and its binary: the clap tree built from the table, the two syntax orders (ao-clap `command_spec::syntax_order`), the access check (`rights.rs`), the engine registry, vcft's events, the operations; `serve` through ao-clap `command_spec::rest` |
 
 - The table is the one definition: the man pages (`cli/man`), the CLI spec (`specs/run/cli/cli.yaml`) and the atomic cards (`specs/run/wf/atomic`) are generated from it.
-- The library is the command with its socket (`ext`): the open binary runs it with nothing registered; the enterprise edition's superset binary (cl/vcft) registers the four eyes on prod.
+- The library is the command with its socket (`ext`): the open binary runs it with nothing registered; the enterprise edition's superset binary (cl/vcft) registers the refusal of a start by an image rule and `show sbom`.
 - `vcft-lib-core` carries the same engine as `vift-lib-core`; vcft builds with `vift-lib-core` (a git dependency on ao-vift) once ao-vift is published, and its own copy of the engine goes.
 
 ## The engine registry and the events
@@ -86,7 +86,7 @@ kind: architecture
 
 | Not in VIFT | Owner |
 |---|---|
-| VM and container backup, restore, recovery, archive, restore drills (vcft's backup and restore commands are cards calling prot, `backups.md`) | prot |
+| VM and container backup, restore, recovery, archive, restore drills (vcft's backup and restore commands call prot, `backups.md`) | prot |
 | storage-consistency snapshots held during a pack | snap |
 | discovery sweeps of unknown estates | disc |
 | the asset register (hosts, VMs, system containers, registries as assets) | uasm, written through icas |

@@ -513,6 +513,7 @@ fn change(ctx: &Ctx, on: &On, mut s: Stack, pull: bool, pinned: bool, limit: Dur
             if wants || !on.engine.image_exists(&r) {
                 image::pull_verified(ctx, &on.entry, &on.engine, &r, "")?;
             }
+            crate::checks::podman(ctx, &on.uri, &on.engine, &r)?;
         }
     }
     s.applied = events::now();

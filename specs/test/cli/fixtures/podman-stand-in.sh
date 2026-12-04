@@ -47,6 +47,9 @@ rootless=true; [ -e "$D/rootful" ] && rootless=false
 case "$1" in
   info) echo "{\"host\":{\"arch\":\"amd64\",\"os\":\"linux\",\"hostname\":\"stubhost\",\"cgroupVersion\":\"v2\",\"cgroupControllers\":[\"memory\",\"pids\"],\"security\":{\"rootless\":$rootless},\"ociRuntime\":{\"name\":\"crun\",\"version\":\"crun 1.27 +CRIU\"},\"cpus\":8,\"memTotal\":17179869184,\"memFree\":8589934592},\"store\":{\"graphRoot\":\"/stub/root\",\"runRoot\":\"/stub/run\",\"graphDriverName\":\"overlay\",\"containerStore\":{\"number\":0},\"imageStore\":{\"number\":0}},\"version\":{\"Version\":\"5.8.2\",\"APIVersion\":\"5.8.2\"}}" ;;
   ps)
+    case " $* " in *" --quiet "*) # the running containers that use a volume
+      v="$(printf '%s\n' "$@" | sed -n 's/^volume=//p')"
+      for f in "$D"/w.*; do n="${f##*/w.}"; [ "$(cat "$D/c.$n" 2>/dev/null)" = running ] && grep -qE -e "^(--volume=)?$v:" "$f" && echo "$n"; done; exit 0 ;; esac
     printf '['; first=1
     for f in "$D"/c.*; do [ -e "$f" ] || continue; n="${f##*/c.}"; [ $first = 1 ] || printf ','; first=0
       printf '{"Id":"id-%s","Names":["%s"],"Image":"%s","ImageID":"img","State":"%s","Status":"x","Created":1795003000,"StartedAt":1795003001,"ExitCode":0,"Labels":%s,"IsInfra":false,"Mounts":[],"Networks":[],"Ports":null,"PodName":""}' "$n" "$n" "$(cat "$D/img.$n" 2>/dev/null)" "$(cat "$f")" "$(labels_json "$n")"
@@ -58,14 +61,14 @@ case "$1" in
         shift 2; printf '['; first=1
         for a in "$@"; do n="${a#id-}"; [ -e "$D/c.$n" ] || nosuch "$a"; s="$(cat "$D/c.$n")"; r=false; [ "$s" = running ] && r=true; p=false; [ "$s" = paused ] && p=true
           [ $first = 1 ] || printf ','; first=0
-          printf '{"Id":"%s","Name":"%s","ImageName":"%s","Image":"%s","Pod":"%s","State":{"Status":"%s","Running":%s,"Paused":%s,"ExitCode":0,"StartedAt":"2026-11-18T10:00:00Z","FinishedAt":"0001-01-01T00:00:00Z"},"Config":{"Cmd":["/bin/bash"],"Tty":true,"Env":%s,"Labels":%s,"CreateCommand":%s},"HostConfig":{"Memory":1073741824,"NanoCpus":0},"Mounts":[],"NetworkSettings":{"Networks":{"podman":{"IPAddress":"10.88.0.2"}}}}' "$(cat "$D/id.$n" 2>/dev/null || echo "id-$n")" "$n" "$(cat "$D/img.$n" 2>/dev/null)" "imgid-$(key "$(cat "$D/img.$n" 2>/dev/null)")" "$(sed -n 's/^--pod=\(podid-\)*/podid-/p' "$D/w.$n" 2>/dev/null)" "$s" $r $p "$( (echo PATH=/bin; cat "$D/e.$n" 2>/dev/null) | jq -cRn '[inputs]')" "$(labels_json "$n")" "$(words_json "$n")"
+          printf '{"Id":"%s","Name":"%s","ImageName":"%s","Image":"%s","Pod":"%s","State":{"Status":"%s","Running":%s,"Paused":%s,"ExitCode":0,"StartedAt":"2026-11-18T10:00:00Z","FinishedAt":"0001-01-01T00:00:00Z"},"Config":{"Cmd":["/bin/bash"],"Tty":true,"Env":%s,"Labels":%s,"CreateCommand":%s},"HostConfig":{"Memory":1073741824,"NanoCpus":0},"Mounts":%s,"NetworkSettings":{"Networks":{"podman":{"IPAddress":"10.88.0.2"}}}}' "$(cat "$D/id.$n" 2>/dev/null || echo "id-$n")" "$n" "$(cat "$D/img.$n" 2>/dev/null)" "imgid-$(key "$(cat "$D/img.$n" 2>/dev/null)")" "$(sed -n 's/^--pod=\(podid-\)*/podid-/p' "$D/w.$n" 2>/dev/null)" "$s" $r $p "$( (echo PATH=/bin; cat "$D/e.$n" 2>/dev/null) | jq -cRn '[inputs]')" "$(labels_json "$n")" "$(words_json "$n")" "$(sed -nE 's/^(--volume=)?([a-z][a-z0-9-]*):(\/[^:]*).*/{"Type":"volume","Name":"\2","Destination":"\3","RW":true}/p; s/^(--volume=)?(\/[^:]*):(\/[^:]*).*/{"Type":"bind","Source":"\2","Destination":"\3","RW":true}/p' "$D/w.$n" 2>/dev/null | jq -cs .)"
         done; echo ']' ;;
       clone) [ -e "$D/c.$3" ] || nosuch "$3"; echo created > "$D/c.$4"; echo "$5" > "$D/img.$4"; cp "$D/l.$3" "$D/l.$4" 2>/dev/null; echo "id-$4" ;;
       checkpoint) if [ "$rootless" = true ]; then echo "Error: checkpointing a container requires root" >&2; exit 125; fi; touch "$4" ;;
       *) echo "Error: stub: container $2" >&2; exit 125 ;;
     esac ;;
   create)
-    printf '%s\n' podman "$@" > "$D/w.pending"
+    printf '%s\n' podman "$@" | sed '/^--pod$/{N;s/\n/=/}' > "$D/w.pending"
     shift; name=""; img=""
     while [ $# -gt 0 ]; do case "$1" in
       --name) name="$2"; shift 2 ;;
@@ -80,6 +83,14 @@ case "$1" in
     [ -e "$D/c.$name" ] && { echo "Error: creating container storage: the container name \"$name\" is already in use" >&2; exit 125; }
     case "$img" in imgid-*) img="$(cat "$D/n.${img#imgid-}" 2> /dev/null || echo "$img")" ;; esac
     echo created > "$D/c.$name"; echo "$img" > "$D/img.$name"; mv "$D/w.pending" "$D/w.$name"; mv "$D/e.pending" "$D/e.$name" 2>/dev/null; [ -f "$D/l.pending" ] && mv "$D/l.pending" "$D/l.$name"; echo "id-$name" ;;
+  run) # the scanner (Trivy): its database's update, its answer ($D/scan.json), a bill of materials
+    cache="$(printf '%s\n' "$@" | sed -n 's#:/cache$##p')"
+    case " $* " in
+      *--download-db-only*) [ ! -e "$D/no-database" ] || { echo "Error: the database's registry does not answer" >&2; exit 1; }
+        mkdir -p "$cache/db"; printf '{"Version":2,"UpdatedAt":"%s"}' "$(cat "$D/database-date" 2>/dev/null || date -u +%FT%TZ)" > "$cache/db/metadata.json" ;;
+      *cyclonedx*) echo '{"bomFormat":"CycloneDX","metadata":{"component":{"name":"/image.tar"}},"components":[{"name":"musl"}]}' ;;
+      *) cat "$D/scan.json" ;;
+    esac ;;
   start) [ -e "$D/c.$2" ] || nosuch "$2"; echo running > "$D/c.$2"; echo "$2" ;;
   stop) n="${@: -1}"; [ -e "$D/c.$n" ] || nosuch "$n"; echo exited > "$D/c.$n"; echo "$n" ;;
   restart) n="${@: -1}"; echo running > "$D/c.$n"; echo "$n" ;;
@@ -154,7 +165,7 @@ case "$1" in
       ps) printf '['; first=1; for f in "$D"/p.*; do [ -e "$f" ] || continue; n="${f##*/p.}"; [ $first = 1 ] || printf ','; first=0
         printf '{"Cgroup":"user.slice","Containers":[{"Id":"infra-%s","Names":"%s-infra","Status":"%s","RestartCount":0}],"Created":"2026-11-18T12:58:46.005540284+01:00","Id":"podid-%s","InfraId":"infra-%s","Name":"%s","Namespace":"","Networks":[],"Status":"%s","Labels":{}}' "$n" "$n" "$(cat "$f")" "$n" "$n" "$n" "$(pod_state "$n")"; done; echo ']' ;;
       inspect) [ -e "$D/p.$3" ] || { echo "Error: no such pod $3" >&2; exit 125; }
-        printf '[{"Id":"podid-%s","Name":"%s","Created":"2026-11-18T12:58:46.005540284+01:00","State":"%s","Hostname":"","Labels":{},"CreateInfra":true,"InfraContainerID":"infra-%s","SharedNamespaces":["ipc","net"],"NumContainers":1,"Containers":[{"Id":"infra-%s","Name":"%s-infra","State":"%s"}%s]}]\n' "$3" "$3" "$(pod_state "$3")" "$3" "$3" "$3" "$(cat "$D/p.$3")" "$(members "$3")" ;;
+        printf '[{"Id":"podid-%s","Name":"%s","Created":"2026-11-18T12:58:46.005540284+01:00","State":"%s","Hostname":"","Labels":{},"CreateInfra":true,"InfraContainerID":"infra-%s","CreateCommand":["podman","pod","create","--name","%s"],"SharedNamespaces":["ipc","net"],"NumContainers":1,"Containers":[{"Id":"infra-%s","Name":"%s-infra","State":"%s"}%s]}]\n' "$3" "$3" "$(pod_state "$3")" "$3" "$3" "$3" "$3" "$(cat "$D/p.$3")" "$(members "$3")" ;;
       exists) [ -e "$D/p.$3" ] || exit 1 ;;
       create) shift 2; n=""; while [ $# -gt 0 ]; do case "$1" in --name) n="$2"; shift 2 ;; --publish|--label) shift 2 ;; *) shift ;; esac; done
         [ -e "$D/p.$n" ] && { echo "Error: adding pod to state: name \"$n\" is in use: pod already exists" >&2; exit 125; }

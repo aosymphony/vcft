@@ -16,6 +16,9 @@ sessions             journey-fake  sessions.sh
 files                journey-fake  files.sh
 viewer-access        journey-fake  viewer-access.sh
 images               journey-fake  images.sh
+backups              journey-fake  backups.sh
+image-scans          journey-fake  image-scans.sh
+image-rules          journey-fake  image-rules.sh
 volumes              journey-fake  volumes.sh
 networks             journey-fake  networks.sh
 pods                 journey-fake  pods.sh

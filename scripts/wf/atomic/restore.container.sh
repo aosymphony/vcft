@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # restore container.sh — standalone shell form of ../../../specs/run/wf/atomic/restore.container.yaml.
-# Restore a container from a backup — a card whose steps call prot
+# Restore a container from its backup
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,

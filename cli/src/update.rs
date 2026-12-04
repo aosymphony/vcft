@@ -238,6 +238,7 @@ fn choose(ctx: &Ctx, on: &On, d: &Detail, made: Option<&Made>, given: &str, pull
     if i.id.trim_start_matches("sha256:") == d.image_id.trim_start_matches("sha256:") && (given.is_empty() || full == uri::full_reference(&d.image)) {
         return Ok((String::new(), format!("{full} is the newest already")));
     }
+    crate::checks::podman(ctx, &on.uri, &on.engine, &named)?;
     Ok((named, format!("{} → {full} ({})", d.image, i.digest)))
 }
 
@@ -260,25 +261,30 @@ fn plan_one(ctx: &Ctx, on: &On, change: &Change, d: Detail, old: Value) -> Resul
     Ok(Plan { image: if change.image.is_empty() { d.image.clone() } else { change.image.clone() }, d, calls, env_file: n.env_file, old, restart })
 }
 
+/// The container made; its untyped variables go by a file, gone at once.
+pub fn create(e: &Engine, n: &recreate::Next) -> Result<(), String> {
+    let mut create = n.args.clone();
+    let file = ops::data_dir("", "vcft").join(format!("env-{}", std::process::id()));
+    if !n.env_file.is_empty() {
+        use std::io::Write;
+        use std::os::unix::fs::OpenOptionsExt;
+        let _ = std::fs::create_dir_all(file.parent().unwrap_or(&file));
+        let _ = std::fs::remove_file(&file);
+        std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&file).and_then(|mut f| f.write_all((n.env_file.join("\n") + "\n").as_bytes())).map_err(|x| format!("{}: {x}", file.display()))?;
+        create.insert(1, format!("--env-file={}", file.display()));
+    }
+    let made = e.call(&create);
+    let _ = std::fs::remove_file(&file);
+    made.map(|_| ()).map_err(|x| x.message)
+}
+
 /// Make the new one, compare, change over, keep the old one.
 fn replace(on: &On, change: &Change, p: &Plan, limit: Duration) -> Result<String, String> {
     let (e, next) = (&on.engine, format!("{}-vcft-next", on.name));
     if e.container_exists(&next) {
         return Err(format!("a container {next} is there — another update runs, or one was broken off: delete it first"));
     }
-    let mut create = p.calls[0].clone();
-    let file = ops::data_dir("", "vcft").join(format!("env-{}", std::process::id()));
-    if !p.env_file.is_empty() {
-        use std::io::Write;
-        use std::os::unix::fs::OpenOptionsExt;
-        let _ = std::fs::create_dir_all(file.parent().unwrap_or(&file));
-        let _ = std::fs::remove_file(&file);
-        std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&file).and_then(|mut f| f.write_all((p.env_file.join("\n") + "\n").as_bytes())).map_err(|x| format!("{}: {x}", file.display()))?;
-        create.insert(1, format!("--env-file={}", file.display()));
-    }
-    let made = e.call(&create);
-    let _ = std::fs::remove_file(&file);
-    made.map_err(|x| x.message)?;
+    create(e, &recreate::Next { args: p.calls[0].clone(), env_file: p.env_file.clone() })?;
     let gone = raw(e, "container", &next).map(|n| recreate::lost(&p.old, &n, change)).map_err(|x| x.message).unwrap_or_else(|x| vec![x]);
     if !gone.is_empty() {
         let _ = e.call(&plan::rm(&next, true));

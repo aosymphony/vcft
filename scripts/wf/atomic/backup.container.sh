@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # backup container.sh — standalone shell form of ../../../specs/run/wf/atomic/backup.container.yaml.
-# Back up a container into a chain — a card whose steps call prot
+# Back up a container: its definition, its image by digest and its
+# volumes
 # 1 step(s).
 # Required (export as environment variables): SOURCE
 # Optional (--flag, or environment variable): --workflow, --workload,

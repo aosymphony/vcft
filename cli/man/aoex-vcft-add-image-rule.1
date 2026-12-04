@@ -1,0 +1,59 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-add-image-rule 1  "aoex-vcft-add-image-rule " 
+.SH NAME
+aoex\-vcft\-add\-image\-rule \- Say what an image must have — a signature, a scan — before a container starts from it
+.SH SYNOPSIS
+\fBaoex\-vcft\-add\-image\-rule\fR <\fB\-\-target\fR> [\fB\-\-key\fR] [\fB\-\-unsigned\fR] [\fB\-\-vulnerable\fR] [\fB\-\-severity\fR] [\fB\-\-scan\-age\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Say what an image must have — a signature, a scan — before a container starts from it.
+.PP
+docs/md/image\-rules.md. The most exact rule is in force; a second rule for the same source replaces the first. Checked are the starts through vcft (run, start, restart, update, stacks, pods) on Podman and Docker. Images no rule is for start as before.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the images the rule is for: a registry (quay.io), a repository (docker.io/library), one image (docker.io/library/nginx), or * = every one
+.TP
+\fB\-\-key\fR \fI<KEY_REF>\fR
+a public key: a PEM file of this host, kept in the rule; repeatable, a signature by one of them is enough; none = no signature counts
+.TP
+\fB\-\-unsigned\fR \fI<UNSIGNED_IMAGE>\fR [default: refuse]
+what happens with an image that is not signed with a key of the rule: refuse = it does not start · warn = it starts and the warning is recorded · allow = nothing is checked (default refuse)
+.TP
+\fB\-\-vulnerable\fR \fI<VULNERABLE_IMAGE>\fR [default: allow]
+what happens with an image that is not scanned or has a known vulnerability from \-\-severity on: refuse = it does not start · warn = it starts and the warning is recorded · allow = nothing is checked (default allow)
+.TP
+\fB\-\-severity\fR \fI<VULNERABILITY_SEVERITY>\fR [default: critical]
+from which severity on a vulnerability counts: critical · high · medium · low (default critical)
+.TP
+\fB\-\-scan\-age\fR \fI<SCAN_AGE>\fR [default: 7d]
+how old the vulnerability database of the image\*(Aqs scan may be (default 7d)
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

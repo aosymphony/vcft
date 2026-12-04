@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # restore pod.sh — standalone shell form of ../../../specs/run/wf/atomic/restore.pod.yaml.
-# Restore a pod from a backup — a card whose steps call prot
+# Restore a pod, its containers and their volumes from their backup
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,

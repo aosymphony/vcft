@@ -12,7 +12,6 @@ use std::process::{Command, Output, Stdio};
 const READS: &[(&[&str], &str)] = &[
     (&["config"], "setting(s) of vcft"),
     (&["docs"], "document(s)"),
-    (&["scan", "image", "--image", "x"], "not built yet"),
 ];
 
 /// Changes, each with what its dry run says.

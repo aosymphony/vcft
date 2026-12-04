@@ -37,6 +37,8 @@ vvft-remote.workspace = true
 vcft-engines  = { path = "../lib/engines" }
 # the Kubernetes provider (kubernetes, k8s, openshift, okd, k3s)
 vcft-kube     = { path = "../lib/kube" }
+# the image checks: signatures in a registry
+vcft-images   = { path = "../lib/images" }
 # THE ESTATE INVENTORY (family invt): the estate store, the nodes, the one
 # platform registry (vcft's platforms are its rows of kind container) and
 # the classes' settings — vcft keeps no registry of its own

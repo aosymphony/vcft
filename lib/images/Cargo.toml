@@ -1,0 +1,19 @@
+[package]
+name = "vcft-images"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+description = "vcft's image checks: a registry asked for an image's signatures (cosign's attachments and the sigstore bundles of the referrers), the signatures checked against public keys, an image signed; the vulnerability scanner's answer read and judged"
+publish = false
+
+[dependencies]
+# THE HTTP LEG (fndn-http): the registry's API, in-process
+fndn-http.workspace = true
+# the same crypto the TLS of the fleet uses (rustls on aws-lc-rs)
+aws-lc-rs = "1"
+base64 = "0.22"
+serde.workspace = true
+serde_json.workspace = true

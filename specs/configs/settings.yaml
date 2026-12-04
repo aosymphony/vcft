@@ -509,6 +509,40 @@ settings:
       - { value: podman, gives: "the podman on PATH" }
       - { value: /usr/bin/podman, gives: "this one" }
     applies: [next-command]
+  - key: vcft.scanner.image
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_SCANNER_IMAGE
+    label: scanner
+    type: string
+    default: ghcr.io/aquasecurity/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+    help: >-
+      The image of Trivy, which `scan image` runs as a container (0.76.2,
+      named by its digest). A site without a way out names its own copy. Read
+      from the environment (AO_VCFT_SCANNER_IMAGE), then from
+      $AO_HOME/config/vcft/vcft.env.
+    examples:
+      - { value: "registry.example.com/trivy:0.76.2", gives: "the site's own copy" }
+    applies: [next-command]
+  - key: vcft.scanner.database
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_SCANNER_DATABASE
+    label: vulnerability database
+    type: string
+    default: ""
+    help: >-
+      The repository the vulnerability database is read from. Empty: Trivy's
+      own public ones. Read from the environment (AO_VCFT_SCANNER_DATABASE),
+      then from $AO_HOME/config/vcft/vcft.env.
+    examples:
+      - { value: "", gives: "Trivy's public database" }
+      - { value: "registry.example.com/trivy-db:2", gives: "the site's own copy" }
+    applies: [next-command]
   - key: vcft.podman.timeout
     group: connections
     scope: estate

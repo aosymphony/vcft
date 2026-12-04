@@ -270,6 +270,36 @@ messages:
   1094:
     severity: W
     text: "the container platforms are read from the registry vcft kept before ({file}) — `aoex invt import registry --from vcft` takes it over into the estate's registry (invt); vcft's next change carries it over"
+  1095:
+    severity: I
+    text: "image rule {source}: {done}"
+  1096:
+    severity: W
+    text: "{reason} — the container starts"
+  1097:
+    severity: I
+    text: "image {image} signed ({digest}); the signature is {place}"
+  1098:
+    severity: W
+    text: "{target}: the image rules are checked on Podman and Docker, not on this platform — its own admission decides what starts there"
+  1099:
+    severity: I
+    text: "{image}: {found}"
+  1100:
+    severity: E
+    text: "{image} is NOT SCANNED: {reason}"
+  1101:
+    severity: W
+    text: "the vulnerability database was not updated, the one of {date} is used: {reason}"
+  1102:
+    severity: S
+    text: "{target} backed up into {chain}, package {id}: {what}"
+  1103:
+    severity: S
+    text: "{target} restored from {from}: {what}"
+  1104:
+    severity: S
+    text: "restore test of {from}: {what}; what it made is taken away"
 
   # ── the shared policy command (ao-clap policy-lib; block 8000-8099 in
   # every family) ─────────────────────────────────────────────────

@@ -226,6 +226,10 @@ pub fn load(archive: &str) -> Vec<String> {
 pub fn save(image: &str, archive: &str) -> Vec<String> {
     v(&["save", "--format", "oci-archive", "--output", archive, image])
 }
+/// the archive a scanner reads
+pub fn save_docker(image: &str, archive: &str) -> Vec<String> {
+    v(&["save", "--format", "docker-archive", "--output", archive, image])
+}
 /// the unused images; a snapshot's never — one taken before the family's
 /// rename (its old label) neither (label filters of podman are exclusive:
 /// an image is pruned only when it carries neither)
@@ -308,7 +312,7 @@ pub fn pod_rm(name: &str, force: bool) -> Vec<String> {
 /// The calls that take long (a pull, a build, a push, a load, a save, a
 /// checkpoint): they get the long time limit.
 pub fn is_long(call: &[String]) -> bool {
-    matches!(call.first().map(String::as_str), Some("pull" | "build" | "push" | "load" | "save" | "commit"))
+    matches!(call.first().map(String::as_str), Some("pull" | "build" | "push" | "load" | "save" | "commit" | "run"))
         || (call.first().map(String::as_str) == Some("container") && matches!(call.get(1).map(String::as_str), Some("checkpoint" | "restore" | "clone")))
         || (call.first().map(String::as_str) == Some("volume") && matches!(call.get(1).map(String::as_str), Some("export" | "import")))
 }

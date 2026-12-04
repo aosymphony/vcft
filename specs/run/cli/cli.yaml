@@ -30,7 +30,7 @@ about_long: |-
   vcft container start`) is the same command.
 commands:
   add:
-    about: 'Register: platform, engine, registry'
+    about: 'Register: platform, engine, image-rule, registry'
     compiled: true
     commands:
       engine:
@@ -65,6 +65,87 @@ commands:
             type: string
             value: LABEL
             repeatable: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      image-rule:
+        about: |-
+          Say what an image must have — a signature, a scan — before a
+          container starts from it
+        about_long: |-
+          Say what an image must have — a signature, a scan — before a
+          container starts from it.
+
+          docs/md/image-rules.md. The most exact rule is in force; a
+          second rule for the same source replaces the first. Checked are
+          the starts through vcft (run, start, restart, update, stacks,
+          pods) on Podman and Docker. Images no rule is for start as
+          before.
+        parameters:
+          target:
+            help: |-
+              the images the rule is for: a registry (quay.io), a
+              repository (docker.io/library), one image
+              (docker.io/library/nginx), or * = every one
+            type: string
+            value: TARGET
+            required: true
+          key:
+            help: |-
+              a public key: a PEM file of this host, kept in the rule;
+              repeatable, a signature by one of them is enough; none =
+              no signature counts
+            type: string
+            value: KEY_REF
+            repeatable: true
+          unsigned:
+            help: |-
+              what happens with an image that is not signed with a key
+              of the rule: refuse = it does not start · warn = it
+              starts and the warning is recorded · allow = nothing is
+              checked (default refuse)
+            type: string
+            value: UNSIGNED_IMAGE
+            default: refuse
+          vulnerable:
+            help: |-
+              what happens with an image that is not scanned or has a
+              known vulnerability from --severity on: refuse = it does
+              not start · warn = it starts and the warning is
+              recorded · allow = nothing is checked (default allow)
+            type: string
+            value: VULNERABLE_IMAGE
+            default: allow
+          severity:
+            help: |-
+              from which severity on a vulnerability counts: critical
+              · high · medium · low (default critical)
+            type: string
+            value: VULNERABILITY_SEVERITY
+            default: critical
+          scan-age:
+            help: |-
+              how old the vulnerability database of the image's scan
+              may be (default 7d)
+            type: string
+            value: SCAN_AGE
+            default: 7d
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -294,19 +375,15 @@ commands:
     commands:
       container:
         about: |-
-          Back up a container into a chain — a card whose steps call
-          prot
+          Back up a container: its definition, its image by digest and its
+          volumes
         about_long: |-
-          Back up a container into a chain — a card whose steps call
-          prot.
+          Back up a container: its definition, its image by digest and its
+          volumes.
 
-          docs/md/backups.md: the card's one step is `aoex prot backup
-          --source-type container --source <container-uri> --target-type
-          fs --target <chain> --target-copy-policy none`; prot's container
-          kind takes a snapshot, saves its image and exports its volumes
-          through vcft, and packs them into the chain. The container is
-          --source, the chain --target (the old --target <container>
-          --chain <chain> is rewritten for one release).
+          docs/md/backups.md. prot writes the backup into its chain (aoex
+          prot backup). Directories of the host the container uses are not
+          in it and are named.
         parameters:
           source:
             help: |-
@@ -325,10 +402,10 @@ commands:
             value: TARGET
           consistency:
             help: |-
-              auto (a checkpoint of the running state where the engine
-              is rootful, else its filesystem committed with the
-              container paused) · checkpoint (refused rootless) ·
-              commit
+              auto (every container that uses the volumes is paused
+              while they are read) · stop (stopped, then started:
+              what its program writes at its end is in it) · crash
+              (taken as it runs)
             type: string
             value: CONSISTENCY
             default: auto
@@ -352,9 +429,11 @@ commands:
             - text
             - json
       pod:
-        about: |-
-          Back up a pod, its containers and their volumes into a chain —
-          a card whose steps call prot
+        about: Back up a pod, its containers and their volumes
+        about_long: |-
+          Back up a pod, its containers and their volumes.
+
+          docs/md/backups.md
         parameters:
           source:
             help: |-
@@ -371,6 +450,15 @@ commands:
               $AO_DATA/prot/chains/container/<name>
             type: path
             value: TARGET
+          consistency:
+            help: |-
+              auto (every container that uses the volumes is paused
+              while they are read) · stop (stopped, then started:
+              what its program writes at its end is in it) · crash
+              (taken as it runs)
+            type: string
+            value: CONSISTENCY
+            default: auto
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -391,7 +479,11 @@ commands:
             - text
             - json
       volume:
-        about: Back up a volume into a chain — a card whose steps call prot
+        about: Back up a volume
+        about_long: |-
+          Back up a volume.
+
+          docs/md/backups.md
         parameters:
           source:
             help: |-
@@ -408,6 +500,15 @@ commands:
               $AO_DATA/prot/chains/container/<name>
             type: path
             value: TARGET
+          consistency:
+            help: |-
+              auto (every container that uses the volumes is paused
+              while they are read) · stop (stopped, then started:
+              what its program writes at its end is in it) · crash
+              (taken as it runs)
+            type: string
+            value: CONSISTENCY
+            default: auto
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -1675,18 +1776,17 @@ commands:
   list:
     about: |-
       List: containers, pods, workloads, software, images,
-      base-images, volumes, networks, platforms, engines, snapshots,
-      events, backups, stacks, registries, repositories, tags,
-      runtimes
+      image-rules, scans, base-images, volumes, networks, platforms,
+      engines, snapshots, events, backups, stacks, registries,
+      repositories, tags, runtimes
     compiled: true
     commands:
       backups:
-        about: List the backups prot holds of a container, a volume or a pod
+        about: List the backups prot holds of the containers, volumes and pods
         about_long: |-
-          List the backups prot holds of a container, a volume or a pod.
+          List the backups prot holds of the containers, volumes and pods.
 
-          A card whose step is `aoex prot recovery list`
-          (docs/md/backups.md).
+          docs/md/backups.md
         parameters:
           target:
             help: |-
@@ -1907,6 +2007,25 @@ commands:
             possible_values:
             - text
             - json
+      image-rules:
+        about: |-
+          List the image rules: what an image must have before a container
+          starts from it
+        about_long: |-
+          List the image rules: what an image must have before a container
+          starts from it.
+
+          docs/md/image-rules.md. No rule: every image starts.
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
       images:
         about: List the images of the registered engines
         parameters:
@@ -2030,6 +2149,25 @@ commands:
               engine (the local Podman when none is registered)
             type: string
             value: TARGET
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      scans:
+        about: |-
+          List the scanned images: how many known vulnerabilities, and the
+          date of the database
+        about_long: |-
+          List the scanned images: how many known vulnerabilities, and the
+          date of the database.
+
+          docs/md/image-scans.md
+        parameters:
           output:
             help: |-
               text for a person, json for a program
@@ -2475,7 +2613,7 @@ commands:
             - text
             - json
   remove:
-    about: 'Take off: platform, engine, registry'
+    about: 'Take off: platform, engine, image-rule, registry'
     compiled: true
     commands:
       engine:
@@ -2486,6 +2624,36 @@ commands:
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1,
               podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)
+            type: string
+            value: TARGET
+            required: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      image-rule:
+        about: Take an image rule away
+        parameters:
+          target:
+            help: |-
+              the images the rule is for: a registry (quay.io), a
+              repository (docker.io/library), one image
+              (docker.io/library/nginx), or * = every one
             type: string
             value: TARGET
             required: true
@@ -2678,17 +2846,13 @@ commands:
     compiled: true
     commands:
       container:
-        about: |-
-          Restore a container from a backup — a card whose steps call
-          prot
+        about: Restore a container from its backup
         about_long: |-
-          Restore a container from a backup — a card whose steps call
-          prot.
+          Restore a container from its backup.
 
-          docs/md/backups.md: the card's one step is `aoex prot restore
-          --source <chain> --target <container-uri>`; prot unpacks the
-          package and makes the container again through vcft. The chain is
-          --source (the old --chain is rewritten for one release).
+          docs/md/backups.md. Under its own name it runs again when it
+          ran; under another name it is made beside, with volumes of its
+          own, and not started. Nothing that is there is written over.
         parameters:
           target:
             help: |-
@@ -2731,7 +2895,14 @@ commands:
             - text
             - json
       pod:
-        about: Restore a pod from a backup — a card whose steps call prot
+        about: |-
+          Restore a pod, its containers and their volumes from their
+          backup
+        about_long: |-
+          Restore a pod, its containers and their volumes from their
+          backup.
+
+          docs/md/backups.md
         parameters:
           target:
             help: |-
@@ -2774,7 +2945,11 @@ commands:
             - text
             - json
       volume:
-        about: Restore a volume from a backup — a card whose steps call prot
+        about: Restore a volume from its backup
+        about_long: |-
+          Restore a volume from its backup.
+
+          docs/md/backups.md. A volume that is there is not written over.
         parameters:
           target:
             help: |-
@@ -3299,11 +3474,19 @@ commands:
             - text
             - json
   scan:
-    about: Scan an image
+    about: Scan an image, or every image of an engine
     compiled: true
     commands:
       image:
         about: Scan an image for known vulnerabilities
+        about_long: |-
+          Scan an image for known vulnerabilities.
+
+          docs/md/image-scans.md. Trivy, run as a container, compares the
+          image's packages with its vulnerability database, which is
+          updated first. The database's date is part of the result;
+          without a database the image is not scanned, exit 1. The result
+          is kept (list scans, show scan), and the image rules read it.
         parameters:
           target:
             help: |-
@@ -3313,12 +3496,50 @@ commands:
             type: string
             value: TARGET
             required: true
-          scanner:
+          dry-run:
             help: |-
-              the vulnerability scanner: trivy · grype; empty = the
-              first installed
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      images:
+        about: Scan every named image of an engine for known vulnerabilities
+        about_long: |-
+          Scan every named image of an engine for known vulnerabilities.
+
+          As `scan image`, with one update of the database. An image that
+          could not be scanned is named, exit 1.
+        parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (vcft.engine.default)
             type: string
-            value: SCANNER
+            value: TARGET
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -3355,6 +3576,8 @@ commands:
             - list pods
             - list workloads
             - list images
+            - list scans
+            - list image-rules
             - list base-images
             - list volumes
             - list networks
@@ -3381,6 +3604,7 @@ commands:
             - show stack
             - show registry
             - show runtime
+            - show scan
             - show sbom
             - create container
             - create pod
@@ -3434,15 +3658,19 @@ commands:
             - verify platform
             - verify engine
             - verify image
+            - verify backup
             - scan image
+            - scan images
             - export volume
             - import volume
             - import platforms
             - add platform
             - add engine
+            - add image-rule
             - add registry
             - remove platform
             - remove engine
+            - remove image-rule
             - remove registry
             - probe engine
             - detect software
@@ -3500,6 +3728,17 @@ commands:
             parameters:
             - label
             - output
+          add image-rule:
+            about: |-
+              Say what an image must have — a signature, a scan — before a
+              container starts from it
+            parameters:
+            - key
+            - unsigned
+            - vulnerable
+            - severity
+            - scan-age
+            - output
           add platform:
             about: |-
               Put a container engine under management: register it, with its
@@ -3528,21 +3767,20 @@ commands:
               session; Ctrl-P Ctrl-Q detaches)
           backup container:
             about: |-
-              Back up a container into a chain — a card whose steps call
-              prot
+              Back up a container: its definition, its image by digest and its
+              volumes
             parameters:
             - consistency
             - output
           backup pod:
-            about: |-
-              Back up a pod, its containers and their volumes into a chain —
-              a card whose steps call prot
+            about: Back up a pod, its containers and their volumes
             parameters:
+            - consistency
             - output
           backup volume:
-            about: |-
-              Back up a volume into a chain — a card whose steps call prot
+            about: Back up a volume
             parameters:
+            - consistency
             - output
           build image:
             about: Build an image from a Containerfile directory
@@ -3720,7 +3958,8 @@ commands:
             - signal
             - output
           list backups:
-            about: List the backups prot holds of a container, a volume or a pod
+            about: |-
+              List the backups prot holds of the containers, volumes and pods
             parameters:
             - output
           list base-images:
@@ -3760,6 +3999,12 @@ commands:
             parameters:
             - path
             - output
+          list image-rules:
+            about: |-
+              List the image rules: what an image must have before a container
+              starts from it
+            parameters:
+            - output
           list images:
             about: List the images of the registered engines
             parameters:
@@ -3790,6 +4035,12 @@ commands:
             about: |-
               List the runtime classes registered in an engine (crun, runc,
               kata, gvisor, wasm shims)
+            parameters:
+            - output
+          list scans:
+            about: |-
+              List the scanned images: how many known vulnerabilities, and the
+              date of the database
             parameters:
             - output
           list snapshots:
@@ -3872,6 +4123,10 @@ commands:
               Take an engine off vcft's registry (its containers keep running)
             parameters:
             - output
+          remove image-rule:
+            about: Take an image rule away
+            parameters:
+            - output
           remove platform:
             about: |-
               Take a platform off vcft's registry and forget its credentials
@@ -3898,20 +4153,19 @@ commands:
             parameters:
             - output
           restore container:
-            about: |-
-              Restore a container from a backup — a card whose steps call
-              prot
+            about: Restore a container from its backup
             parameters:
             - package-id
             - output
           restore pod:
-            about: Restore a pod from a backup — a card whose steps call prot
+            about: |-
+              Restore a pod, its containers and their volumes from their
+              backup
             parameters:
             - package-id
             - output
           restore volume:
-            about: |-
-              Restore a volume from a backup — a card whose steps call prot
+            about: Restore a volume from its backup
             parameters:
             - package-id
             - output
@@ -3981,7 +4235,10 @@ commands:
           scan image:
             about: Scan an image for known vulnerabilities
             parameters:
-            - scanner
+            - output
+          scan images:
+            about: Scan every named image of an engine for known vulnerabilities
+            parameters:
             - output
           show container:
             about: |-
@@ -4028,7 +4285,13 @@ commands:
             parameters:
             - output
           show sbom:
-            about: The software bill of materials of an image
+            about: The packages of an image (a CycloneDX bill of materials)
+            parameters:
+            - output
+          show scan:
+            about: |-
+              The last scan of an image: its known vulnerabilities and the
+              database's date
             parameters:
             - output
           show snapshot:
@@ -4050,7 +4313,7 @@ commands:
             parameters:
             - output
           sign image:
-            about: Sign an image (cosign, Notation)
+            about: Sign an image in its registry
             parameters:
             - key
             - output
@@ -4147,12 +4410,20 @@ commands:
             - image
             - timeout
             - output
+          verify backup:
+            about: |-
+              Test a backup: restore it without a network, start it, check it
+              and take it away
+            parameters:
+            - package-id
+            - restore-check
+            - output
           verify engine:
             about: Check that vcft reaches an engine with its connection
             parameters:
             - output
           verify image:
-            about: Verify an image's signature against the trust policy
+            about: Check that an image is signed with a key
             parameters:
             - key
             - output
@@ -4165,7 +4436,7 @@ commands:
   show:
     about: |-
       Show one: container, pod, image, volume, network, engine,
-      snapshot, stack, registry, runtime, sbom
+      snapshot, stack, registry, runtime, scan, sbom
     compiled: true
     commands:
       container:
@@ -4366,7 +4637,34 @@ commands:
             - text
             - json
       sbom:
-        about: The software bill of materials of an image
+        about: The packages of an image (a CycloneDX bill of materials)
+        about_long: |-
+          The packages of an image (a CycloneDX bill of materials).
+
+          docs/md/image-scans.md. Made by Trivy, run as a container
+          without a network.
+        parameters:
+          target:
+            help: |-
+              the image — <engine-uri>/image/<reference>
+              (podman:///user/image/docker.io/library/ubuntu:24.04),
+              or its reference or id on the default engine
+            type: string
+            value: TARGET
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      scan:
+        about: |-
+          The last scan of an image: its known vulnerabilities and the
+          database's date
         parameters:
           target:
             help: |-
@@ -4460,7 +4758,14 @@ commands:
     compiled: true
     commands:
       image:
-        about: Sign an image (cosign, Notation)
+        about: Sign an image in its registry
+        about_long: |-
+          Sign an image in its registry.
+
+          The image's digest is signed and the signature put beside the
+          image in its registry, where cosign, podman and `verify image`
+          read it. An image of several platforms is signed as a whole.
+          Signatures that are there stay.
         parameters:
           target:
             help: |-
@@ -4472,11 +4777,22 @@ commands:
             required: true
           key:
             help: |-
-              the signing or verification key (a key reference, never
-              the key itself)
+              the private key, by reference (file:/path, safe://…,
+              env:NAME), never the key itself: ECDSA P-256 in PEM
+              (PKCS #8)
             type: string
             value: KEY_REF
             required: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -5144,9 +5460,67 @@ commands:
             - text
             - json
   verify:
-    about: 'Verify: platform, engine, image'
+    about: 'Verify: platform, engine, image, backup'
     compiled: true
     commands:
+      backup:
+        about: |-
+          Test a backup: restore it without a network, start it, check it
+          and take it away
+        about_long: |-
+          Test a backup: restore it without a network, start it, check it
+          and take it away.
+
+          docs/md/backups.md. Nothing of the running ones is touched. Exit
+          1 when it does not restore, does not run, or its check fails.
+        parameters:
+          target:
+            help: |-
+              the container, volume or pod whose backup is tested —
+              its endpoint URI, or a container's name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+          source:
+            help: |-
+              the prot chain the restore reads (a local directory);
+              empty = the object's chain under prot's chains,
+              $AO_DATA/prot/chains/container/<name>
+            type: path
+            value: SOURCE
+          package-id:
+            help: |-
+              the recovery point — a package of the chain; empty =
+              the newest
+            type: string
+            value: PACKAGE_ID
+          restore-check:
+            help: |-
+              a shell command run in the restored container; it must
+              end with 0; empty = the container must run, and be
+              healthy where it has a health check
+            type: string
+            value: RESTORE_CHECK
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
       engine:
         about: Check that vcft reaches an engine with its connection
         about_long: |-
@@ -5172,7 +5546,14 @@ commands:
             - text
             - json
       image:
-        about: Verify an image's signature against the trust policy
+        about: Check that an image is signed with a key
+        about_long: |-
+          Check that an image is signed with a key.
+
+          The signatures are read from the image's registry and checked
+          here: cosign's attachments and sigstore bundles, made with a
+          key. Exit 1 with the reason when no signature of this image was
+          made with one of the keys.
         parameters:
           target:
             help: |-
@@ -5184,11 +5565,10 @@ commands:
             required: true
           key:
             help: |-
-              the signing or verification key (a key reference, never
-              the key itself)
+              the public key: a PEM file of this host; empty = the
+              keys of the image's rule
             type: string
             value: KEY_REF
-            required: true
           output:
             help: |-
               text for a person, json for a program

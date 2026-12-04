@@ -283,3 +283,90 @@ fn a_stack_is_brought_up_changed_taken_back_and_deleted() {
     e.ok(&["delete", "stack", "--target", t]);
     assert!(e.json(&["list", "stacks"])["stacks"].as_array().unwrap().is_empty());
 }
+
+// tests: add image-rule, list image-rules, remove image-rule, sign image, verify image
+#[test]
+fn an_image_that_must_be_signed_starts_once_it_is() {
+    struct Registry(std::process::Child);
+    impl Drop for Registry {
+        fn drop(&mut self) {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
+        }
+    }
+    let e = Estate::new();
+    let (key, public) = (e.work("k.pem"), e.work("k.pub"));
+    for a in [vec!["genpkey", "-algorithm", "EC", "-pkeyopt", "ec_paramgen_curve:P-256", "-out", &key], vec!["pkey", "-in", &key, "-pubout", "-out", &public]] {
+        assert!(Command::new("openssl").args(a).output().unwrap().status.success());
+    }
+    let served = concat!(env!("CARGO_MANIFEST_DIR"), "/../specs/test/cli/fixtures/registry-stand-in.py");
+    let _registry = Registry(Command::new("python3").args([served, &e.work("")]).spawn().unwrap());
+    let port = (0..100).find_map(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        std::fs::read_to_string(e.work("port")).ok()
+    });
+    let image = format!("127.0.0.1:{}/team/web:1", port.expect("the stand-in registry did not start"));
+    std::fs::write(e.work("manifests.team_web.1"), format!("{{\"manifests\":[{{\"digest\":\"{DIGEST}\"}}]}}")).unwrap();
+    e.ok(&["run", "container", "--target", "web", "--image", &image]);
+    e.ok(&["add", "image-rule", "--target", "127.0.0.1", "--key", &public]);
+    e.ok(&["add", "image-rule", "--target", "*", "--key", &public]);
+    assert_eq!(e.json(&["list", "image-rules"])["rules"].as_array().unwrap().len(), 2);
+    let o = e.run(&["restart", "container", "--target", "web"]);
+    // the open edition warns and starts (the enterprise edition refuses: cl/vcft)
+    assert!(text(&o).contains("it is not signed"), "{}", text(&o));
+    assert!(!e.run(&["verify", "image", "--target", &image]).status.success());
+    e.ok(&["sign", "image", "--target", &image, "--key", &format!("file:{key}")]);
+    assert!(e.ok(&["verify", "image", "--target", &image]).contains("signed with the key"));
+    e.ok(&["restart", "container", "--target", "web"]);
+    for rule in ["127.0.0.1", "*"] {
+        e.ok(&["remove", "image-rule", "--target", rule]);
+    }
+    assert!(e.json(&["list", "image-rules"])["rules"].as_array().unwrap().is_empty());
+}
+
+// tests: scan image, scan images, list scans, show scan, show sbom
+#[test]
+fn an_image_is_scanned_with_the_date_of_its_data_or_is_not_scanned() {
+    let e = Estate::new();
+    let image = "docker.io/library/ubuntu:24.04";
+    e.ok(&["pull", "image", "--source", image]);
+    std::fs::write(e.stub().join("no-database"), "").unwrap();
+    let o = e.run(&["scan", "image", "--target", image]);
+    assert!(o.status.code() == Some(1) && text(&o).contains("NOT SCANNED"), "{}", text(&o));
+    std::fs::remove_file(e.stub().join("no-database")).unwrap();
+    std::fs::write(e.stub().join("database-date"), "2026-11-30T06:00:00Z").unwrap();
+    std::fs::write(e.stub().join("scan.json"), r#"{"Results":[{"Packages":[{}],"Vulnerabilities":[{"VulnerabilityID":"CVE-1","Severity":"HIGH"}]}]}"#).unwrap();
+    let v = e.json(&["scan", "image", "--target", image]);
+    assert_eq!((v["database"].as_str(), v["counts"]["high"].as_u64()), (Some("2026-11-30T06:00:00Z"), Some(1)), "{v}");
+    assert!(e.json(&["scan", "images"])["images"].as_array().unwrap().iter().all(|i| i["scanned"] == true));
+    assert_eq!(e.json(&["list", "scans"])["scans"][0]["counts"]["high"], 1);
+    assert_eq!(e.json(&["show", "scan", "--target", image])["findings"][0]["id"], "CVE-1");
+    let o = e.run(&["show", "sbom", "--target", image]);
+    assert!(text(&o).contains("enterprise edition") || text(&o).contains("CycloneDX"), "{}", text(&o));
+}
+
+// tests: backup container, backup volume, backup pod, restore container, restore volume, restore pod, list backups, verify backup
+#[test]
+fn a_container_a_volume_and_a_pod_come_back_from_their_backups() {
+    let e = Estate::new();
+    let prot = concat!(env!("CARGO_MANIFEST_DIR"), "/../specs/test/cli/fixtures/prot-stand-in.sh");
+    let run = |args: &[&str]| {
+        let o = Command::new(BIN).args(args).env("AO_HOME", e.d.path().join("home")).env("AO_DATA", e.d.path().join("data")).env("HOME", e.d.path().join("user")).env("AO_USERS_FILE", e.d.path().join("none")).env("AOEX_AO_BIN", prot).env("AO_VCFT_PODMAN_BINARY", PODMAN).env("STUB_DIR", e.stub()).env_remove("AO_SESSION").output().unwrap();
+        (o.status.code(), text(&o))
+    };
+    e.ok(&["create", "volume", "--target", "data"]);
+    e.ok(&["run", "container", "--target", "web", "--image", "docker.io/library/ubuntu:24.04", "--volume", "data:/data"]);
+    e.ok(&["create", "pod", "--target", "shop"]);
+    for (kind, name) in [("container", "web"), ("volume", "data"), ("pod", "shop")] {
+        let (c, t) = run(&["backup", kind, "--source", name]);
+        assert!(c == Some(0) && t.contains("package 1"), "{t}");
+        let chain = e.d.path().join("data/prot/chains/container").join(if kind == "container" { name.into() } else { format!("{kind}-{name}") });
+        let (c, t) = run(&["restore", kind, "--target", "second", "--source", chain.to_str().unwrap()]);
+        assert!(c == Some(0) && t.contains("restored from"), "{t}");
+    }
+    assert!(run(&["list", "backups"]).1.contains("pod-shop"));
+    let (c, t) = run(&["verify", "backup", "--target", "web"]);
+    assert!(c == Some(0) && t.contains("restores: 1 volume(s) read back"), "{t}");
+    let (c, t) = run(&["restore", "container", "--target", "web"]);
+    assert!(c == Some(1) && t.contains("a volume data is there"), "{t}");
+}

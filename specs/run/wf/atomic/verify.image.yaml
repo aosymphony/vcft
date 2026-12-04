@@ -6,16 +6,15 @@ name: verify image
 kind: atomic
 group: execute
 description: |-
-  Verify an image's signature against the trust policy
+  Check that an image is signed with a key
 runner: shell
 parameters:
   TARGET: {required: true}
-  KEY_REF: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   TARGET: ''  # the image — <engine-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine
-  KEY_REF: ''  # the signing or verification key (a key reference, never the key itself)
+  KEY_REF: ''  # the public key: a PEM file of this host; empty = the keys of the image's rule
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none

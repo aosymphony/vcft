@@ -6,7 +6,7 @@ name: list backups
 kind: atomic
 group: execute
 description: |-
-  List the backups prot holds of a container, a volume or a pod
+  List the backups prot holds of the containers, volumes and pods
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card

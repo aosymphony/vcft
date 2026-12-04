@@ -11,7 +11,7 @@ Every value, proposition and maxim of the vcft manifesto, set against the code o
 | no | promise | state | evidence | the work that keeps it |
 |---|---|---|---|---|
 | V1 | One way across engines over one tool per runtime | **partly kept** | one command table for every engine, the engine named by its endpoint URI (`lib/core/src/surface.rs`); Podman built (`lib/podman`), the other engines declared (`lib/core/src/providers.rs`) | gap-analysis C4 (P1–P2) |
-| V2 | The image proven over the image pulled | **not yet kept** | pulls are verified by their digest (`cli/src/image.rs: pull_verified`); `sign image`, `verify image`, `scan image`, `show sbom` are P4 | gap-analysis C11, C12 (P4) |
+| V2 | The image proven over the image pulled | **kept** | pulls are verified by their digest (`cli/src/image.rs`); signatures and scans are checked before a start (`cli/src/checks.rs`, `scan.rs`): the enterprise edition refuses, the open one warns | — |
 | V3 | One client per engine over a client in every family | **partly kept** | ao-vcft has the Podman client (`lib/podman`); ao-wlen and prot still drive podman themselves (`wlen/lib/core/src/isolate.rs`) | wlen and prot moved onto vcft-podman |
 | V4 | The container recorded over the container that was just started | **partly kept** | every change and every console session is an event (`cli/src/events.rs`, `$AO_DATA/vcft/events.jsonl`); no asset record yet | gap-analysis C18; the icas ingest (P4) |
 | 1 | A container is a workload like any other: started, stopped, inspected, restored and retired as an activity of AO | **partly kept** | the lifecycle is built on Podman (`cli/src/container.rs`), snapshots and their revert (`cli/src/snapshot.rs`); restore through prot is P4 | gap-analysis C14, backups.md (P4) |

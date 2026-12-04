@@ -2,11 +2,11 @@
 .el .ds Aq '
 .TH aoex-vcft-verify 1  "aoex-vcft-verify " 
 .SH NAME
-aoex\-vcft\-verify \- Verify: platform, engine, image
+aoex\-vcft\-verify \- Verify: platform, engine, image, backup
 .SH SYNOPSIS
 \fBaoex\-vcft\-verify\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-Verify: platform, engine, image
+Verify: platform, engine, image, backup
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
@@ -20,7 +20,10 @@ aoex\-vcft\-verify\-engine(1)
 Check that vcft reaches an engine with its connection
 .TP
 aoex\-vcft\-verify\-image(1)
-Verify an image\*(Aqs signature against the trust policy
+Check that an image is signed with a key
+.TP
+aoex\-vcft\-verify\-backup(1)
+Test a backup: restore it without a network, start it, check it and take it away
 .TP
 aoex\-vcft\-verify\-help(1)
 Print this message or the help of the given subcommand(s)

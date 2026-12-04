@@ -2,11 +2,11 @@
 .el .ds Aq '
 .TH aoex-vcft-remove 1  "aoex-vcft-remove " 
 .SH NAME
-aoex\-vcft\-remove \- Take off: platform, engine, registry
+aoex\-vcft\-remove \- Take off: platform, engine, image\-rule, registry
 .SH SYNOPSIS
 \fBaoex\-vcft\-remove\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-Take off: platform, engine, registry
+Take off: platform, engine, image\-rule, registry
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
@@ -18,6 +18,9 @@ Take a platform off vcft\*(Aqs registry and forget its credentials (its containe
 .TP
 aoex\-vcft\-remove\-engine(1)
 Take an engine off vcft\*(Aqs registry (its containers keep running)
+.TP
+aoex\-vcft\-remove\-image\-rule(1)
+Take an image rule away
 .TP
 aoex\-vcft\-remove\-registry(1)
 Remove a registry

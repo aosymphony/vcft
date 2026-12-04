@@ -22,7 +22,9 @@ topic: images
 - `create image` is the one command behind the wizard; `pull image`, `build image`, `commit container` and `load image` are the same operations with their own words.
 - The image is created on the engine its `--target` names (`<engine-uri>/image/<reference>`), else on the default engine.
 - Every create is one event of vcft (`list events`), with the digest of what was made.
-- `convert image` (P2), `sign image`, `verify image`, `scan image` and `show sbom` (P4) act on an image made here; they are planned surfaces and answer "not built yet".
+- `sign image` and `verify image` are about its signature: [`image-rules.md`](image-rules.md).
+- `scan image` and `show sbom` are about its packages: [`image-scans.md`](image-scans.md).
+- `convert image` (P2) is a planned surface and answers "not built yet".
 
 ## Pulls through the estate's artifact repository
 

@@ -39,9 +39,10 @@ kind: architecture
 
 | Card | Steps | Phase |
 |---|---|---|
-| `backup container`, `backup volume`, `backup pod` | `aoex prot backup --source-type container` (prot's container kind: snapshot → save image, export volumes → `pkmg pack --source stream:-`) | P4 |
-| `restore container`, `restore volume`, `restore pod` | `aoex prot restore` (`pkmg unpack` → load image, import volumes → create container) | P4 |
-| `list backups` | `aoex prot recovery list` | P4 |
+| `backup container`, `backup volume`, `backup pod` | the containers that use the volumes paused → `save image` (an image of its own), `export volume` → they go on → `aoex prot backup` | built |
+| `restore container`, `restore volume`, `restore pod` | `aoex prot restore` → volumes made and filled → image by its digest → container made → started | built |
+| `verify backup` | the same without a network, under a name of its own → checked → taken away | built |
+| `list backups` | `aoex prot recovery list` | built |
 | `container-deploy` | pull image → verify image (signature policy) → scan image (severity gate) → create container → start container → moni bind | P4 |
 | `image-promote` | copy image from registry A to B after verify, scan and approve | P4 |
 | `image-hygiene` | scheduled: prune images, report the old tags | P4 |

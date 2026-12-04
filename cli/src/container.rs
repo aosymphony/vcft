@@ -328,6 +328,9 @@ pub fn create(ctx: &Ctx, target: Option<&String>, spec: &Spec, start: bool) -> D
         let p = image::pull_verified(ctx, &on.entry, &on.engine, &img, "")?;
         pulled = p;
     }
+    if start {
+        crate::checks::podman(ctx, &on.uri, &on.engine, &img)?;
+    }
     let calls: Vec<Vec<String>> = calls.into_iter().filter(|c| c.first().map(String::as_str) != Some("pull")).collect();
     run_calls(ctx, &on.engine, &on.uri, &calls)?;
     let state = on.engine.container(&on.name).map(|d| d.state).unwrap_or_else(|_| "unknown".into());
@@ -416,6 +419,9 @@ pub fn power(ctx: &Ctx, target: Option<&String>, op: Power, timeout: Option<&Str
         }
         return done(ctx, &on.uri, &d.state, &d.state, "nothing to do", Value::Null);
     };
+    if matches!(op, Power::Start | Power::Restart) {
+        crate::checks::podman(ctx, &on.uri, &on.engine, if pm::uri::is_reference(&d.image) { &d.image } else { &d.image_id })?;
+    }
     if ctx.dry {
         return preview(ctx, &on.engine, &on.uri, &[call], &d.state, &format!("the container is {}", d.state));
     }

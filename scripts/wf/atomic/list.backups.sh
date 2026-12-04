@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # list backups.sh — standalone shell form of ../../../specs/run/wf/atomic/list.backups.yaml.
-# List the backups prot holds of a container, a volume or a pod
+# List the backups prot holds of the containers, volumes and pods
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --target, --output, --time-limit, --memory-limit

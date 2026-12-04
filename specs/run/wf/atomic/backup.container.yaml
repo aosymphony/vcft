@@ -6,7 +6,7 @@ name: backup container
 kind: atomic
 group: execute
 description: |-
-  Back up a container into a chain — a card whose steps call prot
+  Back up a container: its definition, its image by digest and its volumes
 runner: shell
 parameters:
   SOURCE: {required: true}
@@ -15,7 +15,7 @@ variables:
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   SOURCE: ''  # the container backed up — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
   TARGET: ''  # the prot chain the backup writes (a local directory); empty = one chain per object under prot's chains, $AO_DATA/prot/chains/container/<name>
-  CONSISTENCY: 'auto'  # auto (a checkpoint of the running state where the engine is rootful, else its filesystem committed with the container paused) · checkpoint (refused rootless) · commit
+  CONSISTENCY: 'auto'  # auto (every container that uses the volumes is paused while they are read) · stop (stopped, then started: what its program writes at its end is in it) · crash (taken as it runs)
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it

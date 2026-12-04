@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # restore volume.sh — standalone shell form of ../../../specs/run/wf/atomic/restore.volume.yaml.
-# Restore a volume from a backup — a card whose steps call prot
+# Restore a volume from its backup
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,

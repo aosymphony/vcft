@@ -2,11 +2,13 @@
 .el .ds Aq '
 .TH aoex-vcft-show-sbom 1  "aoex-vcft-show-sbom " 
 .SH NAME
-aoex\-vcft\-show\-sbom \- The software bill of materials of an image
+aoex\-vcft\-show\-sbom \- The packages of an image (a CycloneDX bill of materials)
 .SH SYNOPSIS
 \fBaoex\-vcft\-show\-sbom\fR <\fB\-\-target\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-The software bill of materials of an image
+The packages of an image (a CycloneDX bill of materials).
+.PP
+docs/md/image\-scans.md. Made by Trivy, run as a container without a network.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
@@ -26,4 +28,4 @@ json
 .RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)

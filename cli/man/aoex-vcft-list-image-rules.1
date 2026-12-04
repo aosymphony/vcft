@@ -1,0 +1,28 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-list-image-rules 1  "aoex-vcft-list-image-rules " 
+.SH NAME
+aoex\-vcft\-list\-image\-rules \- List the image rules: what an image must have before a container starts from it
+.SH SYNOPSIS
+\fBaoex\-vcft\-list\-image\-rules\fR [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+List the image rules: what an image must have before a container starts from it.
+.PP
+docs/md/image\-rules.md. No rule: every image starts.
+.SH OPTIONS
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
