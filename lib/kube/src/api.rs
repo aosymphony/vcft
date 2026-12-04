@@ -94,6 +94,38 @@ pub struct Workload {
     pub restarted: String,
 }
 
+/// A PATCH of a workload.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Change {
+    pub path: String,
+    pub media: &'static str,
+    pub body: Value,
+}
+
+/// A former revision of a workload, and the change that brings it back.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Revision {
+    pub number: u64,
+    pub images: Vec<String>,
+    pub change: Change,
+}
+
+/// Is the rollout done? `Ok(false)` = under way; `Err` = why it will not be.
+pub fn rolled_out(kind: WorkloadKind, v: &Value) -> std::result::Result<bool, String> {
+    let w = workload_row(kind, v);
+    if let Some(c) = v["status"]["conditions"].as_array().and_then(|a| a.iter().find(|c| c["reason"] == "ProgressDeadlineExceeded")) {
+        return Err(s(&c["message"]));
+    }
+    let seen = v["status"]["observedGeneration"].as_u64() >= v["metadata"]["generation"].as_u64();
+    // the pods of the former template are gone too
+    let left = kind == WorkloadKind::Deployment && v["status"]["replicas"].as_u64().unwrap_or(0) > w.updated;
+    Ok(seen && !left && w.updated >= w.replicas && w.ready >= w.replicas)
+}
+
+fn images(template: &Value) -> Vec<String> {
+    template["spec"]["containers"].as_array().map(|a| a.iter().map(|c| s(&c["image"])).collect()).unwrap_or_default()
+}
+
 fn s(v: &Value) -> String {
     v.as_str().unwrap_or("").to_string()
 }
@@ -203,7 +235,7 @@ pub fn workload_row(kind: WorkloadKind, v: &Value) -> Workload {
         ready,
         updated,
         available,
-        images: spec["template"]["spec"]["containers"].as_array().map(|a| a.iter().map(|c| s(&c["image"])).collect()).unwrap_or_default(),
+        images: images(&spec["template"]),
         created: s(&meta["creationTimestamp"]),
         labels: labels(&meta["labels"]),
         restarted: s(&spec["template"]["metadata"]["annotations"]["kubectl.kubernetes.io/restartedAt"]),
@@ -239,11 +271,13 @@ pub const RIGHTS: &[Right] = &[
     right("read", "list", "apps", "deployments", "", false, "list workloads"),
     right("read", "list", "apps", "statefulsets", "", false, "list workloads"),
     right("read", "list", "apps", "daemonsets", "", false, "list workloads"),
-    right("operate", "patch", "apps", "deployments", "", false, "restart workload (a Deployment)"),
-    right("operate", "patch", "apps", "statefulsets", "", false, "restart workload (a StatefulSet)"),
-    right("operate", "patch", "apps", "daemonsets", "", false, "restart workload (a DaemonSet)"),
+    right("operate", "patch", "apps", "deployments", "", false, "restart, update and rollback workload (a Deployment)"),
+    right("operate", "patch", "apps", "statefulsets", "", false, "restart, update and rollback workload (a StatefulSet)"),
+    right("operate", "patch", "apps", "daemonsets", "", false, "restart, update and rollback workload (a DaemonSet)"),
     right("operate", "patch", "apps", "deployments", "scale", false, "scale workload (a Deployment)"),
     right("operate", "patch", "apps", "statefulsets", "scale", false, "scale workload (a StatefulSet)"),
+    right("operate", "list", "apps", "replicasets", "", false, "rollback workload (a Deployment's revisions)"),
+    right("operate", "list", "apps", "controllerrevisions", "", false, "rollback workload (a StatefulSet's and a DaemonSet's revisions)"),
     right("operate", "delete", "", "pods", "", false, "delete pod"),
     right("console", "get", "", "pods", "exec", false, "exec container, the console (the websocket's upgrade)"),
     right("console", "create", "", "pods", "exec", false, "exec container, the console"),
@@ -432,6 +466,50 @@ impl Client {
         Ok(workload_row(kind, &self.call(&m, &path, Some(("application/strategic-merge-patch+json", body)))?))
     }
 
+    /// The workload as the API has it.
+    pub fn workload_raw(&self, ns: &str, kind: WorkloadKind, name: &str) -> Result<Value> {
+        self.call("GET", &Self::workload_path(ns, kind, name), None)
+    }
+
+    /// THE ROLLING UPDATE: the pod template's containers given another image.
+    pub fn image_call(ns: &str, kind: WorkloadKind, name: &str, images: &[(String, String)]) -> Change {
+        let l: Vec<Value> = images.iter().map(|(c, i)| json!({ "name": c, "image": i })).collect();
+        Change { path: Self::workload_path(ns, kind, name), media: "application/strategic-merge-patch+json", body: json!({ "spec": { "template": { "spec": { "containers": l } } } }) }
+    }
+
+    pub fn change(&self, c: &Change) -> Result<Value> {
+        self.call("PATCH", &c.path, Some((c.media, c.body.clone())))
+    }
+
+    /// THE FORMER REVISIONS of a workload, newest first, the one in force
+    /// left out: a Deployment keeps them as its ReplicaSets, a StatefulSet
+    /// and a DaemonSet as ControllerRevisions.
+    pub fn revisions(&self, w: &Value, kind: WorkloadKind) -> Result<Vec<Revision>> {
+        let (ns, name, uid) = (s(&w["metadata"]["namespace"]), s(&w["metadata"]["name"]), &w["metadata"]["uid"]);
+        let what = if kind == WorkloadKind::Deployment { "replicasets" } else { "controllerrevisions" };
+        let mut out: Vec<Revision> = self
+            .items(&format!("/apis/apps/v1/namespaces/{}/{what}", enc(&ns)))?
+            .iter()
+            .filter(|r| r["metadata"]["ownerReferences"].as_array().is_some_and(|o| o.iter().any(|o| o["uid"] == *uid)))
+            .map(|r| {
+                let path = Self::workload_path(&ns, kind, &name);
+                if kind == WorkloadKind::Deployment {
+                    let mut t = r["spec"]["template"].clone();
+                    if let Some(l) = t["metadata"]["labels"].as_object_mut() {
+                        l.remove("pod-template-hash");
+                    }
+                    let number = r["metadata"]["annotations"]["deployment.kubernetes.io/revision"].as_str().and_then(|n| n.parse().ok()).unwrap_or(0);
+                    Revision { number, images: images(&t), change: Change { path, media: "application/json-patch+json", body: json!([{ "op": "replace", "path": "/spec/template", "value": t }]) } }
+                } else {
+                    Revision { number: r["revision"].as_u64().unwrap_or(0), images: images(&r["data"]["spec"]["template"]), change: Change { path, media: "application/strategic-merge-patch+json", body: r["data"].clone() } }
+                }
+            })
+            .collect();
+        out.sort_by_key(|r| std::cmp::Reverse(r.number));
+        // the newest is the one in force
+        Ok(out.into_iter().skip(1).collect())
+    }
+
     pub fn scale_call(ns: &str, kind: WorkloadKind, name: &str, replicas: u64) -> (String, String, Value) {
         ("PATCH".into(), format!("{}/scale", Self::workload_path(ns, kind, name)), json!({ "spec": { "replicas": replicas } }))
     }
@@ -570,6 +648,13 @@ mod tests {
         assert_eq!((m.as_str(), path.as_str(), body.to_string().as_str()), ("PATCH", "/apis/apps/v1/namespaces/shop/deployments/web/scale", r#"{"spec":{"replicas":0}}"#));
     }
 
+    // tests: update workload, rollback workload
+    #[test]
+    fn a_workloads_images_are_changed_in_its_template() {
+        let c = Client::image_call("shop", WorkloadKind::DaemonSet, "agent", &[("a".into(), "x:2".into()), ("b".into(), "y:3".into())]);
+        assert_eq!((c.path.as_str(), c.media), ("/apis/apps/v1/namespaces/shop/daemonsets/agent", "application/strategic-merge-patch+json"));
+        assert_eq!(images(&c.body["spec"]["template"]), ["x:2", "y:3"], "a former revision's images are read the same way");
+    }
     // tests: delete pod
     #[test]
     fn a_pods_delete_names_its_grace_period_only_when_forced() {
@@ -619,7 +704,7 @@ mod tests {
     fn a_right_names_the_rule_that_grants_it() {
         let r = RIGHTS.iter().find(|r| r.resource == "pods" && r.subresource == "exec" && r.verb == "create").unwrap();
         assert_eq!((r.level, r.object().as_str(), r.grant().as_str()), ("console", "pods/exec", r#"apiGroups: [""], resources: ["pods/exec"], verbs: ["create"]"#));
-        assert_eq!(RIGHTS.len(), 16);
+        assert_eq!(RIGHTS.len(), 18);
         assert_eq!(RIGHTS.iter().filter(|r| r.cluster).map(|r| r.resource).collect::<Vec<_>>(), ["namespaces", "nodes"]);
         assert_eq!(distribution("kubernetes", "v1.33.5+k3s1"), "K3s");
         assert_eq!(distribution("k3s", "v1.33.5"), "K3s");

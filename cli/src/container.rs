@@ -128,9 +128,10 @@ pub fn show_container(ctx: &Ctx, target: Option<&String>) -> Done {
     let reg = registry()?;
     let on = resolve(&reg, target, "container")?;
     let d = read(ctx, &on)?;
+    let software = crate::software::public(&d.id, &d.image_id);
     let mounts: Vec<String> = d.mounts.iter().map(|m| format!("{}:{}", m["name"].as_str().filter(|n| !n.is_empty()).or(m["source"].as_str()).unwrap_or(""), m["destination"].as_str().unwrap_or(""))).collect();
     let text = format!(
-        "{} — {}\nstate: {}{}\nimage: {} ({})\ncommand: {}\nlimits: {} CPU, {} memory\nports: {}\nmounts: {}\nnetworks: {} {}\nenvironment: {}\nlabels: {}\nowner: {}\ncreated {}, started {}",
+        "{} — {}\nstate: {}{}\nimage: {} ({})\ncommand: {}\nlimits: {} CPU, {} memory\nports: {}\nmounts: {}\nnetworks: {} {}\nenvironment: {}\nlabels: {}\nowner: {}\ncreated {}, started {}\nsoftware: {}",
         on.name,
         on.uri,
         d.state,
@@ -148,9 +149,13 @@ pub fn show_container(ctx: &Ctx, target: Option<&String>) -> Done {
         ops::fmt_labels(&d.labels),
         owner(&d.labels).unwrap_or_else(|| "the customer".into()),
         d.created,
-        if d.started.is_empty() { "never".into() } else { d.started.clone() }
+        if d.started.is_empty() { "never".into() } else { d.started.clone() },
+        crate::software::line(&software)
     );
-    ctx.report(&detail_json(&on, &d), &text);
+    let mut v = detail_json(&on, &d);
+    v["software"] = software;
+    v["settings"] = crate::update::settings(&on.engine, &on.name);
+    ctx.report(&v, &text);
     Ok(())
 }
 
@@ -199,10 +204,14 @@ pub struct Spec<'a> {
     pub publish: Vec<String>,
     pub env: Vec<String>,
     pub labels: Vec<String>,
+    /// `<name>` or `<name>=<VARIABLE>`
+    pub secrets: Vec<String>,
+    /// podman's own options: the restart policy, the health check
+    pub options: Vec<(String, String)>,
     pub pod: Option<&'a String>,
 }
 
-fn text(o: Option<&String>) -> String {
+pub(crate) fn text(o: Option<&String>) -> String {
     o.map(|s| s.trim().to_string()).unwrap_or_default()
 }
 
@@ -217,7 +226,7 @@ fn truth(flag: &str, o: Option<&String>, default: bool) -> Result<bool, u8> {
 }
 
 /// A CPU limit (`1`, `1.5`) or a memory limit with its unit (`512MiB`, `1GiB`).
-fn check_limits(cpus: &str, memory: &str) -> Result<(), u8> {
+pub(crate) fn check_limits(cpus: &str, memory: &str) -> Result<(), u8> {
     if !cpus.is_empty() && !cpus.parse::<f64>().is_ok_and(|c| c > 0.0) {
         return Err(bad("cpus", cpus, "a number of CPUs above zero (1, 1.5)"));
     }
@@ -230,7 +239,7 @@ fn check_limits(cpus: &str, memory: &str) -> Result<(), u8> {
 /// The limits the engine can set: a limit whose cgroup controller the
 /// engine lacks (a rootless engine without delegation) is left out and
 /// said. (cpus, memory, what was left out)
-fn applicable(engine: &Engine, cpus: &str, memory: &str) -> (String, String, Vec<String>) {
+pub(crate) fn applicable(engine: &Engine, cpus: &str, memory: &str) -> (String, String, Vec<String>) {
     let ctl = engine.info().map(|i| i.cgroup_controllers).unwrap_or_default();
     let mut notes = Vec::new();
     let has = |c: &str| ctl.is_empty() || ctl.iter().any(|x| x == c);
@@ -294,6 +303,8 @@ pub fn create(ctx: &Ctx, target: Option<&String>, spec: &Spec, start: bool) -> D
         publish: spec.publish.clone(),
         env: spec.env.clone(),
         labels: lbl,
+        secrets: crate::update::secrets(&spec.secrets)?,
+        options: spec.options.clone(),
         pod: text(spec.pod),
     };
     let held = on.engine.image_exists(&img);
@@ -426,7 +437,13 @@ pub fn delete(ctx: &Ctx, target: Option<&String>, force: bool) -> Done {
     if (d.state == "running" || d.state == "paused") && !force {
         return Err(refuse(ctx, &on.uri, &format!("the container is {} — stop it first, or --force", d.state)));
     }
-    let calls = vec![plan::rm(&on.name, force)];
+    let mut calls = vec![plan::rm(&on.name, force)];
+    // what `update container` set aside goes with it: a new container of this
+    // name has no former one
+    let former = crate::update::previous(&on.name);
+    if on.engine.container(&former).is_ok_and(|p| !matches!(p.state.as_str(), "running" | "paused")) {
+        calls.push(plan::rm(&former, false));
+    }
     if ctx.dry {
         return preview(ctx, &on.engine, &on.uri, &calls, &d.state, "the container would be deleted (its volumes and snapshots stay)");
     }
@@ -434,42 +451,6 @@ pub fn delete(ctx: &Ctx, target: Option<&String>, force: bool) -> Done {
     say(msgs::DELETED, &[("kind", "container"), ("target", &on.uri), ("detail", " — its volumes and snapshots stay")]);
     events::record(&ctx.command, &on.uri, "ok", &format!("deleted ({})", d.state));
     ctx.report(&json!({ "ok": true, "command": ctx.command, "target": on.uri, "state_before": d.state }), &format!("{}: deleted", on.uri));
-    Ok(())
-}
-
-pub fn update(ctx: &Ctx, target: Option<&String>, cpus: Option<&String>, memory: Option<&String>) -> Done {
-    let reg = registry()?;
-    let on = resolve(&reg, target, "container")?;
-    let (c, m) = (text(cpus), text(memory));
-    check_limits(&c, &m)?;
-    let d = read(ctx, &on)?;
-    not_owned(ctx, &on.uri, &d.labels)?;
-    if c.is_empty() && m.is_empty() {
-        if ctx.dry {
-            return preview(ctx, &on.engine, &on.uri, &[], &d.state, "nothing to change — no --cpus, no --memory");
-        }
-        return done(ctx, &on.uri, &d.state, &d.state, "nothing to change", Value::Null);
-    }
-    let (ca, ma, notes) = applicable(&on.engine, &c, &m);
-    if ca.is_empty() && ma.is_empty() {
-        return Err(refuse(ctx, &on.uri, &notes.join("; ")));
-    }
-    let calls = vec![plan::update(&on.name, &ca, &out::engine_memory(&ma))];
-    if ctx.dry {
-        return preview(ctx, &on.engine, &on.uri, &calls, &d.state, &format!("the limits would change{}", notes.iter().map(|n| format!("; {n}")).collect::<String>()));
-    }
-    run_calls(ctx, &on.engine, &on.uri, &calls)?;
-    let mut changes = Vec::new();
-    if !ca.is_empty() {
-        changes.push(format!("{} → {ca} CPU", if d.cpus() > 0.0 { d.cpus().to_string() } else { "no limit".into() }));
-    }
-    if !ma.is_empty() {
-        changes.push(format!("{} → {ma} memory", if d.memory_bytes > 0 { out::bytes(d.memory_bytes) } else { "no limit".into() }));
-    }
-    changes.extend(notes.iter().cloned());
-    say(msgs::UPDATED, &[("target", &on.uri), ("changes", &changes.join(", "))]);
-    events::record(&ctx.command, &on.uri, "ok", &changes.join("; "));
-    ctx.report(&json!({ "ok": true, "target": on.uri, "changes": changes }), &format!("{}: {}", on.uri, changes.join(", ")));
     Ok(())
 }
 
@@ -945,7 +926,7 @@ pub fn direct_child(entry: &str, path: &str) -> Option<String> {
 /// THE ENGINE'S COPY OUT: `<podman|docker> cp <container>:<path> -`, its
 /// stdout read by `read` (which says whether it read all); a refusal is the
 /// engine's last line. A read that stopped early ends the engine's copy.
-fn copy_out(on: &On, path: &str, read: impl FnOnce(&mut dyn std::io::Read) -> Result<bool, String>) -> Result<bool, String> {
+pub(crate) fn copy_out(on: &On, path: &str, read: impl FnOnce(&mut dyn std::io::Read) -> Result<bool, String>) -> Result<bool, String> {
     let mut c = std::process::Command::new(&on.engine.tools.podman);
     pm::session::apply(&mut c);
     let src = format!("{}:{}", on.name, if path == "/" { "/." } else { path });
@@ -977,7 +958,7 @@ fn copy_out(on: &On, path: &str, read: impl FnOnce(&mut dyn std::io::Read) -> Re
 }
 
 /// Is a target one whose files are not copied out without exec?
-fn files_not_offered(ctx: &Ctx, target: Option<&String>) -> Option<Done> {
+pub(crate) fn files_not_offered(ctx: &Ctx, target: Option<&String>) -> Option<Done> {
     let reg = registry().ok()?;
     match crate::engines::at(ctx, &reg, target)? {
         Ok(at) => Some(Err(refuse(ctx, &at.uri, "this engine's files are not copied out without exec — list files and show file are Podman's and Docker's"))),

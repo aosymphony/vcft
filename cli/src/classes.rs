@@ -176,8 +176,8 @@ pub fn gate(ctx: &Ctx, target: &str, class: Option<&str>, command: &str) -> Resu
 pub fn is_act(path: &str) -> bool {
     matches!(
         path,
-        "start container" | "stop container" | "restart container" | "kill container" | "pause container" | "unpause container" | "delete container" | "update container" | "commit container"
-            | "exec container" | "attach container" | "start pod" | "stop pod" | "restart pod" | "delete pod" | "restart workload" | "scale workload" | "create snapshot" | "revert snapshot" | "delete snapshot"
+        "start container" | "stop container" | "restart container" | "kill container" | "pause container" | "unpause container" | "delete container" | "update container" | "update pod" | "rollback container" | "rollback pod" | "commit container"
+            | "exec container" | "attach container" | "start pod" | "stop pod" | "restart pod" | "delete pod" | "restart workload" | "scale workload" | "update workload" | "rollback workload" | "create snapshot" | "revert snapshot" | "delete snapshot"
     )
 }
 
@@ -210,7 +210,7 @@ pub fn gate_target(ctx: &Ctx, path: &str, target: Option<&String>) -> Option<Res
     }
     let t = target.map(|t| t.trim()).filter(|t| !t.is_empty())?;
     // a Kubernetes platform does only its own acts (the others are refused there, asking nothing)
-    if vcft_kube::is(t) && !matches!(path, "restart container" | "restart pod" | "restart workload" | "scale workload" | "delete pod" | "exec container") {
+    if vcft_kube::is(t) && !matches!(path, "restart container" | "restart pod" | "restart workload" | "scale workload" | "update workload" | "rollback workload" | "delete pod" | "exec container") {
         return None;
     }
     let reg = crate::registry::load().ok()?;

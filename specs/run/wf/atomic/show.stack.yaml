@@ -6,7 +6,7 @@ name: show stack
 kind: atomic
 group: execute
 description: |-
-  One stack: its file, its containers, their state
+  One stack: its file, its containers, their state, the former definition it can return to
 runner: shell
 parameters:
   TARGET: {required: true}

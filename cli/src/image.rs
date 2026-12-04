@@ -64,8 +64,9 @@ pub fn show_image(ctx: &Ctx, target: Option<&String>) -> Done {
     let on = resolve(&reg, target, "image")?;
     let d = on.engine.image(&on.name).map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "image", &on.name, &e))?;
     let users: Vec<String> = on.engine.containers().map(|cs| cs.into_iter().filter(|c| !c.infra && (c.image_id == d.id || d.repo_tags.contains(&c.image))).map(|c| c.name).collect()).unwrap_or_default();
+    let software = crate::software::public("", &d.id);
     let text = format!(
-        "{} — {}\nid: {}\ndigest: {}\nnames: {}\n{}/{}, {}, {} layer(s), created {}\ncommand: {}\nlabels: {}\ncontainers: {}",
+        "{} — {}\nid: {}\ndigest: {}\nnames: {}\n{}/{}, {}, {} layer(s), created {}\ncommand: {}\nlabels: {}\ncontainers: {}\nsoftware: {}",
         on.name,
         on.uri,
         short(&d.id),
@@ -78,9 +79,10 @@ pub fn show_image(ctx: &Ctx, target: Option<&String>) -> Done {
         d.created,
         [d.entrypoint.join(" "), d.command.join(" ")].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(" "),
         ops::fmt_labels(&d.labels),
-        if users.is_empty() { "none".into() } else { users.join(", ") }
+        if users.is_empty() { "none".into() } else { users.join(", ") },
+        crate::software::line(&software)
     );
-    ctx.report(&json!({ "uri": on.uri, "engine": on.entry.uri, "image": d, "containers": users }), &text);
+    ctx.report(&json!({ "uri": on.uri, "engine": on.entry.uri, "image": d, "containers": users, "software": software }), &text);
     Ok(())
 }
 

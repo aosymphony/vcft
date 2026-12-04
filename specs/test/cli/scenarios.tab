@@ -19,6 +19,8 @@ images               journey-fake  images.sh
 volumes              journey-fake  volumes.sh
 networks             journey-fake  networks.sh
 pods                 journey-fake  pods.sh
+updates              journey-fake  updates.sh
+stacks               journey-fake  stacks.sh
 snapshots            journey-fake  snapshots.sh
 kubernetes           journey-fake  kubernetes.sh
 estate               journey-fake  estate.sh

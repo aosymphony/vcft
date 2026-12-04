@@ -170,7 +170,7 @@ fn verify_reaches_the_cluster_and_names_every_missing_grant() {
     assert!(!out.contains("recorded-s3cr3t") && !err.contains("recorded-s3cr3t"), "the token is never said");
     let v = e.json(&["verify", "engine", "--target", &e.k]);
     assert_eq!((v["ok"].as_bool(), v["provider"].as_str(), v["type"].as_str(), v["version"].as_str(), v["missing"].as_u64(), v["auth"].as_str()), (Some(true), Some("kubernetes"), Some("orchestrator"), Some("v1.37.0"), Some(8), Some("token")));
-    assert_eq!(v["rights"].as_array().unwrap().len(), 16);
+    assert_eq!(v["rights"].as_array().unwrap().len(), 18);
     // every request carried the token as its bearer; the reviews stored nothing else
     assert!(e.seen.lock().unwrap().iter().all(|(_, _, auth, _)| auth == "Bearer recorded-s3cr3t"));
     assert!(e.changes().is_empty());
@@ -273,7 +273,7 @@ fn a_cluster_is_a_platform_with_its_credentials_in_the_platforms_store() {
     assert!(!v.to_string().contains("recorded-s3cr3t"), "the credentials are never answered");
     // verify platform is the cluster's verification: every right asked
     let v = e.json(&["verify", "platform", "--target", &e.k]);
-    assert_eq!((v["reached"].as_bool(), v["provider"].as_str(), v["type"].as_str(), v["missing"].as_u64(), v["rights"].as_array().map(Vec::len)), (Some(true), Some("kubernetes"), Some("orchestrator"), Some(0), Some(16)));
+    assert_eq!((v["reached"].as_bool(), v["provider"].as_str(), v["type"].as_str(), v["missing"].as_u64(), v["rights"].as_array().map(Vec::len)), (Some(true), Some("kubernetes"), Some("orchestrator"), Some(0), Some(18)));
     let v = e.json(&["list", "platforms"]);
     assert_eq!((v["count"].as_u64(), v["platforms"][0]["name"].as_str(), v["platforms"][0]["transport"].as_str()), (Some(1), Some("kind"), Some("https")));
     let v = e.json(&["list", "containers"]);

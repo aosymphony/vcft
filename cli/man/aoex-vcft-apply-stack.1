@@ -2,11 +2,13 @@
 .el .ds Aq '
 .TH aoex-vcft-apply-stack 1  "aoex-vcft-apply-stack " 
 .SH NAME
-aoex\-vcft\-apply\-stack \- Bring a stack up from its compose file, quadlet directory or kube YAML
+aoex\-vcft\-apply\-stack \- Bring a stack up, or change it, from its compose file, quadlet directory or kube YAML
 .SH SYNOPSIS
-\fBaoex\-vcft\-apply\-stack\fR <\fB\-\-source\fR> [\fB\-\-target\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-apply\-stack\fR <\fB\-\-source\fR> [\fB\-\-target\fR] [\fB\-\-name\fR] [\fB\-\-pull\fR] [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Bring a stack up from its compose file, quadlet directory or kube YAML
+Bring a stack up, or change it, from its compose file, quadlet directory or kube YAML.
+.PP
+Only what changed is made again; what a new definition does not have any more is removed. A stack that does not come up, or not healthy, within \-\-timeout is taken back to its former definition. A compose file is read by vcft itself: a key it does not carry over is refused by its name, and variables come from the .env beside the file. Quadlets go to systemd\*(Aqs directory of the engine\*(Aqs account and run as its units; a Kubernetes YAML is played by Podman. Images are pulled by their digest. vcft keeps the definition (mode 0600) and the one before.
 .SH OPTIONS
 .TP
 \fB\-\-source\fR \fI<SOURCE>\fR
@@ -14,6 +16,28 @@ the stack\*(Aqs definition — a compose file, a quadlet directory or a kube YAM
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
 the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
+.TP
+\fB\-\-name\fR \fI<STACK_NAME>\fR
+the stack\*(Aqs name; empty = the one its file says, else its directory\*(Aqs or its file\*(Aqs
+.TP
+\fB\-\-pull\fR
+also pull the newer images of the references it holds already
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 2m]
+how long the new one has to run and become healthy before the former one is put back — 30s, 2m; a bare number = seconds (default 2m)
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program
@@ -29,4 +53,4 @@ json
 .RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)

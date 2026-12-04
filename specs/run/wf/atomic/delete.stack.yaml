@@ -15,11 +15,12 @@ variables:
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   TARGET: ''  # the stack — <engine-uri>/stack/<name>
   FORCE: 'false'  # also a running one (stopped first; on env=prod with an approval) — true | false
+  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: stack
   command: >-
-    aoex vcft delete stack --target "${TARGET}" --force "${FORCE}" --output "${OUTPUT}"
+    aoex vcft delete stack --target "${TARGET}" --force "${FORCE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

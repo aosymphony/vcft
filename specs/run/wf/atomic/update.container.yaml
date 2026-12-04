@@ -6,7 +6,7 @@ name: update container
 kind: atomic
 group: execute
 description: |-
-  Change a container's CPU and memory limits (at once, a running one too)
+  Change a container: its image, limits, ports, mounts, networks, variables, health check
 runner: shell
 parameters:
   TARGET: {required: true}
@@ -14,8 +14,21 @@ variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+  IMAGE_NEXT: ''  # the image it is made from now on — a reference (docker.io/library/nginx:1.28) or an image id; pulled first when the engine lacks it, verified by its digest; empty = the one it has
+  PULL: 'false'  # pull the image it has again and take the newer one — true | false
   CPUS: ''  # the CPU limit (1.5 = one and a half CPUs); empty = unchanged
   MEMORY: ''  # the memory limit, with its unit (512MiB, 2GiB); empty = unchanged
+  VOLUME: ''  # the mounts instead of the ones it has: <volume-or-path>:<path-inside>[:ro]; repeatable; none = none
+  NETWORK: ''  # the networks instead of the ones it has; repeatable; none = the engine's default network
+  PUBLISH: ''  # the published ports instead of the ones it has: [<host-address>:]<host-port>:<container-port>[/tcp|udp]; repeatable; none = none
+  ENV: ''  # an environment variable set (K=V) or taken out (K-); a secret by reference, never its value; repeatable
+  CONTAINER_SECRET: ''  # the secrets instead of the ones it has: <name> (the file /run/secrets/<name>) or <name>=<VARIABLE>; repeatable; none = none
+  LABEL: ''  # a label set (k=v) or taken out (k-); repeatable
+  CONTAINER_RESTART: ''  # when the engine starts it again: no, always, unless-stopped, on-failure or on-failure:<times>; empty = no, or unchanged
+  HEALTH_CMD: ''  # the health check: a command run inside, 0 = healthy; none = no check; empty = the image's, or unchanged
+  HEALTH_INTERVAL: ''  # how often it is checked — 30s, 1m; a bare number = seconds; empty = 30s, or unchanged
+  HEALTH_RETRIES: ''  # how many failed checks make it unhealthy; empty = 3, or unchanged
+  TIMEOUT: '2m'  # how long the new one has to run and become healthy before the former one is put back — 30s, 2m; a bare number = seconds (default 2m)
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
@@ -23,5 +36,5 @@ variables:
 tasks:
 - name: container
   command: >-
-    aoex vcft update container --target "${TARGET}" --cpus "${CPUS}" --memory "${MEMORY}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft update container --target "${TARGET}" --image "${IMAGE_NEXT}" --pull "${PULL}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --secret "${CONTAINER_SECRET}" --label "${LABEL}" --restart "${CONTAINER_RESTART}" --health-cmd "${HEALTH_CMD}" --health-interval "${HEALTH_INTERVAL}" --health-retries "${HEALTH_RETRIES}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

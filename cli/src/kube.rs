@@ -6,7 +6,8 @@
 //! `verify engine` (the cluster reached and every right the credentials
 //! hold, the missing grants named) — and the cluster's own: `list
 //! workloads` (Deployments, StatefulSets, DaemonSets), `restart workload`
-//! (the rollout restart), `scale workload`, `delete pod`.
+//! (the rollout restart), `scale workload`, `update workload` (the rolling
+//! update to another image), `rollback workload`, `delete pod`.
 //!
 //! A cluster's objects: `<platform>/<namespace>/<pod>[/<container>]` (a
 //! container), `<platform>/<namespace>/pod/<name>` (a pod),
@@ -232,6 +233,8 @@ pub fn route(ctx: &Ctx, path: &str, target: Option<&String>, sm: &ArgMatches) ->
         "exec container" => exec(ctx, t, one("command"), one("tty")),
         "restart container" | "restart pod" | "restart workload" => restart(ctx, t),
         "scale workload" => scale(ctx, t, one("replicas")),
+        "update workload" => update(ctx, t, &sm.try_get_many::<String>("image").ok().flatten().map(|v| v.cloned().collect::<Vec<_>>()).unwrap_or_default(), one("timeout")),
+        "rollback workload" => rollback(ctx, t, one("revision"), one("timeout")),
         "delete pod" => delete_pod(ctx, t, force),
         "list workloads" => list_workloads(ctx, target),
         // every engine's: the registry, the probes, the lists, the events
@@ -239,7 +242,7 @@ pub fn route(ctx: &Ctx, path: &str, target: Option<&String>, sm: &ArgMatches) ->
         other => Err(refuse(
             ctx,
             t,
-            &format!("`{other}` is not done on a Kubernetes platform — there a container is its pod's and a pod its workload's: restart workload, scale workload, delete pod; logs, exec, show and status container"),
+            &format!("`{other}` is not done on a Kubernetes platform — there a container is its pod's and a pod its workload's: restart, scale, update and rollback workload, delete pod; logs, exec, show and status container"),
         )),
     })
 }
@@ -714,6 +717,102 @@ pub fn scale(ctx: &Ctx, target: &str, replicas: Option<&String>) -> Done {
         fail(ctx, &a.uri, &a.platform, kind.word(), &name, &e)
     })?;
     done(ctx, &a.uri, &format!("{} replica(s)", w.replicas), &format!("{got} replica(s)"), "", json!({ "replicas_before": w.replicas, "replicas": got }))
+}
+
+/// The workload a `--target` names: (its place, the object as the API has it, its row).
+type Named = (At, String, WorkloadKind, String, Value, Workload);
+
+fn named(ctx: &Ctx, target: &str) -> Result<Named, u8> {
+    let a = at(ctx, target, "workload", kube::WORKLOAD_FORM)?;
+    let Obj::Workload { namespace: ns, kind, name } = a.obj.clone() else {
+        say(msgs::NOT_A_URI, &[("target", &a.uri), ("what", "workload"), ("form", kube::WORKLOAD_FORM)]);
+        return Err(1);
+    };
+    let v = a.c.workload_raw(&ns, kind, &name).map_err(|e| fail(ctx, &a.uri, &a.platform, kind.word(), &format!("{ns}/{name}"), &e))?;
+    let w = kube::api::workload_row(kind, &v);
+    not_owned(ctx, &a.uri, &w.labels)?;
+    Ok((a, ns, kind, name, v, w))
+}
+
+/// Make the change, and wait until every pod is the new one's.
+fn roll(ctx: &Ctx, n: &Named, change: &kube::api::Change, detail: &str, timeout: Option<&String>) -> Done {
+    let (a, ns, kind, name, _, w) = n;
+    let limit = crate::update::limit(timeout)?;
+    if ctx.dry {
+        return preview(ctx, &a.uri, &[format!("PATCH {}{} {}", a.c.access.base, change.path, change.body)], &ready(w), &format!("{detail}; the pods would be replaced in the controller's own order"));
+    }
+    let not_done = |why: &str| {
+        events::record(&ctx.command, &a.uri, "failed", why);
+        say(msgs::FAILED, &[("command", &ctx.command), ("target", &a.uri), ("reason", why)]);
+        1u8
+    };
+    a.c.change(change).map_err(|e| {
+        events::record(&ctx.command, &a.uri, "failed", &e.message);
+        fail(ctx, &a.uri, &a.platform, kind.word(), name, &e)
+    })?;
+    let began = std::time::Instant::now();
+    loop {
+        let v = a.c.workload_raw(ns, *kind, name).map_err(|e| fail(ctx, &a.uri, &a.platform, kind.word(), name, &e))?;
+        let now = kube::api::workload_row(*kind, &v);
+        match kube::api::rolled_out(*kind, &v) {
+            Ok(true) => return done(ctx, &a.uri, &ready(w), &ready(&now), detail, json!({ "workload": workload_json(&a.platform, &now), "images_before": w.images, "images": now.images })),
+            Err(why) => return Err(not_done(&format!("{why} — rollback workload returns to the former pods"))),
+            Ok(false) if began.elapsed() >= limit => {
+                // why the new pods do not come up, in their own words
+                let why = a.c.pods(Some(ns)).unwrap_or_default().iter().filter(|p| p.workload == format!("{}/{name}", kind.word())).flat_map(|p| p.containers.iter().filter(|c| c.state == "created" && !c.reason.is_empty()).map(|c| format!("{}: {}", p.name, c.reason)).collect::<Vec<_>>()).next();
+                return Err(not_done(&format!("not every pod is the new one's after {} s ({}){} — rollback workload returns to the former pods", limit.as_secs(), ready(&now), why.map(|w| format!(", {w}")).unwrap_or_default())));
+            }
+            Ok(false) => std::thread::sleep(std::time::Duration::from_secs(1)),
+        }
+    }
+}
+
+/// `--image <reference>` (the one container) or `<container>=<reference>`.
+fn images_of(given: &[String], has: &[String]) -> Result<Vec<(String, String)>, String> {
+    let form = format!("<container>=<image> of this workload ({})", has.join(", "));
+    if given.is_empty() {
+        return Err(form);
+    }
+    given
+        .iter()
+        .map(|g| match g.trim().split_once('=') {
+            Some((c, i)) if has.iter().any(|h| h == c) && vcft_podman::uri::is_reference(i) => Ok((c.to_string(), i.to_string())),
+            None if has.len() == 1 && vcft_podman::uri::is_reference(g.trim()) => Ok((has[0].clone(), g.trim().to_string())),
+            _ => Err(form.clone()),
+        })
+        .collect()
+}
+
+pub fn update(ctx: &Ctx, target: &str, images: &[String], timeout: Option<&String>) -> Done {
+    let n = named(ctx, target)?;
+    let cs = n.4["spec"]["template"]["spec"]["containers"].as_array().cloned().unwrap_or_default();
+    let has: Vec<String> = cs.iter().map(|c| c["name"].as_str().unwrap_or("").to_string()).collect();
+    let want = images_of(images, &has).map_err(|r| bad("image", &images.join(" "), &r))?;
+    let was = |c: &str| cs.iter().find(|x| x["name"] == c).and_then(|x| x["image"].as_str()).unwrap_or("").to_string();
+    let detail = want.iter().map(|(c, i)| format!("{c}: {} → {i}", was(c))).collect::<Vec<_>>().join("; ");
+    if want.iter().all(|(c, i)| was(c) == *i) {
+        let why = "nothing to change: it has these images";
+        return if ctx.dry { preview(ctx, &n.0.uri, &[], &ready(&n.5), why) } else { done(ctx, &n.0.uri, &ready(&n.5), &ready(&n.5), why, Value::Null) };
+    }
+    let change = Client::image_call(&n.1, n.2, &n.3, &want);
+    roll(ctx, &n, &change, &detail, timeout)
+}
+
+pub fn rollback(ctx: &Ctx, target: &str, revision: Option<&String>, timeout: Option<&String>) -> Done {
+    let n = named(ctx, target)?;
+    let revs = n.0.c.revisions(&n.4, n.2).map_err(|e| fail(ctx, &n.0.uri, &n.0.platform, n.2.word(), &n.3, &e))?;
+    let asked = revision.map(|r| r.trim()).filter(|r| !r.is_empty());
+    let have = revs.iter().map(|r| r.number.to_string()).collect::<Vec<_>>().join(", ");
+    let Some(r) = (match asked {
+        Some(x) => revs.iter().find(|r| r.number.to_string() == x),
+        None => revs.first(),
+    }) else {
+        return Err(match asked {
+            Some(x) => bad("revision", x, &format!("a former revision of it ({})", if have.is_empty() { "none" } else { &have })),
+            None => refuse(ctx, &n.0.uri, "it has no former revision"),
+        });
+    };
+    roll(ctx, &n, &r.change, &format!("{} → {} (revision {})", n.5.images.join(", "), r.images.join(", "), r.number), timeout)
 }
 
 pub fn delete_pod(ctx: &Ctx, target: &str, force: bool) -> Done {

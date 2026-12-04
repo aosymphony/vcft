@@ -212,3 +212,74 @@ fn a_snapshot_is_shown_with_its_image_and_who_took_it() {
     let o = e.run(&["show", "snapshot", "--target", "podman:///user/web", "--name", "nosuch"]);
     assert!(!o.status.success(), "{}", text(&o));
 }
+
+const OLD: &str = "docker.io/library/nginx:1.27";
+const NEW: &str = "docker.io/library/nginx:1.28";
+
+// tests: update container, rollback container, detect software, list software
+#[test]
+fn a_container_gets_another_image_and_its_former_one_back() {
+    let e = Estate::new();
+    e.ok(&["run", "container", "--target", "podman:///user/web", "--image", OLD, "--publish", "8080:80"]);
+    let image = |n: &str| std::fs::read_to_string(e.stub().join(format!("img.{n}"))).unwrap_or_default().trim().to_string();
+    let v = e.json(&["update", "container", "--target", "podman:///user/web", "--image", NEW]);
+    assert_eq!((v["state"].as_str(), image("web"), image("web-vcft-previous")), (Some("running"), NEW.to_string(), OLD.to_string()));
+    assert_eq!(std::fs::read_to_string(e.stub().join("w.web")).unwrap().matches("8080:80").count(), 1, "made again with the port it had");
+    e.ok(&["rollback", "container", "--target", "podman:///user/web"]);
+    assert_eq!((image("web"), image("web-vcft-previous")), (OLD.to_string(), NEW.to_string()));
+
+    std::fs::write(e.stub().join("id.web"), "5".repeat(64)).unwrap();
+    let os = e.stub().join("fs.web/usr/lib");
+    std::fs::create_dir_all(&os).unwrap();
+    std::fs::write(os.join("os-release"), "NAME=Debian\nPRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\nVERSION_ID=13\n").unwrap();
+    let v = e.json(&["list", "software", "--target", "podman:///user/web"]);
+    assert_eq!(v["software"]["os"], "unknown", "{v}");
+    e.ok(&["detect", "software", "--target", "podman:///user/web"]);
+    let v = e.json(&["list", "software", "--target", "podman:///user/web"]);
+    assert_eq!((v["software"]["os"].as_str(), v["software"]["application"].as_str()), (Some("Debian GNU/Linux 13 (trixie)"), Some("unknown")), "{v}");
+}
+
+// tests: update pod, rollback pod
+#[test]
+fn a_pods_container_gets_another_image_and_its_former_one_back() {
+    let e = Estate::new();
+    e.ok(&["create", "pod", "--target", "podman:///user/pod/shop"]);
+    e.ok(&["start", "pod", "--target", "shop"]);
+    e.ok(&["pull", "image", "--source", OLD]);
+    e.ok(&["run", "container", "--target", "podman:///user/app", "--image", OLD]);
+    std::fs::write(e.stub().join("w.app"), format!("podman\ncreate\n--name=app\n--pod=shop\n{OLD}\n")).unwrap();
+    let image = || std::fs::read_to_string(e.stub().join("img.app")).unwrap().trim().to_string();
+    let o = e.run(&["update", "pod", "--target", "podman:///user/pod/shop", "--image", NEW]);
+    assert!(!o.status.success() && text(&o).contains("<container>=<image> of this pod (app"), "{}", text(&o));
+    e.ok(&["update", "pod", "--target", "podman:///user/pod/shop", "--image", &format!("app={NEW}")]);
+    assert_eq!(image(), NEW);
+    // the former image has no name of its own any more (the stand-in's images
+    // have one name each): it gets the one the container is made from
+    e.ok(&["rollback", "pod", "--target", "podman:///user/pod/shop"]);
+    assert!(e.calls().contains(&format!("tag|imgid-localhost_vcft-previous_app_latest|{NEW}\n")), "{}", e.calls());
+    assert_eq!(e.calls().matches("\ncreate|--name|app-vcft-next|").count(), 2);
+}
+
+// tests: apply stack, list stacks, show stack, update stack, rollback stack, down stack, delete stack
+#[test]
+fn a_stack_is_brought_up_changed_taken_back_and_deleted() {
+    let e = Estate::new();
+    let (file, t) = (e.work("compose.yaml"), "podman:///user/stack/shop");
+    let define = |image: &str| std::fs::write(&file, format!("name: shop\nservices: {{web: {{image: \"{image}\"}}}}\n")).unwrap();
+    let image = || std::fs::read_to_string(e.stub().join("img.shop-web-1")).unwrap_or_default().trim().to_string();
+    define(OLD);
+    e.ok(&["apply", "stack", "--source", &file, "--target", "podman:///user"]);
+    define(NEW);
+    let v = e.json(&["apply", "stack", "--source", &file, "--target", "podman:///user"]);
+    assert_eq!((v["services"]["web"].as_str(), image()), (Some("updated"), NEW.to_string()), "{v}");
+    let v = e.json(&["update", "stack", "--target", t]);
+    assert_eq!(v["services"]["web"], "unchanged", "{v}");
+    e.ok(&["rollback", "stack", "--target", t]);
+    assert_eq!(image(), OLD);
+    assert_eq!(e.json(&["list", "stacks"])["stacks"][0]["name"], "shop");
+    assert_eq!(e.json(&["show", "stack", "--target", t])["kind"], "compose");
+    e.ok(&["down", "stack", "--target", t]);
+    assert_eq!(image(), "");
+    e.ok(&["delete", "stack", "--target", t]);
+    assert!(e.json(&["list", "stacks"])["stacks"].as_array().unwrap().is_empty());
+}

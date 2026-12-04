@@ -20,16 +20,10 @@ rc=0; "$bin" add registry --target registry.example.org > "$work/o.txt" 2>&1 || 
 rc=0; "$bin" update registry --target registry.example.org > "$work/o.txt" 2>&1 || rc=$?; refused
 rc=0; "$bin" remove registry --target registry.example.org > "$work/o.txt" 2>&1 || rc=$?; refused
 rc=0; "$bin" copy image --source localhost/a:1 --target registry.example.org/team/a:1 > "$work/o.txt" 2>&1 || rc=$?; refused
-# P2: runtimes, stacks, image formats
 rc=0; "$bin" list runtimes > "$work/o.txt" 2>&1 || rc=$?; refused
 rc=0; "$bin" show runtime --name crun > "$work/o.txt" 2>&1 || rc=$?; refused
 rc=0; "$bin" register runtime --name kata > "$work/o.txt" 2>&1 || rc=$?; refused
 rc=0; "$bin" unregister runtime --name kata > "$work/o.txt" 2>&1 || rc=$?; refused
-rc=0; "$bin" list stacks > "$work/o.txt" 2>&1 || rc=$?; refused
-rc=0; "$bin" show stack --target "$e/stack/shop" > "$work/o.txt" 2>&1 || rc=$?; refused
-rc=0; "$bin" apply stack --source "$work/compose.yaml" > "$work/o.txt" 2>&1 || rc=$?; refused
-rc=0; "$bin" down stack --target "$e/stack/shop" > "$work/o.txt" 2>&1 || rc=$?; refused
-rc=0; "$bin" delete stack --target "$e/stack/shop" > "$work/o.txt" 2>&1 || rc=$?; refused
 rc=0; "$bin" convert image --target localhost/a:1 --format docker > "$work/o.txt" 2>&1 || rc=$?; refused
 # P4: supply chain and protection
 rc=0; "$bin" show sbom --target localhost/a:1 > "$work/o.txt" 2>&1 || rc=$?; refused

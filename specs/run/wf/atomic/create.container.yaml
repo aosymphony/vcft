@@ -26,7 +26,12 @@ variables:
   NETWORK: ''  # a network the container joins; repeatable; none = the engine's default network
   PUBLISH: ''  # a published port: [<host-address>:]<host-port>:<container-port>[/tcp|udp]; repeatable
   ENV: ''  # an environment variable K=V (a secret by reference, never its value); repeatable
+  CONTAINER_SECRET: ''  # a secret of the engine: <name> (the file /run/secrets/<name>) or <name>=<VARIABLE>; repeatable
   LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
+  CONTAINER_RESTART: ''  # when the engine starts it again: no, always, unless-stopped, on-failure or on-failure:<times>; empty = no, or unchanged
+  HEALTH_CMD: ''  # the health check: a command run inside, 0 = healthy; none = no check; empty = the image's, or unchanged
+  HEALTH_INTERVAL: ''  # how often it is checked — 30s, 1m; a bare number = seconds; empty = 30s, or unchanged
+  HEALTH_RETRIES: ''  # how many failed checks make it unhealthy; empty = 3, or unchanged
   POD: ''  # the pod the container joins — its name on the container's engine; empty = none
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
@@ -35,5 +40,5 @@ variables:
 tasks:
 - name: container
   command: >-
-    aoex vcft create container --target "${TARGET}" --image "${IMAGE}" --command "${COMMAND}" --args "${ARGS}" --tty "${TTY}" --runtime "${RUNTIME}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --label "${LABEL}" --pod "${POD}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft create container --target "${TARGET}" --image "${IMAGE}" --command "${COMMAND}" --args "${ARGS}" --tty "${TTY}" --runtime "${RUNTIME}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --secret "${CONTAINER_SECRET}" --label "${LABEL}" --restart "${CONTAINER_RESTART}" --health-cmd "${HEALTH_CMD}" --health-interval "${HEALTH_INTERVAL}" --health-retries "${HEALTH_RETRIES}" --pod "${POD}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

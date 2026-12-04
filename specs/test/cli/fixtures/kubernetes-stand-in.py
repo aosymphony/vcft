@@ -15,6 +15,7 @@ import sys
 FIX, DIR = sys.argv[1], sys.argv[2]
 POD = "web-d7d9dff85-k8cfm"
 NS, APPS = "/api/v1/namespaces/vcft-test", "/apis/apps/v1/namespaces/vcft-test"
+LANE = "/apis/apps/v1/namespaces/lane"  # workloads with former revisions
 GET = {
     "/version": "version.json",
     "/api/v1/namespaces": "namespaces.json",
@@ -31,8 +32,14 @@ GET = {
     APPS + "/daemonsets": "daemonsets.json",
     APPS + "/deployments/web": "deployment-web.json",
     APPS + "/replicasets/" + POD.rsplit("-", 1)[0]: "replicaset-web.json",
+    LANE + "/deployments/web": "deployment-lane.json",
+    LANE + "/statefulsets/db": "statefulset-lane.json",
+    LANE + "/replicasets": "replicasets.json",
+    LANE + "/controllerrevisions": "controllerrevisions.json",
 }
 CHANGE = {
+    ("PATCH", LANE + "/deployments/web"): "deployment-lane.json",
+    ("PATCH", LANE + "/statefulsets/db"): "statefulset-lane.json",
     ("PATCH", APPS + "/deployments/web"): "deployment-web.json",
     ("PATCH", APPS + "/deployments/web/scale"): "scale-web.json",
     ("DELETE", NS + "/pods/" + POD): "pod-web.json",

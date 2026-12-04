@@ -228,3 +228,36 @@ fn a_refusal_is_said_in_the_apis_words_by_its_kind() {
     assert!(e.message.contains("the credentials are not accepted"));
     assert_eq!(c.verify().unwrap_err().kind, ErrorKind::Unauthorized, "a cluster that takes no credentials is not verified");
 }
+
+// tests: update workload, rollback workload
+#[test]
+fn an_update_is_the_templates_image_and_a_rollback_its_former_template() {
+    let lane = "/apis/apps/v1/namespaces/lane";
+    let (c, _) = client_of(
+        Recorded::new(BASE)
+            .answer("GET", &format!("{lane}/deployments/web"), 200, fixture!("deployment-lane.json"))
+            .answer("GET", &format!("{lane}/statefulsets/db"), 200, fixture!("statefulset-lane.json"))
+            .answer("GET", &format!("{lane}/replicasets"), 200, fixture!("replicasets.json"))
+            .answer("GET", &format!("{lane}/controllerrevisions"), 200, fixture!("controllerrevisions.json")),
+    );
+    let u = Client::image_call("lane", WorkloadKind::Deployment, "web", &[("app".into(), "nginx:2".into())]);
+    assert_eq!((u.path.as_str(), u.body.to_string().as_str()), ("/apis/apps/v1/namespaces/lane/deployments/web", r#"{"spec":{"template":{"spec":{"containers":[{"image":"nginx:2","name":"app"}]}}}}"#));
+    let w = c.workload_raw("lane", WorkloadKind::Deployment, "web").unwrap();
+    assert_eq!(vcft_kube::api::rolled_out(WorkloadKind::Deployment, &w), Ok(true));
+    let r = c.revisions(&w, WorkloadKind::Deployment).unwrap();
+    assert!(r.windows(2).all(|p| p[0].number > p[1].number), "the newest first: {r:?}");
+    // the ReplicaSet's own label is none of the Deployment's template
+    assert!(r.iter().all(|r| r.change.body[0]["path"] == "/spec/template" && r.change.body[0]["value"]["metadata"]["labels"].get("pod-template-hash").is_none()));
+    let w = c.workload_raw("lane", WorkloadKind::StatefulSet, "db").unwrap();
+    let r = c.revisions(&w, WorkloadKind::StatefulSet).unwrap();
+    assert_eq!((r.len(), r[0].images[0].as_str(), &r[0].change.body["spec"]["template"]["$patch"]), (1, "docker.io/library/nginx:1.28-alpine", &serde_json::json!("replace")));
+}
+
+#[test]
+fn a_rollout_that_stands_still_says_why() {
+    let v = serde_json::json!({ "metadata": { "generation": 2 }, "spec": { "replicas": 1 }, "status": { "observedGeneration": 2, "replicas": 2, "updatedReplicas": 1, "readyReplicas": 1 } });
+    assert_eq!(vcft_kube::api::rolled_out(WorkloadKind::Deployment, &v), Ok(false), "a former pod is still there");
+    let mut late = v.clone();
+    late["status"]["conditions"] = serde_json::json!([{ "reason": "ProgressDeadlineExceeded", "message": "has timed out progressing" }]);
+    assert_eq!(vcft_kube::api::rolled_out(WorkloadKind::Deployment, &late), Err("has timed out progressing".into()));
+}

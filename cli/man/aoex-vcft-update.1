@@ -2,11 +2,11 @@
 .el .ds Aq '
 .TH aoex-vcft-update 1  "aoex-vcft-update " 
 .SH NAME
-aoex\-vcft\-update \- Change: container, registry
+aoex\-vcft\-update \- Change: container, pod, stack, workload, registry
 .SH SYNOPSIS
 \fBaoex\-vcft\-update\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-Change: container, registry
+Change: container, pod, stack, workload, registry
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
@@ -14,7 +14,16 @@ Print help
 .SH SUBCOMMANDS
 .TP
 aoex\-vcft\-update\-container(1)
-Change a container\*(Aqs CPU and memory limits (at once, a running one too)
+Change a container: its image, limits, ports, mounts, networks, variables, health check
+.TP
+aoex\-vcft\-update\-pod(1)
+Give a pod\*(Aqs containers a newer image
+.TP
+aoex\-vcft\-update\-stack(1)
+Pull the newer images of a stack and make what changed again
+.TP
+aoex\-vcft\-update\-workload(1)
+Give a Kubernetes workload another image — the rolling update
 .TP
 aoex\-vcft\-update\-registry(1)
 Change a registry\*(Aqs connection
