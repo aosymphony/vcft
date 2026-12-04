@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # show stack.sh — standalone shell form of ../../../specs/run/wf/atomic/show.stack.yaml.
-# One stack: its file, its containers, their state
+# One stack: its file, its containers, their state, the former
+# definition it can return to
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
