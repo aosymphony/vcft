@@ -1,0 +1,94 @@
+---
+kind: reference
+---
+
+# VCFT container parameters
+
+## What an administrator sets on a container in Docker, Podman and Proxmox LXC, and where AO has it
+
+*Consumers: operators coming from Docker, Podman or Proxmox VE, product management, vcft's engineering roadmap*
+
+*Companion documents: [commands.md](commands.md) · [container-types.md](container-types.md) · [gap-analysis.md](gap-analysis.md) · vvft's [vm-parameters.md](../../../vvft/docs/md/vm-parameters.md)*
+
+## How to read it
+
+- One row per parameter; the columns name the parameter as each product spells it.
+- Docker: the reference of `docker container create` (docs.docker.com).
+- Podman: `podman-create(1)` (docs.podman.io).
+- Proxmox LXC: the container configuration reference `pct.conf(5)` (pve.proxmox.com/pve-docs/pct.conf.5.html).
+- "to verify": the source read did not name it; "none": the product has no such setting.
+- AO: the `aoex vcft` flag of `create container` and `run container` (Podman engines); "not yet" names the step that brings it. vcft creates containers on Podman; on Docker Engine and Proxmox LXC it lists them, acts on their power and opens their console.
+- A setting an engine cannot do is refused by name, never left out.
+
+## General
+
+| Parameter | Docker | Podman | Proxmox LXC | AO |
+|---|---|---|---|---|
+| Name | `--name` | `--name` | `hostname` (and the VMID) | `--target <engine>/<name>` |
+| Image | the image argument | the image argument | `ostemplate` (`pct create`) | `--image` |
+| Command | the command argument, `--entrypoint` | the command argument, `--entrypoint` | `entrypoint` | `--command`, `--args` |
+| Labels | `--label` | `--label` | `tags` | `--label` |
+| Description | `--annotation` (to verify) | `--annotation` | `description` | not yet (item 3) |
+| User | `--user` | `--user` | `unprivileged` (the whole container) | not yet (item 3) |
+| Working directory | `--workdir` | `--workdir` | none | not yet (item 3) |
+| Host name | `--hostname` | `--hostname` | `hostname` | not yet (item 3) |
+| Terminal | `--tty`, `--interactive` | `--tty`, `--interactive` | `console`, `tty` | `--tty` |
+| Runtime | `--runtime` | `--runtime` | none | `--runtime` |
+| Pod | none | `--pod` | none | `--pod` |
+| Start with the host | `--restart always` | `--restart always`, a quadlet | `onboot`, `startup order=,up=` | `--restart` |
+
+## CPU, memory, processes
+
+| Parameter | Docker | Podman | Proxmox LXC | AO |
+|---|---|---|---|---|
+| CPU limit | `--cpus` | `--cpus` | `cpulimit` | `--cpus` |
+| CPU weight | `--cpu-shares` | `--cpu-shares` | `cpuunits` | not yet (item 3) |
+| CPU pinning | `--cpuset-cpus`, `--cpuset-mems` | `--cpuset-cpus`, `--cpuset-mems` | none (to verify) | not yet (item 3) |
+| Memory limit | `--memory` | `--memory` | `memory` | `--memory` |
+| Memory reservation | `--memory-reservation` | `--memory-reservation` | none | not yet (item 3) |
+| Swap | `--memory-swap` | `--memory-swap` | `swap` | not yet (item 3) |
+| Processes | `--pids-limit` | `--pids-limit` | none (to verify) | not yet (item 3) |
+| Shared memory | `--shm-size` | `--shm-size` | none | not yet |
+| Limits of the processes | `--ulimit` | `--ulimit` | none | not yet |
+
+## Storage and network
+
+| Parameter | Docker | Podman | Proxmox LXC | AO |
+|---|---|---|---|---|
+| Mounts | `--volume`, `--mount` | `--volume`, `--mount` | `mp[n]` | `--volume` |
+| Read-only root | `--read-only` | `--read-only` | `rootfs …,ro=1` (to verify) | not yet (item 3) |
+| Temporary file system | `--tmpfs` | `--tmpfs` | none | not yet |
+| Network | `--network` | `--network` | `net[n] bridge=` | `--network` |
+| Published ports | `--publish` | `--publish` | none (a container has its own address) | `--publish` |
+| Address | `--ip`, `--ip6`, `--mac-address` | `--ip`, `--ip6`, `--mac-address` | `net[n] ip=, ip6=, hwaddr=` | not yet |
+| DNS | `--dns`, `--dns-search`, `--dns-option` | `--dns`, `--dns-search`, `--dns-option` | `nameserver`, `searchdomain` | not yet (item 3) |
+| Host entries | `--add-host` | `--add-host` | none | not yet |
+| VLAN, rate, firewall | none | none | `net[n] tag=, rate=, firewall=` | none (an engine's network) |
+
+## Devices and security
+
+| Parameter | Docker | Podman | Proxmox LXC | AO |
+|---|---|---|---|---|
+| Devices | `--device` | `--device` | `dev[n]` | not yet (item 3) |
+| GPU | `--gpus` | `--gpus`, `--device nvidia.com/gpu=…` (CDI) | `dev[n]` | not yet (item 3) |
+| Capabilities | `--cap-add`, `--cap-drop` | `--cap-add`, `--cap-drop` | `features` (nesting, keyctl, fuse, mknod, mount) | not yet (item 3) |
+| Security options | `--security-opt` | `--security-opt` | `unprivileged`, `features` | not yet (item 3) |
+| Privileged | `--privileged` | `--privileged` | `unprivileged=0` | none: refused by AO's rules |
+| Secrets | `--secret` (swarm) | `--secret` | none | `--secret` |
+| Environment | `--env` | `--env` | `env` | `--env` |
+
+## Life
+
+| Parameter | Docker | Podman | Proxmox LXC | AO |
+|---|---|---|---|---|
+| Restart policy | `--restart` | `--restart` | `onboot` | `--restart` |
+| Restart delay | none (Docker backs off by itself) | none (to verify) | `startup up=` | not yet (item 3) |
+| Stop signal | `--stop-signal` | `--stop-signal` | none | not yet (item 3) |
+| Stop timeout | `--stop-timeout` | `--stop-timeout` | `startup down=` | not yet (item 3); `stop container --timeout` per stop |
+| Health check | `--health-cmd`, `--health-interval`, `--health-retries` | the same | none | `--health-cmd`, `--health-interval`, `--health-retries` |
+| Logging | `--log-driver`, `--log-opt` | `--log-driver`, `--log-opt` | the host's journal | not yet (item 3) |
+| Init process | `--init` | `--init` | `entrypoint` (`/sbin/init`) | not yet |
+
+## What comes next
+
+- Creating containers on Docker Engine and Proxmox LXC over their APIs; today vcft creates containers on Podman.
