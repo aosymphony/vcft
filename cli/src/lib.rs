@@ -50,6 +50,7 @@ mod out;
 mod platform;
 mod registry;
 mod session;
+mod settings;
 pub mod rights;
 pub mod backup;
 pub mod scan;
@@ -363,8 +364,11 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         }
         "show container" => container::show_container(&ctx, t),
         "status container" => container::status_container(&ctx, t),
-        "create container" => container::create(&ctx, t, &spec(options()?), false),
-        "run container" => container::create(&ctx, t, &spec(options()?), true),
+        "create container" | "run container" => {
+            let mut o = options()?;
+            o.extend(settings::options(&|k| one(sm, k).cloned(), &|k| many(sm, k))?);
+            container::create(&ctx, t, &spec(o), path == "run container")
+        }
         "start container" => container::power(&ctx, t, Power::Start, None, None),
         "stop container" => container::power(&ctx, t, Power::Stop, one(sm, "timeout"), None),
         "restart container" => container::power(&ctx, t, Power::Restart, one(sm, "timeout"), None),

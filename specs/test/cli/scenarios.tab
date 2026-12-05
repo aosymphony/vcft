@@ -12,6 +12,7 @@ engines              journey-fake  engines.sh
 platforms            journey-fake  platforms.sh
 container-power      journey-fake  container-power.sh
 container-lifecycle  journey-fake  container-lifecycle.sh
+container-settings   journey-fake  container-settings.sh
 sessions             journey-fake  sessions.sh
 files                journey-fake  files.sh
 viewer-access        journey-fake  viewer-access.sh

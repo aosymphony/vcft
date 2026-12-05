@@ -144,7 +144,27 @@ pub(crate) fn is_path_valued(f: &Flag) -> bool {
     PATH_VALUED.iter().any(|p| p.long == f.long && p.value == f.value && p.help == f.help)
 }
 
-const CT_CREATE: &[Flag] = &[CONTAINER, IMAGE, COMMAND, ARGS, TTY, RUNTIME, CPUS_CREATE, MEMORY_CREATE, VOLUME, NETWORK, PUBLISH, ENV, SECRET, LABEL, RESTART, HEALTH_CMD, HEALTH_INTERVAL, HEALTH_RETRIES, IN_POD, DRY_RUN, OUTPUT];
+const CT_USER: Flag = Flag { long: "user", value: "CONTAINER_USER", takes: Takes::One, help: "the user its process runs as: <user>[:<group>], a name or a number (1000:1000); empty = the image's" };
+const WORKDIR: Flag = Flag { long: "workdir", value: "WORKDIR", takes: Takes::One, help: "its working directory, an absolute path in the container; empty = the image's" };
+const CT_HOSTNAME: Flag = Flag { long: "hostname", value: "CONTAINER_HOSTNAME", takes: Takes::One, help: "its host name; empty = the engine's (its id)" };
+const DNS: Flag = Flag { long: "dns", value: "DNS_SERVER", takes: Takes::Many, help: "a name server's address it asks (192.0.2.53), or none; repeatable; empty = the engine's" };
+const DNS_SEARCH: Flag = Flag { long: "dns-search", value: "DNS_SEARCH", takes: Takes::Many, help: "a domain its short names are looked up in; repeatable; empty = the engine's" };
+const CT_CPU_PIN: Flag = Flag { long: "cpu-pin", value: "CPU_PIN", takes: Takes::One, help: "the host CPUs it runs on: 0-3,8; empty = any" };
+const CPU_WEIGHT: Flag = Flag { long: "cpu-weight", value: "CPU_WEIGHT", takes: Takes::One, help: "its share when the host's CPUs are busy: low, normal, high, or a weight 2 to 262144 (normal 1024); empty = normal" };
+const CT_MEMORY_RESERVE: Flag = Flag { long: "memory-reserve", value: "CONTAINER_MEMORY_RESERVE", takes: Takes::One, help: "the memory it keeps when the host runs short (512MiB), below --memory; empty = none" };
+const SWAP: Flag = Flag { long: "swap", value: "SWAP", takes: Takes::One, help: "its memory and swap together (2GiB), with --memory; none = no limit; empty = twice --memory" };
+const PIDS_LIMIT: Flag = Flag { long: "pids-limit", value: "PIDS_LIMIT", takes: Takes::One, help: "the most processes it may have; none = no limit; empty = the engine's (2048)" };
+const READ_ONLY: Flag = Flag { long: "read-only", value: "CONTAINER_READ_ONLY", takes: Takes::One, help: "on: its root file system read-only (its volumes stay writable); off; empty = off" };
+const CT_DEVICE: Flag = Flag { long: "device", value: "CONTAINER_DEVICE", takes: Takes::Many, help: "a device of the host: /dev/<file>[:/dev/<in the container>][:rwm], or a CDI device vendor/class=name; repeatable" };
+const GPU: Flag = Flag { long: "gpu", value: "GPU", takes: Takes::Many, help: "a GPU of the host: all, an index (0) — NVIDIA's through its CDI specification — or a CDI device (amd.com/gpu=0); repeatable" };
+const CAP_ADD: Flag = Flag { long: "cap-add", value: "CAP_ADD", takes: Takes::Many, help: "a Linux capability it gets beyond the engine's set (NET_BIND_SERVICE); ALL is refused; repeatable" };
+const CAP_DROP: Flag = Flag { long: "cap-drop", value: "CAP_DROP", takes: Takes::Many, help: "a Linux capability taken from it (ALL: every one, then --cap-add the few it needs); repeatable" };
+const SECURITY_OPT: Flag = Flag { long: "security-opt", value: "SECURITY_OPT", takes: Takes::Many, help: "a security setting: no-new-privileges, seccomp=<profile>, apparmor=<profile>, label=type:…; unconfined is refused; repeatable" };
+const LOG_DRIVER: Flag = Flag { long: "log-driver", value: "LOG_DRIVER", takes: Takes::One, help: "where its output goes: k8s-file, journald, json-file, passthrough or none; empty = the engine's" };
+const LOG_OPT: Flag = Flag { long: "log-opt", value: "LOG_OPT", takes: Takes::Many, help: "a logging setting: max-size=<size>, path=<file>, tag=<text>; repeatable" };
+const STOP_SIGNAL: Flag = Flag { long: "stop-signal", value: "STOP_SIGNAL", takes: Takes::One, help: "the signal that asks it to stop (SIGTERM, SIGINT …); empty = the image's, else SIGTERM" };
+const STOP_TIMEOUT: Flag = Flag { long: "stop-timeout", value: "STOP_TIMEOUT", takes: Takes::One, help: "how long a stop waits before it kills it: 30s, 1m; empty = 10s" };
+const CT_CREATE: &[Flag] = &[CONTAINER, IMAGE, COMMAND, ARGS, TTY, RUNTIME, CPUS_CREATE, MEMORY_CREATE, VOLUME, NETWORK, PUBLISH, ENV, SECRET, LABEL, RESTART, HEALTH_CMD, HEALTH_INTERVAL, HEALTH_RETRIES, IN_POD, CT_USER, WORKDIR, CT_HOSTNAME, DNS, DNS_SEARCH, CT_CPU_PIN, CPU_WEIGHT, CT_MEMORY_RESERVE, SWAP, PIDS_LIMIT, READ_ONLY, CT_DEVICE, GPU, CAP_ADD, CAP_DROP, SECURITY_OPT, LOG_DRIVER, LOG_OPT, STOP_SIGNAL, STOP_TIMEOUT, DRY_RUN, OUTPUT];
 const CT_UPDATE: &[Flag] = &[CONTAINER, IMAGE_NEXT, PULL, CPUS, MEMORY, VOLUME_NEXT, NETWORK_NEXT, PUBLISH_NEXT, ENV_NEXT, SECRET_NEXT, LABEL_NEXT, RESTART, HEALTH_CMD, HEALTH_INTERVAL, HEALTH_RETRIES, HEALTHY_IN, DRY_RUN, OUTPUT];
 const CT_ONE: &[Flag] = &[CONTAINER, OUTPUT];
 /// a container's files, read only: the directory listed, the file shown or copied out
@@ -207,7 +227,7 @@ const SHOW_SUBS: &[Cmd] = &[
 ];
 
 const CREATE_SUBS: &[Cmd] = &[
-    of("container", "Create a container from an image, without starting it", "The container is made on the engine its --target names (<engine-uri>/<name>), stopped. --image is pulled first when the engine does not hold it, verified by its digest. With --tty true (the default) a terminal and stdin are kept open, so a shell image (ubuntu) keeps running once started and the console has a shell to join. --cpus 1 and --memory 1GiB unless given.", 0, CT_CREATE),
+    of("container", "Create a container from an image, without starting it", "The container is made on the engine its --target names (<engine-uri>/<name>), stopped. --image is pulled first when the engine does not hold it, verified by its digest. With --tty true (the default) a terminal and stdin are kept open, so a shell image (ubuntu) keeps running once started and the console has a shell to join. --cpus 1 and --memory 1GiB unless given. What it is like beyond that, as podman takes it: --user, --workdir, --hostname, --dns, --dns-search; --cpu-pin, --cpu-weight, --memory-reserve, --swap, --pids-limit; --device and --gpu (the host's devices, a GPU through its CDI specification); --cap-add, --cap-drop, --read-only, --security-opt (ALL capabilities, unconfined and label=disable are refused: a privileged container by another name); --log-driver, --log-opt; --stop-signal, --stop-timeout. A value the engine does not have is refused by podman, its words said. A Podman engine's container; Docker Engine and Proxmox LXC containers are not created here.", 0, CT_CREATE),
     of("pod", "Create a pod", "", 0, &[POD, PUBLISH, LABEL, DRY_RUN, OUTPUT]),
     of("image", "Create an image: from the base-image catalogue, a registry, a Containerfile, a container or an archive", "--source says where from: base:<name> (`list base-images`), a registry reference, dir:<path>, container:<container-uri>, archive:<path>. A pull is verified by its digest (the registry's index, or the one pinned). docs/md/images.md.", 0, &[SOURCE_CREATE, IMAGE_TARGET, DIGEST, FILE, BUILD_ARG, LABEL, DRY_RUN, OUTPUT]),
     of("volume", "Create a volume", "", 0, &[VOLUME_OBJ, LABEL, DRY_RUN, OUTPUT]),

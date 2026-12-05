@@ -65,7 +65,12 @@ pub fn create(c: &NewContainer) -> Vec<String> {
         a.extend(v(&["--secret", x]));
     }
     for (k, x) in &c.options {
-        a.extend([format!("--{k}"), x.clone()]);
+        // a switch (read-only=true) is one word
+        if x.is_empty() {
+            a.push(format!("--{k}"));
+        } else {
+            a.extend([format!("--{k}"), x.clone()]);
+        }
     }
     if !c.pod.is_empty() {
         a.extend(v(&["--pod", &c.pod]));

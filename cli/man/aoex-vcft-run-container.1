@@ -4,7 +4,7 @@
 .SH NAME
 aoex\-vcft\-run\-container \- Create a container from an image and start it
 .SH SYNOPSIS
-\fBaoex\-vcft\-run\-container\fR <\fB\-\-target\fR> <\fB\-\-image\fR> [\fB\-\-command\fR] [\fB\-\-args\fR] [\fB\-\-tty\fR] [\fB\-\-runtime\fR] [\fB\-\-cpus\fR] [\fB\-\-memory\fR] [\fB\-\-volume\fR] [\fB\-\-network\fR] [\fB\-\-publish\fR] [\fB\-\-env\fR] [\fB\-\-secret\fR] [\fB\-\-label\fR] [\fB\-\-restart\fR] [\fB\-\-health\-cmd\fR] [\fB\-\-health\-interval\fR] [\fB\-\-health\-retries\fR] [\fB\-\-pod\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-run\-container\fR <\fB\-\-target\fR> <\fB\-\-image\fR> [\fB\-\-command\fR] [\fB\-\-args\fR] [\fB\-\-tty\fR] [\fB\-\-runtime\fR] [\fB\-\-cpus\fR] [\fB\-\-memory\fR] [\fB\-\-volume\fR] [\fB\-\-network\fR] [\fB\-\-publish\fR] [\fB\-\-env\fR] [\fB\-\-secret\fR] [\fB\-\-label\fR] [\fB\-\-restart\fR] [\fB\-\-health\-cmd\fR] [\fB\-\-health\-interval\fR] [\fB\-\-health\-retries\fR] [\fB\-\-pod\fR] [\fB\-\-user\fR] [\fB\-\-workdir\fR] [\fB\-\-hostname\fR] [\fB\-\-dns\fR] [\fB\-\-dns\-search\fR] [\fB\-\-cpu\-pin\fR] [\fB\-\-cpu\-weight\fR] [\fB\-\-memory\-reserve\fR] [\fB\-\-swap\fR] [\fB\-\-pids\-limit\fR] [\fB\-\-read\-only\fR] [\fB\-\-device\fR] [\fB\-\-gpu\fR] [\fB\-\-cap\-add\fR] [\fB\-\-cap\-drop\fR] [\fB\-\-security\-opt\fR] [\fB\-\-log\-driver\fR] [\fB\-\-log\-opt\fR] [\fB\-\-stop\-signal\fR] [\fB\-\-stop\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Create a container from an image and start it.
 .PP
@@ -67,6 +67,66 @@ how many failed checks make it unhealthy; empty = 3, or unchanged
 .TP
 \fB\-\-pod\fR \fI<POD>\fR
 the pod the container joins — its name on the container\*(Aqs engine; empty = none
+.TP
+\fB\-\-user\fR \fI<CONTAINER_USER>\fR
+the user its process runs as: <user>[:<group>], a name or a number (1000:1000); empty = the image\*(Aqs
+.TP
+\fB\-\-workdir\fR \fI<WORKDIR>\fR
+its working directory, an absolute path in the container; empty = the image\*(Aqs
+.TP
+\fB\-\-hostname\fR \fI<CONTAINER_HOSTNAME>\fR
+its host name; empty = the engine\*(Aqs (its id)
+.TP
+\fB\-\-dns\fR \fI<DNS_SERVER>\fR
+a name server\*(Aqs address it asks (192.0.2.53), or none; repeatable; empty = the engine\*(Aqs
+.TP
+\fB\-\-dns\-search\fR \fI<DNS_SEARCH>\fR
+a domain its short names are looked up in; repeatable; empty = the engine\*(Aqs
+.TP
+\fB\-\-cpu\-pin\fR \fI<CPU_PIN>\fR
+the host CPUs it runs on: 0\-3,8; empty = any
+.TP
+\fB\-\-cpu\-weight\fR \fI<CPU_WEIGHT>\fR
+its share when the host\*(Aqs CPUs are busy: low, normal, high, or a weight 2 to 262144 (normal 1024); empty = normal
+.TP
+\fB\-\-memory\-reserve\fR \fI<CONTAINER_MEMORY_RESERVE>\fR
+the memory it keeps when the host runs short (512MiB), below \-\-memory; empty = none
+.TP
+\fB\-\-swap\fR \fI<SWAP>\fR
+its memory and swap together (2GiB), with \-\-memory; none = no limit; empty = twice \-\-memory
+.TP
+\fB\-\-pids\-limit\fR \fI<PIDS_LIMIT>\fR
+the most processes it may have; none = no limit; empty = the engine\*(Aqs (2048)
+.TP
+\fB\-\-read\-only\fR \fI<CONTAINER_READ_ONLY>\fR
+on: its root file system read\-only (its volumes stay writable); off; empty = off
+.TP
+\fB\-\-device\fR \fI<CONTAINER_DEVICE>\fR
+a device of the host: /dev/<file>[:/dev/<in the container>][:rwm], or a CDI device vendor/class=name; repeatable
+.TP
+\fB\-\-gpu\fR \fI<GPU>\fR
+a GPU of the host: all, an index (0) — NVIDIA\*(Aqs through its CDI specification — or a CDI device (amd.com/gpu=0); repeatable
+.TP
+\fB\-\-cap\-add\fR \fI<CAP_ADD>\fR
+a Linux capability it gets beyond the engine\*(Aqs set (NET_BIND_SERVICE); ALL is refused; repeatable
+.TP
+\fB\-\-cap\-drop\fR \fI<CAP_DROP>\fR
+a Linux capability taken from it (ALL: every one, then \-\-cap\-add the few it needs); repeatable
+.TP
+\fB\-\-security\-opt\fR \fI<SECURITY_OPT>\fR
+a security setting: no\-new\-privileges, seccomp=<profile>, apparmor=<profile>, label=type:…; unconfined is refused; repeatable
+.TP
+\fB\-\-log\-driver\fR \fI<LOG_DRIVER>\fR
+where its output goes: k8s\-file, journald, json\-file, passthrough or none; empty = the engine\*(Aqs
+.TP
+\fB\-\-log\-opt\fR \fI<LOG_OPT>\fR
+a logging setting: max\-size=<size>, path=<file>, tag=<text>; repeatable
+.TP
+\fB\-\-stop\-signal\fR \fI<STOP_SIGNAL>\fR
+the signal that asks it to stop (SIGTERM, SIGINT …); empty = the image\*(Aqs, else SIGTERM
+.TP
+\fB\-\-stop\-timeout\fR \fI<STOP_TIMEOUT>\fR
+how long a stop waits before it kills it: 30s, 1m; empty = 10s
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
 true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
