@@ -166,6 +166,22 @@ topic: commands
 | `save image` | `--target` | `--archive` empty = `$AO_DATA/vcft/exports/<image>-<time>.tar` |
 | `add engine`, `remove engine` | `--target` | `add engine --name` empty = its host, or `user` / `system` |
 
+## What a new container is like
+
+- `create container` and `run container` on a Podman engine take what an administrator knows from `podman create`; the table against Docker, Podman and Proxmox LXC is [`container-parameters.md`](container-parameters.md).
+- `--user 1000:1000`, `--workdir /srv/app`, `--hostname app-01`: who its process runs as, where, under which name.
+- `--dns 192.0.2.53`, `--dns-search example.net`: its name servers and search domains; repeatable.
+- `--cpu-pin 0-3`: the host CPUs it runs on; `--cpu-weight low|normal|high|<weight>`: its share when the CPUs are busy.
+- `--memory-reserve 512MiB`: what it keeps when the host runs short; `--swap 2GiB`: its memory and swap together, with `--memory`; `--pids-limit 256`: the most processes.
+- `--device /dev/fuse`, `--gpu 0` (NVIDIA through its CDI specification) or `--gpu amd.com/gpu=0`: devices of the host; repeatable.
+- `--cap-drop all --cap-add net_bind_service`: its Linux capabilities; `--read-only on`: its root file system read-only, its volumes writable.
+- `--security-opt no-new-privileges`, `seccomp=<profile>`, `apparmor=<profile>`, `label=type:…`.
+- Refused, a privileged container by another name: `--cap-add all`, `--security-opt seccomp=unconfined`, `apparmor=unconfined`, `label=disable`.
+- `--log-driver journald`, `--log-opt tag=app`: where its output goes.
+- `--stop-signal SIGINT`, `--stop-timeout 30s`: how a stop asks it, how long it waits before it kills it.
+- A restart delay is neither Podman's nor Docker's, and vcft offers none.
+- A value the engine does not have (a CDI device it has no specification for) is refused by podman, its words said.
+
 ## Updates and the way back
 
 - `update container --image <reference>` (or `--pull`: the newer image of the same name) makes the container again with everything it was made with. The new one starts in its place; one that ends, or does not become healthy within `--timeout`, is taken back and the former one runs again.

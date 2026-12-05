@@ -52,6 +52,7 @@ kind: overview
 - [`processing.md`](processing.md) — how a command is processed, step by step.
 - [`assets.md`](assets.md) — what is managed and what is read and written.
 - [`commands.md`](commands.md) — every command with its phase.
+- [`container-parameters.md`](container-parameters.md) — the parameters of a container against Docker, Podman and Proxmox LXC.
 - [`configs.md`](configs.md) — the settings and the files.
 - [`policies.md`](policies.md) — the parameter policies — sizes, image trust.
 - [`providers.md`](providers.md) — the platforms and engines, their reach and phase; the base-image catalogue.

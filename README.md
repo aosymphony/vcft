@@ -82,4 +82,5 @@ scripts/aoex.sh vcft generate man           # cli/man
 - [`docs/md/results.md`](docs/md/results.md)
 - [`docs/md/scripts.md`](docs/md/scripts.md)
 - [`docs/md/gap-analysis.md`](docs/md/gap-analysis.md)
+- [`docs/md/container-parameters.md`](docs/md/container-parameters.md)
 - [`docs/md/why-we-win.md`](docs/md/why-we-win.md)

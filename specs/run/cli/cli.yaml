@@ -738,7 +738,17 @@ commands:
           engine does not hold it, verified by its digest. With --tty true
           (the default) a terminal and stdin are kept open, so a shell
           image (ubuntu) keeps running once started and the console has a
-          shell to join. --cpus 1 and --memory 1GiB unless given.
+          shell to join. --cpus 1 and --memory 1GiB unless given. What it
+          is like beyond that, as podman takes it: --user, --workdir,
+          --hostname, --dns, --dns-search; --cpu-pin, --cpu-weight,
+          --memory-reserve, --swap, --pids-limit; --device and --gpu (the
+          host's devices, a GPU through its CDI specification); --cap-add,
+          --cap-drop, --read-only, --security-opt (ALL capabilities,
+          unconfined and label=disable are refused: a privileged container
+          by another name); --log-driver, --log-opt; --stop-signal,
+          --stop-timeout. A value the engine does not have is refused by
+          podman, its words said. A Podman engine's container; Docker
+          Engine and Proxmox LXC containers are not created here.
         parameters:
           target:
             help: |-
@@ -871,6 +881,136 @@ commands:
               container's engine; empty = none
             type: string
             value: POD
+          user:
+            help: |-
+              the user its process runs as: <user>[:<group>], a name
+              or a number (1000:1000); empty = the image's
+            type: string
+            value: CONTAINER_USER
+          workdir:
+            help: |-
+              its working directory, an absolute path in the
+              container; empty = the image's
+            type: string
+            value: WORKDIR
+          hostname:
+            help: |-
+              its host name; empty = the engine's (its id)
+            type: string
+            value: CONTAINER_HOSTNAME
+          dns:
+            help: |-
+              a name server's address it asks (192.0.2.53), or none;
+              repeatable; empty = the engine's
+            type: string
+            value: DNS_SERVER
+            repeatable: true
+          dns-search:
+            help: |-
+              a domain its short names are looked up in; repeatable;
+              empty = the engine's
+            type: string
+            value: DNS_SEARCH
+            repeatable: true
+          cpu-pin:
+            help: |-
+              the host CPUs it runs on: 0-3,8; empty = any
+            type: string
+            value: CPU_PIN
+          cpu-weight:
+            help: |-
+              its share when the host's CPUs are busy: low, normal,
+              high, or a weight 2 to 262144 (normal 1024); empty =
+              normal
+            type: string
+            value: CPU_WEIGHT
+          memory-reserve:
+            help: |-
+              the memory it keeps when the host runs short (512MiB),
+              below --memory; empty = none
+            type: string
+            value: CONTAINER_MEMORY_RESERVE
+          swap:
+            help: |-
+              its memory and swap together (2GiB), with --memory; none
+              = no limit; empty = twice --memory
+            type: string
+            value: SWAP
+          pids-limit:
+            help: |-
+              the most processes it may have; none = no limit; empty =
+              the engine's (2048)
+            type: string
+            value: PIDS_LIMIT
+          read-only:
+            help: |-
+              on: its root file system read-only (its volumes stay
+              writable); off; empty = off
+            type: string
+            value: CONTAINER_READ_ONLY
+          device:
+            help: |-
+              a device of the host: /dev/<file>[:/dev/<in the
+              container>][:rwm], or a CDI device vendor/class=name;
+              repeatable
+            type: string
+            value: CONTAINER_DEVICE
+            repeatable: true
+          gpu:
+            help: |-
+              a GPU of the host: all, an index (0) — NVIDIA's
+              through its CDI specification — or a CDI device
+              (amd.com/gpu=0); repeatable
+            type: string
+            value: GPU
+            repeatable: true
+          cap-add:
+            help: |-
+              a Linux capability it gets beyond the engine's set
+              (NET_BIND_SERVICE); ALL is refused; repeatable
+            type: string
+            value: CAP_ADD
+            repeatable: true
+          cap-drop:
+            help: |-
+              a Linux capability taken from it (ALL: every one, then
+              --cap-add the few it needs); repeatable
+            type: string
+            value: CAP_DROP
+            repeatable: true
+          security-opt:
+            help: |-
+              a security setting: no-new-privileges,
+              seccomp=<profile>, apparmor=<profile>, label=type:…;
+              unconfined is refused; repeatable
+            type: string
+            value: SECURITY_OPT
+            repeatable: true
+          log-driver:
+            help: |-
+              where its output goes: k8s-file, journald, json-file,
+              passthrough or none; empty = the engine's
+            type: string
+            value: LOG_DRIVER
+          log-opt:
+            help: |-
+              a logging setting: max-size=<size>, path=<file>,
+              tag=<text>; repeatable
+            type: string
+            value: LOG_OPT
+            repeatable: true
+          stop-signal:
+            help: |-
+              the signal that asks it to stop (SIGTERM, SIGINT …);
+              empty = the image's, else SIGTERM
+            type: string
+            value: STOP_SIGNAL
+          stop-timeout:
+            help: |-
+              how long a stop waits before it kills it: 30s, 1m; empty
+              = 10s
+            type: string
+            value: STOP_TIMEOUT
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -3364,6 +3504,136 @@ commands:
               container's engine; empty = none
             type: string
             value: POD
+          user:
+            help: |-
+              the user its process runs as: <user>[:<group>], a name
+              or a number (1000:1000); empty = the image's
+            type: string
+            value: CONTAINER_USER
+          workdir:
+            help: |-
+              its working directory, an absolute path in the
+              container; empty = the image's
+            type: string
+            value: WORKDIR
+          hostname:
+            help: |-
+              its host name; empty = the engine's (its id)
+            type: string
+            value: CONTAINER_HOSTNAME
+          dns:
+            help: |-
+              a name server's address it asks (192.0.2.53), or none;
+              repeatable; empty = the engine's
+            type: string
+            value: DNS_SERVER
+            repeatable: true
+          dns-search:
+            help: |-
+              a domain its short names are looked up in; repeatable;
+              empty = the engine's
+            type: string
+            value: DNS_SEARCH
+            repeatable: true
+          cpu-pin:
+            help: |-
+              the host CPUs it runs on: 0-3,8; empty = any
+            type: string
+            value: CPU_PIN
+          cpu-weight:
+            help: |-
+              its share when the host's CPUs are busy: low, normal,
+              high, or a weight 2 to 262144 (normal 1024); empty =
+              normal
+            type: string
+            value: CPU_WEIGHT
+          memory-reserve:
+            help: |-
+              the memory it keeps when the host runs short (512MiB),
+              below --memory; empty = none
+            type: string
+            value: CONTAINER_MEMORY_RESERVE
+          swap:
+            help: |-
+              its memory and swap together (2GiB), with --memory; none
+              = no limit; empty = twice --memory
+            type: string
+            value: SWAP
+          pids-limit:
+            help: |-
+              the most processes it may have; none = no limit; empty =
+              the engine's (2048)
+            type: string
+            value: PIDS_LIMIT
+          read-only:
+            help: |-
+              on: its root file system read-only (its volumes stay
+              writable); off; empty = off
+            type: string
+            value: CONTAINER_READ_ONLY
+          device:
+            help: |-
+              a device of the host: /dev/<file>[:/dev/<in the
+              container>][:rwm], or a CDI device vendor/class=name;
+              repeatable
+            type: string
+            value: CONTAINER_DEVICE
+            repeatable: true
+          gpu:
+            help: |-
+              a GPU of the host: all, an index (0) — NVIDIA's
+              through its CDI specification — or a CDI device
+              (amd.com/gpu=0); repeatable
+            type: string
+            value: GPU
+            repeatable: true
+          cap-add:
+            help: |-
+              a Linux capability it gets beyond the engine's set
+              (NET_BIND_SERVICE); ALL is refused; repeatable
+            type: string
+            value: CAP_ADD
+            repeatable: true
+          cap-drop:
+            help: |-
+              a Linux capability taken from it (ALL: every one, then
+              --cap-add the few it needs); repeatable
+            type: string
+            value: CAP_DROP
+            repeatable: true
+          security-opt:
+            help: |-
+              a security setting: no-new-privileges,
+              seccomp=<profile>, apparmor=<profile>, label=type:…;
+              unconfined is refused; repeatable
+            type: string
+            value: SECURITY_OPT
+            repeatable: true
+          log-driver:
+            help: |-
+              where its output goes: k8s-file, journald, json-file,
+              passthrough or none; empty = the engine's
+            type: string
+            value: LOG_DRIVER
+          log-opt:
+            help: |-
+              a logging setting: max-size=<size>, path=<file>,
+              tag=<text>; repeatable
+            type: string
+            value: LOG_OPT
+            repeatable: true
+          stop-signal:
+            help: |-
+              the signal that asks it to stop (SIGTERM, SIGINT …);
+              empty = the image's, else SIGTERM
+            type: string
+            value: STOP_SIGNAL
+          stop-timeout:
+            help: |-
+              how long a stop waits before it kills it: 30s, 1m; empty
+              = 10s
+            type: string
+            value: STOP_TIMEOUT
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -3835,6 +4105,26 @@ commands:
             - health-interval
             - health-retries
             - pod
+            - user
+            - workdir
+            - hostname
+            - dns
+            - dns-search
+            - cpu-pin
+            - cpu-weight
+            - memory-reserve
+            - swap
+            - pids-limit
+            - read-only
+            - device
+            - gpu
+            - cap-add
+            - cap-drop
+            - security-opt
+            - log-driver
+            - log-opt
+            - stop-signal
+            - stop-timeout
             - output
           create image:
             about: |-
@@ -4219,6 +4509,26 @@ commands:
             - health-interval
             - health-retries
             - pod
+            - user
+            - workdir
+            - hostname
+            - dns
+            - dns-search
+            - cpu-pin
+            - cpu-weight
+            - memory-reserve
+            - swap
+            - pids-limit
+            - read-only
+            - device
+            - gpu
+            - cap-add
+            - cap-drop
+            - security-opt
+            - log-driver
+            - log-opt
+            - stop-signal
+            - stop-timeout
             - output
           save image:
             about: Save an image to an archive (OCI archive)
