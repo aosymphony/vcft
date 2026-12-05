@@ -533,7 +533,7 @@ settings:
     file: config/vcft/vcft.env
     env: AO_VCFT_SCANNER_DATABASE
     label: vulnerability database
-    type: string
+    type: text
     default: ""
     help: >-
       The repository the vulnerability database is read from. Empty: Trivy's
