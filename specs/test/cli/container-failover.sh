@@ -64,7 +64,7 @@ test "$(jq -r '.containers' "$work/status.json")" = 1
 on ao01 "$bin" verify start --target "$web" --output json > "$work/gate-yes.json"
 test "$(jq -r '.allowed' "$work/gate-yes.json")" = true
 rc=0; on ao02 "$bin" verify start --target podman+node://ao02/system/web --output json > "$work/gate-no.json" 2> "$work/gate-no.err" || rc=$?
-test "$rc" = 1; jq -r '.reason' "$work/gate-no.json" | grep -q ao01
+test "$rc" = 1; reason=$(jq -r '.reason' "$work/gate-no.json"); grep -q ao01 <<<"$reason"
 
 # 5 STRESS (before the removal): three watches at once, the reads beside them
 pids=""
