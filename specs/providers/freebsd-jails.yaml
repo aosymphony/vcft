@@ -16,8 +16,9 @@ version: 0.1.0
 supports:
   - "FreeBSD 13"
   - "FreeBSD 14"
+  - "FreeBSD 14.5 (tested 2026-12-06)"
   - "FreeBSD 15"
-state: partial
+state: live
 licence: Proprietary
 requires:
   tools: [ssh]

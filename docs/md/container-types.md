@@ -51,7 +51,7 @@ topic: container-types
 | wasmtime | wasm | the modules vcft keeps | run from a module file, stop, start again | refused: a module has no shell | yes, followed | live: wasmtime 51 | `wasmtime run`, as processes vcft keeps |
 | WasmEdge | wasm | the modules vcft keeps | start, stop, restart; a new one from a module file | refused: a module has no shell | yes | live for kept modules; the runwasi shim written, not run | `wasmedge` as a process of the account; the shim's containers through `nerdctl` |
 | Spin | wasm | the applications vcft keeps, with their address | start, stop, restart; a new one from an application | refused: an application has no shell | yes | live for kept applications; the Spin shim written, not run | `spin up` as a process of the account; the shim's containers through `nerdctl` |
-| FreeBSD jails | non-linux | the running and the configured jails | start, stop, restart from the jail's configuration | `jexec` | the console log of its start | recordings | `jls`, `jail`, `jexec` over ssh or on the host |
+| FreeBSD jails | non-linux | the running and the configured jails | start, stop, restart from the jail's configuration | `jexec` | the console log of its start | live: FreeBSD 14.5 (`jail-live`) | `jls`, `jail`, `jexec` over ssh or on the host |
 | Solaris / illumos zones | non-linux | every configured zone but the global one | boot, halt or shutdown, reboot | `zlogin` | the zone's `/var/adm/messages` | recordings | `zoneadm`, `zlogin` over ssh or on the host |
 | Windows containers | non-linux | the engine's containers with their isolation | start, stop, restart; a new one from an image | `cmd` in the container | yes, followed | recordings | the Docker Engine of the Windows host: TCP, TLS or ssh, through the `docker` client |
 
@@ -127,6 +127,7 @@ topic: container-types
 | `windows://<host>?via=ssh` | the same through OpenSSH on the host |
 
 - A jail that is configured (`jail -e`) and not running (`jls -n`) is listed stopped; start, stop and restart are `jail -c`, `jail -r` and `jail -rc` from its configuration.
+- `jail -e` and `jail -c` read /etc/jail.conf and what it `.include`s: jails kept in /etc/jail.conf.d (rc.d/jail's place) need `.include "/etc/jail.conf.d/*.conf";` in /etc/jail.conf.
 - The global zone is the host and no container; a zone that is only configured is not installed and is refused with that reason.
 - A Windows engine must answer `windows` as its operating system: a Linux engine is the Docker Engine provider's and is refused with that answer.
 - Every Windows container carries its isolation, `process` or `hyperv`; a new one is run with `?isolation=`, else with the engine's default.
