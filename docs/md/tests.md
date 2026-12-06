@@ -19,14 +19,14 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
 | unit tests | `#[test]` in the crates' `src/` | 204 |
-| integration tests | `#[test]` in the crates' `tests/` | 78 |
+| integration tests | `#[test]` in the crates' `tests/` | 79 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 62 | 63 | 0 |
+| `aoex-vcft` | 62 | 64 | 0 |
 | `aoex-vcft-enterprise` | 1 | 1 | 0 |
 | `vcft-docker` | 6 | 0 | 0 |
 | `vcft-engines` | 24 | 0 | 0 |
@@ -342,6 +342,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list platforms` | unit | `vcft-podman` `a_call_through_sudo_gets_the_accounts_own_home_runtime_dir_and_working_dir` | test | a call through sudo gets the accounts own home runtime dir and working dir |
 | `list platforms` | integration | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family invt): vcft keeps no registry of its own. |
 | `list platforms` | integration | `aoex-vcft` `a_nodes_own_registry_moves_into_the_estates_with_its_credentials` | test | a nodes own registry moves into the estates with its credentials |
+| `list platforms` | integration | `aoex-vcft` `the_nodes_own_estate_tree_is_the_store_before_a_shared_filesystems` | test | the nodes own estate tree is the store before a shared filesystems |
 | `list platforms` | integration | `aoex-vcft` `the_registry_vcft_kept_before_is_read_until_imported_and_each_row_says_its_engine_type` | test | the registry vcft kept before is read until imported and each row says its engine type |
 | `list platforms` | integration | `aoex-vcft` `a_cluster_is_a_platform_with_its_credentials_in_the_platforms_store` | test | a cluster is a platform with its credentials in the platforms store |
 | `list platforms` | integration | `aoex-vcft` `a_platform_is_added_with_its_credentials_listed_edited_and_removed` | test | a platform is added with its credentials listed edited and removed |
