@@ -279,16 +279,16 @@ mod tests {
         let p = plat(&[]);
         // the shapes on ao02: cephadm's daemons, the login cluster, the daemons' account's quadlets
         assert_eq!(class_of(&p, &l(&[]), "ceph-eae811a6-e465-11f1-994f-b8cef62c8f8e-mon-ao02", "quay.io/ceph/ceph@sha256:ab12").as_deref(), Some("infra"));
-        assert_eq!(class_of(&p, &l(&[]), "kc-pg", "docker.io/library/postgres:18").as_deref(), Some("infra"));
+        assert_eq!(class_of(&p, &l(&[]), "keycloak-pg", "docker.io/library/postgres:18").as_deref(), Some("infra"));
         assert_eq!(class_of(&p, &l(&[]), "x", "quay.io/ceph/ceph:v19").as_deref(), Some("infra"), "by its image");
         assert_eq!(class_of(&p, &l(&[("PODMAN_SYSTEMD_UNIT", "ao-greptime.service")]), "ao-greptime", "docker.io/greptime/greptimedb@sha256:a1").as_deref(), Some("service"));
         assert_eq!(class_of(&p, &l(&[]), "kubevirt-lab-control-plane", "docker.io/kindest/node:v1.37.0").as_deref(), Some("test"));
         assert_eq!(class_of(&p, &l(&[]), "ao-control-plane", "docker.io/kindest/node:v1.37.0").as_deref(), Some("test"), "ao01's rootful kind node, not a service");
-        assert_eq!(class_of(&p, &l(&[]), "kc-pgaf-monitor", "").as_deref(), Some("infra"), "ao03's pg_auto_failover monitor");
+        assert_eq!(class_of(&p, &l(&[]), "keycloak-pgaf-monitor", "").as_deref(), Some("infra"), "ao03's pg_auto_failover monitor");
         assert_eq!(class_of(&p, &l(&[]), "web", "docker.io/library/nginx:1.27"), None, "nothing says what it is for");
         // the label wins; none says none; a word that is no class is none
-        assert_eq!(class_of(&p, &l(&[("class", "service")]), "kc-pg", "").as_deref(), Some("service"));
-        assert_eq!(class_of(&p, &l(&[("class", "none")]), "kc-pg", ""), None);
+        assert_eq!(class_of(&p, &l(&[("class", "service")]), "keycloak-pg", "").as_deref(), Some("service"));
+        assert_eq!(class_of(&p, &l(&[("class", "none")]), "keycloak-pg", ""), None);
         // the platform's, then a lab
         assert_eq!(class_of(&plat(&[("class", "test")]), &l(&[]), "web", "").as_deref(), Some("test"));
         assert_eq!(class_of(&p, &l(&[("lab", "anna")]), "web", "").as_deref(), Some("lab"));
@@ -306,8 +306,8 @@ mod tests {
         for c in &cs {
             assert_eq!(class_of(&p, &c.labels, &c.name, &c.image).as_deref(), Some("service"), "{}", c.name);
         }
-        // the rootful engine's, as systemd starts them on ao02 (podman run --name kc-node|kc-pg|kc-pooler, cephadm's ceph-<fsid>-<daemon>)
-        for n in ["kc-node", "kc-pg", "kc-pooler", "ceph-eae811a6-e465-11f1-994f-b8cef62c8f8e-osd-1", "ceph-eae811a6-e465-11f1-994f-b8cef62c8f8e-mds-cephfs-ao02-jidmjs"] {
+        // the rootful engine's, as systemd starts them on ao02 (podman run --name keycloak-node|keycloak-pg|keycloak-pooler, cephadm's ceph-<fsid>-<daemon>)
+        for n in ["keycloak-node", "keycloak-pg", "keycloak-pooler", "ceph-eae811a6-e465-11f1-994f-b8cef62c8f8e-osd-1", "ceph-eae811a6-e465-11f1-994f-b8cef62c8f8e-mds-cephfs-ao02-jidmjs"] {
             assert_eq!(recognised(n, "").as_deref(), Some("infra"), "{n}");
         }
     }
@@ -331,11 +331,11 @@ mod tests {
     #[test]
     fn the_gate_reads_the_classes_of_a_container_a_pod_and_a_workload() {
         let rows = vec![
-            json!({ "uri": "podman+node://ao02/system/kc-pg", "engine": "podman+node://ao02/system", "pod": "", "class": "infra" }),
+            json!({ "uri": "podman+node://ao02/system/keycloak-pg", "engine": "podman+node://ao02/system", "pod": "", "class": "infra" }),
             json!({ "uri": "podman:///user/web", "engine": "podman:///user", "pod": "shop", "class": "service" }),
             json!({ "uri": "kubernetes://k:6443/kubevirt/virt-api-1/virt-api", "engine": "kubernetes://k:6443", "pod": "virt-api-1", "namespace": "kubevirt", "workload": "deployment/virt-api", "class": "test" }),
         ];
-        assert_eq!(classes_of_target(&rows, "podman+node://ao02/system/kc-pg"), ["infra"]);
+        assert_eq!(classes_of_target(&rows, "podman+node://ao02/system/keycloak-pg"), ["infra"]);
         assert_eq!(classes_of_target(&rows, "podman:///user/pod/shop"), ["service"]);
         assert_eq!(classes_of_target(&rows, "kubernetes://k:6443/kubevirt/virt-api-1"), ["test"], "a pod: its containers");
         assert_eq!(classes_of_target(&rows, "kubernetes://k:6443/kubevirt/deployment/virt-api"), ["test"], "a workload: its pods' containers");

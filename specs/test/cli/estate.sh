@@ -46,9 +46,9 @@ put() { # put <dir> <name> <state> <image> [label=value…]
     for l in "$@"; do echo "$l" >> "$d/l.$n"; done
 }
 put "$STUB_DIR/system" ceph-eae8-mon-ao01 running quay.io/ceph/ceph@sha256:0123456789abcdef0123
-put "$STUB_DIR/system" kc-pg running docker.io/library/postgres:18 env=prod
+put "$STUB_DIR/system" keycloak-pg running docker.io/library/postgres:18 env=prod
 put "$STUB_DIR" web running docker.io/library/nginx:1.27
-put "$stub2/system" kc-pooler exited docker.io/edoburu/pgbouncer:1.26
+put "$stub2/system" keycloak-pooler exited docker.io/edoburu/pgbouncer:1.26
 put "$stub2" ao-greptime running docker.io/greptime/greptimedb:v0.12 PODMAN_SYSTEMD_UNIT=ao-greptime.service
 put "$stub2" lab1 running docker.io/library/ubuntu:24.04 lab=anna
 put "$stub2" sandbox exited docker.io/library/ubuntu:24.04 class=test
@@ -61,8 +61,8 @@ test "$(jq -r '.store' "$work/platforms.json")" = "$store"
 
 # THE TABLE: this node's containers, ao02's asked of ao02, ao03 named
 "$bin" list containers --output json > "$work/all.json" 2> "$work/all.err"
-test "$(jq -r '[.containers[] | "\(.node)/\(.name)"] | sort | join(" ")' "$work/all.json")" = 'ao01/ceph-eae8-mon-ao01 ao01/kc-pg ao01/web ao02/ao-greptime ao02/kc-pooler ao02/lab1 ao02/sandbox'
-test "$(jq -r '.containers[] | select(.name == "kc-pg") | "\(.platform)|\(.platform_name)|\(.class)|\(.acts)|\(.cpus // "-")|\(.memory_bytes)|\(.cpu_percent)|\(.mem_bytes)"' "$work/all.json")" = 'podman+node://ao01/system|ao01-system|infra|none|-|1073741824|1.0|1000000'
+test "$(jq -r '[.containers[] | "\(.node)/\(.name)"] | sort | join(" ")' "$work/all.json")" = 'ao01/ceph-eae8-mon-ao01 ao01/keycloak-pg ao01/web ao02/ao-greptime ao02/keycloak-pooler ao02/lab1 ao02/sandbox'
+test "$(jq -r '.containers[] | select(.name == "keycloak-pg") | "\(.platform)|\(.platform_name)|\(.class)|\(.acts)|\(.cpus // "-")|\(.memory_bytes)|\(.cpu_percent)|\(.mem_bytes)"' "$work/all.json")" = 'podman+node://ao01/system|ao01-system|infra|none|-|1073741824|1.0|1000000'
 test "$(jq -r '.containers[] | select(.name == "ceph-eae8-mon-ao01") | "\(.class)|\(.digest)|\(.uptime_s > 0)"' "$work/all.json")" = 'infra|0123456789ab|true'
 test "$(jq -r '.containers[] | select(.name == "ao-greptime") | "\(.uri)|\(.class)|\(.reached_by)"' "$work/all.json")" = "podman+node://ao02/user?account=$me/ao-greptime|service|ao02"
 test "$(jq -r '.containers[] | select(.name == "lab1") | "\(.class)|\(.lab_owner)"' "$work/all.json")" = 'lab|anna'
@@ -73,20 +73,20 @@ grep -q 'VCFT1047W' "$work/all.err"
 test "$(jq -rs '[.[] | select(.refused == null and (.argv | index("--target")))] | length' "$work/node-api.log")" = 2
 "$bin" list containers > "$work/all.txt" 2>&1
 grep -Eq '^NODE +ENGINE +CONTAINER +IMAGE +DIGEST +STATE +UPTIME +PORTS +CPU +MEM +POD/WORKLOAD +CLASS +OWNER +LABELS$' "$work/all.txt"
-grep -Eq '^ao01 +ao01-system +kc-pg +library/postgres:18 +- +running +[0-9dhms ]+ +- +1.0% +977 KiB/1 GiB +- +infra +- +env=prod$' "$work/all.txt"
+grep -Eq '^ao01 +ao01-system +keycloak-pg +library/postgres:18 +- +running +[0-9dhms ]+ +- +1.0% +977 KiB/1 GiB +- +infra +- +env=prod$' "$work/all.txt"
 grep -Eq "^ao02 +ao02-$me +lab1 +library/ubuntu:24.04 .* lab +anna +lab=anna$" "$work/all.txt"
 
 # THE FILTERS: node, class, engine, state, owner
 "$bin" list containers --node ao02 --output json > "$work/f-node.json" 2> /dev/null
-test "$(jq -r '[.containers[].name] | sort | join(",")' "$work/f-node.json")" = 'ao-greptime,kc-pooler,lab1,sandbox'
+test "$(jq -r '[.containers[].name] | sort | join(",")' "$work/f-node.json")" = 'ao-greptime,keycloak-pooler,lab1,sandbox'
 "$bin" list containers --class infra --output json > "$work/f-class.json" 2> /dev/null
-test "$(jq -r '[.containers[].name] | sort | join(",")' "$work/f-class.json")" = 'ceph-eae8-mon-ao01,kc-pg,kc-pooler'
+test "$(jq -r '[.containers[].name] | sort | join(",")' "$work/f-class.json")" = 'ceph-eae8-mon-ao01,keycloak-pg,keycloak-pooler'
 "$bin" list containers --class none --output json > "$work/f-none.json" 2> /dev/null
 test "$(jq -r '[.containers[].name] | join(",")' "$work/f-none.json")" = web
 "$bin" list containers --engine ao01-system --state running --output json > "$work/f-engine.json" 2> /dev/null
-test "$(jq -r '[.containers[].name] | sort | join(",")' "$work/f-engine.json")" = 'ceph-eae8-mon-ao01,kc-pg'
+test "$(jq -r '[.containers[].name] | sort | join(",")' "$work/f-engine.json")" = 'ceph-eae8-mon-ao01,keycloak-pg'
 "$bin" list containers --state stopped --owner none --output json > "$work/f-state.json" 2> /dev/null
-test "$(jq -r '[.containers[].name] | sort | join(",")' "$work/f-state.json")" = 'kc-pooler,sandbox'
+test "$(jq -r '[.containers[].name] | sort | join(",")' "$work/f-state.json")" = 'keycloak-pooler,sandbox'
 "$bin" list containers --owner anna --output json > "$work/f-owner.json" 2> /dev/null
 test "$(jq -r '[.containers[].name] | join(",")' "$work/f-owner.json")" = lab1
 rc=0; "$bin" list containers --class nope > "$work/f-bad.txt" 2>&1 || rc=$?
@@ -94,19 +94,19 @@ test "$rc" = 1
 grep -q 'infra · service · lab · test · none' "$work/f-bad.txt"
 # one node's platform asked by its URI: ao02's, handed to ao02
 "$bin" list containers --target "podman+node://ao02/system" --output json > "$work/one.json" 2> /dev/null
-test "$(jq -r '[.containers[].name] | join(",")' "$work/one.json")" = kc-pooler
+test "$(jq -r '[.containers[].name] | join(",")' "$work/one.json")" = keycloak-pooler
 
 # THE CLASSES' ACTS: the infrastructure is read only
-rc=0; "$bin" stop container --target podman+node://ao01/system/kc-pg > "$work/stop-infra.txt" 2>&1 || rc=$?
+rc=0; "$bin" stop container --target podman+node://ao01/system/keycloak-pg > "$work/stop-infra.txt" 2>&1 || rc=$?
 test "$rc" = 3
 grep -q 'VCFT1082E' "$work/stop-infra.txt"
-test "$(cat "$STUB_DIR/system/c.kc-pg")" = running
+test "$(cat "$STUB_DIR/system/c.keycloak-pg")" = running
 calls_before="$(grep -c '^--remote|--url|unix:///run/podman/podman.sock|stop' "$STUB_DIR/system/calls" || true)"
 test "$calls_before" = 0
 # the old name vcft.class.infra.acts is read one release as invt.class.infra.acts, and said
-AO_VCFT_CLASS_INFRA_ACTS=restart "$bin" restart container --target podman+node://ao01/system/kc-pg > "$work/restart-infra.txt" 2>&1
+AO_VCFT_CLASS_INFRA_ACTS=restart "$bin" restart container --target podman+node://ao01/system/keycloak-pg > "$work/restart-infra.txt" 2>&1
 grep -q 'VCFT1093W.*vcft.class.infra.acts.*invt.class.infra.acts = restart' "$work/restart-infra.txt"
-rc=0; AO_INVT_CLASS_INFRA_ACTS=restart "$bin" stop container --target podman+node://ao01/system/kc-pg > /dev/null 2>&1 || rc=$?
+rc=0; AO_INVT_CLASS_INFRA_ACTS=restart "$bin" stop container --target podman+node://ao01/system/keycloak-pg > /dev/null 2>&1 || rc=$?
 test "$rc" = 3
 "$bin" list events --output json > "$work/events.json" 2> /dev/null
 jq -e '[.events[] | select(.outcome == "refused" and (.detail | test("class infra")))] | length >= 2' "$work/events.json" > /dev/null
@@ -128,7 +128,7 @@ grep -q 'VCFT1080E' "$work/other.txt"
 "$bin" check --output json > "$work/check.json" 2> "$work/check.err"
 test "$(jq -r '.ok' "$work/check.json")" = true
 test "$(jq -r '[.container_findings[] | .finding] | map(select(test("without an owner"))) | length' "$work/check.json")" = 1
-test "$(jq -r '[.container_findings[] | select(.class == "infra") | .target] | join(",")' "$work/check.json")" = 'podman+node://ao02/system/kc-pooler'
+test "$(jq -r '[.container_findings[] | select(.class == "infra") | .target] | join(",")' "$work/check.json")" = 'podman+node://ao02/system/keycloak-pooler'
 grep -q 'VCFT1083W' "$work/check.err"
 AO_INVT_CLASS_SERVICE_NODES='!ao02' "$bin" check --output json > "$work/check-nodes.json" 2> /dev/null
 jq -e '[.container_findings[] | select(.class == "service" and (.finding | test("does not allow")))] | length == 1' "$work/check-nodes.json" > /dev/null

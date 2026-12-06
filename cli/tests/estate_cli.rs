@@ -124,7 +124,7 @@ fn a_node_that_does_not_answer_is_named_and_a_store_not_there_is_said() {
     assert_eq!(o.status.code(), Some(1), "{}", String::from_utf8_lossy(&o.stderr));
     assert!(String::from_utf8_lossy(&o.stderr).contains("VCFT1079E"), "{}", String::from_utf8_lossy(&o.stderr));
     // a session on another node is not handed over
-    let o = e.run(&["exec", "container", "--target", "podman+node://ao02/system/kc-pg", "--command", "id"]);
+    let o = e.run(&["exec", "container", "--target", "podman+node://ao02/system/keycloak-pg", "--command", "id"]);
     assert_eq!(o.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&o.stderr).contains("VCFT1078E"));
     // the estate store not mounted: said, nothing started on the local disk
