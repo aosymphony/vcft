@@ -119,7 +119,7 @@ topic: estate
 | `all` | every act its engine offers |
 
 - The rule is held for an act on a container, on a pod (its containers' classes) and on a Kubernetes workload (its pods' containers); the strictest class among them decides.
-- On ao01–ao03 the infrastructure's containers run in the rootful Podman: `ceph-<fsid>-mon|mgr|mds|osd|crash-…` (cephadm), `kc-node`, `kc-pg`, `kc-pooler` and on ao03 `kc-pgaf-monitor` (the login cluster, systemd units `kc-*.service`); Pomerium and RustFS run as host services, not as containers.
+- On ao01–ao03 the infrastructure's containers run in the rootful Podman: `ceph-<fsid>-mon|mgr|mds|osd|crash-…` (cephadm), `keycloak-node`, `keycloak-pg`, `keycloak-pooler` and on ao03 `keycloak-pgaf-monitor` (the login cluster, systemd units `kc-*.service`); Pomerium and RustFS run as host services, not as containers.
 - ao01's rootful Podman also runs the kind cluster `ao` (`ao-control-plane`, class test).
 - The daemons' account's own Podman runs the providers AO delivers (`ao-greptime`, `ao-collabora`: quadlets, `PODMAN_SYSTEMD_UNIT=ao-*.service`) — class `service`.
 

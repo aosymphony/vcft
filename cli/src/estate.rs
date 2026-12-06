@@ -21,7 +21,7 @@
 //!
 //! EVERY NODE'S OWN PODMAN IS A PLATFORM, automatically: the rootful one
 //! (`podman+node://<node>/system` — AO's infrastructure: the Ceph daemons of
-//! cephadm, the login cluster's kc-node, kc-pg, kc-pooler) and the daemons'
+//! cephadm, the login cluster's keycloak-node, keycloak-pg, keycloak-pooler) and the daemons'
 //! account's own rootless one (`podman+node://<node>/user?account=<account>`
 //! — the providers AO delivers as quadlets). On the node itself they are
 //! `podman:///system` and `podman:///user`; from any other node a command
@@ -394,7 +394,7 @@ mod tests {
     #[test]
     fn a_target_is_reached_from_its_node_or_from_any() {
         let r = reg();
-        assert_eq!(owner(&r, "podman+node://ao02/system/kc-pg").as_deref(), Some("ao02"));
+        assert_eq!(owner(&r, "podman+node://ao02/system/keycloak-pg").as_deref(), Some("ao02"));
         assert_eq!(owner(&r, "incus://incus-lab:19110/default/ct-01").as_deref(), Some("ao01"), "reach: the node the lab is exposed from");
         assert_eq!(owner(&r, "kubernetes://kubevirt-lab:16443/default/web/nginx"), None, "any node reaches it");
         assert_eq!(owner(&r, "incus://incus-lab:191100/x"), None, "a prefix of another authority is not it");

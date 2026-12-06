@@ -320,7 +320,7 @@ mod tests {
     #[test]
     fn the_table_has_the_columns_of_the_vm_table_and_the_containers_own() {
         let r = reg();
-        let mut v = json!({ "engine": "podman+node://ao02/system", "name": "kc-pg", "image": "docker.io/library/postgres:18@sha256:aa", "state": "running", "ports": ["127.0.0.1:5432->5432/tcp"], "cpus": 2.0, "memory_bytes": 2147483648u64, "cpu_percent": 1.5, "mem_bytes": 104857600u64, "labels": { "env": "prod" } });
+        let mut v = json!({ "engine": "podman+node://ao02/system", "name": "keycloak-pg", "image": "docker.io/library/postgres:18@sha256:aa", "state": "running", "ports": ["127.0.0.1:5432->5432/tcp"], "cpus": 2.0, "memory_bytes": 2147483648u64, "cpu_percent": 1.5, "mem_bytes": 104857600u64, "labels": { "env": "prod" } });
         enrich(&r, &mut v);
         let t = table(&[v]);
         let head = t.lines().next().unwrap();
