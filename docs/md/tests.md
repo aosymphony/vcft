@@ -18,15 +18,15 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 23 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 204 |
-| integration tests | `#[test]` in the crates' `tests/` | 78 |
+| unit tests | `#[test]` in the crates' `src/` | 210 |
+| integration tests | `#[test]` in the crates' `tests/` | 81 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 62 | 63 | 0 |
+| `aoex-vcft` | 68 | 66 | 0 |
 | `aoex-vcft-enterprise` | 1 | 1 | 0 |
 | `vcft-docker` | 6 | 0 | 0 |
 | `vcft-engines` | 24 | 0 | 0 |
@@ -40,7 +40,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 ## 2. The commands and their tests
 
-122 commands; 100 have every test kind their class requires.
+128 commands; 100 have every test kind their class requires.
 One row per command and test: the kind, the test, what it proves.
 A scenario with cases names them; `exit` in the check column means only the exit code is checked, `asserted` that the outcome is.
 `<family>:<scenario>` is a scenario of another family that calls the command.
@@ -61,6 +61,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `add engine` | integration | `aoex-vcft` `the_engine_registry` | test | the engine registry |
 | `add engine` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `add engine` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
+| `add failover` | unit | `aoex-vcft` `a_container_from_a_registry_with_its_data_on_shared_storage_may_fail_over` | test | a container from a registry with its data on shared storage may fail over |
+| `add failover` | integration | `aoex-vcft` `a_community_estate_refuses_it_and_an_orchestrators_container_is_never_doubled` | test | a community estate refuses it and an orchestrators container is never doubled |
+| `add failover` | integration | `aoex-vcft` `a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_twice` | test | a container starts on the next host only after its host is fenced and never twice |
 | `add image-rule` | cli | `image-scans` | asserted | THE IMAGE SCANS: without a vulnerability database an image is NOT SCANNED (exit 1), and neither is one in which the scanner knows no package. |
 | `add image-rule` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
 | `add image-rule` | unit | `aoex-vcft` `a_rule_is_for_the_images_under_its_source` | test | a rule is for the images under its source |
@@ -314,6 +317,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list events` | integration | `aoex-vcft` `an_act_under_a_session_is_recorded_under_the_sessions_account` | test | an act under a session is recorded under the sessions account |
 | `list events` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list events` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
+| `list failovers` | integration | `aoex-vcft` `list_status_and_the_gate_read_the_one_state_of_vms_and_containers` | test | list status and the gate read the one state of vms and containers |
+| `list failovers` | integration | `aoex-vcft` `a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_twice` | test | a container starts on the next host only after its host is fenced and never twice |
 | `list files` | cli | `files` | asserted | kinds: functional A CONTAINER'S FILES, READ ONLY (the viewer's file browser, user 2026-12-03): list files names a directory's entries — kind, size, mode, owner, link — and show file prints a text file or copies any file… |
 | `list files` | cli | `viewer-access` | asserted | kinds: functional needs: aoex user on PATH (the accounts of the case's own estate) A VIEWER LOOKS, NEVER EXECS (user 2026-12-03, the permission read and view-sessions): an account with the role viewer reads a container… |
 | `list files` | unit | `aoex-vcft` `a_directory_lists_its_own_entries_from_the_copied_tar` | test | a directory lists its own entries from the copied tar |
@@ -446,6 +451,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `remove engine` | unit | `aoex-vcft` `the_registry_is_found_by_uri_and_reads_back_as_written` | test | the registry is found by uri and reads back as written |
 | `remove engine` | integration | `aoex-vcft` `a_registered_cluster_joins_the_lists_of_every_engine` | test | a registered cluster joins the lists of every engine |
 | `remove engine` | integration | `aoex-vcft` `the_engine_registry` | test | the engine registry |
+| `remove failover` | integration | `aoex-vcft` `a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_twice` | test | a container starts on the next host only after its host is fenced and never twice |
 | `remove image-rule` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
 | `remove image-rule` | unit | `aoex-vcft` `a_rule_is_for_the_images_under_its_source` | test | a rule is for the images under its source |
 | `remove image-rule` | integration | `aoex-vcft` `an_image_that_must_be_signed_starts_once_it_is` | test | an image that must be signed starts once it is |
@@ -624,7 +630,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `start container` | integration | `aoex-vcft` `systemd_nspawn_through_machinectl` | test | systemd nspawn through machinectl |
 | `start container` | integration | `aoex-vcft` `declared_and_absent_engines_answer_what_they_are` | test | declared and absent engines answer what they are |
 | `start container` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
-| `start container` | integration | 10 more in `aoex-vcft` | test | |
+| `start container` | integration | 11 more in `aoex-vcft` | test | |
 | `start container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `start container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `start container` | failure | policy refused-by-engine (failure) | policy | the engine refuses the start — exit 1 with its reason, the container stays exited, the event says failed |
@@ -657,6 +663,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `status container` | integration | 5 more in `aoex-vcft` | test | |
 | `status container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `status container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
+| `status failover` | integration | `aoex-vcft` `list_status_and_the_gate_read_the_one_state_of_vms_and_containers` | test | list status and the gate read the one state of vms and containers |
+| `status failover` | integration | `aoex-vcft` `a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_twice` | test | a container starts on the next host only after its host is fenced and never twice |
 | `stop container` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `stop container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `stop container` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
@@ -757,6 +765,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `verify platform` | integration | `aoex-vcft` `a_docker_platform_is_verified_and_its_containers_listed_started_and_entered` | test | a docker platform is verified and its containers listed started and entered |
 | `verify platform` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
 | `verify platform` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
+| `verify start` | integration | `aoex-vcft` `list_status_and_the_gate_read_the_one_state_of_vms_and_containers` | test | list status and the gate read the one state of vms and containers |
+| `verify start` | integration | `aoex-vcft` `a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_twice` | test | a container starts on the next host only after its host is fenced and never twice |
+| `watch failovers` | integration | `aoex-vcft` `a_community_estate_refuses_it_and_an_orchestrators_container_is_never_doubled` | test | a community estate refuses it and an orchestrators container is never doubled |
+| `watch failovers` | integration | `aoex-vcft` `a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_twice` | test | a container starts on the next host only after its host is fenced and never twice |
 
 ## 3. The test plan and its policies
 
@@ -781,8 +793,20 @@ A required kind without a test, and the rule that requires it.
 
 | command | missing | required because |
 |---|---|---|
+| `add failover` | cli | every command |
+| `list failovers` | cli | every command |
+| `list failovers` | unit | a spec command of a family with Rust crates |
 | `list files` | integration | the endpoint parameter --target |
+| `remove failover` | cli | every command |
+| `remove failover` | unit | a spec command of a family with Rust crates |
 | `show file` | integration | the endpoint parameter --target |
+| `status failover` | cli | every command |
+| `status failover` | unit | a spec command of a family with Rust crates |
+| `verify start` | cli | every command |
+| `verify start` | unit | a spec command of a family with Rust crates |
+| `watch failovers` | cli | every command |
+| `watch failovers` | unit | a spec command of a family with Rust crates |
+| `watch failovers` | stress | the command word watch |
 
 ## 5. Called, the result not checked
 
