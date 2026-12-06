@@ -34,3 +34,4 @@ podman-live          journey       podman-live.sh
 kubernetes-live      journey       kubernetes-live.sh
 parallel-operations  journey-fake  parallel-operations.sh
 engine-failures      journey-fake  engine-failures.sh
+container-failover   journey-fake  container-failover.sh
