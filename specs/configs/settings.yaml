@@ -138,6 +138,20 @@ settings:
       reaches that account's Podman only as that account itself, never
       another one's.
     applies: [next-command]
+  - key: vcft.failover.after
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_FAILOVER_AFTER
+    label: "container failover — silent after"
+    type: string
+    default: "90s"
+    help: >-
+      How long a node's container watch (aoex vcft watch failovers) may be silent before the host watch places no container on that node — set it to the host watch's vvft.failover.after (at least 5 s). The watch's round is a fifteenth of it (half a second to five seconds); a host that stood still for half of it pauses its failover containers until the estate store says where they run.
+    examples:
+      - { value: "90s", gives: "the same as the host watch's default" }
+    applies: [next-command]
   - key: vcft.estate.system-podman
     group: connections
     scope: estate

@@ -1,0 +1,31 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-verify-start 1  "aoex-vcft-verify-start " 
+.SH NAME
+aoex\-vcft\-verify\-start \- May this failover container, pod or stack start on this node now — the gate\*(Aqs answer, by hand
+.SH SYNOPSIS
+\fBaoex\-vcft\-verify\-start\fR <\fB\-\-target\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+May this failover container, pod or stack start on this node now — the gate\*(Aqs answer, by hand.
+.PP
+docs/md/failover.md. A failover workload starts only on the host the estate\*(Aqs failover state names, and only while that host is in; one the state does not know starts as any other. Exit 1 when it may not, with the reason. Nothing is changed.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the container, pod or stack — <engine\-uri>/<name>, <engine\-uri>/pod/<name>, <engine\-uri>/stack/<name> of a node\*(Aqs own Podman (podman+node://<node>/system/web, podman+node://<node>/user?account=<account>/stack/shop)
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

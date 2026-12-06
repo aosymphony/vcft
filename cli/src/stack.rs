@@ -462,6 +462,43 @@ impl Up<'_> {
     }
 }
 
+// ── failover (failover.rs) ─────────────────────────────────────────────
+
+/// The definition vcft keeps of a stack it brought up — what container
+/// failover keeps in the estate store.
+pub(crate) fn kept_definition(engine: &str, name: &str) -> Option<Value> {
+    load(engine, name, "current").and_then(|s| serde_json::to_value(s).ok())
+}
+
+/// The containers of a stack on its engine now.
+pub(crate) fn containers_of(on: &On) -> Result<Vec<String>, String> {
+    let cs = on.engine.containers().map_err(|e| e.message)?;
+    Ok(rows(&on.entry, &cs).into_iter().find(|v| v["name"] == on.name.as_str()).map(|v| v["containers"].as_array().into_iter().flatten().filter_map(|c| c["name"].as_str().map(str::to_string)).collect()).unwrap_or_default())
+}
+
+/// A FAILED-OVER STACK brought up on this node from the definition the
+/// estate keeps: as `apply stack` does it — what does not come up is taken
+/// back by itself, and this node keeps the definition from then on.
+pub(crate) fn bring_up(ctx: &Ctx, entry: &Entry, e: &Engine, name: &str, def: &Value) -> Result<(), String> {
+    let s: Stack = serde_json::from_value(def.clone()).map_err(|x| format!("the stack's definition: {x}"))?;
+    let on = On { uri: uri::object_uri(&entry.uri, "stack", name), entry: entry.clone(), engine: e.clone(), name: name.to_string() };
+    change(ctx, &on, s, true, false, Duration::from_secs(300)).map_err(|c| format!("the stack did not come up here (exit {c})"))
+}
+
+/// A failover stack's units stopped (a quadlet's: systemd would start them
+/// again); `remove` = taken down as `down stack` does, its volumes kept.
+pub(crate) fn stop_units(e: &Engine, def: &Value, name: &str, remove: bool) {
+    let Ok(s) = serde_json::from_value::<Stack>(def.clone()) else { return };
+    let up = Up { e, name, limit: Duration::from_secs(60), pinned: false };
+    if remove {
+        let _ = up.down(&s, false);
+    } else if s.kind == "quadlet" {
+        for u in s.files.keys().filter_map(|f| unit(f)) {
+            let _ = up.systemctl(&["stop", &u]);
+        }
+    }
+}
+
 /// The unit systemd makes of a quadlet.
 fn unit(f: &str) -> Option<String> {
     let (n, e) = f.rsplit_once('.')?;

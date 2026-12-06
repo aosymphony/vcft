@@ -1,0 +1,28 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-list-failovers 1  "aoex-vcft-list-failovers " 
+.SH NAME
+aoex\-vcft\-list\-failovers \- List the containers, pods and stacks that are started on another host when their host fails, with their host and state
+.SH SYNOPSIS
+\fBaoex\-vcft\-list\-failovers\fR [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+List the containers, pods and stacks that are started on another host when their host fails, with their host and state.
+.PP
+docs/md/failover.md. States: running, off, starting, recovering (its check has not answered yet), pending (it waits for a host with room), unfenced (its host failed and is not confirmed fenced: nothing is started). FROM and WHY say where it ran before its last failover and why it moved.
+.SH OPTIONS
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

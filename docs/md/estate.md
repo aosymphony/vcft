@@ -186,6 +186,8 @@ A node's own registry from before the estate store:
 
 ## 10 · Not there
 
+- Container failover is its own page: [failover.md](failover.md) (a node fails, its failover containers, pods and stacks start on another node, never twice).
+
 - A node's rootful Podman without the daemons' account in its socket's group or a sudoers rule: `list containers` names it in `unreached` with podman's reason.
 - `create container`, the image commands and the sessions (`exec`, `attach`) from another node.
 - Another account's own Podman: never reached.

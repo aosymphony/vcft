@@ -1,0 +1,59 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-add-failover 1  "aoex-vcft-add-failover " 
+.SH NAME
+aoex\-vcft\-add\-failover \- Start a container, pod or stack on another host when its host fails — from its definition, never twice
+.SH SYNOPSIS
+\fBaoex\-vcft\-add\-failover\fR <\fB\-\-target\fR> [\fB\-\-priority\fR] [\fB\-\-ready\fR] [\fB\-\-ready\-within\fR] [\fB\-\-address\fR] [\fB\-\-starts\-empty\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Start a container, pod or stack on another host when its host fails — from its definition, never twice.
+.PP
+Enterprise edition only (docs/md/failover.md). Its definition is kept in the estate store: podman\*(Aqs own record of its containers, their images by digest, the pod\*(Aqs, the stack\*(Aqs definition, its volumes and networks. Kept: what it wrote to shared storage. Lost: its memory, its open connections. Refused, each reason named: a restart policy always or unless\-stopped, a quadlet with [Install], a kube YAML with restartPolicy Always (podman or systemd would start it at a boot beside the copy elsewhere); a directory of this host\*(Aqs disk; a volume of this host\*(Aqs disk (unless \-\-starts\-empty); an image no registry has; a device of the host; a container an orchestrator runs (it reschedules by itself). Its host is fenced before it starts elsewhere (the host watch, aoex vvft watch hosts): it never runs twice. The node\*(Aqs container watch (watch failovers) starts it where the estate places it.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the container, pod or stack — <engine\-uri>/<name>, <engine\-uri>/pod/<name>, <engine\-uri>/stack/<name> of a node\*(Aqs own Podman (podman+node://<node>/system/web, podman+node://<node>/user?account=<account>/stack/shop)
+.TP
+\fB\-\-priority\fR \fI<PRIORITY>\fR [default: 0]
+its start priority, \-1000 to 1000: the higher, the sooner it is placed and started
+.TP
+\fB\-\-ready\fR \fI<READY>\fR
+how a restarted container is asked whether it is recovered (its database has replayed its log): tcp:<host>:<port>, http://… or https://…, or exec:<a command in the container, exit 0 = ready>; empty = not asked, it is only known to be started
+.TP
+\fB\-\-ready\-within\fR \fI<READY_WITHIN>\fR [default: 10m]
+how long the restarted container has for it: after that an alert says that it is not recovered
+.TP
+\fB\-\-address\fR \fI<ADDRESS>\fR [default: host]
+how its clients find it on the next host: host = its published ports on the address of the host it runs on; route = a proxy\*(Aqs upstream follows it (the event container\-started names the host)
+.TP
+\fB\-\-starts\-empty\fR
+a volume on this host\*(Aqs disk starts empty on another host (said in the answer); without it such a volume refuses the failover
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

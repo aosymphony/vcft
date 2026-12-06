@@ -2,16 +2,19 @@
 .el .ds Aq '
 .TH aoex-vcft-verify 1  "aoex-vcft-verify " 
 .SH NAME
-aoex\-vcft\-verify \- Verify: platform, engine, image, backup
+aoex\-vcft\-verify \- Verify: start, platform, engine, image, backup
 .SH SYNOPSIS
 \fBaoex\-vcft\-verify\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-Verify: platform, engine, image, backup
+Verify: start, platform, engine, image, backup
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
 Print help
 .SH SUBCOMMANDS
+.TP
+aoex\-vcft\-verify\-start(1)
+May this failover container, pod or stack start on this node now — the gate\*(Aqs answer, by hand
 .TP
 aoex\-vcft\-verify\-platform(1)
 Test a platform\*(Aqs connection: its version, its nodes, its containers and images (read\-only)

@@ -40,6 +40,7 @@ mod engines;
 mod estate;
 mod estate_ops;
 mod events;
+pub mod failover;
 pub mod ext;
 mod image;
 mod inventory;
@@ -357,6 +358,13 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "import platforms" => estate_ops::import_platforms(&ctx, one(sm, "node"), one(sm, "reach")),
         "remove platform" => platform::remove(&ctx, t),
         "verify platform" => platform::verify(&ctx, t),
+        // container failover (docs/md/failover.md)
+        "add failover" => failover::add_failover(&ctx, &failover::Given { target: t, priority: one(sm, "priority"), ready: one(sm, "ready"), within: one(sm, "ready-within"), address: one(sm, "address"), starts_empty: switch(sm, "starts-empty") }),
+        "remove failover" => failover::remove_failover(&ctx, t),
+        "list failovers" => failover::list_failovers(&ctx),
+        "status failover" => failover::status_failover(&ctx),
+        "verify start" => failover::verify_start(&ctx, t),
+        "watch failovers" => failover::watch_failovers(&ctx),
         // the containers
         "list containers" => {
             let f = |k: &str| one(sm, k).map(|v| v.trim().to_string()).unwrap_or_default();
@@ -562,7 +570,8 @@ mod tests {
         let src = include_str!("lib.rs");
         for (p, c) in core::leaves(&FAMILY) {
             if c.phase == 0 && !["info", "docs", "config", "check"].contains(&p.as_str()) {
-                assert!(src.contains(&format!("\"{p}\" =>")), "{p} is built but not dispatched");
+                // one arm may name several (`"create container" | "run container" =>`)
+                assert!(src.contains(&format!("\"{p}\" =>")) || src.contains(&format!("\"{p}\" | ")), "{p} is built but not dispatched");
             }
         }
     }

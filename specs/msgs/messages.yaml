@@ -300,6 +300,12 @@ messages:
   1104:
     severity: S
     text: "restore test of {from}: {what}; what it made is taken away"
+  1105:
+    severity: I
+    text: "container failover on {node}: {what}"
+  1106:
+    severity: W
+    text: "container failover — {about}: {what}"
 
   # ── the shared policy command (ao-clap policy-lib; block 8000-8099 in
   # every family) ─────────────────────────────────────────────────

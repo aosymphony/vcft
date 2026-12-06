@@ -72,7 +72,7 @@ aoex\-vcft\-stats(1)
 Statistics: container, engine
 .TP
 aoex\-vcft\-status(1)
-A container\*(Aqs state
+The state of: container, failover
 .TP
 aoex\-vcft\-update(1)
 Change: container, pod, stack, workload, registry
@@ -114,7 +114,7 @@ aoex\-vcft\-sign(1)
 Sign an image
 .TP
 aoex\-vcft\-verify(1)
-Verify: platform, engine, image, backup
+Verify: start, platform, engine, image, backup
 .TP
 aoex\-vcft\-scan(1)
 Scan an image, or every image of an engine
@@ -126,10 +126,10 @@ aoex\-vcft\-import(1)
 Import: volume, platforms
 .TP
 aoex\-vcft\-add(1)
-Register: platform, engine, image\-rule, registry
+Register: failover, platform, engine, image\-rule, registry
 .TP
 aoex\-vcft\-remove(1)
-Take off: platform, engine, image\-rule, registry
+Take off: failover, platform, engine, image\-rule, registry
 .TP
 aoex\-vcft\-probe(1)
 Ask whether it runs: engine
@@ -157,6 +157,9 @@ Back up through prot: container, volume, pod
 .TP
 aoex\-vcft\-restore(1)
 Restore from a backup through prot: container, volume, pod
+.TP
+aoex\-vcft\-watch(1)
+Watch: failovers
 .TP
 aoex\-vcft\-info(1)
 What vcft is, and which of its commands are built

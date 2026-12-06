@@ -1,0 +1,44 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-remove-failover 1  "aoex-vcft-remove-failover " 
+.SH NAME
+aoex\-vcft\-remove\-failover \- Leave a container, pod or stack down when its host fails
+.SH SYNOPSIS
+\fBaoex\-vcft\-remove\-failover\fR <\fB\-\-target\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Leave a container, pod or stack down when its host fails.
+.PP
+Refused on a node that is not the one the estate has it on: there it would leave a copy that could start beside the one that runs.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the container, pod or stack — <engine\-uri>/<name>, <engine\-uri>/pod/<name>, <engine\-uri>/stack/<name> of a node\*(Aqs own Podman (podman+node://<node>/system/web, podman+node://<node>/user?account=<account>/stack/shop)
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

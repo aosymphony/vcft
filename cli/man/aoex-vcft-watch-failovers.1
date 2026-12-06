@@ -1,0 +1,28 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-watch-failovers 1  "aoex-vcft-watch-failovers " 
+.SH NAME
+aoex\-vcft\-watch\-failovers \- This node\*(Aqs container watch: it starts the failover containers the estate gives this node, and puts down a copy that is another host\*(Aqs
+.SH SYNOPSIS
+\fBaoex\-vcft\-watch\-failovers\fR [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+This node\*(Aqs container watch: it starts the failover containers the estate gives this node, and puts down a copy that is another host\*(Aqs.
+.PP
+A standing command, one on every node beside the host watch (aoex vvft watch hosts), which declares hosts failed, fences them and places their VMs and containers. Enterprise edition only. It writes the node\*(Aqs beat into the estate store; a host the store names fenced, or whose host watch put its workloads down, stops its failover containers; a host that stood still pauses them until the store says where they run. Every start is an event (container\-started, with moved: from, to, why).
+.SH OPTIONS
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

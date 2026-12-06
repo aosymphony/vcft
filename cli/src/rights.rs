@@ -27,7 +27,7 @@ pub fn permission(path: &[String]) -> &'static str {
     match verb {
         "verify" if object == "backup" => "change",
         "list" | "show" | "status" | "logs" | "top" | "stats" | "verify" | "probe" | "info" | "docs" | "config" | "check" | "help" | "" => "read",
-        "start" | "stop" | "restart" | "scale" | "kill" | "pause" | "unpause" | "exec" | "attach" | "detect" | "scan" => "operate",
+        "start" | "stop" | "restart" | "scale" | "kill" | "pause" | "unpause" | "exec" | "attach" | "detect" | "scan" | "watch" => "operate",
         "add" | "remove" if matches!(object, "engine" | "platform" | "image-rule") => "configure",
         _ => "change",
     }
