@@ -237,6 +237,8 @@ pub fn route(ctx: &Ctx, path: &str, target: Option<&String>, sm: &ArgMatches) ->
         "rollback workload" => rollback(ctx, t, one("revision"), one("timeout")),
         "delete pod" => delete_pod(ctx, t, force),
         "list workloads" => list_workloads(ctx, target),
+        // its orchestrator reschedules: container failover never doubles it
+        "add failover" | "verify start" | "remove failover" => return None,
         // every engine's: the registry, the probes, the lists, the events
         _ if matches!(object, "engine" | "engines" | "platform" | "platforms" | "events" | "containers" | "pods" | "images" | "volumes" | "networks" | "snapshots" | "base-images") => return None,
         other => Err(refuse(

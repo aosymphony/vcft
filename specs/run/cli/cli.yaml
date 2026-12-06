@@ -30,7 +30,7 @@ about_long: |-
   vcft container start`) is the same command.
 commands:
   add:
-    about: 'Register: platform, engine, image-rule, registry'
+    about: 'Register: failover, platform, engine, image-rule, registry'
     compiled: true
     commands:
       engine:
@@ -65,6 +65,95 @@ commands:
             type: string
             value: LABEL
             repeatable: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      failover:
+        about: |-
+          Start a container, pod or stack on another host when its host
+          fails — from its definition, never twice
+        about_long: |-
+          Start a container, pod or stack on another host when its host
+          fails — from its definition, never twice.
+
+          Enterprise edition only (docs/md/failover.md). Its definition is
+          kept in the estate store: podman's own record of its containers,
+          their images by digest, the pod's, the stack's definition, its
+          volumes and networks. Kept: what it wrote to shared storage.
+          Lost: its memory, its open connections. Refused, each reason
+          named: a restart policy always or unless-stopped, a quadlet with
+          [Install], a kube YAML with restartPolicy Always (podman or
+          systemd would start it at a boot beside the copy elsewhere); a
+          directory of this host's disk; a volume of this host's disk
+          (unless --starts-empty); an image no registry has; a device of
+          the host; a container an orchestrator runs (it reschedules by
+          itself). Its host is fenced before it starts elsewhere (the host
+          watch, aoex vvft watch hosts): it never runs twice. The node's
+          container watch (watch failovers) starts it where the estate
+          places it.
+        parameters:
+          target:
+            help: |-
+              the container, pod or stack — <engine-uri>/<name>,
+              <engine-uri>/pod/<name>, <engine-uri>/stack/<name> of a
+              node's own Podman (podman+node://<node>/system/web,
+              podman+node://<node>/user?account=<account>/stack/shop)
+            type: string
+            value: TARGET
+            required: true
+          priority:
+            help: |-
+              its start priority, -1000 to 1000: the higher, the
+              sooner it is placed and started
+            type: string
+            value: PRIORITY
+            default: '0'
+          ready:
+            help: |-
+              how a restarted container is asked whether it is
+              recovered (its database has replayed its log):
+              tcp:<host>:<port>, http://… or https://…, or exec:<a
+              command in the container, exit 0 = ready>; empty = not
+              asked, it is only known to be started
+            type: string
+            value: READY
+          ready-within:
+            help: |-
+              how long the restarted container has for it: after that
+              an alert says that it is not recovered
+            type: string
+            value: READY_WITHIN
+            default: 10m
+          address:
+            help: |-
+              how its clients find it on the next host: host = its
+              published ports on the address of the host it runs on;
+              route = a proxy's upstream follows it (the event
+              container-started names the host)
+            type: string
+            value: ADDRESS
+            default: host
+          starts-empty:
+            help: |-
+              a volume on this host's disk starts empty on another
+              host (said in the answer); without it such a volume
+              refuses the failover
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -2106,6 +2195,29 @@ commands:
             possible_values:
             - text
             - json
+      failovers:
+        about: |-
+          List the containers, pods and stacks that are started on another
+          host when their host fails, with their host and state
+        about_long: |-
+          List the containers, pods and stacks that are started on another
+          host when their host fails, with their host and state.
+
+          docs/md/failover.md. States: running, off, starting, recovering
+          (its check has not answered yet), pending (it waits for a host
+          with room), unfenced (its host failed and is not confirmed
+          fenced: nothing is started). FROM and WHY say where it ran
+          before its last failover and why it moved.
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
       files:
         about: |-
           List a directory of a container, read only: its entries' names,
@@ -2753,7 +2865,7 @@ commands:
             - text
             - json
   remove:
-    about: 'Take off: platform, engine, image-rule, registry'
+    about: 'Take off: failover, platform, engine, image-rule, registry'
     compiled: true
     commands:
       engine:
@@ -2764,6 +2876,43 @@ commands:
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1,
               podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)
+            type: string
+            value: TARGET
+            required: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      failover:
+        about: Leave a container, pod or stack down when its host fails
+        about_long: |-
+          Leave a container, pod or stack down when its host fails.
+
+          Refused on a node that is not the one the estate has it on:
+          there it would leave a copy that could start beside the one that
+          runs.
+        parameters:
+          target:
+            help: |-
+              the container, pod or stack — <engine-uri>/<name>,
+              <engine-uri>/pod/<name>, <engine-uri>/stack/<name> of a
+              node's own Podman (podman+node://<node>/system/web,
+              podman+node://<node>/user?account=<account>/stack/shop)
             type: string
             value: TARGET
             required: true
@@ -3859,6 +4008,7 @@ commands:
             - list events
             - list backups
             - list stacks
+            - list failovers
             - list registries
             - list repositories
             - list tags
@@ -3908,6 +4058,7 @@ commands:
             - stats container
             - stats engine
             - status container
+            - status failover
             - update container
             - update pod
             - update stack
@@ -3925,6 +4076,7 @@ commands:
             - copy image
             - convert image
             - sign image
+            - verify start
             - verify platform
             - verify engine
             - verify image
@@ -3934,10 +4086,12 @@ commands:
             - export volume
             - import volume
             - import platforms
+            - add failover
             - add platform
             - add engine
             - add image-rule
             - add registry
+            - remove failover
             - remove platform
             - remove engine
             - remove image-rule
@@ -3958,6 +4112,7 @@ commands:
             - restore container
             - restore volume
             - restore pod
+            - watch failovers
             - info
             - docs
             - config
@@ -3997,6 +4152,17 @@ commands:
             about: Register an engine vcft manages, by its endpoint URI
             parameters:
             - label
+            - output
+          add failover:
+            about: |-
+              Start a container, pod or stack on another host when its host
+              fails — from its definition, never twice
+            parameters:
+            - priority
+            - ready
+            - ready-within
+            - address
+            - starts-empty
             - output
           add image-rule:
             about: |-
@@ -4282,6 +4448,12 @@ commands:
             parameters:
             - limit
             - output
+          list failovers:
+            about: |-
+              List the containers, pods and stacks that are started on another
+              host when their host fails, with their host and state
+            parameters:
+            - output
           list files:
             about: |-
               List a directory of a container, read only: its entries' names,
@@ -4411,6 +4583,10 @@ commands:
           remove engine:
             about: |-
               Take an engine off vcft's registry (its containers keep running)
+            parameters:
+            - output
+          remove failover:
+            about: Leave a container, pod or stack down when its host fails
             parameters:
             - output
           remove image-rule:
@@ -4651,6 +4827,12 @@ commands:
             about: A container's state, its exit code and its health check
             parameters:
             - output
+          status failover:
+            about: |-
+              The hosts of container failover, their container watches, and
+              the orchestrators that reschedule by themselves
+            parameters:
+            - output
           stop container:
             about: Stop a container (SIGTERM, then SIGKILL after --timeout)
             parameters:
@@ -4741,6 +4923,19 @@ commands:
             about: |-
               Test a platform's connection: its version, its nodes, its
               containers and images (read-only)
+            parameters:
+            - output
+          verify start:
+            about: |-
+              May this failover container, pod or stack start on this node now
+              — the gate's answer, by hand
+            parameters:
+            - output
+          watch failovers:
+            about: |-
+              This node's container watch: it starts the failover containers
+              the estate gives this node, and puts down a copy that is another
+              host's
             parameters:
             - output
   show:
@@ -5228,7 +5423,7 @@ commands:
             - text
             - json
   status:
-    about: A container's state
+    about: 'The state of: container, failover'
     compiled: true
     commands:
       container:
@@ -5242,6 +5437,32 @@ commands:
             type: string
             value: TARGET
             required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      failover:
+        about: |-
+          The hosts of container failover, their container watches, and
+          the orchestrators that reschedule by themselves
+        about_long: |-
+          The hosts of container failover, their container watches, and
+          the orchestrators that reschedule by themselves.
+
+          docs/md/failover.md. Each host's state in the estate's failover
+          state (in, fencing, fenced), whether its container watch runs,
+          how many failover containers it holds and runs; a Kubernetes,
+          OpenShift, OKD or K3s platform says `orchestrator`: its
+          orchestrator reschedules, vcft never starts a second copy.
+          Whether the estate absorbs the loss of each host is asked by
+          `aoex vvft status failover` (VMs and containers together).
+          Nothing is changed.
+        parameters:
           output:
             help: |-
               text for a person, json for a program
@@ -5770,7 +5991,7 @@ commands:
             - text
             - json
   verify:
-    about: 'Verify: platform, engine, image, backup'
+    about: 'Verify: start, platform, engine, image, backup'
     compiled: true
     commands:
       backup:
@@ -5909,6 +6130,69 @@ commands:
             type: string
             value: TARGET
             required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      start:
+        about: |-
+          May this failover container, pod or stack start on this node now
+          — the gate's answer, by hand
+        about_long: |-
+          May this failover container, pod or stack start on this node now
+          — the gate's answer, by hand.
+
+          docs/md/failover.md. A failover workload starts only on the host
+          the estate's failover state names, and only while that host is
+          in; one the state does not know starts as any other. Exit 1 when
+          it may not, with the reason. Nothing is changed.
+        parameters:
+          target:
+            help: |-
+              the container, pod or stack — <engine-uri>/<name>,
+              <engine-uri>/pod/<name>, <engine-uri>/stack/<name> of a
+              node's own Podman (podman+node://<node>/system/web,
+              podman+node://<node>/user?account=<account>/stack/shop)
+            type: string
+            value: TARGET
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+  watch:
+    about: 'Watch: failovers'
+    compiled: true
+    commands:
+      failovers:
+        about: |-
+          This node's container watch: it starts the failover containers
+          the estate gives this node, and puts down a copy that is another
+          host's
+        about_long: |-
+          This node's container watch: it starts the failover containers
+          the estate gives this node, and puts down a copy that is another
+          host's.
+
+          A standing command, one on every node beside the host watch
+          (aoex vvft watch hosts), which declares hosts failed, fences
+          them and places their VMs and containers. Enterprise edition
+          only. It writes the node's beat into the estate store; a host
+          the store names fenced, or whose host watch put its workloads
+          down, stops its failover containers; a host that stood still
+          pauses them until the store says where they run. Every start is
+          an event (container-started, with moved: from, to, why).
+        parameters:
           output:
             help: |-
               text for a person, json for a program

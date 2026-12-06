@@ -1,0 +1,28 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-status-failover 1  "aoex-vcft-status-failover " 
+.SH NAME
+aoex\-vcft\-status\-failover \- The hosts of container failover, their container watches, and the orchestrators that reschedule by themselves
+.SH SYNOPSIS
+\fBaoex\-vcft\-status\-failover\fR [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+The hosts of container failover, their container watches, and the orchestrators that reschedule by themselves.
+.PP
+docs/md/failover.md. Each host\*(Aqs state in the estate\*(Aqs failover state (in, fencing, fenced), whether its container watch runs, how many failover containers it holds and runs; a Kubernetes, OpenShift, OKD or K3s platform says `orchestrator`: its orchestrator reschedules, vcft never starts a second copy. Whether the estate absorbs the loss of each host is asked by `aoex vvft status failover` (VMs and containers together). Nothing is changed.
+.SH OPTIONS
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

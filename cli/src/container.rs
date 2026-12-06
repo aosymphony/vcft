@@ -412,6 +412,10 @@ pub fn power(ctx: &Ctx, target: Option<&String>, op: Power, timeout: Option<&Str
     };
     let d = read(ctx, &on)?;
     not_owned(ctx, &on.uri, &d.labels)?;
+    // a failover container starts only where the estate names its host
+    if matches!(op, Power::Start | Power::Restart | Power::Unpause) {
+        crate::failover::may_start(ctx, &on, "container", &d.labels)?;
+    }
     let call = power_plan(op, &on.name, &d.state, t, &sig).map_err(|r| refuse(ctx, &on.uri, &r))?;
     let Some(call) = call else {
         if ctx.dry {
@@ -426,6 +430,11 @@ pub fn power(ctx: &Ctx, target: Option<&String>, op: Power, timeout: Option<&Str
         return preview(ctx, &on.engine, &on.uri, &[call], &d.state, &format!("the container is {}", d.state));
     }
     run_calls(ctx, &on.engine, &on.uri, &[call])?;
+    match op {
+        Power::Start | Power::Restart => crate::failover::intend(&on, "container", true),
+        Power::Stop | Power::Kill => crate::failover::intend(&on, "container", false),
+        _ => {}
+    }
     let after = on.engine.container(&on.name).map(|x| x.state).unwrap_or_else(|_| "unknown".into());
     let detail = match op {
         Power::Start if after == "exited" => "it ended at once — the image's command ran and finished (a shell image needs --tty true)".to_string(),

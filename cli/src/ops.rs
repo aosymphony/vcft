@@ -1032,6 +1032,8 @@ pub fn pod_act(ctx: &Ctx, target: Option<&String>, verb: &str, force: bool) -> D
         return done(ctx, &on.uri, &state, &state, "nothing to do", Value::Null);
     };
     if matches!(verb, "start" | "restart") {
+        // a failover pod starts only where the estate names its host
+        crate::failover::may_start(ctx, &on, "pod", &p.labels)?;
         for (c, _) in &p.containers {
             let d = on.engine.container(c).map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "container", c, &e))?;
             crate::checks::podman(ctx, &on.uri, &on.engine, &d.image)?;

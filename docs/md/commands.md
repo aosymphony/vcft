@@ -38,6 +38,7 @@ topic: commands
 | `list` | `events` | execute | List vcft's own events: every change it made or refused, every console session, who asked, how it ended | built |
 | `list` | `backups` | execute | List the backups prot holds of the containers, volumes and pods | built |
 | `list` | `stacks` | execute | List the stacks an engine runs (compose projects, quadlet units, kube plays) | built |
+| `list` | `failovers` | execute | List the containers, pods and stacks that are started on another host when their host fails, with their host and state ([failover.md](failover.md)) | built |
 | `list` | `registries` | execute | List the registries vcft knows | P1 |
 | `list` | `repositories` | execute | The repositories a registry holds | P1 |
 | `list` | `tags` | execute | The tags of one repository | P1 |
@@ -84,6 +85,7 @@ topic: commands
 | `stats` | `container` | execute | A container's CPU, memory, I/O and network use | built |
 | `stats` | `engine` | execute | The CPU, memory, I/O and network use of an engine's running containers | built |
 | `status` | `container` | execute | A container's state, its exit code and its health check | built |
+| `status` | `failover` | execute | The hosts of container failover, their container watches, and the orchestrators that reschedule by themselves | built |
 | `update` | `container` | execute | Change a container: its image, limits, ports, mounts, networks, variables, health check | built |
 | `update` | `registry` | execute | Change a registry's connection | P1 |
 | `update` | `pod` | execute | Give a pod's containers a newer image | built |
@@ -105,20 +107,24 @@ topic: commands
 | `copy` | `image` | execute | Copy an image from one registry to another | P1 |
 | `convert` | `image` | execute | Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs, to an Incus image | P2 |
 | `sign` | `image` | execute | Sign an image with a key | built |
+| `verify` | `start` | execute | May this failover container, pod or stack start on this node now — the gate's answer, by hand | built |
 | `verify` | `image` | execute | Check that an image is signed with a key | built |
 | `scan` | `image` | execute | Scan an image for known vulnerabilities | built |
 | `scan` | `images` | execute | Scan every named image of an engine for known vulnerabilities | built |
 | `export` | `volume` | execute | Export a volume's content to an archive | built |
 | `import` | `volume` | execute | Import an archive into a volume (made when it is not there) | built |
 | `import` | `platforms` | execute | Move this node's own platform registry and credentials into the estate's (once per node) | built |
+| `add` | `failover` | execute | Start a container, pod or stack on another host when its host fails — from its definition, never twice (Enterprise edition) | built |
 | `add` | `platform` | execute | Put a container engine under management: register it, with its credentials | built |
 | `add` | `image-rule` | execute | Say which images must be signed, and with which key, before a container starts from them | built |
 | `add` | `engine` | execute | Register an engine vcft manages, by its endpoint URI | built |
 | `add` | `registry` | execute | Add a registry with its connection (credentials by reference) | P1 |
+| `remove` | `failover` | execute | Leave a container, pod or stack down when its host fails | built |
 | `remove` | `image-rule` | execute | Remove an image rule | built |
 | `remove` | `platform` | execute | Take a platform off vcft's registry and forget its credentials (its containers keep running) | built |
 | `remove` | `engine` | execute | Take an engine off vcft's registry (its containers keep running) | built |
 | `remove` | `registry` | execute | Remove a registry | P1 |
+| `watch` | `failovers` | execute | This node's container watch: it starts the failover containers the estate gives this node, and puts down a copy that is another host's | built |
 | `verify` | `platform` | execute | Test a platform's connection: its version, its nodes, its containers and images (read-only) | built |
 | `verify` | `engine` | execute | Check that vcft reaches an engine with its connection | built |
 | `probe` | `engine` | execute | Ask an engine whether it runs (running, stopped, not installed, unknown) | built |
