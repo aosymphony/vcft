@@ -135,6 +135,56 @@ fn a_node_that_does_not_answer_is_named_and_a_store_not_there_is_said() {
     assert!(!gone.exists());
 }
 
+// tests: list platforms
+/// Without the setting the node's own tree `$AO_DATA/estate` is the estate
+/// store before a shared file system's directory, and it is read with that
+/// directory gone.
+#[test]
+fn the_nodes_own_estate_tree_is_the_store_before_a_shared_filesystems() {
+    let e = Estate::new();
+    let data = e.d.path().join("data");
+    let (own, shared) = (data.join("estate"), data.join("cephfs/estate"));
+    for (dir, nodes) in [(&own, ["ao01", "ao02"]), (&shared, ["ao08", "ao09"])] {
+        std::fs::create_dir_all(dir.join("nodes")).unwrap();
+        for n in nodes {
+            std::fs::write(dir.join("nodes").join(format!("{n}.yaml")), format!("node: {n}\napi: http://127.0.0.1:9\n")).unwrap();
+        }
+        std::fs::copy(e.store().join("node.key"), dir.join("node.key")).unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(dir.join("node.key"), std::fs::Permissions::from_mode(0o600)).unwrap();
+    }
+    let bare = || {
+        Command::new(BIN)
+            .args(["list", "platforms", "--output", "json"])
+            .env("AO_HOME", e.home())
+            .env("AO_DATA", &data)
+            .env("HOME", e.d.path().join("user"))
+            .env("AO_USERS_FILE", e.d.path().join("no-accounts.toml"))
+            .env("AO_NODE", "ao01")
+            .env("AO_VCFT_ESTATE_ACCOUNT", "aoadm")
+            .env("AO_VCFT_ESTATE_TIMEOUT", "5")
+            .env("AO_INVT_COLLECT_SYSTEM_PODMAN", "socket")
+            .env("PATH", "/usr/bin:/bin")
+            .env_remove("AO_SESSION")
+            .env_remove("AO_ESTATE_STORE")
+            .env_remove("AO_INVT_ESTATE_STORE")
+            .env_remove("AO_VCFT_ESTATE_STORE")
+            .env_remove("AO_VCFT_ENGINE_DEFAULT")
+            .env_remove("AO_VCFT_ENGINES_FILE")
+            .env_remove("AO_VCFT_EVENTS_FILE")
+            .output()
+            .unwrap()
+    };
+    let o = bare();
+    let out = String::from_utf8_lossy(&o.stdout).to_string();
+    assert!(o.status.success(), "{out}{}", String::from_utf8_lossy(&o.stderr));
+    assert!(out.contains("ao02") && !out.contains("ao09"), "the nodes of the own tree, not the shared directory's: {out}");
+    // the shared file system gone: the same answer
+    std::fs::remove_dir_all(data.join("cephfs")).unwrap();
+    let o = bare();
+    assert!(o.status.success() && String::from_utf8_lossy(&o.stdout).contains("ao02"), "{}", String::from_utf8_lossy(&o.stderr));
+}
+
 // tests: list platforms, add engine, remove platform
 #[test]
 fn the_registry_vcft_kept_before_is_read_until_imported_and_each_row_says_its_engine_type() {
