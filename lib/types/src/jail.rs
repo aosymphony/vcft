@@ -1,8 +1,9 @@
 //! FREEBSD JAILS — the jails of a FreeBSD host, through its own tools:
 //! `jail://<[user@]host>` over ssh, `jail:///system` on the host itself.
 //! The running ones are `jls -n` (every parameter as `name=value`), the
-//! configured ones `jail -e` (the jails of /etc/jail.conf and
-//! /etc/jail.conf.d): a jail that is configured and not running is listed
+//! configured ones `jail -e` (the jails of /etc/jail.conf and the files it
+//! `.include`s — jail(8) reads no /etc/jail.conf.d of its own, rc.d/jail
+//! does; a host keeping its jails there includes it): a jail that is configured and not running is listed
 //! stopped. Start is `jail -c <name>`, stop `jail -r <name>`, restart
 //! `jail -rc <name>` — from its configuration, with its exec.start and
 //! exec.stop; a session is `jexec -l <name>`; its output is the console log
@@ -152,7 +153,7 @@ mod tests {
     use crate::testing::replay;
     use crate::ErrorKind;
 
-    /// Written from the documented answers of FreeBSD 14 (jls -n, jail -e); no FreeBSD host in the lab.
+    /// Written from the documented answers of FreeBSD 14 (jls -n, jail -e); the real host is the live scenario jail-live (FreeBSD 14.5).
     const REC: &str = include_str!("../fixtures/jail.json");
 
     #[test]

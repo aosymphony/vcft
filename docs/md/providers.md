@@ -42,7 +42,7 @@ topic: providers
 | Spin | `spin up` as a process vcft keeps; the Spin shim's containers through `nerdctl` | open | built | — |
 | Wasmer | CLI | open | P3 | — |
 | runwasi | containerd runtime class | open | P4 | — |
-| FreeBSD jails | `jls`, `jail`, `jexec` over ssh or on the host | open | built | — |
+| FreeBSD jails | `jls`, `jail`, `jexec` over ssh or on the host | open | live: FreeBSD 14.5 (scenario `jail-live`) | — |
 | Solaris / illumos zones | `zoneadm`, `zlogin` over ssh or on the host | commercial (Solaris) / open (illumos) | built | — |
 | Windows containers | the Docker Engine of a Windows host (TCP, TLS, ssh) through the `docker` client | commercial | built | — |
 | OCI registries | OCI distribution API (+ Harbor and Quay APIs for projects and robots) — the client is the suite's | open / commercial | P1 | vvft (KubeVirt containerDisk) |
