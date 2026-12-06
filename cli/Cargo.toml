@@ -23,7 +23,7 @@ path = "src/main.rs"
 
 [dependencies]
 # the fleet primitives (fndn_prim)
-fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.46" }
+fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.47" }
 vcft-lib-core = { path = "../lib/core" }
 # the Podman provider (podman)
 vcft-podman   = { path = "../lib/podman" }
@@ -56,7 +56,7 @@ serde_yaml.workspace = true
 libc.workspace = true
 
 [dev-dependencies]
-fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.46", features = ["fixtures"] }
+fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.47", features = ["fixtures"] }
 tempfile.workspace = true
 msgh-lib.workspace = true
 
