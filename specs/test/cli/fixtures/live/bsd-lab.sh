@@ -13,10 +13,10 @@
 # Where: AO_LAB_DIR (default ~/.local/share/ao-lab/vcft): the image, the
 # VM's disk (a qcow2 over the image), the seed ISO, the lab's ssh key (0600)
 # and the ssh config jail-live copies into its own HOME.
-# FREEBSD_VERSION (default 14.3), AO_LAB_BSD_PORT (default 2222).
+# FREEBSD_VERSION (default 14.5), AO_LAB_BSD_PORT (default 2222).
 set -euo pipefail
 lab="${AO_LAB_DIR:-$HOME/.local/share/ao-lab/vcft}"
-ver="${FREEBSD_VERSION:-14.3}"
+ver="${FREEBSD_VERSION:-14.5}"
 port="${AO_LAB_BSD_PORT:-2222}"
 vm="ao-lab-freebsd"
 img="FreeBSD-${ver}-RELEASE-amd64-BASIC-CLOUDINIT-ufs.qcow2"
@@ -60,11 +60,10 @@ CFG
 #cloud-config
 ssh_authorized_keys:
   - $key
-write_files:
-  - path: /root/.ssh/authorized_keys
-    content: "$key\n"
-    permissions: '0600'
 runcmd:
+  - mkdir -p -m 700 /root/.ssh
+  - echo "$key" > /root/.ssh/authorized_keys
+  - chmod 600 /root/.ssh/authorized_keys
   - sysrc sshd_enable=YES
   - sed -i '' 's/^#*PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config
   - service sshd restart
@@ -94,6 +93,9 @@ if [ ! -x "$root/bin/sh" ]; then
     cp /etc/resolv.conf "$root/etc/"
 fi
 mkdir -p /etc/jail.conf.d
+# jail(8) reads /etc/jail.conf alone (rc.d/jail adds jail.conf.d): the
+# include makes `jail -e` and `jail -c ao-live` see the lab's jail
+grep -qs 'jail.conf.d' /etc/jail.conf || printf '.include "/etc/jail.conf.d/*.conf";\n' >> /etc/jail.conf
 cat > /etc/jail.conf.d/ao-live.conf <<CONF
 ao-live {
     path = "$root";

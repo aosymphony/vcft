@@ -7,14 +7,18 @@
 # its configuration (jail -e), started (jail -c) — running with a jid, its
 # hostname and path —, a command run in it (jexec), its console log read,
 # restarted (jail -rc, a new jid), stopped (jail -r) and listed stopped
-# again. The host is reached by the ssh config the lab wrote, copied into
-# the case's own HOME; nothing but the named jail is changed. Skips (77)
+# again. The host is reached by the ssh config the lab wrote: an `ssh` first
+# on PATH adds `-F <that config>` (ssh reads ~/.ssh/config from the account's
+# home, never from $HOME); nothing but the named jail is changed. Skips (77)
 # without AO_VCFT_JAIL_LIVE=1 or when the host does not answer.
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 [ "${AO_VCFT_JAIL_LIVE:-}" = 1 ] || { echo "SKIP: live — set AO_VCFT_JAIL_LIVE=1 with a FreeBSD lab (fixtures/live/bsd-lab.sh up)"; exit 77; }
 [ -n "${AO_VCFT_JAIL_TARGET:-}" ] && [ -s "${AO_VCFT_JAIL_SSH_CONFIG:-/nonexistent}" ] && [ -n "${AO_VCFT_JAIL_NAME:-}" ] || { echo "SKIP: AO_VCFT_JAIL_TARGET, AO_VCFT_JAIL_SSH_CONFIG and AO_VCFT_JAIL_NAME must name the lab"; exit 77; }
 unset AO_VCFT_PODMAN_BINARY STUB_DIR
-mkdir -p "$HOME/.ssh" && cp "$AO_VCFT_JAIL_SSH_CONFIG" "$HOME/.ssh/config" && chmod 600 "$HOME/.ssh/config"
+real_ssh="$(command -v ssh)" || { echo "SKIP: ssh is not installed"; exit 77; }
+mkdir -p "$work/bin"
+printf '#!/bin/sh\nexec %s -F %s "$@"\n' "$real_ssh" "$AO_VCFT_JAIL_SSH_CONFIG" > "$work/bin/ssh" && chmod 755 "$work/bin/ssh"
+export PATH="$work/bin:$(dirname "$bin"):$PATH"   # the case's ssh, then the built binaries (wlen runs the card)
 host="${AO_VCFT_JAIL_TARGET#jail://}"
 ssh "$host" true 2> /dev/null || { echo "SKIP: the FreeBSD host $host does not answer over ssh"; exit 77; }
 e="$AO_VCFT_JAIL_TARGET"; j="$AO_VCFT_JAIL_NAME"; t="$e/$j"
