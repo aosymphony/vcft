@@ -106,8 +106,19 @@ kind: architecture
 - On the docs site a picture is live, and a card's steps are stepped through with Previous and Next under the picture; the Word and PDF twins print the same view.
 - The same views joined with the estate disc discovered — the assets the family works on, by provider class — are the GUI's Diagrams window (`aoex diag refresh`).
 
+<!-- diag:view fam_vcft -->
 ![vcft: context — the families it requires and runs, its engines and its supporting products](../diagrams/likec4/fam_vcft.svg)
 
 ![aoex vcft start container: the steps of the card (flow)](../diagrams/likec4/flow_vcft_start_container.svg)
 
 ![aoex vcft show container: the steps of the card (flow)](../diagrams/likec4/flow_vcft_show_container.svg)
+
+- As a UML component: what it uses, what uses it, the daemons it ships.
+
+<!-- diag:view uml_component_vcft -->
+![UML: vcft — components](../diagrams/types/uml_component_vcft.svg)
+
+- A card as BPMN (a directed acyclic graph, DAG: no path comes back).
+
+<!-- diag:view bpmn_vcft_show_container -->
+![BPMN: aoex vcft show container](../diagrams/types/bpmn_vcft_show_container.svg)
