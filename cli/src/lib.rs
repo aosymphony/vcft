@@ -562,7 +562,10 @@ mod tests {
         let src = include_str!("lib.rs");
         for (p, c) in core::leaves(&FAMILY) {
             if c.phase == 0 && !["info", "docs", "config", "check"].contains(&p.as_str()) {
-                assert!(src.contains(&format!("\"{p}\" =>")), "{p} is built but not dispatched");
+                // an arm may name it alone or among others: "a" | "b" =>
+                let q = format!("\"{p}\"");
+                let dispatched = src.contains(&format!("{q} =>")) || src.contains(&format!("{q} | ")) || src.contains(&format!("| {q} =>"));
+                assert!(dispatched, "{p} is built but not dispatched");
             }
         }
     }
