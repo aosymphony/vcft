@@ -13,10 +13,10 @@ export AO_USERS_FILE="$tmp/ao/users.toml" AO_ACCESS_CLI=enforce
 mkdir -p "$tmp/ao"
 unset AO_SESSION
 aoex user define login-policy --factors 1 > /dev/null
-printf 'Admin-pass-1\n' | aoex user add account --user admin --password-stdin > /dev/null
+printf 'Admin-pass-1\n' | aoex user add local-account --user admin --password-stdin > /dev/null
 admin=$(printf 'Admin-pass-1\n' | aoex user login --user admin --password-stdin --print-token 2> /dev/null | sed -n 's/^export AO_SESSION=//p')
-printf 'Viewer-pass-1\n' | AO_SESSION="$admin" aoex user add account --user vera --account-role viewer --password-stdin > /dev/null
-printf 'Operator-pass-1\n' | AO_SESSION="$admin" aoex user add account --user olga --account-role operator --password-stdin > /dev/null
+printf 'Viewer-pass-1\n' | AO_SESSION="$admin" aoex user add local-account --user vera --account-role viewer --password-stdin > /dev/null
+printf 'Operator-pass-1\n' | AO_SESSION="$admin" aoex user add local-account --user olga --account-role operator --password-stdin > /dev/null
 vera=$(printf 'Viewer-pass-1\n' | aoex user login --user vera --password-stdin --print-token 2> /dev/null | sed -n 's/^export AO_SESSION=//p')
 olga=$(printf 'Operator-pass-1\n' | aoex user login --user olga --password-stdin --print-token 2> /dev/null | sed -n 's/^export AO_SESSION=//p')
 test -n "$vera" && test -n "$olga"
