@@ -1349,6 +1349,7 @@ mod tests {
         assert!(f.refused.is_empty(), "{f:?}");
     }
 
+    // tests: add failover, remove failover
     #[test]
     fn a_workload_has_one_name_in_the_estate_whatever_its_node() {
         assert_eq!(kind_of("podman+node://ao01/system/pod/app"), "pod");
@@ -1369,5 +1370,68 @@ mod tests {
         assert_eq!(address("").unwrap(), "host");
         assert_eq!(address("route").unwrap(), "route");
         assert!(address("floating:10.0.0.9").is_err());
+    }
+
+    fn state_with(id: &str, w: Workload) -> State {
+        let mut st = State::default();
+        st.containers.insert(id.into(), w);
+        st
+    }
+
+    // tests: list failovers, status failover
+    #[test]
+    fn the_word_of_a_container_says_what_the_estate_has_it_do() {
+        let id = "container/system/web";
+        let on = |f: &dyn Fn(&mut Workload)| {
+            let mut w = Workload { name: "web".into(), kind: "container".into(), part: "system".into(), host: "ao01".into(), run: true, ..Workload::default() };
+            f(&mut w);
+            w
+        };
+        let none = BTreeSet::new();
+        let runs: BTreeSet<String> = [id.to_string()].into();
+        let w = on(&|_| {});
+        let st = state_with(id, w.clone());
+        assert_eq!(word(&st, &w, &runs, id), "running");
+        assert_eq!(word(&st, &w, &none, id), "off", "no watch says it runs");
+        let w = on(&|w| w.start = true);
+        assert_eq!(word(&state_with(id, w.clone()), &w, &none, id), "starting");
+        let w = on(&|w| w.free = true);
+        assert_eq!(word(&state_with(id, w.clone()), &w, &runs, id), "pending", "it waits for a host");
+        let w = on(&|w| {
+            w.free = true;
+            w.run = false;
+        });
+        assert_eq!(word(&state_with(id, w.clone()), &w, &none, id), "off", "stopped by hand, it waits for nothing");
+    }
+
+    // tests: verify start
+    #[test]
+    fn the_gate_lets_a_failover_container_start_only_on_the_host_the_state_names() {
+        let id = "container/system/web";
+        let st = state_with(id, Workload { name: "web".into(), kind: "container".into(), part: "system".into(), host: "ao01".into(), run: true, ..Workload::default() });
+        assert_eq!(decide::gate(&st, id, "ao01"), decide::Gate::Allowed);
+        match decide::gate(&st, id, "ao02") {
+            decide::Gate::Refused(why) => assert!(why.contains("it runs on ao01"), "{why}"),
+            g => panic!("a second copy would start: {g:?}"),
+        }
+        match decide::gate(&st, "container/system/other", "ao01") {
+            decide::Gate::Refused(why) => assert!(why.contains("does not know"), "{why}"),
+            g => panic!("an unknown workload passed: {g:?}"),
+        }
+    }
+
+    // tests: watch failovers
+    #[test]
+    fn the_watch_says_a_thing_once_and_again_when_it_changes_and_its_beat_reads_back() {
+        let mut m = Mem::default();
+        assert!(m.once("container/system/web", "waits: no room"));
+        assert!(!m.once("container/system/web", "waits: no room"));
+        assert!(m.once("container/system/web", "started on ao02"));
+        assert!(m.once("container/system/db", "waits: no room"), "each workload has its own word");
+        let b = Beat { node: "ao01".into(), seq: 7, at: "2026-12-06T12:00:00Z".into(), running: vec!["container/system/web".into()], down: true };
+        let back: Beat = serde_json::from_str(&serde_json::to_string(&b).unwrap()).unwrap();
+        assert_eq!(back, b);
+        let old: Beat = serde_json::from_str(r#"{"node":"ao01","seq":1}"#).unwrap();
+        assert!(!old.down && old.running.is_empty(), "a beat without the new fields reads as not down");
     }
 }
