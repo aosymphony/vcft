@@ -44,7 +44,7 @@ pub fn who(checked: Option<String>, session: &dyn Fn() -> Option<String>, env: &
         .unwrap_or_else(|| "unknown".into())
 }
 
-/// The account `AO_SESSION` names, as ao-user answers it (`aoex-user whoami
+/// The account `AO_SESSION` names, as ao-user answers it (`aoex-usrm whoami
 /// --output json` under that session alone: no session file, no service
 /// key) — asked once per process. `None` without a session, without
 /// ao-user, or for a session ao-user does not take.
