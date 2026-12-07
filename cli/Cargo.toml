@@ -23,7 +23,7 @@ path = "src/main.rs"
 
 [dependencies]
 # the fleet primitives (fndn_prim)
-fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.47" }
+fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.48" }
 vcft-lib-core = { path = "../lib/core" }
 # the Podman provider (podman)
 vcft-podman   = { path = "../lib/podman" }
@@ -37,7 +37,7 @@ vvft-remote.workspace = true
 # store and its rules are the shared core's, the same as VM failover's
 vvft-failover.workspace = true
 # the mount table (which directories are on shared storage)
-fndn-source-access = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.47" }
+fndn-source-access = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.48" }
 # the engines beside Podman: containerd, CRI-O, Incus, LXD, LXC, systemd-nspawn, Apptainer, wasmtime
 vcft-engines  = { path = "../lib/engines" }
 # the Kubernetes provider (kubernetes, k8s, openshift, okd, k3s)
@@ -61,7 +61,7 @@ serde_yaml.workspace = true
 libc.workspace = true
 
 [dev-dependencies]
-fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.47", features = ["fixtures"] }
+fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.48", features = ["fixtures"] }
 tempfile.workspace = true
 msgh-lib.workspace = true
 # the failover tests write the host watch's part (a fence, a placement) into the state
