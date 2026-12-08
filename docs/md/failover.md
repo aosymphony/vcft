@@ -34,7 +34,7 @@ topic: failover
 | one change of the state: read, changed, created as the next number by a hard link | the same crate (`change_at`) | yes |
 | the rules: the gate, the majority, the fence's begin, confirm and failure, what may be placed, who is let in | the same crate (`decide`) | yes: a workload is a VM's record or a container's |
 | the recovered checks over the network (`tcp:`, `http(s)://`) | the same crate (`ready`) | yes; a VM adds `agent:`, a container `exec:` |
-| declaring a host failed, fencing it (BMC, Ceph), placing its workloads | vvft's host watch (`aoex vvft watch hosts`), `aoex vvft recover host` | yes: one fence of a host frees its VMs and its containers; one request to the workload manager places both |
+| declaring a host failed, fencing it (its BMC over IPMI or Redfish, Ceph), placing its workloads | vvft's host watch (`aoex vvft watch hosts`), `aoex vvft recover host` | yes: one fence of a host frees its VMs and its containers; one request to the workload manager places both |
 | the containers' definitions, what may fail over, making them again, the gate of `start container` | vcft (`cli/src/failover.rs`), `vcft/failover/` in the estate store | vcft's own |
 
 - Nothing of the core is copied: vvft's commands and vcft's commands call the same crate.
