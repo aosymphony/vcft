@@ -191,7 +191,7 @@ fn an_act_under_a_session_is_recorded_under_the_sessions_account() {
     // ao-user's stand-in ($AO_HOME/bin): whoami names the account of the session it is handed, and of no other
     let bin = e.d.path().join("home/bin");
     std::fs::create_dir_all(&bin).unwrap();
-    let who = bin.join("aoex-user");
+    let who = bin.join("aoex-usrm");
     std::fs::write(&who, "#!/bin/sh\n[ \"$1\" = whoami ] || exit 2\n[ -e \"$AO_SESSION_FILE\" ] && exit 2\ncase \"$AO_SESSION\" in\n  tok-adm) echo '{\"user\":\"adm\",\"roles\":[\"administrator\"]}' ;;\n  *) echo 'the session is not valid' >&2; exit 1 ;;\nesac\n").unwrap();
     make_executable(&who);
     let act = |verb: &str, session: Option<&str>, user: Option<&str>| {
