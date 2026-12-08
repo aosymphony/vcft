@@ -154,8 +154,6 @@ aoex bnch run vcft --family vcft --dry-run false BENCH_SMOKE=true   # the smoke 
 aoex bnch run vcft --family vcft --dry-run false BENCH_VCFT_ARTI_IMAGE=127.0.0.1:7490/containers/library/alpine:3.20
 aoex bnch run vcft --family vcft --dry-run false --variant vcft-full
 aoex bnch history vcft                                        # the runs across the releases
-scripts/bench/vcft-bench.sh --dry-run --out /tmp/cb          # the script directly: the plan
-scripts/bench/vcft-bench.sh --smoke --out /tmp/cb            # the whole smoke run in one go
 scripts/bench/vcft-bench.sh --self-test                      # the self-tests, no container
 ```
 

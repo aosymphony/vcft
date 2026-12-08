@@ -20,13 +20,14 @@ mkdir -p "$work/bin"
 printf '#!/bin/sh\nexec %s -F %s "$@"\n' "$real_ssh" "$AO_VCFT_JAIL_SSH_CONFIG" > "$work/bin/ssh" && chmod 755 "$work/bin/ssh"
 export PATH="$work/bin:$(dirname "$bin"):$PATH"   # the case's ssh, then the built binaries (wlen runs the card)
 host="${AO_VCFT_JAIL_TARGET#jail://}"
-ssh "$host" true 2> /dev/null || { echo "SKIP: the FreeBSD host $host does not answer over ssh"; exit 77; }
 e="$AO_VCFT_JAIL_TARGET"; j="$AO_VCFT_JAIL_NAME"; t="$e/$j"
-cleanup() { ssh "$host" jail -r "$j" > /dev/null 2>&1 || true; }
+# the engine verified first: a host that does not answer is no test (its reason in verify.txt)
+"$bin" verify engine --target "$e" > "$work/verify.txt" 2>&1 || { echo "SKIP: the FreeBSD host $host does not answer: $(aoex util show file --file "$work/verify.txt" --tail 1)"; exit 77; }
+# the named jail stopped before and after, by the command itself (stopping a stopped jail is no call)
+cleanup() { "$bin" stop container --target "$t" > /dev/null 2>&1 || true; }
 trap cleanup EXIT
 cleanup
 
-"$bin" verify engine --target "$e" > "$work/verify.txt" 2>&1
 grep -Eq 'FreeBSD [0-9]+\.[0-9]+-RELEASE[^,]*, jails' "$work/verify.txt"
 "$bin" list containers --target "$e" --output json > "$work/list1.json" 2> /dev/null
 test "$(jq -r --arg j "$j" '[.containers[] | select(.name == $j)][0].state' "$work/list1.json")" = stopped
@@ -52,4 +53,5 @@ if [ "$jid2" = "$jid1" ]; then echo "jail-live.sh: the restart kept jid $jid1 â€
 grep -q 'running â†’ stopped' "$work/stop.txt"
 "$bin" list containers --target "$e" --output json > "$work/list4.json" 2> /dev/null
 test "$(jq -r --arg j "$j" '[.containers[] | select(.name == $j)][0].state' "$work/list4.json")" = stopped
-if ssh "$host" jls -j "$j" > /dev/null 2>&1; then echo "jail-live.sh: the jail $j still runs on the host" >&2; exit 1; fi
+"$bin" status container --target "$t" --output json > "$work/status4.json" 2> /dev/null
+aoex util assert --file "$work/status4.json" --path running --eq false

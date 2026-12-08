@@ -20,7 +20,7 @@
 # Skips without jq.
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 command -v jq > /dev/null || { echo "SKIP: jq is needed"; exit 77; }
-for v in $(compgen -e); do case "$v" in AO_ACCESS_*|AO_RUN_ID|AO_STEP_ID|AO_USER|AO_TOKEN|AO_NODE|AO_ESTATE_STORE|AO_VCFT_ESTATE_*|AO_VCFT_FAILOVER_*|AO_VVFT_FAILOVER_*) unset "$v" ;; esac; done
+for v in "${!AO_@}"; do case "$v" in AO_ACCESS_*|AO_RUN_ID|AO_STEP_ID|AO_USER|AO_TOKEN|AO_NODE|AO_ESTATE_STORE|AO_VCFT_ESTATE_*|AO_VCFT_FAILOVER_*|AO_VVFT_FAILOVER_*) unset "$v" ;; esac; done
 store="$tmp/store"; mkdir -p "$store/nodes"
 for n in ao01 ao02 ao03; do printf 'node: %s\napi: http://127.0.0.1:9\n' "$n" > "$store/nodes/$n.yaml"; done
 printf '0123456789abcdef0123456789abcdef0123' > "$store/node.key"; chmod 600 "$store/node.key"
