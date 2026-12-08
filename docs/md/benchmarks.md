@@ -154,8 +154,9 @@ aoex bnch run vcft --family vcft --dry-run false BENCH_SMOKE=true   # the smoke 
 aoex bnch run vcft --family vcft --dry-run false BENCH_VCFT_ARTI_IMAGE=127.0.0.1:7490/containers/library/alpine:3.20
 aoex bnch run vcft --family vcft --dry-run false --variant vcft-full
 aoex bnch history vcft                                        # the runs across the releases
-scripts/bench/vcft-bench.sh --self-test                      # the self-tests, no container
 ```
+
+- The script the card runs is `scripts/bench/vcft-bench.sh`; for a developer it has `--self-test` (its self-tests, no container).
 
 - Who may: `aoex bnch run` (the plan too — a dry run is checked as the run) needs the permission `benchmark`, the benchmarks' own right (the card's `permission: benchmark`); `list`, `history`, `compare` need `read` — bnch's [`benchmarks.md`](../../../bnch/docs/md/benchmarks.md#who-may).
 - Exit: 0 every threshold met · 1 a threshold missed · 2 a phase failed · 3 a prerequisite missing · 4 a phase hung · 75 the benchmark lock is held by another run.
