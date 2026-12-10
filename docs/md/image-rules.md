@@ -56,8 +56,7 @@ aoex vcft remove image-rule --target docker.io
 ## Signing an image
 
 ```sh
-openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out team.pem
-openssl pkey -in team.pem -pubout -out team.pub
+aoex cert create key --file team.pem --algorithm ec-p256 --public-file team.pub
 aoex vcft push image --target localhost/web:1 --name quay.io/team/web:1
 aoex vcft pull image --source quay.io/team/web:1
 aoex vcft sign image --target quay.io/team/web:1 --key file:/secure/team.pem

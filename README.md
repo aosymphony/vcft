@@ -52,7 +52,7 @@ aoex vcft serve
 cargo build
 cargo test
 AO_VCFT_LIVE=1 CONTAINERS_STORAGE_CONF=… CONTAINERS_CONF=… cargo test -p aoex-vcft --test podman_real   # the real podman, in a store of its own
-AO_VCFT_LIVE_ENGINES=<dirs of nerdctl, crictl, apptainer, wasmtime> cargo test -p aoex-vcft --test engines_real   # the real engines beside Podman
+AO_VCFT_LIVE_ENGINES=<engine-dirs> cargo test -p aoex-vcft --test engines_real   # the real engines beside Podman: the directories of nerdctl, crictl, apptainer, wasmtime
 scripts/aoex.sh vcft generate specs-cli     # specs/run/cli/cli.yaml from the command table
 scripts/aoex.sh vcft generate man           # cli/man
 ```
