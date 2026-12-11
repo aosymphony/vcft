@@ -284,7 +284,7 @@ fn a_stack_is_brought_up_changed_taken_back_and_deleted() {
     assert!(e.json(&["list", "stacks"])["stacks"].as_array().unwrap().is_empty());
 }
 
-// tests: add image-rule, list image-rules, remove image-rule, sign image, verify image
+// tests: create image-rule, list image-rules, delete image-rule, sign image, verify image
 #[test]
 fn an_image_that_must_be_signed_starts_once_it_is() {
     struct Registry(std::process::Child);
@@ -308,8 +308,8 @@ fn an_image_that_must_be_signed_starts_once_it_is() {
     let image = format!("127.0.0.1:{}/team/web:1", port.expect("the stand-in registry did not start"));
     std::fs::write(e.work("manifests.team_web.1"), format!("{{\"manifests\":[{{\"digest\":\"{DIGEST}\"}}]}}")).unwrap();
     e.ok(&["run", "container", "--target", "web", "--image", &image]);
-    e.ok(&["add", "image-rule", "--target", "127.0.0.1", "--key", &public]);
-    e.ok(&["add", "image-rule", "--target", "*", "--key", &public]);
+    e.ok(&["create", "image-rule", "--target", "127.0.0.1", "--key", &public]);
+    e.ok(&["create", "image-rule", "--target", "*", "--key", &public]);
     assert_eq!(e.json(&["list", "image-rules"])["rules"].as_array().unwrap().len(), 2);
     let o = e.run(&["restart", "container", "--target", "web"]);
     // the open edition warns and starts (the enterprise edition refuses: cl/vcft)
@@ -319,7 +319,7 @@ fn an_image_that_must_be_signed_starts_once_it_is() {
     assert!(e.ok(&["verify", "image", "--target", &image]).contains("signed with the key"));
     e.ok(&["restart", "container", "--target", "web"]);
     for rule in ["127.0.0.1", "*"] {
-        e.ok(&["remove", "image-rule", "--target", rule]);
+        e.ok(&["delete", "image-rule", "--target", rule]);
     }
     assert!(e.json(&["list", "image-rules"])["rules"].as_array().unwrap().is_empty());
 }

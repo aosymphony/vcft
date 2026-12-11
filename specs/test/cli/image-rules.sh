@@ -31,11 +31,11 @@ rc=0; "$bin" stop container --target web > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
 
 # a rule: refused before the engine is asked to start
-rc=0; "$bin" add image-rule --target "$r" --key "$work/k.pub" --dry-run true > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" create image-rule --target "$r" --key "$work/k.pub" --dry-run true > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0; grep -q 'DRY RUN' "$work/o.txt"
 rc=0; "$bin" list image-rules > "$work/o.txt" 2>&1 || rc=$?
 grep -q 'no image rules' "$work/o.txt"
-rc=0; "$bin" add image-rule --target "$r" --key "$work/k.pub" > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" create image-rule --target "$r" --key "$work/k.pub" > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
 # THE EDITION: the enterprise edition refuses (no=1), the open one warns and starts
 no=1; if grep -q 'this edition warns' "$work/o.txt"; then no=0; fi
@@ -71,19 +71,19 @@ rc=0; "$bin" stop container --target web > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
 
 # warn: it starts, and the warning is recorded
-rc=0; "$bin" add image-rule --target "$r" --key "$work/k.pub" --unsigned warn > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" create image-rule --target "$r" --key "$work/k.pub" --unsigned warn > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
 rc=0; "$bin" start container --target web > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0; grep -q 'VCFT1096W' "$work/o.txt"
 test "$(cstate web)" = running
 rc=0; "$bin" list events > "$work/o.txt" 2>&1 || rc=$?
 grep -q ' warned ' "$work/o.txt"
-rc=0; "$bin" add image-rule --target "$r" --unsigned allow > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" create image-rule --target "$r" --unsigned allow > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
 rc=0; "$bin" restart container --target web > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
 if grep -q VCFT1096W "$work/o.txt"; then echo 'allow warned' >&2; exit 1; fi
-rc=0; "$bin" add image-rule --target "$r" --key "$work/k.pub" > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" create image-rule --target "$r" --key "$work/k.pub" > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
 
 # signed: verified, and it starts
@@ -107,24 +107,36 @@ test "$rc" = 0; test "$(cstate web)" = running
 kill "$reg"; wait "$reg" 2> /dev/null || true
 rc=0; "$bin" restart container --target web > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
-rc=0; "$bin" add image-rule --target "$r" --key "$work/other.pub" > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" create image-rule --target "$r" --key "$work/other.pub" > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
 rc=0; "$bin" restart container --target web > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = "$no"
 
 # a key that is none, an action that is none, a rule that is not there
-rc=0; "$bin" add image-rule --target quay.io --key "$work/k.pem" > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" create image-rule --target quay.io --key "$work/k.pem" > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 1; grep -q 'PUBLIC KEY' "$work/o.txt"
-rc=0; "$bin" add image-rule --target quay.io --unsigned maybe > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" create image-rule --target quay.io --unsigned maybe > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 1
-rc=0; "$bin" remove image-rule --target quay.io > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" delete image-rule --target quay.io > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 1
 rc=0; "$bin" sign image --target docker.io/library/ubuntu:24.04 --key "$work/k.pem" > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 1
-rc=0; "$bin" remove image-rule --target "$r" > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" delete image-rule --target "$r" > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
 rc=0; "$bin" restart container --target web > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
+# the old names are aliases for one release: each runs as the new command and says it (VCFT1010W) — said by the
+# call a person types, not by a step inside the workload engine (WLEN_JOB_ID set: the gate's step mode), where the
+# outer call has said it; cli/tests/cli.rs asserts the line itself
+said() { [ -n "${WLEN_JOB_ID:-}${WLEN_FAST:-}" ] || grep -q "$1" "$work/o.txt"; }
+rc=0; "$bin" add image-rule --target quay.io/old-way --unsigned warn > "$work/o.txt" 2>&1 || rc=$?
+test "$rc" = 0; said 'VCFT1010W.*`aoex vcft add image-rule` is now `aoex vcft create image-rule`' 
+rc=0; "$bin" list image-rules > "$work/o.txt" 2>&1 || rc=$?
+test "$rc" = 0; grep -q 'quay.io/old-way' "$work/o.txt"
+rc=0; "$bin" remove image-rule --target quay.io/old-way > "$work/o.txt" 2>&1 || rc=$?
+test "$rc" = 0; said 'VCFT1010W.*`aoex vcft remove image-rule` is now `aoex vcft delete image-rule`' 
+rc=0; "$bin" list image-rules > "$work/o.txt" 2>&1 || rc=$?
+test "$rc" = 0; ! grep -q 'quay.io/old-way' "$work/o.txt"
 # rules that cannot be read are not "no rules"
 f="$(find "$AO_HOME" "$AO_DATA" -name image-rules.yaml)"
 echo 'rules: [' > "$f"

@@ -18,16 +18,17 @@ topic: image-rules
 | `--unsigned` | what happens without such a signature: `refuse` (the default) · `warn` · `allow` |
 
 ```sh
-aoex vcft add image-rule --target quay.io/team --key team.pub
-aoex vcft add image-rule --target docker.io --unsigned warn
+aoex vcft create image-rule --target quay.io/team --key team.pub
+aoex vcft create image-rule --target docker.io --unsigned warn
 aoex vcft list image-rules
-aoex vcft remove image-rule --target docker.io
+aoex vcft delete image-rule --target docker.io
 ```
 
 `--vulnerable`, `--severity` and `--scan-age` say what its scan must show: [`image-scans.md`](image-scans.md).
 
-- **The editions**: the enterprise edition refuses the start. The open edition checks the same and warns: the container starts, the warning is an event, and `add image-rule` says so.
+- **The editions**: the enterprise edition refuses the start. The open edition checks the same and warns: the container starts, the warning is an event, and `create image-rule` says so.
 - Without a rule nothing changes: every image starts, and no registry is asked.
+- `add image-rule` and `remove image-rule` are aliases of `create image-rule` and `delete image-rule` for one release: the call runs as the new command and says so (VCFT1010W).
 - The most exact rule is in force; a second rule for the same images replaces the first.
 - A rule without a key lets no signature count: with `refuse`, no image of that source starts. A rule about vulnerabilities alone has `--unsigned allow`.
 - The rules are the estate's: `image-rules.yaml` in vcft's directory of the estate store, on a single node in `$AO_HOME/config/vcft`. Rules that cannot be read never mean "no rules": they refuse every start (open edition: warn).

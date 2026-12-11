@@ -116,11 +116,11 @@ topic: commands
 | `import` | `platforms` | execute | Move this node's own platform registry and credentials into the estate's (once per node) | built |
 | `add` | `failover` | execute | Start a container, pod or stack on another host when its host fails — from its definition, never twice (Enterprise edition) | built |
 | `add` | `platform` | execute | Put a container engine under management: register it, with its credentials | built |
-| `add` | `image-rule` | execute | Say which images must be signed, and with which key, before a container starts from them | built |
+| `create` | `image-rule` | execute | Say which images must be signed, and with which key, before a container starts from them | built |
 | `add` | `engine` | execute | Register an engine vcft manages, by its endpoint URI | built |
 | `add` | `registry` | execute | Add a registry with its connection (credentials by reference) | P1 |
 | `remove` | `failover` | execute | Leave a container, pod or stack down when its host fails | built |
-| `remove` | `image-rule` | execute | Remove an image rule | built |
+| `delete` | `image-rule` | execute | Delete an image rule | built |
 | `remove` | `platform` | execute | Take a platform off vcft's registry and forget its credentials (its containers keep running) | built |
 | `remove` | `engine` | execute | Take an engine off vcft's registry (its containers keep running) | built |
 | `remove` | `registry` | execute | Remove a registry | P1 |

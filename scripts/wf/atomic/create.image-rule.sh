@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# add image-rule.sh — standalone shell form of ../../../specs/run/wf/atomic/add.image-rule.yaml.
-# Say what an image must have — a signature, a scan — before a
-# container starts from it
+# create image-rule.sh — standalone shell form of ../../../specs/run/wf/atomic/create.image-rule.yaml.
+# Create an image rule: what an image must have — a signature, a scan
+# — before a container starts from it
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
@@ -47,6 +47,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: image-rule"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft add image-rule --target "${TARGET}" --key "${KEY_REF}" --unsigned "${UNSIGNED_IMAGE}" --vulnerable "${VULNERABLE_IMAGE}" --severity "${VULNERABILITY_SEVERITY}" --scan-age "${SCAN_AGE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create image-rule --target "${TARGET}" --key "${KEY_REF}" --unsigned "${UNSIGNED_IMAGE}" --vulnerable "${VULNERABLE_IMAGE}" --severity "${VULNERABILITY_SEVERITY}" --scan-age "${SCAN_AGE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
-log "add image-rule complete."
+log "create image-rule complete."

@@ -88,6 +88,18 @@ fn a_released_form_whose_words_changed_says_its_new_name() {
     let t = text(&o);
     assert!(t.contains("VCFT1010W") && t.contains("list repositories"), "{t}");
     assert_eq!(o.status.code(), Some(2), "and the new form is not built yet: {t}");
+    // tests: create image-rule, delete image-rule
+    // an image rule is created and deleted: the old words (add, remove) say the new command, in either order
+    for (old, new) in [("add", "create"), ("remove", "delete")] {
+        for argv in [[old, "image-rule", "--help"], ["image-rule", old, "--help"]] {
+            let o = e.run(&argv);
+            let t = text(&o);
+            assert!(t.contains("VCFT1010W") && t.contains(&format!("`aoex vcft {new} image-rule`")), "{argv:?}: {t}");
+            assert!(o.status.success(), "{argv:?}: the help of the new command: {t}");
+        }
+        let o = e.run(&[new, "image-rule", "--help"]);
+        assert!(o.status.success() && !text(&o).contains("VCFT1010W"), "{}", text(&o));
+    }
     // the other order is no rename: no hint
     let o = e.run(&["image", "list", "--help"]);
     assert!(o.status.success() && !text(&o).contains("VCFT1010W"), "{}", text(&o));

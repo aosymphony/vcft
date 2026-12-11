@@ -30,7 +30,7 @@ about_long: |-
   vcft container start`) is the same command.
 commands:
   add:
-    about: 'Register: failover, platform, engine, image-rule, registry'
+    about: 'Register: failover, platform, engine, registry'
     compiled: true
     commands:
       engine:
@@ -154,87 +154,6 @@ commands:
               a volume on this host's disk starts empty on another
               host (said in the answer); without it such a volume
               refuses the failover
-          dry-run:
-            help: |-
-              true = change nothing: say what would be done (the
-              engine's calls, the state now); false (default) = do it
-            type: enum
-            value: DRY_RUN
-            default: 'false'
-            possible_values:
-            - 'true'
-            - 'false'
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-      image-rule:
-        about: |-
-          Say what an image must have — a signature, a scan — before a
-          container starts from it
-        about_long: |-
-          Say what an image must have — a signature, a scan — before a
-          container starts from it.
-
-          docs/md/image-rules.md. The most exact rule is in force; a
-          second rule for the same source replaces the first. Checked are
-          the starts through vcft (run, start, restart, update, stacks,
-          pods) on Podman and Docker. Images no rule is for start as
-          before.
-        parameters:
-          target:
-            help: |-
-              the images the rule is for: a registry (quay.io), a
-              repository (docker.io/library), one image
-              (docker.io/library/nginx), or * = every one
-            type: string
-            value: TARGET
-            required: true
-          key:
-            help: |-
-              a public key: a PEM file of this host, kept in the rule;
-              repeatable, a signature by one of them is enough; none =
-              no signature counts
-            type: string
-            value: KEY_REF
-            repeatable: true
-          unsigned:
-            help: |-
-              what happens with an image that is not signed with a key
-              of the rule: refuse = it does not start · warn = it
-              starts and the warning is recorded · allow = nothing is
-              checked (default refuse)
-            type: string
-            value: UNSIGNED_IMAGE
-            default: refuse
-          vulnerable:
-            help: |-
-              what happens with an image that is not scanned or has a
-              known vulnerability from --severity on: refuse = it does
-              not start · warn = it starts and the warning is
-              recorded · allow = nothing is checked (default allow)
-            type: string
-            value: VULNERABLE_IMAGE
-            default: allow
-          severity:
-            help: |-
-              from which severity on a vulnerability counts: critical
-              · high · medium · low (default critical)
-            type: string
-            value: VULNERABILITY_SEVERITY
-            default: critical
-          scan-age:
-            help: |-
-              how old the vulnerability database of the image's scan
-              may be (default 7d)
-            type: string
-            value: SCAN_AGE
-            default: 7d
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -814,7 +733,9 @@ commands:
             - text
             - json
   create:
-    about: 'Create: container, pod, image, volume, network, snapshot'
+    about: |-
+      Create: container, pod, image, volume, network, snapshot,
+      image-rule
     compiled: true
     commands:
       container:
@@ -1194,6 +1115,87 @@ commands:
             possible_values:
             - text
             - json
+      image-rule:
+        about: |-
+          Create an image rule: what an image must have — a signature, a
+          scan — before a container starts from it
+        about_long: |-
+          Create an image rule: what an image must have — a signature, a
+          scan — before a container starts from it.
+
+          docs/md/image-rules.md. The most exact rule is in force; a
+          second rule for the same source replaces the first. Checked are
+          the starts through vcft (run, start, restart, update, stacks,
+          pods) on Podman and Docker. Images no rule is for start as
+          before.
+        parameters:
+          target:
+            help: |-
+              the images the rule is for: a registry (quay.io), a
+              repository (docker.io/library), one image
+              (docker.io/library/nginx), or * = every one
+            type: string
+            value: TARGET
+            required: true
+          key:
+            help: |-
+              a public key: a PEM file of this host, kept in the rule;
+              repeatable, a signature by one of them is enough; none =
+              no signature counts
+            type: string
+            value: KEY_REF
+            repeatable: true
+          unsigned:
+            help: |-
+              what happens with an image that is not signed with a key
+              of the rule: refuse = it does not start · warn = it
+              starts and the warning is recorded · allow = nothing is
+              checked (default refuse)
+            type: string
+            value: UNSIGNED_IMAGE
+            default: refuse
+          vulnerable:
+            help: |-
+              what happens with an image that is not scanned or has a
+              known vulnerability from --severity on: refuse = it does
+              not start · warn = it starts and the warning is
+              recorded · allow = nothing is checked (default allow)
+            type: string
+            value: VULNERABLE_IMAGE
+            default: allow
+          severity:
+            help: |-
+              from which severity on a vulnerability counts: critical
+              · high · medium · low (default critical)
+            type: string
+            value: VULNERABILITY_SEVERITY
+            default: critical
+          scan-age:
+            help: |-
+              how old the vulnerability database of the image's scan
+              may be (default 7d)
+            type: string
+            value: SCAN_AGE
+            default: 7d
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
       network:
         about: Create a network
         parameters:
@@ -1390,7 +1392,9 @@ commands:
             - text
             - json
   delete:
-    about: 'Delete: container, pod, image, volume, network, snapshot, stack'
+    about: |-
+      Delete: container, pod, image, volume, network, snapshot, stack,
+      image-rule
     compiled: true
     commands:
       container:
@@ -1447,6 +1451,36 @@ commands:
             help: |-
               also an image containers are made from (they are deleted
               with it)
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      image-rule:
+        about: Delete an image rule
+        parameters:
+          target:
+            help: |-
+              the images the rule is for: a registry (quay.io), a
+              repository (docker.io/library), one image
+              (docker.io/library/nginx), or * = every one
+            type: string
+            value: TARGET
+            required: true
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -2865,7 +2899,7 @@ commands:
             - text
             - json
   remove:
-    about: 'Take off: failover, platform, engine, image-rule, registry'
+    about: 'Take off: failover, platform, engine, registry'
     compiled: true
     commands:
       engine:
@@ -2913,36 +2947,6 @@ commands:
               <engine-uri>/pod/<name>, <engine-uri>/stack/<name> of a
               node's own Podman (podman+node://<node>/system/web,
               podman+node://<node>/user?account=<account>/stack/shop)
-            type: string
-            value: TARGET
-            required: true
-          dry-run:
-            help: |-
-              true = change nothing: say what would be done (the
-              engine's calls, the state now); false (default) = do it
-            type: enum
-            value: DRY_RUN
-            default: 'false'
-            possible_values:
-            - 'true'
-            - 'false'
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-      image-rule:
-        about: Take an image rule away
-        parameters:
-          target:
-            help: |-
-              the images the rule is for: a registry (quay.io), a
-              repository (docker.io/library), one image
-              (docker.io/library/nginx), or * = every one
             type: string
             value: TARGET
             required: true
@@ -4032,6 +4036,7 @@ commands:
             - create volume
             - create network
             - create snapshot
+            - create image-rule
             - run container
             - start container
             - start pod
@@ -4051,6 +4056,7 @@ commands:
             - delete network
             - delete snapshot
             - delete stack
+            - delete image-rule
             - logs container
             - exec container
             - attach container
@@ -4089,12 +4095,10 @@ commands:
             - add failover
             - add platform
             - add engine
-            - add image-rule
             - add registry
             - remove failover
             - remove platform
             - remove engine
-            - remove image-rule
             - remove registry
             - probe engine
             - detect software
@@ -4163,17 +4167,6 @@ commands:
             - ready-within
             - address
             - starts-empty
-            - output
-          add image-rule:
-            about: |-
-              Say what an image must have — a signature, a scan — before a
-              container starts from it
-            parameters:
-            - key
-            - unsigned
-            - vulnerable
-            - severity
-            - scan-age
             - output
           add platform:
             about: |-
@@ -4302,6 +4295,17 @@ commands:
             - build-arg
             - label
             - output
+          create image-rule:
+            about: |-
+              Create an image rule: what an image must have — a signature, a
+              scan — before a container starts from it
+            parameters:
+            - key
+            - unsigned
+            - vulnerable
+            - severity
+            - scan-age
+            - output
           create network:
             about: Create a network
             parameters:
@@ -4338,6 +4342,10 @@ commands:
             about: Delete an image from an engine
             parameters:
             - force
+            - output
+          delete image-rule:
+            about: Delete an image rule
+            parameters:
             - output
           delete network:
             about: Delete a network
@@ -4587,10 +4595,6 @@ commands:
             - output
           remove failover:
             about: Leave a container, pod or stack down when its host fails
-            parameters:
-            - output
-          remove image-rule:
-            about: Take an image rule away
             parameters:
             - output
           remove platform:

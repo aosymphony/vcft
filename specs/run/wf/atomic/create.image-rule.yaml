@@ -2,11 +2,11 @@
 # — do not edit; regenerate. An ATOMIC command's card (user-ruled 2026-10-01):
 # one step, the compiled command itself, so it runs under a workflow engine
 # (and a workload engine's resource control) like every other command.
-name: add image-rule
+name: create image-rule
 kind: atomic
 group: execute
 description: |-
-  Say what an image must have — a signature, a scan — before a container starts from it
+  Create an image rule: what an image must have — a signature, a scan — before a container starts from it
 runner: shell
 parameters:
   TARGET: {required: true}
@@ -26,5 +26,5 @@ variables:
 tasks:
 - name: image-rule
   command: >-
-    aoex vcft add image-rule --target "${TARGET}" --key "${KEY_REF}" --unsigned "${UNSIGNED_IMAGE}" --vulnerable "${VULNERABLE_IMAGE}" --severity "${VULNERABILITY_SEVERITY}" --scan-age "${SCAN_AGE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft create image-rule --target "${TARGET}" --key "${KEY_REF}" --unsigned "${UNSIGNED_IMAGE}" --vulnerable "${VULNERABLE_IMAGE}" --severity "${VULNERABILITY_SEVERITY}" --scan-age "${SCAN_AGE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

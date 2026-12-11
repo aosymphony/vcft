@@ -1,12 +1,12 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH aoex-vcft-add-image-rule 1  "aoex-vcft-add-image-rule " 
+.TH aoex-vcft-create-image-rule 1  "aoex-vcft-create-image-rule " 
 .SH NAME
-aoex\-vcft\-add\-image\-rule \- Say what an image must have — a signature, a scan — before a container starts from it
+aoex\-vcft\-create\-image\-rule \- Create an image rule: what an image must have — a signature, a scan — before a container starts from it
 .SH SYNOPSIS
-\fBaoex\-vcft\-add\-image\-rule\fR <\fB\-\-target\fR> [\fB\-\-key\fR] [\fB\-\-unsigned\fR] [\fB\-\-vulnerable\fR] [\fB\-\-severity\fR] [\fB\-\-scan\-age\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-create\-image\-rule\fR <\fB\-\-target\fR> [\fB\-\-key\fR] [\fB\-\-unsigned\fR] [\fB\-\-vulnerable\fR] [\fB\-\-severity\fR] [\fB\-\-scan\-age\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Say what an image must have — a signature, a scan — before a container starts from it.
+Create an image rule: what an image must have — a signature, a scan — before a container starts from it.
 .PP
 docs/md/image\-rules.md. The most exact rule is in force; a second rule for the same source replaces the first. Checked are the starts through vcft (run, start, restart, update, stacks, pods) on Podman and Docker. Images no rule is for start as before.
 .SH OPTIONS

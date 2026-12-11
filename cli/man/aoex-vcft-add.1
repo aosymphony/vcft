@@ -2,11 +2,11 @@
 .el .ds Aq '
 .TH aoex-vcft-add 1  "aoex-vcft-add " 
 .SH NAME
-aoex\-vcft\-add \- Register: failover, platform, engine, image\-rule, registry
+aoex\-vcft\-add \- Register: failover, platform, engine, registry
 .SH SYNOPSIS
 \fBaoex\-vcft\-add\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-Register: failover, platform, engine, image\-rule, registry
+Register: failover, platform, engine, registry
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
@@ -21,9 +21,6 @@ Put a container engine under management: register it, with its credentials
 .TP
 aoex\-vcft\-add\-engine(1)
 Register an engine vcft manages, by its endpoint URI
-.TP
-aoex\-vcft\-add\-image\-rule(1)
-Say what an image must have — a signature, a scan — before a container starts from it
 .TP
 aoex\-vcft\-add\-registry(1)
 Add a registry with its connection (credentials by reference)

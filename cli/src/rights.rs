@@ -7,7 +7,7 @@
 //! | list, show, status, logs, top, stats, verify, probe, info, docs, config, check | read |
 //! | start, stop, restart, scale, kill, pause, unpause, exec, attach (the console), detect, scan | operate |
 //! | create, run, update, rollback, delete, commit, revert, pull, build, tag, push, load, save, sign, prune, export, import, backup, restore, verify backup | change |
-//! | add engine, remove engine, add platform, remove platform, add image-rule, remove image-rule | configure |
+//! | add engine, remove engine, add platform, remove platform, create image-rule, delete image-rule | configure |
 //!
 //! FOUR EYES (an approval by a second person, `--approval <id>`) are the
 //! edition's: the enterprise edition registers its rule — the destructive
@@ -28,7 +28,8 @@ pub fn permission(path: &[String]) -> &'static str {
         "verify" if object == "backup" => "change",
         "list" | "show" | "status" | "logs" | "top" | "stats" | "verify" | "probe" | "info" | "docs" | "config" | "check" | "help" | "" => "read",
         "start" | "stop" | "restart" | "scale" | "kill" | "pause" | "unpause" | "exec" | "attach" | "detect" | "scan" | "watch" => "operate",
-        "add" | "remove" if matches!(object, "engine" | "platform" | "image-rule") => "configure",
+        "add" | "remove" if matches!(object, "engine" | "platform") => "configure",
+        "create" | "delete" if object == "image-rule" => "configure",
         _ => "change",
     }
 }
@@ -83,8 +84,8 @@ mod tests {
         assert_eq!(permission(&v(&["remove", "engine"])), "configure");
         assert_eq!(permission(&v(&["add", "platform"])), "configure");
         assert_eq!(permission(&v(&["remove", "platform"])), "configure");
-        assert_eq!(permission(&v(&["add", "image-rule"])), "configure");
-        assert_eq!(permission(&v(&["remove", "image-rule"])), "configure");
+        assert_eq!(permission(&v(&["create", "image-rule"])), "configure");
+        assert_eq!(permission(&v(&["delete", "image-rule"])), "configure");
         assert_eq!(permission(&v(&["sign", "image"])), "change");
         assert_eq!(permission(&v(&["verify", "platform"])), "read");
     }

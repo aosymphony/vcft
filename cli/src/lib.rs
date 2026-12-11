@@ -437,7 +437,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "sign image" => checks::sign(&ctx, t, one(sm, "key")),
         "verify image" => checks::verify(&ctx, t, one(sm, "key")),
         "list image-rules" => checks::list(&ctx),
-        "add image-rule" => checks::add(&ctx, t, &many(sm, "key"), one(sm, "unsigned"), [one(sm, "vulnerable"), one(sm, "severity"), one(sm, "scan-age")]),
+        "create image-rule" => checks::add(&ctx, t, &many(sm, "key"), one(sm, "unsigned"), [one(sm, "vulnerable"), one(sm, "severity"), one(sm, "scan-age")]),
         "backup container" => backup::backup(&ctx, "container", one(sm, "source"), t, one(sm, "consistency")),
         "backup volume" => backup::backup(&ctx, "volume", one(sm, "source"), t, one(sm, "consistency")),
         "backup pod" => backup::backup(&ctx, "pod", one(sm, "source"), t, one(sm, "consistency")),
@@ -454,7 +454,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
             Some(f) => f(&ctx, t),
             None => Err(ops::refuse(&ctx, t.map_or("", |t| t), "the list of an image's packages is in the enterprise edition (vcft.enterprise)")),
         },
-        "remove image-rule" => checks::remove(&ctx, t),
+        "delete image-rule" => checks::remove(&ctx, t),
         "prune images" => image::prune(&ctx, t, switch(sm, "all")),
         // the snapshots
         "list snapshots" => snapshot::list(&ctx, t),

@@ -26,7 +26,7 @@ rc=0; "$bin" list scans > "$work/o.txt" 2>&1 || rc=$?
 grep -q 'no image is scanned' "$work/o.txt"
 
 # a rule: not scanned = refused; the open edition warns and starts (no=0)
-rc=0; "$bin" add image-rule --target docker.io --unsigned allow --vulnerable refuse > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" create image-rule --target docker.io --unsigned allow --vulnerable refuse > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
 no=1; if grep -q 'this edition warns' "$work/o.txt"; then no=0; fi
 test "$no" = "${IMAGE_RULES_REFUSE:-$no}"
@@ -44,16 +44,16 @@ jq -e '.counts.high == 1 and .packages == 2 and (.database | startswith("20")) a
 rc=0; "$bin" restart container --target web > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
 # from high on: refused; warn: started
-rc=0; "$bin" add image-rule --target docker.io --unsigned allow --vulnerable refuse --severity high > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" create image-rule --target docker.io --unsigned allow --vulnerable refuse --severity high > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
 rc=0; "$bin" restart container --target web > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = "$no"; grep -q 'known vulnerabilities: 1 high' "$work/o.txt"
-rc=0; "$bin" add image-rule --target docker.io --unsigned allow --vulnerable warn --severity high > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" create image-rule --target docker.io --unsigned allow --vulnerable warn --severity high > "$work/o.txt" 2>&1 || rc=$?
 rc=0; "$bin" restart container --target web > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0; grep -q VCFT1096W "$work/o.txt"
 
 # a clean image, with an old database: refused by its age; the update's failure is said
-rc=0; "$bin" add image-rule --target docker.io --unsigned allow --vulnerable refuse > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" create image-rule --target docker.io --unsigned allow --vulnerable refuse > "$work/o.txt" 2>&1 || rc=$?
 scanned ''; echo 2026-01-01T00:00:00Z > "$STUB_DIR/database-date"
 rc=0; "$bin" scan images > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0; grep -q 'no known vulnerability in 2 package(s); database of 2026-01-01' "$work/o.txt"
@@ -64,7 +64,7 @@ rc=0; "$bin" show scan --target "$img" > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0; grep -q 'no known vulnerability' "$work/o.txt"
 rc=0; "$bin" restart container --target web > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = "$no"; grep -q 'its scan is older than 7d' "$work/o.txt"
-rc=0; "$bin" add image-rule --target docker.io --severity worst > "$work/o.txt" 2>&1 || rc=$?
+rc=0; "$bin" create image-rule --target docker.io --severity worst > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 1
 
 rc=0; "$bin" show sbom --target "$img" > "$work/o.txt" 2>&1 || rc=$?

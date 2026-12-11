@@ -18,7 +18,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 24 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 213 |
+| unit tests | `#[test]` in the crates' `src/` | 214 |
 | integration tests | `#[test]` in the crates' `tests/` | 82 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
@@ -32,7 +32,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | `vcft-engines` | 24 | 0 | 0 |
 | `vcft-images` | 7 | 0 | 0 |
 | `vcft-kube` | 23 | 13 | 0 |
-| `vcft-lib-core` | 16 | 0 | 0 |
+| `vcft-lib-core` | 17 | 0 | 0 |
 | `vcft-podman` | 27 | 1 | 0 |
 | `vcft-proxmox` | 3 | 0 | 0 |
 | `vcft-types` | 32 | 0 | 0 |
@@ -67,11 +67,6 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `add failover` | integration | `aoex-vcft` `a_community_estate_refuses_it_and_an_orchestrators_container_is_never_doubled` | test | a community estate refuses it and an orchestrators container is never doubled |
 | `add failover` | integration | `aoex-vcft` `a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_twice` | test | a container starts on the next host only after its host is fenced and never twice |
 | `add failover` | stress | `container-failover` | asserted | kinds: functional, stress tests: add failover, remove failover, list failovers, status failover, verify start, watch failovers CONTAINER FAILOVER THROUGH THE COMMAND (docs/md/failover.md) — three simulated nodes (AO_NOD… |
-| `add image-rule` | cli | `image-scans` | asserted | THE IMAGE SCANS: without a vulnerability database an image is NOT SCANNED (exit 1), and neither is one in which the scanner knows no package. |
-| `add image-rule` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
-| `add image-rule` | unit | `aoex-vcft` `a_rule_is_for_the_images_under_its_source` | test | a rule is for the images under its source |
-| `add image-rule` | unit | `vcft-images` `keys_are_read_or_refused_with_the_reason` | test | keys are read or refused with the reason |
-| `add image-rule` | integration | `aoex-vcft` `an_image_that_must_be_signed_starts_once_it_is` | test | an image that must be signed starts once it is |
 | `add platform` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `add platform` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `add platform` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
@@ -141,6 +136,13 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `create image` | unit | `aoex-vcft` `the_five_sources` | test | the five sources |
 | `create image` | unit | `vcft-lib-core` `a_must_has_no_default_and_create_container_needs_its_image` | test | a must has no default and create container needs its image |
 | `create image` | integration | `aoex-vcft` `an_image_is_built_committed_named_saved_loaded_pushed_and_deleted` | test | an image is built committed named saved loaded pushed and deleted |
+| `create image-rule` | cli | `image-scans` | asserted | THE IMAGE SCANS: without a vulnerability database an image is NOT SCANNED (exit 1), and neither is one in which the scanner knows no package. |
+| `create image-rule` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
+| `create image-rule` | unit | `aoex-vcft` `a_rule_is_for_the_images_under_its_source` | test | a rule is for the images under its source |
+| `create image-rule` | unit | `vcft-lib-core` `an_image_rule_is_created_and_deleted_and_the_old_words_run_as_the_new` | test | an image rule is created and deleted and the old words run as the new |
+| `create image-rule` | unit | `vcft-images` `keys_are_read_or_refused_with_the_reason` | test | keys are read or refused with the reason |
+| `create image-rule` | integration | `aoex-vcft` `a_released_form_whose_words_changed_says_its_new_name` | test | a released form whose words changed says its new name |
+| `create image-rule` | integration | `aoex-vcft` `an_image_that_must_be_signed_starts_once_it_is` | test | an image that must be signed starts once it is |
 | `create network` | cli | `networks` | asserted | A network is created with its subnet (internal or not), listed, shown and deleted |
 | `create network` | unit | `vcft-podman` `the_volume_and_network_calls` | test | the volume and network calls |
 | `create network` | integration | `aoex-vcft` `a_network_has_its_subnet_and_is_internal_when_asked` | test | a network has its subnet and is internal when asked |
@@ -186,6 +188,11 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `delete image` | cli | `images` | asserted | The images of an engine: built from a Containerfile (build image, and create image from a directory, a reference and a container), listed, shown, given a second name, saved to an archive and loaded back, pushed under an… |
 | `delete image` | unit | `vcft-podman` `the_image_calls_name_their_archive_tag_and_context` | test | the image calls name their archive tag and context |
 | `delete image` | integration | `aoex-vcft` `an_image_is_built_committed_named_saved_loaded_pushed_and_deleted` | test | an image is built committed named saved loaded pushed and deleted |
+| `delete image-rule` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
+| `delete image-rule` | unit | `aoex-vcft` `a_rule_is_for_the_images_under_its_source` | test | a rule is for the images under its source |
+| `delete image-rule` | unit | `vcft-lib-core` `an_image_rule_is_created_and_deleted_and_the_old_words_run_as_the_new` | test | an image rule is created and deleted and the old words run as the new |
+| `delete image-rule` | integration | `aoex-vcft` `a_released_form_whose_words_changed_says_its_new_name` | test | a released form whose words changed says its new name |
+| `delete image-rule` | integration | `aoex-vcft` `an_image_that_must_be_signed_starts_once_it_is` | test | an image that must be signed starts once it is |
 | `delete network` | cli | `networks` | asserted | A network is created with its subnet (internal or not), listed, shown and deleted |
 | `delete network` | unit | `vcft-podman` `the_volume_and_network_calls` | test | the volume and network calls |
 | `delete network` | integration | `aoex-vcft` `a_network_has_its_subnet_and_is_internal_when_asked` | test | a network has its subnet and is internal when asked |
@@ -371,7 +378,6 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list pods` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `list registries` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `list repositories` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
-| `list repositories` | integration | `aoex-vcft` `a_released_form_whose_words_changed_says_its_new_name` | test | a released form whose words changed says its new name |
 | `list runtimes` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `list scans` | cli | `image-scans` | asserted | THE IMAGE SCANS: without a vulnerability database an image is NOT SCANNED (exit 1), and neither is one in which the scanner knows no package. |
 | `list scans` | unit | `aoex-vcft` `a_scan_counts_what_was_found_and_nothing_known_is_no_scan` | test | a scan counts what was found and nothing known is no scan |
@@ -465,9 +471,6 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `remove failover` | unit | `aoex-vcft` `a_workload_has_one_name_in_the_estate_whatever_its_node` | test | a workload has one name in the estate whatever its node |
 | `remove failover` | integration | `aoex-vcft` `a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_twice` | test | a container starts on the next host only after its host is fenced and never twice |
 | `remove failover` | stress | `container-failover` | asserted | kinds: functional, stress tests: add failover, remove failover, list failovers, status failover, verify start, watch failovers CONTAINER FAILOVER THROUGH THE COMMAND (docs/md/failover.md) — three simulated nodes (AO_NOD… |
-| `remove image-rule` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
-| `remove image-rule` | unit | `aoex-vcft` `a_rule_is_for_the_images_under_its_source` | test | a rule is for the images under its source |
-| `remove image-rule` | integration | `aoex-vcft` `an_image_that_must_be_signed_starts_once_it_is` | test | an image that must be signed starts once it is |
 | `remove platform` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `remove platform` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `remove platform` | cli | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family invt): vcft keeps no registry of its own. |

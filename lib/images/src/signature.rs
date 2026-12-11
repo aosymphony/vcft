@@ -233,7 +233,7 @@ pub mod tests {
         assert!(of_bundle("{}").is_empty() && of_bundle("x").is_empty());
     }
 
-    // tests: add image-rule, sign image
+    // tests: create image-rule, sign image
     #[test]
     fn keys_are_read_or_refused_with_the_reason() {
         let (key, public) = pair();

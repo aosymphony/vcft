@@ -367,7 +367,7 @@ pub fn sign(ctx: &Ctx, target: Option<&String>, key: Option<&String>) -> Done {
 mod tests {
     use super::*;
 
-    // tests: add image-rule, remove image-rule, list image-rules
+    // tests: create image-rule, delete image-rule, list image-rules
     #[test]
     fn a_rule_is_for_the_images_under_its_source() {
         for (given, want) in [("docker.io/library/", "docker.io/library"), ("ubuntu:24.04", "docker.io/library/ubuntu:24.04"), ("grafana/grafana", "docker.io/grafana/grafana"), ("quay.io", "quay.io"), ("127.0.0.1:5000", "127.0.0.1:5000"), ("localhost", "localhost"), ("quay.io/team/*", "quay.io/team"), ("*", "*")] {

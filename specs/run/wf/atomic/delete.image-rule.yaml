@@ -2,11 +2,11 @@
 # — do not edit; regenerate. An ATOMIC command's card (user-ruled 2026-10-01):
 # one step, the compiled command itself, so it runs under a workflow engine
 # (and a workload engine's resource control) like every other command.
-name: remove image-rule
+name: delete image-rule
 kind: atomic
 group: execute
 description: |-
-  Take an image rule away
+  Delete an image rule
 runner: shell
 parameters:
   TARGET: {required: true}
@@ -21,5 +21,5 @@ variables:
 tasks:
 - name: image-rule
   command: >-
-    aoex vcft remove image-rule --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft delete image-rule --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}
