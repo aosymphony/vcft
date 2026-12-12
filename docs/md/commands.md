@@ -172,9 +172,9 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `list` | `backups` | execute | List the backups prot holds of the containers, volumes and pods | built |
 | `list` | `stacks` | execute | List the stacks an engine runs (compose projects, quadlet units, kube plays) | built |
 | `list` | `failovers` | execute | List the containers, pods and stacks that are started on another host when their host fails, with their host and state ([failover.md](failover.md)) | built |
-| `list` | `registries` | execute | List the registries vcft knows | P1 |
-| `list` | `repositories` | execute | The repositories a registry holds | P1 |
-| `list` | `tags` | execute | The tags of one repository | P1 |
+| `list` | `registries` | execute | List the registries vcft knows | built |
+| `list` | `repositories` | execute | The repositories a registry holds | built |
+| `list` | `tags` | execute | The tags of one repository | built |
 | `list` | `runtimes` | execute | List the runtime classes registered in an engine (crun, runc, kata, gvisor, wasm shims) | P2 |
 | `list` | `software` | execute | List the software of a container or an image as it was last read: its operating system, its application, its packages, each with where its version was read | built |
 | `show` | `container` | execute | One container: its image, state, command, limits, mounts, ports, networks, labels and owner | built |
@@ -186,7 +186,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `show` | `snapshot` | execute | One snapshot: its kind, when, what it holds, its owner and retention | built |
 | `show` | `file` | execute | Show one file of a container, read only — or copy it out to a file of this host | built |
 | `show` | `stack` | execute | One stack: its file, its containers, their state, the former definition it can return to | built |
-| `show` | `registry` | execute | One registry: its address, its connection, its kind (Harbor, Quay, Zot, distribution …) | P1 |
+| `show` | `registry` | execute | One registry: its address, its connection, its kind (Harbor, Quay, else the distribution API) | built |
 | `show` | `runtime` | execute | One runtime class: its binary, its isolation, its checks | P2 |
 | `show` | `scan` | execute | The last scan of an image: its known vulnerabilities and the database's date | built |
 | `show` | `sbom` | execute | The packages of an image (a CycloneDX bill of materials; enterprise edition) | built |
@@ -220,7 +220,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `status` | `container` | execute | A container's state, its exit code and its health check | built |
 | `status` | `failover` | execute | The hosts of container failover, their container watches, and the orchestrators that reschedule by themselves | built |
 | `update` | `container` | execute | Change a container: its image, limits, ports, mounts, networks, variables, health check | built |
-| `update` | `registry` | execute | Change a registry's connection | P1 |
+| `update` | `registry` | execute | Change a registry's connection | built |
 | `update` | `pod` | execute | Give a pod's containers a newer image | built |
 | `update` | `stack` | execute | Pull the newer images of a stack and make what changed again | built |
 | `update` | `workload` | execute | Give a Kubernetes workload another image — the rolling update | built |
@@ -237,7 +237,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `load` | `image` | execute | Load an image from an archive (OCI or docker archive) | built |
 | `save` | `image` | execute | Save an image to an archive (OCI archive) | built |
 | `prune` | `images` | execute | Delete the images no container uses (the untagged ones; --all every unused one; a snapshot's never) | built |
-| `copy` | `image` | execute | Copy an image from one registry to another | P1 |
+| `copy` | `image` | execute | Copy an image from one registry to another | built |
 | `convert` | `image` | execute | Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs, to an Incus image | P2 |
 | `sign` | `image` | execute | Sign an image with a key | built |
 | `verify` | `start` | execute | May this failover container, pod or stack start on this node now — the gate's answer, by hand | built |
@@ -251,12 +251,12 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `add` | `platform` | execute | Put a container engine under management: register it, with its credentials | built |
 | `create` | `image-rule` | execute | Say which images must be signed, and with which key, before a container starts from them | built |
 | `add` | `engine` | execute | Register an engine vcft manages, by its endpoint URI | built |
-| `add` | `registry` | execute | Add a registry with its connection (credentials by reference) | P1 |
+| `add` | `registry` | execute | Add a registry with its connection (credentials by reference) | built |
 | `remove` | `failover` | execute | Leave a container, pod or stack down when its host fails | built |
 | `delete` | `image-rule` | execute | Delete an image rule | built |
 | `remove` | `platform` | execute | Take a platform off vcft's registry and forget its credentials (its containers keep running) | built |
 | `remove` | `engine` | execute | Take an engine off vcft's registry (its containers keep running) | built |
-| `remove` | `registry` | execute | Remove a registry | P1 |
+| `remove` | `registry` | execute | Remove a registry | built |
 | `watch` | `failovers` | execute | This node's container watch: it starts the failover containers the estate gives this node, and puts down a copy that is another host's | built |
 | `verify` | `platform` | execute | Test a platform's connection: its version, its nodes, its containers and images (read-only) | built |
 | `verify` | `engine` | execute | Check that vcft reaches an engine with its connection | built |
@@ -291,6 +291,9 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `detect software` | `--target` (a container or an image) | — |
 | `restart workload`, `scale workload` | `--target` (the workload: `<platform-uri>/<namespace>/deployment/<name>`; a restart also takes a pod or a container of it), `scale`: `--replicas` | — |
 | `list workloads` | — | `--target` empty = every registered Kubernetes platform |
+| `add registry`, `update registry`, `remove registry`, `show registry`, `list repositories` | `--target` (`oci://<registry>`) | `--name` empty = the first word of its host, `--credentials` empty = the engine's own login, `--limit` empty = 1000 |
+| `list tags` | `--target` (`oci://<registry>/<repository>`) | `--limit` empty = 1000 |
+| `copy image` | `--source` (`oci://<registry>/<repository>:<tag>` or `…@sha256:<digest>`), `--target` (`oci://<registry>[/<repository>[:<tag>]]`) | the target's repository and tag empty = the source's |
 | `pull image` | `--source` (the reference) | `--target` empty = the default engine, `--digest` empty = the digest the registry's index names for this host's platform |
 | `create image` | `--source` (`base:<name>`, a registry reference, `dir:<path>`, `container:<uri>`, `archive:<path>`) | `--target` empty = the source's own name (base and registry), `localhost/<dir>:latest` (build), `localhost/vcft/<container>:<time>` (commit), the archive's name (load) |
 | `create snapshot` | `--target` (the container), `--name` | `--snapshot-kind commit`, `--leave-running true` (checkpoint), `--retention` empty = until deleted |

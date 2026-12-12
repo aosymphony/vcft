@@ -6,7 +6,9 @@ aoex\-vcft\-list\-registries \- List the registries vcft knows
 .SH SYNOPSIS
 \fBaoex\-vcft\-list\-registries\fR [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-List the registries vcft knows
+List the registries vcft knows.
+.PP
+Each with its short name and where its login is (a safe:// reference, or the engine\*(Aqs own login) — never a login. No registry is asked.
 .SH OPTIONS
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
@@ -23,4 +25,4 @@ json
 .RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)

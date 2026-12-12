@@ -4,16 +4,31 @@
 .SH NAME
 aoex\-vcft\-copy\-image \- Copy an image from one registry to another
 .SH SYNOPSIS
-\fBaoex\-vcft\-copy\-image\fR <\fB\-\-source\fR> <\fB\-\-target\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-copy\-image\fR <\fB\-\-source\fR> <\fB\-\-target\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Copy an image from one registry to another
+Copy an image from one registry to another.
+.PP
+From registry to registry, nothing kept on this host: skopeo copies every platform of the image (skopeo copy \-\-all; the program is the host\*(Aqs, the setting vcft.images.skopeo). The source is read first — an image that is not there is refused before anything is written — and the copy is done when the target names the source\*(Aqs digest. Each side\*(Aqs login is its registered registry\*(Aqs (a safe:// reference, handed to skopeo in a file of its own for the copy), else the engine\*(Aqs own. A registry on this host may speak plain HTTP.
 .SH OPTIONS
 .TP
 \fB\-\-source\fR \fI<SOURCE>\fR
 the image copied — oci://<registry>/<repository>:<tag>
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
-the registry — oci://<registry> (oci://quay.io), or a repository oci://<registry>/<repository>
+where it is copied to — oci://<registry>/<repository>:<tag>; a registry alone = the same repository there, no tag = the source\*(Aqs
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program
@@ -29,4 +44,4 @@ json
 .RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)

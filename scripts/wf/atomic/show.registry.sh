@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # show registry.sh — standalone shell form of ../../../specs/run/wf/atomic/show.registry.yaml.
 # One registry: its address, its connection, its kind (Harbor, Quay,
-# Zot, distribution …)
+# else the distribution API)
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,

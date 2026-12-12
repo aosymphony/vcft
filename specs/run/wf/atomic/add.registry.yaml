@@ -13,12 +13,15 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the registry — oci://<registry> (oci://quay.io), or a repository oci://<registry>/<repository>
+  TARGET: ''  # the registry — oci://<registry> (oci://quay.io, oci://localhost:5000)
+  NAME: ''  # the registry's short name; empty = the first word of its host
+  CREDENTIALS: ''  # where the registry's login is — a reference, never the login: safe://<path> of a secret that holds <user>:<password>; empty = the engine's own login (podman login), and no login where that has none
+  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: registry
   command: >-
-    aoex vcft add registry --target "${TARGET}" --output "${OUTPUT}"
+    aoex vcft add registry --target "${TARGET}" --name "${NAME}" --credentials "${CREDENTIALS}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

@@ -28,7 +28,8 @@ pub fn permission(path: &[String]) -> &'static str {
         "verify" if object == "backup" => "change",
         "list" | "show" | "status" | "logs" | "top" | "stats" | "verify" | "probe" | "info" | "docs" | "config" | "check" | "help" | "" => "read",
         "start" | "stop" | "restart" | "scale" | "kill" | "pause" | "unpause" | "exec" | "attach" | "detect" | "scan" | "watch" => "operate",
-        "add" | "remove" if matches!(object, "engine" | "platform") => "configure",
+        "add" | "remove" if matches!(object, "engine" | "platform" | "registry") => "configure",
+        "update" if object == "registry" => "configure",
         "create" | "delete" if object == "image-rule" => "configure",
         _ => "change",
     }

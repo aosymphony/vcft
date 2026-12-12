@@ -45,8 +45,9 @@ topic: providers
 | FreeBSD jails | `jls`, `jail`, `jexec` over ssh or on the host | open | live: FreeBSD 14.5 (scenario `jail-live`) | — |
 | Solaris / illumos zones | `zoneadm`, `zlogin` over ssh or on the host | commercial (Solaris) / open (illumos) | built | — |
 | Windows containers | the Docker Engine of a Windows host (TCP, TLS, ssh) through the `docker` client | commercial | built | — |
-| OCI registries | OCI distribution API (+ Harbor and Quay APIs for projects and robots) — the client is the suite's | open / commercial | P1 | vvft (KubeVirt containerDisk) |
-| Skopeo, Buildah | CLI | open | P1 | — |
+| OCI registries | the OCI distribution API (`/v2/`, the catalogue, a repository's tags, manifests), asked in-process (`vcft-images`); Harbor and Quay are recognised, their own APIs for projects and robots are not used | open / commercial | built | vvft (KubeVirt containerDisk) |
+| Skopeo | `skopeo copy --all` for `copy image` (the host's program, the setting `vcft.images.skopeo`) | open | built | — |
+| Buildah | CLI | open | P1 | — |
 | CRIU | through Podman's checkpoint and restore (rootful engines) | open | built | — |
 | Image signatures | read and written in the registry, in the form of cosign and podman; checked by vcft | open | built | — |
 | Trivy | run as a container (`scan image`, `show sbom`) | open | built | — |

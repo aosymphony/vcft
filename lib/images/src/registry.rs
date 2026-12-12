@@ -9,6 +9,11 @@
 //!
 //! A registry on this host (localhost, 127.0.0.1) may speak plain HTTP, every
 //! other one speaks HTTPS.
+//!
+//! A REGISTRY AS A CONNECTION ([`Client::of_registry`]): whether it answers
+//! and how it wants to be asked ([`Client::ping`]), the repositories it
+//! holds ([`Client::catalog`]), a repository's tags ([`Client::tags`]) and
+//! the digest a reference names ([`Client::digest`]).
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -57,6 +62,13 @@ pub fn login(text: &str, repository: &str) -> Option<(String, String)> {
     t.split_once(':').map(|(u, p)| (u.to_string(), p.to_string()))
 }
 
+/// An auth file's text for these logins — (registry, user, password) — as
+/// the container tools read it (`{"auths": {"<registry>": {"auth": …}}}`).
+pub fn auth_document(logins: &[(&str, &str, &str)]) -> String {
+    let auths: serde_json::Map<String, Value> = logins.iter().map(|(r, u, p)| (r.to_string(), json!({ "auth": B64.encode(format!("{u}:{p}")) }))).collect();
+    json!({ "auths": auths }).to_string()
+}
+
 /// One repository of a registry.
 pub struct Client<'t> {
     send: &'t dyn Transport,
@@ -66,6 +78,30 @@ pub struct Client<'t> {
     repo: String,
     login: Option<(String, String)>,
     auth: Mutex<Auth>,
+    /// the scope a token is asked for; None = this repository's
+    scope: Option<String>,
+}
+
+/// What a registry answers to `GET /v2/`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Ping {
+    /// `https://quay.io` — plain HTTP only on this host
+    pub base: String,
+    /// its `Docker-Distribution-Api-Version` (`registry/2.0`), empty where it names none
+    pub api: String,
+    /// how it wants to be asked: `none`, `basic`, `token`
+    pub auth: &'static str,
+    /// whether it answered this caller's login (or needs none)
+    pub signed_in: bool,
+    /// `harbor`, `quay`, else `distribution` (the spec's API and nothing more is known)
+    pub kind: &'static str,
+}
+
+/// The next page a `Link: <…>; rel="next"` header names.
+fn next_page(link: Option<&str>, base: &str) -> Option<String> {
+    let l = link?.split(',').find(|p| p.contains("rel=\"next\""))?;
+    let u = l.split_once('<')?.1.split_once('>')?.0;
+    Some(if u.starts_with("http://") || u.starts_with("https://") { u.to_string() } else { format!("{base}{u}") })
 }
 
 fn said(r: &Response) -> String {
@@ -82,12 +118,97 @@ impl<'t> Client<'t> {
 
     pub fn with(send: &'t dyn Transport, repository: &str, login: Option<(String, String)>) -> Client<'t> {
         let (host, repo) = split(repository);
+        Client { send, base: Self::base_of(send, &host), repository: repository.into(), repo, login, auth: Mutex::new(Auth::None), scope: None }
+    }
+
+    /// `https://<host>`; a registry on this host that answers plain HTTP: `http://<host>`.
+    fn base_of(send: &dyn Transport, host: &str) -> String {
         let here = fndn_http::Url::parse(&format!("http://{host}")).is_ok_and(|u| fndn_http::is_loopback(&u));
-        let mut base = format!("https://{host}");
         if here && Request::get(&format!("http://{host}/v2/")).and_then(|r| send.send(r)).is_ok_and(|r| r.status != 400) {
-            base = format!("http://{host}");
+            return format!("http://{host}");
         }
-        Client { send, base, repository: repository.into(), repo, login, auth: Mutex::new(Auth::None) }
+        format!("https://{host}")
+    }
+
+    /// The registry itself (`quay.io`, `localhost:5000`), not one repository
+    /// of it: its catalogue is asked with the scope `registry:catalog:*`.
+    pub fn of_registry(send: &'t dyn Transport, registry: &str, login: Option<(String, String)>) -> Client<'t> {
+        let (host, _) = split(&format!("{registry}/x"));
+        Client { send, base: Self::base_of(send, &host), repository: registry.into(), repo: String::new(), login, auth: Mutex::new(Auth::None), scope: Some("registry:catalog:*".into()) }
+    }
+
+    /// Whether the registry is asked over plain HTTP (one on this host that speaks it).
+    pub fn plain(&self) -> bool {
+        self.base.starts_with("http://")
+    }
+
+    /// The login an engine's own files have for a registry or a repository.
+    pub fn engine_login(repository: &str) -> Option<(String, String)> {
+        auth_files().iter().filter_map(|f| std::fs::read_to_string(f).ok()).find_map(|t| login(&t, repository))
+    }
+
+    /// Whether the registry answers, and how it wants to be asked.
+    pub fn ping(&self) -> Result<Ping, String> {
+        let url = format!("{}/v2/", self.base);
+        let get = |u: &str| Request::get(u).map_err(|e| e.to_string()).map(|r| r.max_response(MAX).timeout(std::time::Duration::from_secs(15)));
+        let first = self.send.send(get(&url)?).map_err(|e| format!("{url}: {e}"))?;
+        let asked = first.header("www-authenticate").unwrap_or("").to_ascii_lowercase();
+        let auth = match first.status {
+            401 if asked.starts_with("basic") => "basic",
+            401 => "token",
+            200..=299 => "none",
+            _ => return Err(format!("{url}: {} — no OCI registry answers there", said(&first))),
+        };
+        let api = first.header("docker-distribution-api-version").unwrap_or("").to_string();
+        let signed_in = auth == "none" || self.call(get(&url)?).is_ok_and(|a| a.is_success());
+        // what else is known of it: the products that say who they are
+        let is = |path: &str, mark: &str| get(&format!("{}{path}", self.base)).ok().and_then(|r| self.send.send(r).ok()).is_some_and(|a| a.is_success() && a.text().contains(mark));
+        let kind = if is("/api/v2.0/systeminfo", "harbor_version") {
+            "harbor"
+        } else if is("/api/v1/discovery", "\"apis\"") {
+            "quay"
+        } else {
+            "distribution"
+        };
+        Ok(Ping { base: self.base.clone(), api, auth, signed_in, kind })
+    }
+
+    /// The names under `key` of a paged list, at most `limit`; whether more are there.
+    fn names(&self, first: String, key: &str, limit: usize) -> Result<(Vec<String>, bool), String> {
+        let (mut out, mut url) = (Vec::new(), Some(first));
+        while let Some(u) = url.take() {
+            let a = self.call(Request::get(&u).map_err(|e| e.to_string())?.header("Accept", "application/json"))?;
+            if !a.is_success() {
+                return Err(format!("{u}: {}", said(&a)));
+            }
+            let v: Value = serde_json::from_slice(&a.body).map_err(|e| format!("{u}: no JSON ({e})"))?;
+            out.extend(v[key].as_array().into_iter().flatten().filter_map(|n| n.as_str().map(str::to_string)));
+            url = next_page(a.header("link"), &self.base);
+            if out.len() > limit {
+                out.truncate(limit);
+                return Ok((out, true));
+            }
+            if out.len() == limit && url.is_some() {
+                return Ok((out, true));
+            }
+        }
+        Ok((out, false))
+    }
+
+    /// The repositories the registry holds (`GET /v2/_catalog`, every page up to `limit`).
+    pub fn catalog(&self, limit: usize) -> Result<(Vec<String>, bool), String> {
+        self.names(format!("{}/v2/_catalog?n={}", self.base, limit.clamp(1, 1000)), "repositories", limit)
+    }
+
+    /// The tags of this repository (`GET /v2/<repository>/tags/list`).
+    pub fn tags(&self, limit: usize) -> Result<(Vec<String>, bool), String> {
+        self.names(format!("{}?n={}", self.url("tags/list"), limit.clamp(1, 1000)), "tags", limit)
+    }
+
+    /// The digest a tag or a digest names here: the registry's own word
+    /// (`Docker-Content-Digest`), else the manifest's SHA-256; None = not there.
+    pub fn digest(&self, reference: &str) -> Result<Option<String>, String> {
+        Ok(self.get(&format!("manifests/{reference}"), MANIFESTS)?.map(|a| a.header("docker-content-digest").map(str::to_string).filter(|d| d.starts_with("sha256:")).unwrap_or_else(|| sha256(&a.body))))
     }
 
     /// A call, with the token the registry asks for.
@@ -112,7 +233,7 @@ impl<'t> Client<'t> {
         let Some(realm) = Some(field("realm")).filter(|r| !r.is_empty()) else { return Ok(None) };
         let mut u = fndn_http::Url::parse(&realm).map_err(|e| format!("{realm}: {e}"))?;
         let act = if matches!(method, Method::Get | Method::Head) { "pull" } else { "pull,push" };
-        u.query_pairs_mut().append_pair("service", &field("service")).append_pair("scope", &format!("repository:{}:{act}", self.repo));
+        u.query_pairs_mut().append_pair("service", &field("service")).append_pair("scope", &self.scope.clone().unwrap_or_else(|| format!("repository:{}:{act}", self.repo)));
         let mut r = Request::get(u.as_str()).map_err(|e| e.to_string())?.max_response(MAX);
         if let Some((u, p)) = &self.login {
             r = r.auth(Auth::basic(u, p.as_bytes().to_vec()));
@@ -285,5 +406,66 @@ mod tests {
         assert_eq!(login(&t, "ghcr.io/x"), None);
         assert_eq!(split("docker.io/library/ubuntu"), ("registry-1.docker.io".into(), "library/ubuntu".into()));
         assert_eq!(split("127.0.0.1:5000/a/b"), ("127.0.0.1:5000".into(), "a/b".into()));
+    }
+
+    // tests: show registry
+    #[test]
+    fn a_registry_says_how_it_wants_to_be_asked_and_what_it_is() {
+        // anonymous, plain distribution
+        let m = Mock::new();
+        m.answer_with(200, &[("Docker-Distribution-Api-Version", "registry/2.0")], "{}").answer(404, "").answer(404, "");
+        let p = Client::of_registry(&m, "registry.example.net", None).ping().unwrap();
+        assert_eq!(p, Ping { base: "https://registry.example.net".into(), api: "registry/2.0".into(), auth: "none", signed_in: true, kind: "distribution" });
+        // a token wanted, the login taken, Harbor behind it
+        let m = Mock::new();
+        let bearer = [("WWW-Authenticate", "Bearer realm=\"https://harbor.example.net/service/token\",service=\"harbor-registry\"")];
+        m.answer_with(401, &bearer, "").answer_with(401, &bearer, "").answer(200, "{\"token\":\"t1\"}").answer(200, "{}").answer(200, "{\"harbor_version\":\"v2.11.0\"}");
+        let p = Client::of_registry(&m, "harbor.example.net", Some(("u".into(), "p".into()))).ping().unwrap();
+        assert_eq!((p.auth, p.signed_in, p.kind), ("token", true, "harbor"));
+        assert!(m.seen()[2].url.contains("scope=registry%3Acatalog%3A*"), "{}", m.seen()[2].url);
+        // basic wanted, no login: reached, not signed in
+        let m = Mock::new();
+        m.answer_with(401, &[("WWW-Authenticate", "Basic realm=\"r\"")], "").answer_with(401, &[("WWW-Authenticate", "Basic realm=\"r\"")], "").answer(404, "").answer(404, "");
+        let p = Client::of_registry(&m, "registry.example.net", None).ping().unwrap();
+        assert_eq!((p.auth, p.signed_in), ("basic", false));
+        // something else answers there
+        let m = Mock::new();
+        m.answer(404, "<html>");
+        assert!(Client::of_registry(&m, "www.example.net", None).ping().unwrap_err().contains("no OCI registry answers there"));
+    }
+
+    // tests: list repositories, list tags
+    #[test]
+    fn the_catalogue_and_the_tags_are_read_page_by_page_up_to_the_limit() {
+        let m = Mock::new();
+        m.answer_with(200, &[("Link", "</v2/_catalog?last=b&n=2>; rel=\"next\"")], "{\"repositories\":[\"a\",\"b\"]}").answer(200, "{\"repositories\":[\"team/c\"]}");
+        let c = Client::of_registry(&m, "registry.example.net", None);
+        assert_eq!(c.catalog(100).unwrap(), (vec!["a".to_string(), "b".into(), "team/c".into()], false));
+        assert_eq!(m.seen()[1].url, "https://registry.example.net/v2/_catalog?last=b&n=2");
+        // the limit reached while more is there
+        let m = Mock::new();
+        m.answer_with(200, &[("Link", "</v2/team/web/tags/list?last=2&n=2>; rel=\"next\"")], "{\"name\":\"team/web\",\"tags\":[\"1\",\"2\"]}");
+        let c = Client::with(&m, "registry.example.net/team/web", None);
+        assert_eq!(c.tags(2).unwrap(), (vec!["1".to_string(), "2".into()], true));
+        assert_eq!(m.seen().len(), 1, "no page is read beyond the limit");
+        // a registry that gives no catalogue says so
+        let m = Mock::new();
+        m.answer(404, "{\"errors\":[{\"message\":\"catalog disabled\"}]}");
+        assert!(Client::of_registry(&m, "quay.io", None).catalog(10).unwrap_err().contains("HTTP 404: catalog disabled"));
+        // a repository without tags: tags null
+        let m = Mock::new();
+        m.answer(200, "{\"name\":\"x\",\"tags\":null}");
+        assert_eq!(Client::with(&m, "registry.example.net/x", None).tags(10).unwrap(), (vec![], false));
+    }
+
+    // tests: copy image
+    #[test]
+    fn a_references_digest_is_the_registrys_word_else_the_manifests_own() {
+        let m = Mock::new();
+        m.answer_with(200, &[("Docker-Content-Digest", D)], "{}").answer(200, "{}").answer(404, "");
+        let c = Client::with(&m, "registry.example.net/team/web", None);
+        assert_eq!(c.digest("1").unwrap().as_deref(), Some(D));
+        assert_eq!(c.digest("2").unwrap(), Some(sha256(b"{}")));
+        assert_eq!(c.digest("3").unwrap(), None);
     }
 }

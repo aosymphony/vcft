@@ -49,6 +49,34 @@ Every node's Podman pulls the public registries' images through arti, the estate
 - A registry whose index cannot be read (no answer, a private registry without credentials) refuses the pull with the reason; a pinned digest still pulls.
 - Credentials are the engine's (`REGISTRY_AUTH_FILE`, `podman login`); vcft never takes a password on its command line.
 
+## Registries as connections
+
+A registry is `oci://<host>[:<port>]`, a repository `oci://<host>/<repository>`, an image `oci://<host>/<repository>:<tag>` or `…@sha256:<digest>`.
+
+| command | what it does |
+|---|---|
+| `add registry --target oci://<registry> [--name] [--credentials safe://…]` | asks the registry (`GET /v2/`) and keeps it: an address no registry answers at is refused |
+| `update registry` | its short name, or where its login is |
+| `remove registry` | takes it off the list; the registry, its images and the secret of its login are untouched |
+| `list registries` | the list: name, address, where the login is — never a login |
+| `show registry` | what is kept and what it answers now: reached, HTTPS or plain HTTP, how it wants to be asked (`none`, `basic`, `token`), whether the login is taken, what it is |
+| `list repositories --target oci://<registry>` | its catalogue (`GET /v2/_catalog`), page by page up to `--limit` (1000) |
+| `list tags --target oci://<registry>/<repository>` | the repository's tags (`GET /v2/<repository>/tags/list`), page by page |
+| `copy image --source oci://…:<tag> --target oci://<registry>[/<repository>[:<tag>]]` | the image from one registry into another |
+
+- The registries vcft knows are rows of `registries.yaml` in vcft's directory (the estate store's `vcft/`, else `$AO_HOME/config/vcft`).
+- A login is never kept and never given on a command line: `--credentials` is a `safe://` reference to a secret that holds `<user>:<password>`; without one the engine's own login is used (`podman login`: `$REGISTRY_AUTH_FILE`, `$XDG_RUNTIME_DIR/containers/auth.json`, `~/.config/containers/auth.json`), and none where that has none.
+- A registry need not be registered to be asked: `list repositories`, `list tags` and `copy image` take any `oci://` address with the engine's own login.
+- A registry on this host (`localhost`, `127.0.0.1`) may speak plain HTTP; every other one is asked over HTTPS with the host's trust store.
+- A registry that wants a token (Docker Hub, Quay, GHCR, Harbor) is asked for one at the realm it names, with the scope `registry:catalog:*` for the catalogue and `repository:<name>:pull` for the tags.
+- A registry may keep its catalogue to itself: Docker Hub and GHCR refuse it, Quay answers an empty one to a caller without a login; the tags of a named repository are read all the same.
+- What a registry is: Harbor (`/api/v2.0/systeminfo`) and Quay (`/api/v1/discovery`) say so; every other one is `distribution` — the API of the specification, and nothing more is known of it.
+- `copy image` copies from registry to registry and keeps nothing on this host: `skopeo copy --all` — every platform of a multi-platform image (the host's skopeo; the setting `vcft.images.skopeo`).
+- The source is read first: an image that is not there is refused before anything is written. The copy is done when the target names the source's digest; any other answer is a failure.
+- A login from safe is handed to skopeo in a file of its own (mode 0600, in a directory only the caller enters) that is removed when the copy ended; the engine's own login skopeo reads itself.
+- Proven: live against two distribution registries on this host (the scenario `registries-live`: quay.io into the first, on into the second, by tag and by digest) and against quay.io for the tags; a login from safe, the token of a registry's catalogue, Harbor and Quay recognised are tested on written answers only (`lib/images/src/registry.rs`).
+- Not built: a registry's own objects beyond the specification (Harbor projects and robot accounts, Quay organisations), deleting a tag or a repository, a CA of its own for a registry (the host's trust store is the registry's).
+
 ## The base-image catalogue
 
 - The catalogue is compiled into vcft (`lib/podman/src/catalog.rs`), one row per image; `providers.md` lists it.

@@ -523,6 +523,23 @@ settings:
       - { value: podman, gives: "the podman on PATH" }
       - { value: /usr/bin/podman, gives: "this one" }
     applies: [next-command]
+  - key: vcft.images.skopeo
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_IMAGES_SKOPEO
+    label: skopeo
+    type: path
+    default: skopeo
+    help: >-
+      The skopeo program `copy image` copies an image from one registry to
+      another with (a name is looked up on PATH). Read from the environment
+      (AO_VCFT_IMAGES_SKOPEO), then from $AO_HOME/config/vcft/vcft.env.
+    examples:
+      - { value: skopeo, gives: "the skopeo on PATH" }
+      - { value: /usr/bin/skopeo, gives: "this one" }
+    applies: [next-command]
   - key: vcft.scanner.image
     group: connections
     scope: estate
