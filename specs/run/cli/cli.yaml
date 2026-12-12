@@ -4217,6 +4217,7 @@ commands:
             - restore container
             - restore volume
             - restore pod
+            - watch events
             - watch failovers
             - info
             - docs
@@ -5039,6 +5040,13 @@ commands:
               May this failover container, pod or stack start on this node now
               — the gate's answer, by hand
             parameters:
+            - output
+          watch events:
+            about: |-
+              Follow an engine's own events and record them: a container that
+              ended unexpectedly, the engine lost
+            parameters:
+            - duration
             - output
           watch failovers:
             about: |-
@@ -6320,9 +6328,58 @@ commands:
             - text
             - json
   watch:
-    about: 'Watch: failovers'
+    about: 'Watch: events, failovers'
     compiled: true
     commands:
+      events:
+        about: |-
+          Follow an engine's own events and record them: a container that
+          ended unexpectedly, the engine lost
+        about_long: |-
+          Follow an engine's own events and record them: a container that
+          ended unexpectedly, the engine lost.
+
+          A standing command. It follows a Podman engine's event stream
+          (podman events) and writes what happens there into vcft's event
+          record (`list events`), marked source: engine — a container
+          created, started, paused, unpaused, renamed, removed,
+          checkpointed or restored, one that ended as asked through vcft
+          or by itself with exit 0 (outcome event); a container that ended
+          with another exit code and that nobody stopped through vcft, one
+          killed for memory, a health check that turned unhealthy (outcome
+          unexpected); the stream ended before its time, which is the
+          engine not reached (outcome lost, exit 1). An end is asked for
+          where vcft itself was stopping, killing, restarting, deleting,
+          updating, rolling back or reverting the container when it ended;
+          it is recorded ten seconds after it was heard, when vcft's own
+          event had the time to arrive. What the engine does for itself
+          — a command executed in a container, a mount, the cleanup
+          after an end — is not recorded. Only what happens while the
+          command runs is heard. The other engines are polled; their event
+          streams are not read.
+        parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (vcft.engine.default)
+            type: string
+            value: TARGET
+          duration:
+            help: |-
+              how long the engine is followed (30s, 10m, 8h); empty =
+              until the command is stopped
+            type: string
+            value: DURATION
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
       failovers:
         about: |-
           This node's container watch: it starts the failover containers

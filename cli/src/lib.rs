@@ -49,6 +49,7 @@ mod msgs;
 pub mod ops;
 mod out;
 mod platform;
+mod engine_events;
 mod registries;
 mod registry;
 mod session;
@@ -378,6 +379,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "status failover" => failover::status_failover(&ctx),
         "verify start" => failover::verify_start(&ctx, t),
         "watch failovers" => failover::watch_failovers(&ctx),
+        "watch events" => engine_events::watch(&ctx, t, one(sm, "duration")),
         // the containers
         "list containers" => {
             let f = |k: &str| one(sm, k).map(|v| v.trim().to_string()).unwrap_or_default();

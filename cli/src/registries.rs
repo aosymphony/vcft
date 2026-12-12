@@ -146,9 +146,12 @@ fn registry_only(ctx: &Ctx, target: Option<&String>) -> Result<Address, u8> {
     Ok(a)
 }
 
+/// A login: the user and the password.
+type Login = Option<(String, String)>;
+
 /// The login of a registry: its entry's reference resolved, else the
 /// engine's own, else none — and the word for where it came from.
-fn login(entry: Option<&Entry>, name: &str) -> Result<(Option<(String, String)>, &'static str), String> {
+fn login(entry: Option<&Entry>, name: &str) -> Result<(Login, &'static str), String> {
     if let Some(r) = entry.map(|e| e.credentials.as_str()).filter(|r| !r.is_empty()) {
         let v = command_spec::safe_ref::resolve(r, "vcft", &format!("the login of the registry {name}"))?;
         let text = v.text().ok_or_else(|| format!("{r}: the login is no text"))?.trim().to_string();
@@ -255,7 +258,7 @@ pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credential
         return Ok(());
     }
     // it is asked before it is kept: an address no registry answers at is not kept
-    let said = asked(&fndn_http::Http::blocking(), Some(&e), &a).map_err(|err| failed(ctx, &uri, &err))?;
+    let said = asked(fndn_http::Http::blocking(), Some(&e), &a).map_err(|err| failed(ctx, &uri, &err))?;
     e.added = events::now();
     e.by = events::caller();
     match at {
@@ -295,7 +298,7 @@ pub fn show(ctx: &Ctx, target: Option<&String>) -> Done {
     let uri = a.registry_uri();
     let all = load().map_err(|e| store_failed(&e))?;
     let entry = find(&all, &a);
-    let now = match asked(&fndn_http::Http::blocking(), entry, &a) {
+    let now = match asked(fndn_http::Http::blocking(), entry, &a) {
         Ok(v) => v,
         Err(e) => json!({ "reached": false, "reason": e }),
     };
@@ -427,7 +430,7 @@ pub fn copy(ctx: &Ctx, source: Option<&String>, target: Option<&String>) -> Done
     }
     let all = load().map_err(|e| store_failed(&e))?;
     let http = fndn_http::Http::blocking();
-    let side = |a: &Address| -> Result<(Client<'_>, Option<(String, String)>, &'static str), String> {
+    let side = |a: &Address| -> Result<(Client<'_>, Login, &'static str), String> {
         let (l, word) = login(find(&all, a), &a.name())?;
         Ok((Client::with(&http, &a.name(), l.clone()), l, word))
     };
@@ -455,7 +458,7 @@ pub fn copy(ctx: &Ctx, source: Option<&String>, target: Option<&String>) -> Done
     drop(dir);
     let done = done.map_err(|e| failed(ctx, &to_uri, &format!("{}: {e} — the copy between registries is skopeo's: install it on this host, or name it (the setting vcft.images.skopeo)", skopeo())))?;
     if !done.status.success() {
-        let why = String::from_utf8_lossy(&done.stderr).lines().map(str::trim).filter(|l| !l.is_empty()).last().unwrap_or("no reason given").to_string();
+        let why = String::from_utf8_lossy(&done.stderr).lines().map(str::trim).rfind(|l| !l.is_empty()).unwrap_or("no reason given").to_string();
         return Err(failed(ctx, &to_uri, &format!("skopeo: {why}")));
     }
     // done when the target names the source's digest

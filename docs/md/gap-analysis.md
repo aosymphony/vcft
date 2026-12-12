@@ -50,7 +50,7 @@ kind: analysis
 | C15 | Rights per operation and scope, the same on CLI, REST and GUI | **full** — one permission per operation on CLI, REST and GUI (`rights.rs`) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C16 | AO's own containers marked read-only with their owner | **full** — label ao.owner: listed with its owner, changed by its owner only | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C17 | REST API derived from the CLI | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| C18 | Live state and events from the engines | **partial** — live by polling the engine; Podman's event stream P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| C18 | Live state and events from the engines | **partial** — live state by polling every engine; a Podman engine's event stream followed and recorded (`watch events`: a container that ended unexpectedly, killed for memory, unhealthy, the engine lost — live on rootless Podman); the other engines' and Kubernetes' event streams are not read; the GUI is not pushed the events | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 
 ### 2.2 The standard row groups
 
@@ -122,7 +122,7 @@ kind: analysis
 ## 3. Gaps — where vcft is behind
 
 - vcft's own rows: 18 — 11 full (C1, C2, C4, C9–C13, C15–C17), 7 partial (C3, C5–C8, C14, C18), none missing.
-- Behind: pods on Podman only (C3); system, sandboxed, HPC and Wasm containers are listed, powered and entered, not created, and several of their engines are tested on recordings or declared only (C5–C8); the runtime classes and `convert image` are not built; a system container has no snapshot (C14); the engines are polled, their event streams are not followed (C18).
+- Behind: pods on Podman only (C3); system, sandboxed, HPC and Wasm containers are listed, powered and entered, not created, and several of their engines are tested on recordings or declared only (C5–C8); the runtime classes and `convert image` are not built; a system container has no snapshot (C14); only Podman's event stream is followed, the other engines are polled (C18).
 - The order the gaps close in is the phase plan: P1 the first live slice, P2 the open breadth, P3 the commercial breadth, P4 the integration, P5 the GUI depth.
 
 ## 4. Outstanding features (target)

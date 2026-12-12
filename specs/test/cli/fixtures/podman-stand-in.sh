@@ -16,6 +16,9 @@
 # is the digest the registry's index names for linux/amd64;
 # $STUB_DIR/pull-digest the digest a pull lands (a registry that lies);
 # $STUB_DIR/push-refused makes a push fail as a registry that refuses it.
+# THE EVENT STREAM (`events`): the lines of $STUB_DIR/events as they are
+# appended, until the caller ends it; $STUB_DIR/events-lost ends the stream
+# as an engine whose socket went away.
 # FAULTS, for the failure cases: $STUB_DIR/fail.<podman command> makes that
 # command fail with the file's text as the engine's error (a file
 # fail.<command>@<name> only when the call names that object);
@@ -45,6 +48,14 @@ nosuch() { echo "Error: no such container \"$1\"" >&2; exit 125; }
 words_json() { [ -f "$D/w.$1" ] && jq -cRn '[inputs]' < "$D/w.$1" || echo null; }
 rootless=true; [ -e "$D/rootful" ] && rootless=false
 case "$1" in
+  events)
+    : >> "$D/events"; n=0
+    while :; do
+      [ -e "$D/events-lost" ] && { echo "Error: unable to connect to Podman socket: connection refused" >&2; exit 125; }
+      total="$(wc -l < "$D/events")"
+      [ "$total" -gt "$n" ] && { sed -n "$((n + 1)),${total}p" "$D/events"; n="$total"; }
+      sleep 0.2
+    done ;;
   info) echo "{\"host\":{\"arch\":\"amd64\",\"os\":\"linux\",\"hostname\":\"stubhost\",\"cgroupVersion\":\"v2\",\"cgroupControllers\":[\"memory\",\"pids\"],\"security\":{\"rootless\":$rootless},\"ociRuntime\":{\"name\":\"crun\",\"version\":\"crun 1.27 +CRIU\"},\"cpus\":8,\"memTotal\":17179869184,\"memFree\":8589934592},\"store\":{\"graphRoot\":\"/stub/root\",\"runRoot\":\"/stub/run\",\"graphDriverName\":\"overlay\",\"containerStore\":{\"number\":0},\"imageStore\":{\"number\":0}},\"version\":{\"Version\":\"5.8.2\",\"APIVersion\":\"5.8.2\"}}" ;;
   ps)
     case " $* " in *" --quiet "*) # the running containers that use a volume

@@ -32,9 +32,11 @@ estate               journey-fake  estate.sh
 inventory-registry   journey-fake  inventory-registry.sh
 not-built-yet        single-fake   not-built-yet.sh
 podman-live          journey       podman-live.sh
+engine-events-live   journey       engine-events-live.sh
 registries-live      journey       registries-live.sh
 kubernetes-live      journey       kubernetes-live.sh
 jail-live            journey       jail-live.sh
 parallel-operations  journey-fake  parallel-operations.sh
 engine-failures      journey-fake  engine-failures.sh
+engine-events        journey-fake  engine-events.sh
 container-failover   journey-fake  container-failover.sh

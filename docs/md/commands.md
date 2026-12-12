@@ -257,6 +257,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `remove` | `platform` | execute | Take a platform off vcft's registry and forget its credentials (its containers keep running) | built |
 | `remove` | `engine` | execute | Take an engine off vcft's registry (its containers keep running) | built |
 | `remove` | `registry` | execute | Remove a registry | built |
+| `watch` | `events` | execute | Follow an engine's own events and record them: a container that ended unexpectedly, the engine lost | built |
 | `watch` | `failovers` | execute | This node's container watch: it starts the failover containers the estate gives this node, and puts down a copy that is another host's | built |
 | `verify` | `platform` | execute | Test a platform's connection: its version, its nodes, its containers and images (read-only) | built |
 | `verify` | `engine` | execute | Check that vcft reaches an engine with its connection | built |
@@ -294,6 +295,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `add registry`, `update registry`, `remove registry`, `show registry`, `list repositories` | `--target` (`oci://<registry>`) | `--name` empty = the first word of its host, `--credentials` empty = the engine's own login, `--limit` empty = 1000 |
 | `list tags` | `--target` (`oci://<registry>/<repository>`) | `--limit` empty = 1000 |
 | `copy image` | `--source` (`oci://<registry>/<repository>:<tag>` or `…@sha256:<digest>`), `--target` (`oci://<registry>[/<repository>[:<tag>]]`) | the target's repository and tag empty = the source's |
+| `watch events` | — | `--target` empty = the default engine (a Podman engine), `--duration` empty = until the command is stopped |
 | `pull image` | `--source` (the reference) | `--target` empty = the default engine, `--digest` empty = the digest the registry's index names for this host's platform |
 | `create image` | `--source` (`base:<name>`, a registry reference, `dir:<path>`, `container:<uri>`, `archive:<path>`) | `--target` empty = the source's own name (base and registry), `localhost/<dir>:latest` (build), `localhost/vcft/<container>:<time>` (commit), the archive's name (load) |
 | `create snapshot` | `--target` (the container), `--name` | `--snapshot-kind commit`, `--leave-running true` (checkpoint), `--retention` empty = until deleted |

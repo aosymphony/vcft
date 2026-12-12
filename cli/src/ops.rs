@@ -737,7 +737,9 @@ pub fn list_events(ctx: &Ctx, target: Option<&String>, limit: Option<&String>) -
     let file = events::path().display().to_string();
     say(msgs::EVENTS, &[("count", &evs.len().to_string()), ("file", &file)]);
     let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
-    let text = out::table(&["AT", "USER", "COMMAND", "TARGET", "OUTCOME", "DETAIL"], &evs.iter().map(|e| vec![s(e, "at"), s(e, "user"), s(e, "command"), s(e, "target"), s(e, "outcome"), s(e, "detail")]).collect::<Vec<_>>());
+    // whose event it is: vcft's own operation, or the engine's (`watch events`)
+    let source = |e: &Value| e.get("source").and_then(Value::as_str).unwrap_or("vcft").to_string();
+    let text = out::table(&["AT", "USER", "SOURCE", "COMMAND", "TARGET", "OUTCOME", "DETAIL"], &evs.iter().map(|e| vec![s(e, "at"), s(e, "user"), source(e), s(e, "command"), s(e, "target"), s(e, "outcome"), s(e, "detail")]).collect::<Vec<_>>());
     ctx.report(&json!({ "file": file, "events": evs }), &text);
     Ok(())
 }
