@@ -33,5 +33,6 @@ topic: results
 
 - vcft's own events (`aoex vcft list events`, `$AO_DATA/vcft/events.jsonl`): every change made, refused or failed, every console session opened and closed — when, who, the command, the target, how it ended.
 - The engine's own events in the same record (`source: engine`), while `aoex vcft watch events` follows a Podman engine: outcome `event` (created, started, paused, unpaused, renamed, removed, ended as asked or by itself with exit 0), `unexpected` (ended with another exit code and not asked through vcft, killed for memory, unhealthy), `lost` (the engine not reached); each with the engine's word (`event`), the image and the exit code.
+- `watch events` answers with the counts `events`, `unexpected`, `notified` (the notices ntfr took) and `lost`.
 - Every run's messages (Results → Messages), each with its id (`VCFT<NNNN><S|I|W|E>`, catalogue `specs/msgs/messages.yaml`).
 - The events of the platforms (VM or container stopped unexpectedly, a host unreachable, a snapshot past its retention, a pool over its threshold, a scan above the policy's severity, a console session on env=prod, an operation waiting for an approval) come with the providers (target).

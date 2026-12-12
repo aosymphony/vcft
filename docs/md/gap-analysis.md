@@ -50,7 +50,7 @@ kind: analysis
 | C15 | Rights per operation and scope, the same on CLI, REST and GUI | **full** — one permission per operation on CLI, REST and GUI (`rights.rs`) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C16 | AO's own containers marked read-only with their owner | **full** — label ao.owner: listed with its owner, changed by its owner only | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C17 | REST API derived from the CLI | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| C18 | Live state and events from the engines | **partial** — live state by polling every engine; a Podman engine's event stream followed and recorded (`watch events`: a container that ended unexpectedly, killed for memory, unhealthy, the engine lost — live on rootless Podman); the other engines' and Kubernetes' event streams are not read; the GUI is not pushed the events | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| C18 | Live state and events from the engines | **partial** — live state by polling every engine; a Podman engine's event stream followed and recorded (`watch events`: a container that ended unexpectedly, killed for memory, unhealthy, the engine lost — live on rootless Podman; each told through ntfr as `vcft.engine.container-unexpected` or `vcft.engine.lost`); the other engines' and Kubernetes' event streams are not read; the GUI is not pushed the events | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 
 ### 2.2 The standard row groups
 

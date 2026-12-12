@@ -8,7 +8,9 @@
 # 0 ended by itself; one that vcft stopped ended as asked; what the engine
 # does for itself (exec, cleanup, a volume's events) is not recorded. All
 # of it stands in vcft's own record with its source. The watch ends when
-# its time is over; an engine whose stream ends before is LOST (exit 1); an
+# its time is over; an engine whose stream ends before is LOST (exit 1).
+# What is unexpected or lost is told through the notifier (a stand-in
+# here), once per container and kind; what vcft asked for is not. An
 # engine that is no Podman, and a duration that is none, are refused.
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 e="podman:///user"
@@ -18,6 +20,15 @@ container db running
 ev() { # ev <name> <status> [more JSON members]
     printf '{"ID":"id-%s","Image":"docker.io/library/ubuntu:24.04","Name":"%s","Status":"%s","time":%s,"Type":"container","Attributes":{}%s}\n' "$1" "$1" "$2" "$(date +%s)" "${3:-}" >> "$STUB_DIR/events"
 }
+
+# the notifier of this case (never the node's own): it keeps what it is given and answers as ntfr does
+cat > "$work/notifier" <<NOTIFIER
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >> "$work/notices"
+echo '{"delivered":[{"channel":"ops","kind":"webhook","ok":true,"detail":""}],"ok":true}'
+NOTIFIER
+chmod +x "$work/notifier"
+export AO_NOTIFY_BIN="$work/notifier"
 
 "$bin" watch events --duration 9s --output json > "$work/watch.json" 2> "$work/watch.err" &
 watch=$!
@@ -37,7 +48,13 @@ ev db health_status ',"HealthStatus":"healthy"'
 ev db died ',"ContainerExitCode":143'
 ev job remove
 wait "$watch"
-test "$(jq -r '"\(.ok)|\(.target)|\(.events)|\(.unexpected)|\(.lost)"' "$work/watch.json")" = "true|$e|7|3|false"
+test "$(jq -r '"\(.ok)|\(.target)|\(.events)|\(.unexpected)|\(.notified)|\(.lost)"' "$work/watch.json")" = "true|$e|7|3|3|false"
+# what was unexpected was told, each once, by its container; what vcft asked for and what ended by itself were not
+test "$(grep -c -- '--event vcft.engine.container-unexpected --severity critical' "$work/notices")" = 3
+grep -q -- "--title container web ended or failed unexpectedly .*--label engine=$e --label container=web --field event=died --dedup-key vcft.engine:$e/web:died" "$work/notices"
+test "$(grep -c -- '--label container=db ' "$work/notices")" = 2
+! grep -q -- '--label container=job' "$work/notices" || exit 1
+! grep -q -- '--label container=db .*--field event=died' "$work/notices" || exit 1
 grep -q "following the engine's events for 9 s" "$work/watch.err"
 grep -q 'UNEXPECTED — died: exit 137 — not asked through vcft' "$work/watch.err"
 
@@ -71,7 +88,8 @@ sleep 1
 touch "$STUB_DIR/events-lost"
 rc=0; wait "$watch" || rc=$?
 test "$rc" = 1
-test "$(jq -r '"\(.ok)|\(.events)|\(.lost)"' "$work/lost.json")" = 'false|1|true'
+test "$(jq -r '"\(.ok)|\(.events)|\(.notified)|\(.lost)"' "$work/lost.json")" = 'false|1|1|true'
+grep -q -- "--event vcft.engine.lost --severity critical --title engine $e lost .*--dedup-key vcft.engine:$e:lost" "$work/notices"
 grep -q "the engine's event stream ended after .* s: the engine is not reached — unable to connect to Podman socket" "$work/lost.err"
 test "$("$bin" list events --target "$e" --output json 2> /dev/null | jq -r '[.events[] | select(.outcome == "lost" and .target == "podman:///user")] | length')" = 1
 rm "$STUB_DIR/events-lost"
