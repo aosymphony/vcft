@@ -6342,9 +6342,12 @@ commands:
           it is recorded ten seconds after it was heard, when vcft's own
           event had the time to arrive. What the engine does for itself
           — a command executed in a container, a mount, the cleanup
-          after an end — is not recorded. Only what happens while the
-          command runs is heard. The other engines are polled; their event
-          streams are not read.
+          after an end — is not recorded. What is unexpected or lost is
+          told through the notifier (ntfr): the notice
+          vcft.engine.container-unexpected of the container,
+          vcft.engine.lost of the engine, critical; who gets it is ntfr's
+          routing. Only what happens while the command runs is heard. The
+          other engines are polled; their event streams are not read.
         parameters:
           target:
             help: |-

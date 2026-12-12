@@ -5,7 +5,8 @@
 # LIVE, against the real podman's event stream: while `watch events`
 # follows the engine, a container is run and stopped through vcft (its end
 # is an event, asked through vcft), started again and killed by podman
-# itself, from outside vcft (its end is UNEXPECTED, exit 137), and a second
+# itself, from outside vcft (its end is UNEXPECTED, exit 137, and told
+# through the notifier — a stand-in), and a second
 # one is run by podman alone and ends by itself (exit 0: an event). The
 # watch ends when its time is over; what it heard stands in vcft's record
 # with its source. Everything the case made is removed by exact name.
@@ -27,6 +28,15 @@ cleanup() {
 trap cleanup EXIT
 "$bin" pull image --source "$image" > /dev/null 2>&1
 
+# the notifier of this case (never the node's own): it keeps what it is given and answers as ntfr does
+cat > "$work/notifier" <<NOTIFIER
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >> "$work/notices"
+echo '{"delivered":[{"channel":"ops","kind":"webhook","ok":true,"detail":""}],"ok":true}'
+NOTIFIER
+chmod +x "$work/notifier"
+export AO_NOTIFY_BIN="$work/notifier"
+
 "$bin" watch events --duration 40s --output json > "$work/watch.json" 2> "$work/watch.err" &
 watch=$!
 sleep 2
@@ -45,6 +55,10 @@ podman rm "$job" > /dev/null
 wait "$watch"
 
 test "$(jq -r '"\(.ok)|\(.target)|\(.lost)|\(.unexpected)"' "$work/watch.json")" = "true|$e|false|1"
+# the kill was told, the stop asked through vcft and the job that ended by itself were not
+test "$(jq -r '.notified' "$work/watch.json")" = 1
+test "$(wc -l < "$work/notices")" = 1
+grep -q -- "--event vcft.engine.container-unexpected --severity critical .*--label container=$ctr " "$work/notices"
 "$bin" list events --output json > "$work/events.json" 2> /dev/null
 of() { jq -r --arg t "$e/$1" --arg s "$2" '[.events[] | select(.source == "engine" and .target == $t and .event == $s)] | map("\(.outcome)|\(.detail)") | sort | join(";")' "$work/events.json"; }
 test "$(jq -r --arg t "$t" '[.events[] | select(.source == "engine" and .target == $t and .event == "start")] | length' "$work/events.json")" = 2

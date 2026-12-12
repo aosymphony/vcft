@@ -24,6 +24,12 @@
 //! started again and killed from elsewhere a moment later ended
 //! unexpectedly.
 //!
+//! WHAT IS `unexpected` OR `lost` IS TOLD (through ntfr): the notice
+//! `vcft.engine.container-unexpected` of the container, `vcft.engine.lost`
+//! of the engine, critical, with a dedup key of the container or engine and
+//! the kind. Who gets it is ntfr's routing; an estate without a notifier is
+//! told nothing, and a notifier that fails is a line of the watch.
+//!
 //! Only Podman is followed. The other engines are polled (`list
 //! containers`, `status container`); their event streams are not read.
 
@@ -152,6 +158,35 @@ fn now_secs() -> i64 {
 struct Counts {
     events: u64,
     unexpected: u64,
+    /// the notices the notifier took
+    notified: u64,
+}
+
+/// THE NOTICE of what nobody asked for (through ntfr):
+/// `vcft.engine.container-unexpected` for a container, `vcft.engine.lost`
+/// for its engine — one per container or engine and kind while it lasts
+/// (the dedup key).
+pub fn notice(engine: &str, container: Option<&str>, event: &str, detail: &str) -> fndn_prim::call::ntfr::Notice {
+    use fndn_prim::call::ntfr::Notice;
+    match container {
+        Some(name) => Notice::new("vcft.engine.container-unexpected", "critical", format!("container {name} ended or failed unexpectedly"))
+            .text(format!("{engine}/{name}: {detail}"))
+            .label("engine", engine)
+            .label("container", name)
+            .field("event", event)
+            .dedup(format!("vcft.engine:{engine}/{name}:{event}")),
+        None => Notice::new("vcft.engine.lost", "critical", format!("engine {engine} lost")).text(detail).label("engine", engine).field("event", event).dedup(format!("vcft.engine:{engine}:lost")),
+    }
+}
+
+/// Tell it; a notifier that is there and fails is a line, never the watch's end.
+fn tell(n: &fndn_prim::call::ntfr::Notice, target: &str, c: &mut Counts) {
+    let sent = fndn_prim::call::ntfr::send_within(n, Duration::from_secs(10));
+    if sent.ok() {
+        c.notified += 1;
+    } else if let Some(why) = sent.failure(Some("the notifier failed")) {
+        say(msgs::SUMMARY, &[("target", target), ("summary", &format!("not notified: {why}"))]);
+    }
 }
 
 fn write(engine: &str, h: &Heard, unexpected: bool, why: &str, c: &mut Counts) {
@@ -161,6 +196,9 @@ fn write(engine: &str, h: &Heard, unexpected: bool, why: &str, c: &mut Counts) {
     c.unexpected += u64::from(unexpected);
     say(msgs::SUMMARY, &[("target", &container), ("summary", &format!("{}{detail}", if unexpected { "UNEXPECTED — " } else { "" }))]);
     events::record_with("watch events", &container, if unexpected { "unexpected" } else { "event" }, &detail, json!({ "source": "engine", "event": h.status, "image": h.image, "exit": h.exit }));
+    if unexpected {
+        tell(&notice(engine, Some(&h.name), &h.status, &detail), &container, c);
+    }
 }
 
 pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> Done {
@@ -194,7 +232,7 @@ pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> D
     let said = std::thread::spawn(move || std::io::read_to_string(err).unwrap_or_default());
     let started = Instant::now();
     say(msgs::SUMMARY, &[("target", &engine.uri), ("summary", &format!("following the engine's events{}", limit.map(|s| format!(" for {s} s")).unwrap_or_else(|| " until this command is stopped".into())))]);
-    let mut c = Counts { events: 0, unexpected: 0 };
+    let mut c = Counts { events: 0, unexpected: 0, notified: 0 };
     // the ends still waiting for vcft's own event: (heard, since, when on this host's clock)
     let mut waiting: Vec<(Heard, Instant, i64)> = Vec::new();
     let settle = |waiting: &mut Vec<(Heard, Instant, i64)>, c: &mut Counts, all: bool| {
@@ -245,10 +283,11 @@ pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> D
         let detail = format!("the engine's event stream ended after {seconds} s: the engine is not reached{}", if why.is_empty() { status.map(|s| format!(" ({s})")).unwrap_or_default() } else { format!(" — {why}") });
         say(msgs::FAILED, &[("command", &ctx.command), ("target", &engine.uri), ("reason", &detail)]);
         events::record_with("watch events", &engine.uri, "lost", &detail, json!({ "source": "engine", "event": "connection" }));
+        tell(&notice(&engine.uri, None, "connection", &detail), &engine.uri, &mut c);
     }
     ctx.report(
-        &json!({ "ok": !lost, "command": ctx.command, "target": engine.uri, "seconds": seconds, "events": c.events, "unexpected": c.unexpected, "lost": lost }),
-        &format!("{}: {} event(s) of the engine recorded in {seconds} s, {} unexpected{}", engine.uri, c.events, c.unexpected, if lost { " — the engine was lost" } else { "" }),
+        &json!({ "ok": !lost, "command": ctx.command, "target": engine.uri, "seconds": seconds, "events": c.events, "unexpected": c.unexpected, "notified": c.notified, "lost": lost }),
+        &format!("{}: {} event(s) of the engine recorded in {seconds} s, {} unexpected, {} notified{}", engine.uri, c.events, c.unexpected, c.notified, if lost { " — the engine was lost" } else { "" }),
     );
     if lost {
         return Err(1);
@@ -315,6 +354,17 @@ mod tests {
         assert!(!asked(&[json!({ "at": "2026-12-12T18:39:59Z", "command": "start container", "outcome": "ok" })], ended), "a start ends nothing: a container that falls over after it was not asked to");
         assert!(asked(&[json!({ "at": "2026-12-12T18:39:59Z", "command": "delete container", "outcome": "ok" })], ended));
         assert!(!asked(&[], ended));
+    }
+
+    // tests: watch events
+    #[test]
+    fn what_nobody_asked_for_is_a_notice_of_its_container_or_its_engine() {
+        let a = notice("podman:///user", Some("web"), "died", "died: exit 137, not asked through vcft").args().join(" ");
+        assert!(a.starts_with("send --json --event vcft.engine.container-unexpected --severity critical --title container web ended or failed unexpectedly"), "{a}");
+        assert!(a.contains("--label engine=podman:///user") && a.contains("--label container=web") && a.contains("--field event=died"), "{a}");
+        assert!(a.ends_with("--dedup-key vcft.engine:podman:///user/web:died"), "{a}");
+        let l = notice("podman:///user", None, "connection", "the stream ended").args().join(" ");
+        assert!(l.contains("--event vcft.engine.lost") && l.ends_with("--dedup-key vcft.engine:podman:///user:lost"), "{l}");
     }
 
     #[test]

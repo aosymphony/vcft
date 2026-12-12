@@ -38,6 +38,7 @@ kind: architecture
 - An engine not registered is still reached when a command names it (ad hoc), named after its URI.
 - vcft's events are the append-only record of what it changed, refused or failed, and of every console session: `$AO_DATA/vcft/events.jsonl` (`vcft.events.file`), read by `list events`; a dry run records nothing.
 - What happens at a Podman engine without vcft is written there too while `watch events` follows its event stream (`podman events --format json --filter type=container`), marked `source: engine`: a container's end is `unexpected` unless vcft itself was ending the container, or it ended by itself with exit 0; one killed for memory and a health check turned unhealthy are `unexpected`; the stream's end before its time is the engine `lost`.
+- What is `unexpected` or `lost` is a notice to ntfr (`vcft.engine.container-unexpected`, `vcft.engine.lost`, critical, one per container or engine and kind): vcft routes nothing itself.
 - An event's `user` is who asked: the account the access check named, else the account the call's session names (`AO_SESSION`, as the GUI daemon, the API and the workflow engine hand it down; asked of ao-user), else the run's user (`AO_USER`), else the OS user.
 - A container labelled `ao.owner` belongs to an AO family (wlen's tasks, prot's drills): it is listed with its owner and changed by its owner only (`VCFT1028E`).
 
