@@ -68,7 +68,7 @@ fn a_container_through_its_whole_life() {
         assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
         e.ok(&["pause", "container", "--target", &t]);
         assert_eq!(e.ok(&["status", "container", "--target", &t])["state"], "paused");
-        e.ok(&["unpause", "container", "--target", &t]);
+        e.ok(&["resume", "container", "--target", &t]);
         e.ok(&["create", "snapshot", "--target", &t, "--name", "s1"]);
         let o = e.run(&["exec", "container", "--target", &t, "--command", "rm /marker"]);
         assert!(o.status.success());

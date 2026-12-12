@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# unregister runtime.sh — standalone shell form of ../../../specs/run/wf/atomic/unregister.runtime.yaml.
-# Unregister a runtime class from an engine
+# remove runtime.sh — standalone shell form of ../../../specs/run/wf/atomic/remove.runtime.yaml.
+# Remove a runtime class from an engine
 # 1 step(s).
 # Required (export as environment variables): NAME
 # Optional (--flag, or environment variable): --workflow, --workload,
@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: runtime"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft unregister runtime --target "${TARGET}" --name "${NAME}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft remove runtime --target "${TARGET}" --name "${NAME}" --output "${OUTPUT}"
 
-log "unregister runtime complete."
+log "remove runtime complete."

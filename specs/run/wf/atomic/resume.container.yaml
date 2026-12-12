@@ -2,24 +2,24 @@
 # — do not edit; regenerate. An ATOMIC command's card (user-ruled 2026-10-01):
 # one step, the compiled command itself, so it runs under a workflow engine
 # (and a workload engine's resource control) like every other command.
-name: unregister runtime
+name: resume container
 kind: atomic
 group: execute
 description: |-
-  Unregister a runtime class from an engine
+  Resume a paused container
 runner: shell
 parameters:
-  NAME: {required: true}
+  TARGET: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
-  NAME: ''  # the name of the runtime class
+  TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+  DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
-- name: runtime
+- name: container
   command: >-
-    aoex vcft unregister runtime --target "${TARGET}" --name "${NAME}" --output "${OUTPUT}"
+    aoex vcft resume container --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

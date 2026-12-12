@@ -486,7 +486,7 @@ pub(crate) fn bring_up(ctx: &Ctx, entry: &Entry, e: &Engine, name: &str, def: &V
 }
 
 /// A failover stack's units stopped (a quadlet's: systemd would start them
-/// again); `remove` = taken down as `down stack` does, its volumes kept.
+/// again); `remove` = taken down as `stop stack` does, its volumes kept.
 pub(crate) fn stop_units(e: &Engine, def: &Value, name: &str, remove: bool) {
     let Ok(s) = serde_json::from_value::<Stack>(def.clone()) else { return };
     let up = Up { e, name, limit: Duration::from_secs(60), pinned: false };
@@ -643,7 +643,7 @@ pub fn down(ctx: &Ctx, target: Option<&String>, delete: bool, force: bool) -> Do
     allowed(ctx, &on, "delete container")?;
     let before = if s.down { "down" } else { "up" };
     if delete && !force && !s.down {
-        return Err(refuse(ctx, &on.uri, "it is up — take it down first (down stack), or --force"));
+        return Err(refuse(ctx, &on.uri, "it is up — take it down first (stop stack), or --force"));
     }
     let what = if delete { "its containers, networks and volumes would be deleted, and what vcft keeps of it" } else { "its containers and networks would be removed; its volumes and its definition stay" };
     if ctx.dry {

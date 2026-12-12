@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# unpause container.sh — standalone shell form of ../../../specs/run/wf/atomic/unpause.container.yaml.
-# Resume a paused container
+# stop stack.sh — standalone shell form of ../../../specs/run/wf/atomic/stop.stack.yaml.
+# Stop a stack: its containers stopped and removed, its volumes and
+# its definition kept
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
@@ -33,7 +34,7 @@ done
 
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
-log "Step 1/1: container"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft unpause container --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+log "Step 1/1: stack"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft stop stack --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
-log "unpause container complete."
+log "stop stack complete."

@@ -865,7 +865,7 @@ pub fn route(ctx: &Ctx, path: &str, target: Option<&String>, one: &dyn Fn(&str) 
         "restart container" => power(ctx, t, Power::Restart, timeout.as_ref(), None),
         "kill container" => power(ctx, t, Power::Kill, None, signal.as_ref()),
         "pause container" => power(ctx, t, Power::Pause, None, None),
-        "unpause container" => power(ctx, t, Power::Unpause, None, None),
+        "resume container" => power(ctx, t, Power::Unpause, None, None),
         "logs container" => logs(ctx, t, follow, one("tail").as_ref()),
         "exec container" => exec(ctx, t, one("command").as_ref(), one("tty").as_ref()),
         // the lists gather every engine; a platform's engine verbs are the platform's

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# register runtime.sh — standalone shell form of ../../../specs/run/wf/atomic/register.runtime.yaml.
-# Register a runtime class in an engine
+# add runtime.sh — standalone shell form of ../../../specs/run/wf/atomic/add.runtime.yaml.
+# Add a runtime class to an engine
 # 1 step(s).
 # Required (export as environment variables): NAME
 # Optional (--flag, or environment variable): --workflow, --workload,
@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: runtime"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft register runtime --target "${TARGET}" --name "${NAME}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft add runtime --target "${TARGET}" --name "${NAME}" --output "${OUTPUT}"
 
-log "register runtime complete."
+log "add runtime complete."

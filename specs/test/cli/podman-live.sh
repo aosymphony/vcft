@@ -41,7 +41,7 @@ grep -qx written "$work/exec.txt"
 "$bin" pause container --target "$t" > "$work/pause.txt" 2>&1
 "$bin" status container --target "$t" --output json > "$work/status.json" 2> /dev/null
 test "$(jq -r '.state' "$work/status.json")" = paused
-"$bin" unpause container --target "$t" > "$work/unpause.txt" 2>&1
+"$bin" resume container --target "$t" > "$work/unpause.txt" 2>&1
 "$bin" top container --target "$t" > "$work/top.txt" 2>&1
 grep -q 'COMMAND' "$work/top.txt"
 "$bin" stats container --target "$t" > "$work/stats.txt" 2>&1

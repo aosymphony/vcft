@@ -168,7 +168,7 @@ fn the_power_acts_from_each_state() {
     let o = e.run(&["start", "container", "--target", "web"]);
     assert_eq!(o.status.code(), Some(1), "a paused one is not started: {}", text(&o));
     assert!(text(&o).contains("VCFT1029E"), "{}", text(&o));
-    e.json(&["unpause", "container", "--target", "web"]);
+    e.json(&["resume", "container", "--target", "web"]);
     let v = e.json(&["start", "container", "--target", "web"]);
     assert_eq!(v["detail"], "nothing to do");
     let v = e.json(&["stop", "container", "--target", "web", "--timeout", "3"]);

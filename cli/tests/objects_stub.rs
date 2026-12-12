@@ -260,7 +260,7 @@ fn a_pods_container_gets_another_image_and_its_former_one_back() {
     assert_eq!(e.calls().matches("\ncreate|--name|app-vcft-next|").count(), 2);
 }
 
-// tests: apply stack, list stacks, show stack, update stack, rollback stack, down stack, delete stack
+// tests: apply stack, list stacks, show stack, update stack, rollback stack, stop stack, delete stack
 #[test]
 fn a_stack_is_brought_up_changed_taken_back_and_deleted() {
     let e = Estate::new();
@@ -278,7 +278,7 @@ fn a_stack_is_brought_up_changed_taken_back_and_deleted() {
     assert_eq!(image(), OLD);
     assert_eq!(e.json(&["list", "stacks"])["stacks"][0]["name"], "shop");
     assert_eq!(e.json(&["show", "stack", "--target", t])["kind"], "compose");
-    e.ok(&["down", "stack", "--target", t]);
+    e.ok(&["stop", "stack", "--target", t]);
     assert_eq!(image(), "");
     e.ok(&["delete", "stack", "--target", t]);
     assert!(e.json(&["list", "stacks"])["stacks"].as_array().unwrap().is_empty());

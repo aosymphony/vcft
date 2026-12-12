@@ -382,7 +382,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "restart container" => container::power(&ctx, t, Power::Restart, one(sm, "timeout"), None),
         "kill container" => container::power(&ctx, t, Power::Kill, None, one(sm, "signal")),
         "pause container" => container::power(&ctx, t, Power::Pause, None, None),
-        "unpause container" => container::power(&ctx, t, Power::Unpause, None, None),
+        "resume container" => container::power(&ctx, t, Power::Unpause, None, None),
         "delete container" => container::delete(&ctx, t, switch(sm, "force")),
         "update container" => update::container(
             &ctx,
@@ -411,7 +411,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "apply stack" => stack::apply(&ctx, one(sm, "source"), t, one(sm, "name"), switch(sm, "pull"), one(sm, "timeout")),
         "update stack" => stack::update(&ctx, t, one(sm, "timeout")),
         "rollback stack" => stack::rollback(&ctx, t, one(sm, "timeout")),
-        "down stack" => stack::down(&ctx, t, false, true),
+        "stop stack" => stack::down(&ctx, t, false, true),
         "delete stack" => stack::down(&ctx, t, true, switch(sm, "force")),
         "list stacks" => stack::list(&ctx, t),
         "show stack" => stack::show(&ctx, t),

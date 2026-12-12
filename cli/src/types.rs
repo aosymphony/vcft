@@ -504,7 +504,7 @@ pub fn route(ctx: &Ctx, path: &str, target: Option<&String>, one: &dyn Fn(&str) 
         "restart container" => power(ctx, target, Power::Restart, timeout.as_ref())?,
         "kill container" => power(ctx, target, Power::Kill, None)?,
         "pause container" => power(ctx, target, Power::Pause, None)?,
-        "unpause container" => power(ctx, target, Power::Unpause, None)?,
+        "resume container" => power(ctx, target, Power::Unpause, None)?,
         "logs container" => logs(ctx, target, follow, one("tail").as_ref())?,
         "exec container" => exec(ctx, target, one("command").as_ref(), one("tty").as_ref())?,
         "verify engine" | "verify platform" => verify(ctx, target)?,

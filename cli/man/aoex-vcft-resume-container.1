@@ -1,16 +1,16 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH aoex-vcft-down-stack 1  "aoex-vcft-down-stack " 
+.TH aoex-vcft-resume-container 1  "aoex-vcft-resume-container " 
 .SH NAME
-aoex\-vcft\-down\-stack \- Take a stack down (its containers stopped and removed, its volumes kept)
+aoex\-vcft\-resume\-container \- Resume a paused container
 .SH SYNOPSIS
-\fBaoex\-vcft\-down\-stack\fR <\fB\-\-target\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-resume\-container\fR <\fB\-\-target\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Take a stack down (its containers stopped and removed, its volumes kept)
+Resume a paused container
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
-the stack — <engine\-uri>/stack/<name>
+the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
 true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it

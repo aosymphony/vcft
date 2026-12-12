@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# down stack.sh — standalone shell form of ../../../specs/run/wf/atomic/down.stack.yaml.
-# Take a stack down (its containers stopped and removed, its volumes
-# kept)
+# resume container.sh — standalone shell form of ../../../specs/run/wf/atomic/resume.container.yaml.
+# Resume a paused container
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,
@@ -34,7 +33,7 @@ done
 
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
-log "Step 1/1: stack"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft down stack --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+log "Step 1/1: container"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft resume container --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
-log "down stack complete."
+log "resume container complete."

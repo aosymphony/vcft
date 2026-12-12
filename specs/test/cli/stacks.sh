@@ -66,7 +66,7 @@ test "$rc" = 1
 
 rc=0; "$bin" delete stack --target "$t" > "$work/delete-up.txt" 2>&1 || rc=$?
 test "$rc" = 1
-"$bin" down stack --target "$t" > "$work/down.txt" 2>&1
+"$bin" stop stack --target "$t" > "$work/down.txt" 2>&1
 test ! -e "$STUB_DIR/c.shop-web-1"; test -e "$STUB_DIR/v.shop_data"
 "$bin" delete stack --target "$t" > "$work/delete.txt" 2>&1
 test ! -e "$STUB_DIR/v.shop_data"

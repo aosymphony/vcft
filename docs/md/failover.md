@@ -51,7 +51,7 @@ topic: failover
 
 | # | Rule | Where it is held |
 |---|---|---|
-| 1 | A failover container runs on the one host the estate names for it | the state, asked by the watch and by `start container`, `restart container`, `unpause container`, `start pod`, `restart pod` |
+| 1 | A failover container runs on the one host the estate names for it | the state, asked by the watch and by `start container`, `restart container`, `resume container`, `start pod`, `restart pod` |
 | 2 | That host changes only after the old host is confirmed fenced | the core's `decide::assign` |
 | 3 | No confirmed fence: nothing starts, an alert is raised | the host watch (vvft § 7) |
 | 4 | A host is declared failed by a majority of the estate's nodes, over a settable time | the host watch (vvft § 6) |

@@ -27,7 +27,9 @@ pub fn permission(path: &[String]) -> &'static str {
     match verb {
         "verify" if object == "backup" => "change",
         "list" | "show" | "status" | "logs" | "top" | "stats" | "verify" | "probe" | "info" | "docs" | "config" | "check" | "help" | "" => "read",
-        "start" | "stop" | "restart" | "scale" | "kill" | "pause" | "unpause" | "exec" | "attach" | "detect" | "scan" | "watch" => "operate",
+        // a stopped stack loses its containers (they are removed, its volumes stay): a change, as before its rename
+        "stop" if object == "stack" => "change",
+        "start" | "stop" | "restart" | "scale" | "kill" | "pause" | "resume" | "exec" | "attach" | "detect" | "scan" | "watch" => "operate",
         "add" | "remove" if matches!(object, "engine" | "platform") => "configure",
         "create" | "delete" if object == "image-rule" => "configure",
         _ => "change",

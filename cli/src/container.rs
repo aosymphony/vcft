@@ -747,7 +747,7 @@ pub fn attach(ctx: &Ctx, target: Option<&String>) -> Done {
 mod tests {
     use super::*;
 
-    // tests: start container, stop container, kill container, pause container, unpause container, restart container
+    // tests: start container, stop container, kill container, pause container, resume container, restart container
     #[test]
     fn an_act_from_each_state() {
         assert_eq!(power_plan(Power::Start, "w", "created", 10, "KILL").unwrap(), Some(plan::start("w")));

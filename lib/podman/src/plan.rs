@@ -353,7 +353,7 @@ mod tests {
     }
 
     // tests: delete container, update container, commit container, create snapshot, prune images, push image
-    // tests: stop container, restart container, kill container, pause container, unpause container, revert snapshot
+    // tests: stop container, restart container, kill container, pause container, resume container, revert snapshot
     #[test]
     fn the_power_calls_carry_their_time_limit_and_signal() {
         assert_eq!(start("web"), v(&["start", "web"]));

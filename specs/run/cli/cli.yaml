@@ -30,7 +30,7 @@ about_long: |-
   vcft container start`) is the same command.
 commands:
   add:
-    about: 'Register: failover, platform, engine, registry'
+    about: 'Register: failover, platform, engine, registry, runtime'
     compiled: true
     commands:
       engine:
@@ -277,6 +277,31 @@ commands:
               repository oci://<registry>/<repository>
             type: string
             value: TARGET
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      runtime:
+        about: Add a runtime class to an engine
+        parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (vcft.engine.default)
+            type: string
+            value: TARGET
+          name:
+            help: |-
+              the name of the runtime class
+            type: string
+            value: NAME
             required: true
           output:
             help: |-
@@ -1737,40 +1762,6 @@ commands:
         possible_values:
         - text
         - json
-  down:
-    about: Take a stack down
-    compiled: true
-    commands:
-      stack:
-        about: |-
-          Take a stack down (its containers stopped and removed, its
-          volumes kept)
-        parameters:
-          target:
-            help: |-
-              the stack — <engine-uri>/stack/<name>
-            type: string
-            value: TARGET
-            required: true
-          dry-run:
-            help: |-
-              true = change nothing: say what would be done (the
-              engine's calls, the state now); false (default) = do it
-            type: enum
-            value: DRY_RUN
-            default: 'false'
-            possible_values:
-            - 'true'
-            - 'false'
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
   exec:
     about: Run a command inside a container
     compiled: true
@@ -2869,37 +2860,8 @@ commands:
             possible_values:
             - text
             - json
-  register:
-    about: Register a runtime class
-    compiled: true
-    commands:
-      runtime:
-        about: Register a runtime class in an engine
-        parameters:
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = the default
-              engine (vcft.engine.default)
-            type: string
-            value: TARGET
-          name:
-            help: |-
-              the name of the runtime class
-            type: string
-            value: NAME
-            required: true
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
   remove:
-    about: 'Take off: failover, platform, engine, registry'
+    about: 'Take off: failover, platform, engine, registry, runtime'
     compiled: true
     commands:
       engine:
@@ -3010,6 +2972,31 @@ commands:
               repository oci://<registry>/<repository>
             type: string
             value: TARGET
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      runtime:
+        about: Remove a runtime class from an engine
+        parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (vcft.engine.default)
+            type: string
+            value: TARGET
+          name:
+            help: |-
+              the name of the runtime class
+            type: string
+            value: NAME
             required: true
           output:
             help: |-
@@ -3265,6 +3252,40 @@ commands:
               the newest
             type: string
             value: PACKAGE_ID
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+  resume:
+    about: 'Resume: container'
+    compiled: true
+    commands:
+      container:
+        about: Resume a paused container
+        parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -4042,13 +4063,14 @@ commands:
             - start pod
             - stop container
             - stop pod
+            - stop stack
             - restart container
             - restart pod
             - restart workload
             - scale workload
             - kill container
             - pause container
-            - unpause container
+            - resume container
             - delete container
             - delete pod
             - delete image
@@ -4096,10 +4118,12 @@ commands:
             - add platform
             - add engine
             - add registry
+            - add runtime
             - remove failover
             - remove platform
             - remove engine
             - remove registry
+            - remove runtime
             - probe engine
             - detect software
             - rollback container
@@ -4107,9 +4131,6 @@ commands:
             - rollback stack
             - rollback workload
             - apply stack
-            - down stack
-            - register runtime
-            - unregister runtime
             - backup container
             - backup volume
             - backup pod
@@ -4180,6 +4201,10 @@ commands:
             - output
           add registry:
             about: Add a registry with its connection (credentials by reference)
+            parameters:
+            - output
+          add runtime:
+            about: Add a runtime class to an engine
             parameters:
             - output
           apply stack:
@@ -4381,12 +4406,6 @@ commands:
             about: The documents of vcft, or one of them
             parameters:
             - output
-          down stack:
-            about: |-
-              Take a stack down (its containers stopped and removed, its
-              volumes kept)
-            parameters:
-            - output
           exec container:
             about: |-
               Run a command inside a container — a shell by default (an
@@ -4584,10 +4603,6 @@ commands:
               Push an image to a registry (its credentials are the engine's)
             parameters:
             - output
-          register runtime:
-            about: Register a runtime class in an engine
-            parameters:
-            - output
           remove engine:
             about: |-
               Take an engine off vcft's registry (its containers keep running)
@@ -4605,6 +4620,10 @@ commands:
             - output
           remove registry:
             about: Remove a registry
+            parameters:
+            - output
+          remove runtime:
+            about: Remove a runtime class from an engine
             parameters:
             - output
           restart container:
@@ -4638,6 +4657,10 @@ commands:
             about: Restore a volume from its backup
             parameters:
             - package-id
+            - output
+          resume container:
+            about: Resume a paused container
+            parameters:
             - output
           revert snapshot:
             about: |-
@@ -4846,20 +4869,18 @@ commands:
             about: Stop a pod's containers
             parameters:
             - output
+          stop stack:
+            about: |-
+              Stop a stack: its containers stopped and removed, its volumes
+              and its definition kept
+            parameters:
+            - output
           tag image:
             about: Give an image another name
             parameters:
             - output
           top container:
             about: The processes inside a container
-            parameters:
-            - output
-          unpause container:
-            about: Resume a paused container
-            parameters:
-            - output
-          unregister runtime:
-            about: Unregister a runtime class from an engine
             parameters:
             - output
           update container:
@@ -5477,7 +5498,7 @@ commands:
             - text
             - json
   stop:
-    about: 'Stop: container, pod'
+    about: 'Stop: container, pod, stack'
     compiled: true
     commands:
       container:
@@ -5526,6 +5547,36 @@ commands:
               the pod — <engine-uri>/pod/<name>
               (podman:///user/pod/web), or its name on the default
               engine
+            type: string
+            value: TARGET
+            required: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      stack:
+        about: |-
+          Stop a stack: its containers stopped and removed, its volumes
+          and its definition kept
+        parameters:
+          target:
+            help: |-
+              the stack — <engine-uri>/stack/<name>
             type: string
             value: TARGET
             required: true
@@ -5603,69 +5654,6 @@ commands:
               the default engine
             type: string
             value: TARGET
-            required: true
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-  unpause:
-    about: Resume a paused container
-    compiled: true
-    commands:
-      container:
-        about: Resume a paused container
-        parameters:
-          target:
-            help: |-
-              the container — <engine-uri>/<name>
-              (podman:///user/web, podman://h1/web), or its name on
-              the default engine
-            type: string
-            value: TARGET
-            required: true
-          dry-run:
-            help: |-
-              true = change nothing: say what would be done (the
-              engine's calls, the state now); false (default) = do it
-            type: enum
-            value: DRY_RUN
-            default: 'false'
-            possible_values:
-            - 'true'
-            - 'false'
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-  unregister:
-    about: Unregister a runtime class
-    compiled: true
-    commands:
-      runtime:
-        about: Unregister a runtime class from an engine
-        parameters:
-          target:
-            help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = the default
-              engine (vcft.engine.default)
-            type: string
-            value: TARGET
-          name:
-            help: |-
-              the name of the runtime class
-            type: string
-            value: NAME
             required: true
           output:
             help: |-

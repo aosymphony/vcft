@@ -36,7 +36,7 @@ aoex\-vcft\-start(1)
 Start: container, pod
 .TP
 aoex\-vcft\-stop(1)
-Stop: container, pod
+Stop: container, pod, stack
 .TP
 aoex\-vcft\-restart(1)
 Restart: container, pod, workload
@@ -50,8 +50,8 @@ Send a signal to a container
 aoex\-vcft\-pause(1)
 Pause a container
 .TP
-aoex\-vcft\-unpause(1)
-Resume a paused container
+aoex\-vcft\-resume(1)
+Resume: container
 .TP
 aoex\-vcft\-delete(1)
 Delete: container, pod, image, volume, network, snapshot, stack, image\-rule
@@ -126,10 +126,10 @@ aoex\-vcft\-import(1)
 Import: volume, platforms
 .TP
 aoex\-vcft\-add(1)
-Register: failover, platform, engine, registry
+Register: failover, platform, engine, registry, runtime
 .TP
 aoex\-vcft\-remove(1)
-Take off: failover, platform, engine, registry
+Take off: failover, platform, engine, registry, runtime
 .TP
 aoex\-vcft\-probe(1)
 Ask whether it runs: engine
@@ -142,15 +142,6 @@ Go back to what was there before an update: container, pod, stack, workload
 .TP
 aoex\-vcft\-apply(1)
 Bring a stack up
-.TP
-aoex\-vcft\-down(1)
-Take a stack down
-.TP
-aoex\-vcft\-register(1)
-Register a runtime class
-.TP
-aoex\-vcft\-unregister(1)
-Unregister a runtime class
 .TP
 aoex\-vcft\-backup(1)
 Back up through prot: container, volume, pod

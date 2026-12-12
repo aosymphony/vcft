@@ -57,9 +57,9 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 
 | Object | Commands |
 |---|---|
-| container (8) | `run container` · `start container` · `stop container` · `pause container` · `unpause container` · `restart container` · `kill container` · `exec container` |
+| container (8) | `run container` · `start container` · `stop container` · `pause container` · `resume container` · `restart container` · `kill container` · `exec container` |
 | pod (3) | `start pod` · `stop pod` · `restart pod` |
-| stack (2) | `down stack` · `apply stack` |
+| stack (2) | `stop stack` · `apply stack` |
 | workload (2) | `restart workload` · `scale workload` |
 
 ### Make & delete (18) — AO makes something new, or deletes it
@@ -85,7 +85,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | image (1) | `tag image` |
 | platform (2) | `add platform` · `remove platform` |
 | registry (2) | `add registry` · `remove registry` |
-| runtime (2) | `register runtime` · `unregister runtime` |
+| runtime (2) | `add runtime` · `remove runtime` |
 
 ### Change (5) — change something that exists
 
@@ -339,7 +339,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 - A compose key vcft does not carry over is refused by its name; nothing is left out silently.
 - A definition that does not come up is taken back by itself.
 - vcft keeps the definition in force and the one before in `$AO_DATA/vcft/stacks` (mode 0600: a definition may hold passwords). `rollback stack` brings the former one back with the images it ran.
-- `update stack` pulls the newer images of the same names. `down stack` keeps the volumes and the definition, `delete stack` takes both.
+- `update stack` pulls the newer images of the same names. `stop stack` keeps the volumes and the definition, `delete stack` takes both.
 - `list stacks` also names the compose projects and systemd units others made; those are shown, not changed.
 
 ## The software and its versions

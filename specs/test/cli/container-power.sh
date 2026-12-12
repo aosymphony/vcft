@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The containers of an engine are listed, shown and their state said; start,
-# stop, restart, pause, unpause and kill container change the state with the
+# stop, restart, pause, resume and kill container change the state with the
 # call Podman takes; update container sets a limit; logs, top and stats read
 # the container; a dry run names the call and changes nothing; an act the
 # state does not allow is refused; an AO workload's container is left to its
@@ -46,10 +46,10 @@ test "$(calls | grep -cx 'start|db')" = 1
 grep -q 'running → paused' "$work/pause.txt"
 test "$(cstate db)" = paused
 rc=0; "$bin" restart container --target "$e/db" > "$work/restart-paused.txt" 2>&1 || rc=$?
-"$bin" unpause container --target "$e/db" > "$work/unpause.txt" 2>&1
+"$bin" resume container --target "$e/db" > "$work/unpause.txt" 2>&1
 grep -q 'paused → running' "$work/unpause.txt"
 test "$(cstate db)" = running
-rc=0; "$bin" unpause container --target "$e/db" > "$work/unpause2.txt" 2>&1 || rc=$?
+rc=0; "$bin" resume container --target "$e/db" > "$work/unpause2.txt" 2>&1 || rc=$?
 test "$(calls | grep -cx 'unpause|db')" = 1
 
 "$bin" restart container --target "$e/db" --timeout 2 > "$work/restart.txt" 2>&1
@@ -91,7 +91,7 @@ grep -q 'wlen' "$work/owned.txt"
 test "$(cstate wl)" = running
 
 "$bin" list events --target "$e/db" --output json > "$work/events.json" 2> /dev/null
-for c in 'start container' 'pause container' 'unpause container' 'restart container' 'stop container'; do
+for c in 'start container' 'pause container' 'resume container' 'restart container' 'stop container'; do
     jq -e --arg c "$c" '.events[] | select(.command == $c and .outcome == "ok")' "$work/events.json" > /dev/null
 done
 "$bin" list events --limit 2 > "$work/events.txt" 2>&1
