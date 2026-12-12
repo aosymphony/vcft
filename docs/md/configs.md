@@ -23,6 +23,7 @@ topic: configs
 | `vcft.exports.dir` | `AO_VCFT_EXPORTS_DIR` | `$AO_HOME/config/vcft/vcft.env` | `vcft/exports` | where `save image` and `export volume` write when no `--archive` is given (under `$AO_DATA` when relative) |
 | `vcft.engines.path` | `AO_VCFT_ENGINES_PATH` | `$AO_HOME/config/vcft/vcft.env` | empty (PATH) | directories searched first for the client programs of the engines beside Podman (nerdctl, crictl, incus, lxc, the lxc-* tools, machinectl, apptainer, wasmtime, curl), `:`-separated |
 | `vcft.podman.binary` | `AO_VCFT_PODMAN_BINARY` | `$AO_HOME/config/vcft/vcft.env` | `podman` | the podman command |
+| `vcft.images.skopeo` | `AO_VCFT_IMAGES_SKOPEO` | `$AO_HOME/config/vcft/vcft.env` | `skopeo` | the skopeo command `copy image` copies between registries with |
 | `vcft.api.timeout` | `AO_VCFT_API_TIMEOUT` | `$AO_HOME/config/vcft/vcft.env` | `30` | seconds a call of a platform's API may take (Docker Engine, Proxmox LXC) |
 | `vcft.podman.timeout` | `AO_VCFT_PODMAN_TIMEOUT` | `$AO_HOME/config/vcft/vcft.env` | `60` | seconds a podman call may take |
 | `vcft.podman.pull-timeout` | `AO_VCFT_PODMAN_PULL_TIMEOUT` | `$AO_HOME/config/vcft/vcft.env` | `1800` | seconds a pull, build, push, load or save may take |

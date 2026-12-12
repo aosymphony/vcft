@@ -49,6 +49,8 @@ mod msgs;
 pub mod ops;
 mod out;
 mod platform;
+mod engine_events;
+mod registries;
 mod registry;
 mod session;
 mod settings;
@@ -282,6 +284,18 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
     let (path, sm) = chosen(m);
     let ctx = ops::Ctx { output: output(sm), dry: switch(sm, "dry-run"), command: path.clone() };
     let t = one(sm, "target");
+    // the registries: their addresses are no engine's (oci://)
+    match path.as_str() {
+        "list registries" => return registries::list(&ctx),
+        "show registry" => return registries::show(&ctx, t),
+        "add registry" => return registries::add(&ctx, t, one(sm, "name"), one(sm, "credentials"), false),
+        "update registry" => return registries::add(&ctx, t, one(sm, "name"), one(sm, "credentials"), true),
+        "remove registry" => return registries::remove(&ctx, t),
+        "list repositories" => return registries::repositories(&ctx, t, one(sm, "limit")),
+        "list tags" => return registries::tags(&ctx, t, one(sm, "limit")),
+        "copy image" => return registries::copy(&ctx, one(sm, "source"), t),
+        _ => {}
+    }
     let options = || update::options(&|k| one(sm, k).cloned());
     let spec = |options| container::Spec {
         image: one(sm, "image"),
@@ -365,6 +379,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "status failover" => failover::status_failover(&ctx),
         "verify start" => failover::verify_start(&ctx, t),
         "watch failovers" => failover::watch_failovers(&ctx),
+        "watch events" => engine_events::watch(&ctx, t, one(sm, "duration")),
         // the containers
         "list containers" => {
             let f = |k: &str| one(sm, k).map(|v| v.trim().to_string()).unwrap_or_default();

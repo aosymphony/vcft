@@ -4,13 +4,34 @@
 .SH NAME
 aoex\-vcft\-add\-registry \- Add a registry with its connection (credentials by reference)
 .SH SYNOPSIS
-\fBaoex\-vcft\-add\-registry\fR <\fB\-\-target\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-add\-registry\fR <\fB\-\-target\fR> [\fB\-\-name\fR] [\fB\-\-credentials\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Add a registry with its connection (credentials by reference)
+Add a registry with its connection (credentials by reference).
+.PP
+A row of vcft\*(Aqs registries (registries.yaml in the estate store\*(Aqs vcft directory, else $AO_HOME/config/vcft): the address, a short name and where the login is — a safe:// reference to <user>:<password>, never the login itself; without one the engine\*(Aqs own login is used (podman login), and none where that has none. The registry is asked before it is kept: an address no registry answers at is refused. Added again, it is replaced.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
-the registry — oci://<registry> (oci://quay.io), or a repository oci://<registry>/<repository>
+the registry — oci://<registry> (oci://quay.io, oci://localhost:5000)
+.TP
+\fB\-\-name\fR \fI<NAME>\fR
+the registry\*(Aqs short name; empty = the first word of its host
+.TP
+\fB\-\-credentials\fR \fI<CREDENTIALS>\fR
+where the registry\*(Aqs login is — a reference, never the login: safe://<path> of a secret that holds <user>:<password>; empty = the engine\*(Aqs own login (podman login), and no login where that has none
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program
@@ -26,4 +47,4 @@ json
 .RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)

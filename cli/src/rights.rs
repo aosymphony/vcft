@@ -30,7 +30,8 @@ pub fn permission(path: &[String]) -> &'static str {
         // a stopped stack loses its containers (they are removed, its volumes stay): a change, as before its rename
         "stop" if object == "stack" => "change",
         "start" | "stop" | "restart" | "scale" | "kill" | "pause" | "resume" | "exec" | "attach" | "detect" | "scan" | "watch" => "operate",
-        "add" | "remove" if matches!(object, "engine" | "platform") => "configure",
+        "add" | "remove" if matches!(object, "engine" | "platform" | "registry") => "configure",
+        "update" if object == "registry" => "configure",
         "create" | "delete" if object == "image-rule" => "configure",
         _ => "change",
     }

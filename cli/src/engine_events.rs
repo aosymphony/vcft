@@ -1,0 +1,329 @@
+//! AN ENGINE'S OWN EVENTS — `watch events` (a standing command).
+//!
+//! vcft's event record holds what vcft did. What happens at an engine
+//! without it — a container whose process ended, one killed for memory, one
+//! stopped or removed from elsewhere — is the engine's to say. This command
+//! follows a Podman engine's event stream (`podman events --format json
+//! --filter type=container`) and writes what it hears into the same record
+//! (`list events`), each marked `source: engine`:
+//!
+//! | outcome | when |
+//! |---|---|
+//! | `event` | a container was created, started, paused, unpaused, renamed, removed, checkpointed or restored; it ended as asked through vcft, or by itself with exit 0 |
+//! | `unexpected` | a container ended that nobody stopped through vcft, with an exit code other than 0; one killed for memory; a health check that turned unhealthy |
+//! | `lost` | the stream ended before its time: the engine is not reached |
+//!
+//! Whether an end was asked through vcft is read from vcft's own record: an
+//! operation of vcft that ends a container's process (stop, kill, restart,
+//! delete, update, rollback, revert …) on that container that ended well
+//! and wrote its event within [`GRACE`] seconds after the end — vcft
+//! writes its event when the engine has answered, which is after the engine
+//! said the container ended. An end is therefore recorded [`GRACE`] seconds
+//! after it was heard. An operation of vcft that had ended before the
+//! container did explains nothing: a container stopped through vcft,
+//! started again and killed from elsewhere a moment later ended
+//! unexpectedly.
+//!
+//! Only Podman is followed. The other engines are polled (`list
+//! containers`, `status container`); their event streams are not read.
+
+use std::io::BufRead;
+use std::process::{Command, Stdio};
+use std::sync::mpsc;
+use std::time::{Duration, Instant};
+
+use serde_json::{json, Value};
+use vcft_podman as pm;
+
+use crate::ops::{engine_of, registry, say, Ctx, Done};
+use crate::{events, msgs};
+
+/// How long before an end vcft's own event may have been written and still
+/// explain it (s): the engine's clock and the record's are whole seconds.
+pub const OWN_WINDOW: i64 = 2;
+/// How long after an end vcft's own event may still arrive (s): an update
+/// or a rollback makes the new container before it says it is done.
+pub const GRACE: u64 = 10;
+
+/// One line of the engine's stream that is a container's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Heard {
+    /// the engine's word (`start`, `died`, `remove` …)
+    pub status: String,
+    pub name: String,
+    pub image: String,
+    /// a container's exit code, where the engine names one
+    pub exit: Option<i64>,
+    /// a health check's verdict, where the event is one
+    pub health: String,
+    /// seconds since the epoch, as the engine says
+    pub at: i64,
+}
+
+/// One JSON line of `podman events`; None for a line that is none, or not a
+/// container's, or names no container.
+pub fn heard(line: &str) -> Option<Heard> {
+    let v: Value = serde_json::from_str(line.trim()).ok()?;
+    if v["Type"].as_str().is_some_and(|t| t != "container") {
+        return None;
+    }
+    let s = |k: &str| v[k].as_str().unwrap_or("").to_string();
+    let (status, name) = (s("Status"), s("Name"));
+    if status.is_empty() || name.is_empty() {
+        return None;
+    }
+    Some(Heard { status, name, image: s("Image"), exit: v["ContainerExitCode"].as_i64(), health: s("HealthStatus"), at: v["time"].as_i64().unwrap_or(0) })
+}
+
+/// What an event is to the record.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Class {
+    /// not recorded (a command executed in it, a mount, the cleanup after its end …)
+    Skip,
+    /// recorded as it is
+    Event,
+    /// recorded as unexpected, whoever asked
+    Unexpected,
+    /// its process ended: unexpected unless vcft asked for it or it ended with exit 0
+    End,
+}
+
+pub fn class(h: &Heard) -> Class {
+    match h.status.as_str() {
+        "died" => Class::End,
+        "oom" => Class::Unexpected,
+        "health_status" if h.health == "unhealthy" => Class::Unexpected,
+        "create" | "start" | "pause" | "unpause" | "restart" | "rename" | "remove" | "checkpoint" | "restore" => Class::Event,
+        _ => Class::Skip,
+    }
+}
+
+/// Seconds since the epoch of `2026-12-12T18:40:00Z` (vcft's own `at`).
+pub fn at_secs(at: &str) -> Option<i64> {
+    let b = at.as_bytes();
+    if b.len() < 20 || b[4] != b'-' || b[7] != b'-' || b[10] != b'T' || b[13] != b':' || b[16] != b':' {
+        return None;
+    }
+    let n = |r: std::ops::Range<usize>| at.get(r)?.parse::<i64>().ok();
+    let days = fndn_prim::time::days_from_civil(n(0..4)?, n(5..7)? as u32, n(8..10)? as u32);
+    Some(days * 86_400 + n(11..13)? * 3600 + n(14..16)? * 60 + n(17..19)?)
+}
+
+/// The commands of vcft that end a container's process.
+const ENDS: [&str; 11] = ["stop", "kill", "restart", "delete", "update", "rollback", "revert", "restore", "down", "apply", "remove"];
+
+/// Did vcft itself end the container around `ended` — an operation of its
+/// own (no `source`) that ends a container's process and ended well, its
+/// event written when the engine had answered: at most [`GRACE`] s after
+/// the end ([`OWN_WINDOW`] s before, for the clocks). An operation that
+/// ended before the container did was not what ended it.
+pub fn asked(own: &[Value], ended: i64) -> bool {
+    let ends = |e: &Value| e["command"].as_str().and_then(|c| c.split(' ').next()).is_some_and(|verb| ENDS.contains(&verb));
+    own.iter().any(|e| e.get("source").is_none() && e["outcome"] == "ok" && ends(e) && e["at"].as_str().and_then(at_secs).is_some_and(|at| at >= ended - OWN_WINDOW && at <= ended + GRACE as i64 + 1))
+}
+
+/// What an end is: (unexpected, the reason said).
+pub fn end_of(h: &Heard, by_vcft: bool) -> (bool, String) {
+    let code = h.exit.map(|c| format!("exit {c}")).unwrap_or_else(|| "no exit code".into());
+    match (by_vcft, h.exit) {
+        (true, _) => (false, format!("{code} — asked through vcft")),
+        (false, Some(0)) => (false, format!("{code} — ended by itself")),
+        (false, _) => (true, format!("{code} — not asked through vcft")),
+    }
+}
+
+/// `30s`, `10m`, `8h`, `2d` in seconds.
+pub fn duration_secs(d: &str) -> Option<u64> {
+    let (n, u) = d.split_at(d.len().checked_sub(1)?);
+    let unit = match u {
+        "s" => 1,
+        "m" => 60,
+        "h" => 3600,
+        "d" => 86_400,
+        _ => return None,
+    };
+    n.parse::<u64>().ok().filter(|n| *n > 0)?.checked_mul(unit)
+}
+
+fn now_secs() -> i64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
+}
+
+struct Counts {
+    events: u64,
+    unexpected: u64,
+}
+
+fn write(engine: &str, h: &Heard, unexpected: bool, why: &str, c: &mut Counts) {
+    let container = format!("{engine}/{}", h.name);
+    let detail = if why.is_empty() { h.status.clone() } else { format!("{}: {why}", h.status) };
+    c.events += 1;
+    c.unexpected += u64::from(unexpected);
+    say(msgs::SUMMARY, &[("target", &container), ("summary", &format!("{}{detail}", if unexpected { "UNEXPECTED — " } else { "" }))]);
+    events::record_with("watch events", &container, if unexpected { "unexpected" } else { "event" }, &detail, json!({ "source": "engine", "event": h.status, "image": h.image, "exit": h.exit }));
+}
+
+pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> Done {
+    let limit = match duration.map(|d| d.trim()).filter(|d| !d.is_empty()) {
+        Some(d) => Some(duration_secs(d).ok_or_else(|| {
+            say(msgs::BAD_VALUE, &[("flag", "duration"), ("value", d), ("reason", "a number and its unit: s, m, h or d (30s, 8h)")]);
+            1u8
+        })?),
+        None => None,
+    };
+    let reg = registry()?;
+    // Podman's: every other engine is refused by name, with what vcft does there
+    let (_, engine) = engine_of(&reg, target)?;
+    let call: Vec<String> = ["events", "--format", "json", "--filter", "type=container"].iter().map(|s| s.to_string()).collect();
+    let mut cmd = Command::new(&engine.tools.podman);
+    pm::session::apply(&mut cmd);
+    let mut child = cmd.args(engine.argv(&call)).env("LC_ALL", "C").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|err| {
+        say(msgs::FAILED, &[("command", &ctx.command), ("target", &engine.uri), ("reason", &format!("{}: {err}", engine.tools.podman.display()))]);
+        1u8
+    })?;
+    let (tx, rx) = mpsc::channel::<String>();
+    let out = child.stdout.take().expect("piped");
+    std::thread::spawn(move || {
+        for l in std::io::BufReader::new(out).lines().map_while(Result::ok) {
+            if tx.send(l).is_err() {
+                break;
+            }
+        }
+    });
+    let err = child.stderr.take().expect("piped");
+    let said = std::thread::spawn(move || std::io::read_to_string(err).unwrap_or_default());
+    let started = Instant::now();
+    say(msgs::SUMMARY, &[("target", &engine.uri), ("summary", &format!("following the engine's events{}", limit.map(|s| format!(" for {s} s")).unwrap_or_else(|| " until this command is stopped".into())))]);
+    let mut c = Counts { events: 0, unexpected: 0 };
+    // the ends still waiting for vcft's own event: (heard, since, when on this host's clock)
+    let mut waiting: Vec<(Heard, Instant, i64)> = Vec::new();
+    let settle = |waiting: &mut Vec<(Heard, Instant, i64)>, c: &mut Counts, all: bool| {
+        let (due, later): (Vec<_>, Vec<_>) = std::mem::take(waiting).into_iter().partition(|(_, since, _)| all || since.elapsed() >= Duration::from_secs(GRACE));
+        *waiting = later;
+        for (h, _, at) in due {
+            let own = events::read(Some(&format!("{}/{}", engine.uri, h.name)), 50);
+            let (unexpected, why) = end_of(&h, asked(&own, at));
+            write(&engine.uri, &h, unexpected, &why, c);
+        }
+    };
+    let mut over = false;
+    let mut ended = false;
+    while !ended {
+        match rx.recv_timeout(Duration::from_millis(500)) {
+            Ok(line) => {
+                if let Some(h) = heard(&line) {
+                    match class(&h) {
+                        Class::Skip => {}
+                        Class::Event => write(&engine.uri, &h, false, "", &mut c),
+                        Class::Unexpected => write(&engine.uri, &h, true, if h.status == "oom" { "killed for memory" } else { "unhealthy" }, &mut c),
+                        Class::End => waiting.push((h, Instant::now(), now_secs())),
+                    }
+                }
+            }
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+            Err(mpsc::RecvTimeoutError::Disconnected) => ended = true,
+        }
+        settle(&mut waiting, &mut c, false);
+        // its time over: the stream is this command's own, and is ended here
+        if !ended && limit.is_some_and(|s| started.elapsed() >= Duration::from_secs(s)) {
+            let _ = child.kill();
+            over = true;
+            ended = true;
+        }
+    }
+    if !waiting.is_empty() {
+        std::thread::sleep(Duration::from_secs(GRACE));
+        settle(&mut waiting, &mut c, true);
+    }
+    let status = child.wait().ok();
+    let stderr = said.join().unwrap_or_default();
+    let seconds = started.elapsed().as_secs();
+    // ended by its time: the watch's end; by itself: the engine is gone
+    let lost = !over;
+    if lost {
+        let why = stderr.lines().map(|l| l.trim().trim_start_matches("Error: ")).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("; ");
+        let detail = format!("the engine's event stream ended after {seconds} s: the engine is not reached{}", if why.is_empty() { status.map(|s| format!(" ({s})")).unwrap_or_default() } else { format!(" — {why}") });
+        say(msgs::FAILED, &[("command", &ctx.command), ("target", &engine.uri), ("reason", &detail)]);
+        events::record_with("watch events", &engine.uri, "lost", &detail, json!({ "source": "engine", "event": "connection" }));
+    }
+    ctx.report(
+        &json!({ "ok": !lost, "command": ctx.command, "target": engine.uri, "seconds": seconds, "events": c.events, "unexpected": c.unexpected, "lost": lost }),
+        &format!("{}: {} event(s) of the engine recorded in {seconds} s, {} unexpected{}", engine.uri, c.events, c.unexpected, if lost { " — the engine was lost" } else { "" }),
+    );
+    if lost {
+        return Err(1);
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn line(status: &str, extra: &str) -> String {
+        format!(r#"{{"ID":"5c2a","Image":"docker.io/library/alpine:latest","Name":"web","Status":"{status}","time":1797098520,"timeNano":1797098520660914807,"Type":"container","Attributes":{{"lab":"bs29"}}{extra}}}"#)
+    }
+
+    // tests: watch events
+    #[test]
+    fn a_line_of_the_engines_stream_is_read_and_anything_else_passed_over() {
+        let h = heard(&line("died", r#","ContainerExitCode":137"#)).unwrap();
+        assert_eq!(h, Heard { status: "died".into(), name: "web".into(), image: "docker.io/library/alpine:latest".into(), exit: Some(137), health: String::new(), at: 1797098520 });
+        assert_eq!(heard(&line("start", "")).unwrap().exit, None);
+        assert_eq!(heard(r#"{"Name":"vol1","Status":"create","Type":"volume","time":1}"#), None, "not a container's");
+        assert_eq!(heard(r#"{"Status":"prune","Type":"container","time":1}"#), None, "names no container");
+        assert_eq!(heard("Error: cannot connect"), None);
+        assert_eq!(heard(""), None);
+    }
+
+    #[test]
+    fn an_end_waits_for_who_asked_and_what_the_engine_does_for_itself_is_passed_over() {
+        let of = |s: &str, extra: &str| class(&heard(&line(s, extra)).unwrap());
+        assert_eq!(of("died", r#","ContainerExitCode":1"#), Class::End);
+        assert_eq!(of("oom", ""), Class::Unexpected);
+        assert_eq!(of("health_status", r#","HealthStatus":"unhealthy""#), Class::Unexpected);
+        assert_eq!(of("health_status", r#","HealthStatus":"healthy""#), Class::Skip);
+        for s in ["create", "start", "pause", "unpause", "restart", "rename", "remove", "checkpoint", "restore"] {
+            assert_eq!(of(s, ""), Class::Event, "{s}");
+        }
+        for s in ["exec", "exec_died", "attach", "mount", "unmount", "cleanup", "init", "sync", "kill", "commit", "export"] {
+            assert_eq!(of(s, ""), Class::Skip, "{s}");
+        }
+    }
+
+    #[test]
+    fn an_end_is_unexpected_unless_vcft_asked_or_it_ended_well_by_itself() {
+        let died = |code: Option<i64>| Heard { status: "died".into(), name: "web".into(), image: String::new(), exit: code, health: String::new(), at: 0 };
+        assert_eq!(end_of(&died(Some(137)), false), (true, "exit 137 — not asked through vcft".into()));
+        assert_eq!(end_of(&died(Some(137)), true), (false, "exit 137 — asked through vcft".into()));
+        assert_eq!(end_of(&died(Some(0)), false), (false, "exit 0 — ended by itself".into()));
+        assert_eq!(end_of(&died(None), false), (true, "no exit code — not asked through vcft".into()));
+    }
+
+    #[test]
+    fn vcfts_own_operation_shortly_before_or_just_after_explains_an_end() {
+        let ended = at_secs("2026-12-12T18:40:00Z").unwrap();
+        assert_eq!(at_secs("1970-01-01T00:00:10Z"), Some(10));
+        assert_eq!(at_secs("yesterday"), None);
+        let own = |at: &str, outcome: &str| json!({ "at": at, "command": "stop container", "outcome": outcome });
+        assert!(asked(&[own("2026-12-12T18:40:00Z", "ok")], ended), "written in the same second");
+        assert!(asked(&[own("2026-12-12T18:40:09Z", "ok")], ended), "written when the engine had answered");
+        assert!(!asked(&[own("2026-12-12T18:39:50Z", "ok")], ended), "a stop that had ended ten seconds before is not what ended it now");
+        assert!(!asked(&[own("2026-12-12T18:40:30Z", "ok")], ended), "nor one long after");
+        assert!(!asked(&[own("2026-12-12T18:39:59Z", "failed")], ended), "a stop that failed stopped nothing");
+        assert!(!asked(&[json!({ "at": "2026-12-12T18:39:59Z", "command": "watch events", "outcome": "ok", "source": "engine" })], ended), "the engine's own event is no operation of vcft");
+        assert!(!asked(&[json!({ "at": "2026-12-12T18:39:59Z", "command": "start container", "outcome": "ok" })], ended), "a start ends nothing: a container that falls over after it was not asked to");
+        assert!(asked(&[json!({ "at": "2026-12-12T18:39:59Z", "command": "delete container", "outcome": "ok" })], ended));
+        assert!(!asked(&[], ended));
+    }
+
+    #[test]
+    fn a_duration_is_a_number_and_its_unit() {
+        assert_eq!(duration_secs("30s"), Some(30));
+        assert_eq!(duration_secs("8h"), Some(28_800));
+        assert_eq!(duration_secs("2d"), Some(172_800));
+        for bad in ["", "s", "0s", "30", "5w", "-1s"] {
+            assert_eq!(duration_secs(bad), None, "{bad}");
+        }
+    }
+}

@@ -2,16 +2,19 @@
 .el .ds Aq '
 .TH aoex-vcft-watch 1  "aoex-vcft-watch " 
 .SH NAME
-aoex\-vcft\-watch \- Watch: failovers
+aoex\-vcft\-watch \- Watch: events, failovers
 .SH SYNOPSIS
 \fBaoex\-vcft\-watch\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-Watch: failovers
+Watch: events, failovers
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
 Print help
 .SH SUBCOMMANDS
+.TP
+aoex\-vcft\-watch\-events(1)
+Follow an engine\*(Aqs own events and record them: a container that ended unexpectedly, the engine lost
 .TP
 aoex\-vcft\-watch\-failovers(1)
 This node\*(Aqs container watch: it starts the failover containers the estate gives this node, and puts down a copy that is another host\*(Aqs
