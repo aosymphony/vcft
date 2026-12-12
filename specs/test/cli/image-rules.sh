@@ -136,7 +136,7 @@ test "$rc" = 0; grep -q 'quay.io/old-way' "$work/o.txt"
 rc=0; "$bin" remove image-rule --target quay.io/old-way > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0; said 'VCFT1010W.*`aoex vcft remove image-rule` is now `aoex vcft delete image-rule`' 
 rc=0; "$bin" list image-rules > "$work/o.txt" 2>&1 || rc=$?
-test "$rc" = 0; ! grep -q 'quay.io/old-way' "$work/o.txt"
+test "$rc" = 0; ! grep -q 'quay.io/old-way' "$work/o.txt" || exit 1
 # rules that cannot be read are not "no rules"
 f="$(find "$AO_HOME" "$AO_DATA" -name image-rules.yaml)"
 echo 'rules: [' > "$f"
