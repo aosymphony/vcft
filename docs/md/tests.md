@@ -13,12 +13,12 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | suite | where | tests |
 |---|---|---|
-| CLI scenarios | `specs/test/cli/scenarios.tab` | 30 cases in 30 scenario files |
-| CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 4 |
-| CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 24 |
+| CLI scenarios | `specs/test/cli/scenarios.tab` | 34 cases in 34 scenario files |
+| CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 6 |
+| CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 26 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 214 |
+| unit tests | `#[test]` in the crates' `src/` | 228 |
 | integration tests | `#[test]` in the crates' `tests/` | 82 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
@@ -26,11 +26,11 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 71 | 67 | 0 |
+| `aoex-vcft` | 82 | 67 | 0 |
 | `aoex-vcft-enterprise` | 1 | 1 | 0 |
 | `vcft-docker` | 6 | 0 | 0 |
 | `vcft-engines` | 24 | 0 | 0 |
-| `vcft-images` | 7 | 0 | 0 |
+| `vcft-images` | 10 | 0 | 0 |
 | `vcft-kube` | 23 | 13 | 0 |
 | `vcft-lib-core` | 17 | 0 | 0 |
 | `vcft-podman` | 27 | 1 | 0 |
@@ -40,7 +40,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 ## 2. The commands and their tests
 
-128 commands; 106 have every test kind their class requires.
+129 commands; 106 have every test kind their class requires.
 One row per command and test: the kind, the test, what it proves.
 A scenario with cases names them; `exit` in the check column means only the exit code is checked, `asserted` that the outcome is.
 `<family>:<scenario>` is a scenario of another family that calls the command.
@@ -77,8 +77,12 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `add platform` | integration | `aoex-vcft` `credentials_are_refused_by_their_keys_and_never_said` | test | credentials are refused by their keys and never said |
 | `add platform` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
 | `add platform` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
-| `add registry` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
-| `add runtime` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
+| `add registry` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `add registry` | unit | `aoex-vcft` `an_address_is_its_registry_its_repository_and_its_tag_or_digest` | test | an address is its registry its repository and its tag or digest |
+| `add registry` | unit | `aoex-vcft` `a_registry_without_a_name_is_named_after_its_host` | test | a registry without a name is named after its host |
+| `add registry` | unit | `aoex-vcft` `a_login_is_named_by_reference_never_given` | test | a login is named by reference never given |
+| `add registry` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
+| `add runtime` | cli | `not-built-yet` | asserted | The commands of the phase P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `apply stack` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
 | `apply stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed |
 | `apply stack` | unit | `aoex-vcft` `a_file_is_read_whole` | test | a file is read whole |
@@ -117,9 +121,14 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `config` | cli | `family` | asserted | The family's own commands answer without an engine: info names the commands built and not built, config the settings, check that commands, messages and settings agree, docs the documents and one of them |
 | `config` | unit | `vcft-lib-core` `config_takes_a_settings_value_from_the_environment_then_its_default` | test | config takes a settings value from the environment then its default |
 | `config` | integration | `aoex-vcft` `check_config_and_docs_answer` | test | check config and docs answer |
-| `convert image` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
+| `convert image` | cli | `not-built-yet` | asserted | The commands of the phase P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `convert image` | integration | `aoex-vcft` `a_command_not_built_yet_is_refused_with_its_message` | test | a command not built yet is refused with its message |
-| `copy image` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
+| `copy image` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `copy image` | unit | `aoex-vcft` `an_address_is_its_registry_its_repository_and_its_tag_or_digest` | test | an address is its registry its repository and its tag or digest |
+| `copy image` | unit | `aoex-vcft` `a_copy_is_skopeos_with_every_platform_and_plain_http_only_where_the_registry_speaks_it` | test | a copy is skopeos with every platform and plain http only where the registry speaks it |
+| `copy image` | unit | `aoex-vcft` `the_logins_of_a_copy_are_a_file_of_their_own_only_its_owner_reads` | test | the logins of a copy are a file of their own only its owner reads |
+| `copy image` | unit | `vcft-images` `a_references_digest_is_the_registrys_word_else_the_manifests_own` | test | a references digest is the registrys word else the manifests own |
+| `copy image` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
 | `create container` | cli | `container-lifecycle` | asserted | A container is created from an image the engine does not hold: the image is pulled by the digest the registry's index names, checked and tagged |
 | `create container` | cli | `container-settings` | asserted | What a new container is like beyond its image, limits, mounts and ports: create container passes its user, working directory, host name, DNS, CPU pinning and weight, memory reservation, swap, process limit, devices and… |
 | `create container` | cli | `backups` | exit | THE BACKUPS of containers, volumes and pods, written and read by prot (a stand-in, fixtures/prot-stand-in.sh): the containers that use the volumes are paused while they are read and go on afterwards, also when prot fails |
@@ -177,6 +186,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `delete container` | cli | `backups` | exit | THE BACKUPS of containers, volumes and pods, written and read by prot (a stand-in, fixtures/prot-stand-in.sh): the containers that use the volumes are paused while they are read and go on afterwards, also when prot fails |
 | `delete container` | cli | `updates` | exit | A container gets another image: previewed, made again with everything it was made with, the former one kept |
 | `delete container` | unit | `aoex-vcft` `infrastructure_is_read_only_by_default_and_restart_allows_the_restart_only` | test | infrastructure is read only by default and restart allows the restart only |
+| `delete container` | unit | `aoex-vcft` `vcfts_own_operation_shortly_before_or_just_after_explains_an_end` | test | vcfts own operation shortly before or just after explains an end |
 | `delete container` | unit | `aoex-vcft` `four_eyes_are_the_editions_rule_and_the_other_order_is_the_command` | test | four eyes are the editions rule and the other order is the command |
 | `delete container` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
 | `delete container` | integration | `prvd:delivery-provision` (delivery-provision) | exit | aoex prvd provision a container (the recipe run by aoex sdlc provider install through aoex vcft run container, a stand-in podman |
@@ -259,7 +269,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `import volume` | unit | `vcft-podman` `the_volume_and_network_calls` | test | the volume and network calls |
 | `import volume` | integration | `aoex-vcft` `a_volume_keeps_what_is_imported_and_gives_it_back` | test | a volume keeps what is imported and gives it back |
 | `info` | cli | `family` | asserted | The family's own commands answer without an engine: info names the commands built and not built, config the settings, check that commands, messages and settings agree, docs the documents and one of them |
-| `info` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
+| `info` | cli | `not-built-yet` | asserted | The commands of the phase P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `info` | unit | `vcft-lib-core` `an_unbuilt_command_is_found_by_its_words` | test | an unbuilt command is found by its words |
 | `info` | integration | `aoex-vcft` `info_lists_every_command_with_its_phase` | test | info lists every command with its phase |
 | `kill container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
@@ -318,15 +328,18 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list events` | cli | `container-lifecycle` | asserted | A container is created from an image the engine does not hold: the image is pulled by the digest the registry's index names, checked and tagged |
 | `list events` | cli | `sessions` | asserted | A session into a container is opened and closed by name and recorded: exec container runs a command and returns its exit code, attach container joins the main process |
 | `list events` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
+| `list events` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
 | `list events` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `list events` | cli | `estate` | asserted | THE ESTATE: one container table over the nodes (docs/md/estate.md). |
 | `list events` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
+| `list events` | cli | `engine-events` | asserted | tests: watch events, list events AN ENGINE'S OWN EVENTS, FOLLOWED AND RECORDED — against the stand-in engine, whose event stream is a file the case appends to. |
 | `list events` | unit | `aoex-vcft` `events_are_read_newest_first_for_a_target_up_to_the_limit` | test | events are read newest first for a target up to the limit |
 | `list events` | unit | `aoex-vcft` `who_asked_is_the_checked_account_then_the_sessions_then_the_os_user` | test | who asked is the checked account then the sessions then the os user |
 | `list events` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
 | `list events` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
 | `list events` | integration | `aoex-vcft` `an_act_under_a_session_is_recorded_under_the_sessions_account` | test | an act under a session is recorded under the sessions account |
 | `list events` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
+| `list events` | cli, integration | `engine-events-live` | live-unverified | kinds: integration tests: watch events, list events needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) that holds or reaches docker.io/library/alpine, and AO_VCFT… |
 | `list events` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `list failovers` | cli | `container-failover` | asserted | kinds: functional, stress tests: add failover, remove failover, list failovers, status failover, verify start, watch failovers CONTAINER FAILOVER THROUGH THE COMMAND (docs/md/failover.md) — three simulated nodes (AO_NOD… |
 | `list failovers` | unit | `aoex-vcft` `the_word_of_a_container_says_what_the_estate_has_it_do` | test | the word of a container says what the estate has it do |
@@ -375,9 +388,12 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list pods` | integration | `aoex-vcft` `a_registered_cluster_joins_the_lists_of_every_engine` | test | a registered cluster joins the lists of every engine |
 | `list pods` | integration | `aoex-vcft` `a_pod_is_started_stopped_restarted_and_deleted_only_stopped_or_forced` | test | a pod is started stopped restarted and deleted only stopped or forced |
 | `list pods` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
-| `list registries` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
-| `list repositories` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
-| `list runtimes` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
+| `list registries` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `list registries` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
+| `list repositories` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `list repositories` | unit | `vcft-images` `the_catalogue_and_the_tags_are_read_page_by_page_up_to_the_limit` | test | the catalogue and the tags are read page by page up to the limit |
+| `list repositories` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
+| `list runtimes` | cli | `not-built-yet` | asserted | The commands of the phase P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `list scans` | cli | `image-scans` | asserted | THE IMAGE SCANS: without a vulnerability database an image is NOT SCANNED (exit 1), and neither is one in which the scanner knows no package. |
 | `list scans` | unit | `aoex-vcft` `a_scan_counts_what_was_found_and_nothing_known_is_no_scan` | test | a scan counts what was found and nothing known is no scan |
 | `list scans` | integration | `aoex-vcft` `an_image_is_scanned_with_the_date_of_its_data_or_is_not_scanned` | test | an image is scanned with the date of its data or is not scanned |
@@ -396,7 +412,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list software` | integration | `aoex-vcft` `a_container_gets_another_image_and_its_former_one_back` | test | a container gets another image and its former one back |
 | `list stacks` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed |
 | `list stacks` | integration | `aoex-vcft` `a_stack_is_brought_up_changed_taken_back_and_deleted` | test | a stack is brought up changed taken back and deleted |
-| `list tags` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
+| `list tags` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `list tags` | unit | `aoex-vcft` `an_address_is_its_registry_its_repository_and_its_tag_or_digest` | test | an address is its registry its repository and its tag or digest |
+| `list tags` | unit | `vcft-images` `the_catalogue_and_the_tags_are_read_page_by_page_up_to_the_limit` | test | the catalogue and the tags are read page by page up to the limit |
+| `list tags` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
 | `list volumes` | cli | `volumes` | asserted | A volume is created, listed, shown, exported to an archive, imported from one (the bytes that come back are the bytes that went in) and deleted |
 | `list volumes` | unit | `vcft-podman` `images_volumes_networks_pods` | test | images volumes networks pods |
 | `list volumes` | integration | `aoex-vcft` `a_volume_keeps_what_is_imported_and_gives_it_back` | test | a volume keeps what is imported and gives it back |
@@ -458,6 +477,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `pull image` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `pull image` | failure | policy registry-lies (failure) | policy | what the registry delivers is not what its index names — the pull is refused and the image removed |
 | `pull image` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
+| `pull image` | cli, integration | `engine-events-live` | live-unverified | kinds: integration tests: watch events, list events needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) that holds or reaches docker.io/library/alpine, and AO_VCFT… |
 | `push image` | cli | `images` | asserted | The images of an engine: built from a Containerfile (build image, and create image from a directory, a reference and a container), listed, shown, given a second name, saved to an archive and loaded back, pushed under an… |
 | `push image` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
 | `push image` | integration | `aoex-vcft` `an_image_is_built_committed_named_saved_loaded_pushed_and_deleted` | test | an image is built committed named saved loaded pushed and deleted |
@@ -478,8 +498,11 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `remove platform` | integration | `aoex-vcft` `a_cluster_is_a_platform_with_its_credentials_in_the_platforms_store` | test | a cluster is a platform with its credentials in the platforms store |
 | `remove platform` | integration | `aoex-vcft` `a_platform_is_added_with_its_credentials_listed_edited_and_removed` | test | a platform is added with its credentials listed edited and removed |
 | `remove platform` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
-| `remove registry` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
-| `remove runtime` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
+| `remove registry` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `remove registry` | cli | `vift:events-members` (events-members) | asserted | vift events against the real members vvft and vcft — their own event records of the case's estate merged in order of time, and an event that comes while the stream is followed. |
+| `remove registry` | integration | `vift:events-members` (events-members) | asserted | vift events against the real members vvft and vcft — their own event records of the case's estate merged in order of time, and an event that comes while the stream is followed. |
+| `remove registry` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
+| `remove runtime` | cli | `not-built-yet` | asserted | The commands of the phase P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `restart container` | cli | `platforms` | exit | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `restart container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `restart container` | cli | `image-scans` | asserted | THE IMAGE SCANS: without a vulnerability database an image is NOT SCANNED (exit 1), and neither is one in which the scanner knows no package. |
@@ -560,6 +583,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `run container` | integration | `sdlc:provider-recipe` (provider-recipe) | asserted | aoex sdlc provider install runs a container recipe through aoex vcft (a stand-in podman) — the dry run, the settings' precedence (recipe, settings.yaml, AO_PROVIDER_<P>_<S>, --set), a secret made once and mounted read-o… |
 | `run container` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
 | `run container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
+| `run container` | cli, integration | `engine-events-live` | live-unverified | kinds: integration tests: watch events, list events needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) that holds or reaches docker.io/library/alpine, and AO_VCFT… |
 | `save image` | cli | `images` | asserted | The images of an engine: built from a Containerfile (build image, and create image from a directory, a reference and a container), listed, shown, given a second name, saved to an archive and loaded back, pushed under an… |
 | `save image` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
 | `save image` | unit | `vcft-podman` `the_image_calls_name_their_archive_tag_and_context` | test | the image calls name their archive tag and context |
@@ -613,8 +637,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `show pod` | unit | `vcft-podman` `images_volumes_networks_pods` | test | images volumes networks pods |
 | `show pod` | integration | `aoex-vcft` `a_container_is_shown_and_its_log_read` | test | a container is shown and its log read |
 | `show pod` | integration | `aoex-vcft` `a_pod_is_started_stopped_restarted_and_deleted_only_stopped_or_forced` | test | a pod is started stopped restarted and deleted only stopped or forced |
-| `show registry` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
-| `show runtime` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
+| `show registry` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `show registry` | unit | `vcft-images` `a_registry_says_how_it_wants_to_be_asked_and_what_it_is` | test | a registry says how it wants to be asked and what it is |
+| `show registry` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
+| `show runtime` | cli | `not-built-yet` | asserted | The commands of the phase P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `show sbom` | cli | `image-scans` | asserted | THE IMAGE SCANS: without a vulnerability database an image is NOT SCANNED (exit 1), and neither is one in which the scanner knows no package. |
 | `show sbom` | unit | `aoex-vcft` `the_open_edition_registers_nothing` | test | the open edition registers nothing |
 | `show sbom` | integration | `aoex-vcft` `an_image_is_scanned_with_the_date_of_its_data_or_is_not_scanned` | test | an image is scanned with the date of its data or is not scanned |
@@ -642,10 +668,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `start container` | unit | `aoex-vcft` `an_image_made_here_has_no_signature_anywhere` | test | an image made here has no signature anywhere |
 | `start container` | unit | `aoex-vcft` `infrastructure_is_read_only_by_default_and_restart_allows_the_restart_only` | test | infrastructure is read only by default and restart allows the restart only |
 | `start container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
+| `start container` | unit | `aoex-vcft` `vcfts_own_operation_shortly_before_or_just_after_explains_an_end` | test | vcfts own operation shortly before or just after explains an end |
 | `start container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `start container` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
-| `start container` | unit | `aoex-vcft` `the_access_check_reads_the_command_with_the_familys_tree` | test | the access check reads the command with the familys tree |
-| `start container` | unit | 3 more in `aoex-vcft`, `vcft-engines`, `vcft-lib-core` | test | |
+| `start container` | unit | 4 more in `aoex-vcft`, `vcft-engines`, `vcft-lib-core` | test | |
 | `start container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `start container` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `start container` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
@@ -656,6 +682,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `start container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `start container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `start container` | failure | policy refused-by-engine (failure) | policy | the engine refuses the start — exit 1 with its reason, the container stays exited, the event says failed |
+| `start container` | cli, integration | `engine-events-live` | live-unverified | kinds: integration tests: watch events, list events needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) that holds or reaches docker.io/library/alpine, and AO_VCFT… |
 | `start container` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
 | `start pod` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
 | `start pod` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted |
@@ -698,12 +725,14 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `stop container` | cli | `estate` | asserted | THE ESTATE: one container table over the nodes (docs/md/estate.md). |
 | `stop container` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `stop container` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
+| `stop container` | cli | `engine-events` | exit | tests: watch events, list events AN ENGINE'S OWN EVENTS, FOLLOWED AND RECORDED — against the stand-in engine, whose event stream is a file the case appends to. |
 | `stop container` | unit | `aoex-vcft` `infrastructure_is_read_only_by_default_and_restart_allows_the_restart_only` | test | infrastructure is read only by default and restart allows the restart only |
 | `stop container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
+| `stop container` | unit | `aoex-vcft` `vcfts_own_operation_shortly_before_or_just_after_explains_an_end` | test | vcfts own operation shortly before or just after explains an end |
 | `stop container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `stop container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `stop container` | unit | `vcft-engines` `the_cri_starts_a_created_container_stops_a_running_one_and_has_no_restart` | test | the cri starts a created container stops a running one and has no restart |
-| `stop container` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
+| `stop container` | unit | 1 more in `vcft-podman` | test | |
 | `stop container` | integration | `prvd:delivery-provision` (delivery-provision) | exit | aoex prvd provision a container (the recipe run by aoex sdlc provider install through aoex vcft run container, a stand-in podman |
 | `stop container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `stop container` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
@@ -715,6 +744,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `stop container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `stop container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `stop container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
+| `stop container` | cli, integration | `engine-events-live` | live-unverified | kinds: integration tests: watch events, list events needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) that holds or reaches docker.io/library/alpine, and AO_VCFT… |
 | `stop container` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
 | `stop pod` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted |
 | `stop pod` | unit | `vcft-podman` `the_pod_calls` | test | the pod calls |
@@ -743,7 +773,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `update pod` | unit | `aoex-vcft` `the_changeover_and_its_way_back` | test | the changeover and its way back |
 | `update pod` | unit | `vcft-podman` `the_next_container_is_the_same_but_for_what_changes` | test | the next container is the same but for what changes |
 | `update pod` | integration | `aoex-vcft` `a_pods_container_gets_another_image_and_its_former_one_back` | test | a pods container gets another image and its former one back |
-| `update registry` | cli | `not-built-yet` | asserted | The commands of the phases P1 and P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
+| `update registry` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
 | `update stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed |
 | `update stack` | unit | `aoex-vcft` `a_containers_mark_changes_with_its_definition_and_holds_no_value` | test | a containers mark changes with its definition and holds no value |
 | `update stack` | integration | `aoex-vcft` `a_stack_is_brought_up_changed_taken_back_and_deleted` | test | a stack is brought up changed taken back and deleted |
@@ -794,6 +824,11 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `verify start` | integration | `aoex-vcft` `list_status_and_the_gate_read_the_one_state_of_vms_and_containers` | test | list status and the gate read the one state of vms and containers |
 | `verify start` | integration | `aoex-vcft` `a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_twice` | test | a container starts on the next host only after its host is fenced and never twice |
 | `verify start` | stress | `container-failover` | asserted | kinds: functional, stress tests: add failover, remove failover, list failovers, status failover, verify start, watch failovers CONTAINER FAILOVER THROUGH THE COMMAND (docs/md/failover.md) — three simulated nodes (AO_NOD… |
+| `watch events` | cli | `engine-events` | asserted | tests: watch events, list events AN ENGINE'S OWN EVENTS, FOLLOWED AND RECORDED — against the stand-in engine, whose event stream is a file the case appends to. |
+| `watch events` | unit | `aoex-vcft` `a_line_of_the_engines_stream_is_read_and_anything_else_passed_over` | test | a line of the engines stream is read and anything else passed over |
+| `watch events` | unit | `aoex-vcft` `vcfts_own_operation_shortly_before_or_just_after_explains_an_end` | test | vcfts own operation shortly before or just after explains an end |
+| `watch events` | unit | `aoex-vcft` `what_nobody_asked_for_is_a_notice_of_its_container_or_its_engine` | test | what nobody asked for is a notice of its container or its engine |
+| `watch events` | cli, integration | `engine-events-live` | live-unverified | kinds: integration tests: watch events, list events needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) that holds or reaches docker.io/library/alpine, and AO_VCFT… |
 | `watch failovers` | cli | `container-failover` | asserted | kinds: functional, stress tests: add failover, remove failover, list failovers, status failover, verify start, watch failovers CONTAINER FAILOVER THROUGH THE COMMAND (docs/md/failover.md) — three simulated nodes (AO_NOD… |
 | `watch failovers` | unit | `aoex-vcft` `the_watch_says_a_thing_once_and_again_when_it_changes_and_its_beat_reads_back` | test | the watch says a thing once and again when it changes and its beat reads back |
 | `watch failovers` | integration | `aoex-vcft` `a_community_estate_refuses_it_and_an_orchestrators_container_is_never_doubled` | test | a community estate refuses it and an orchestrators container is never doubled |
@@ -823,8 +858,19 @@ A required kind without a test, and the rule that requires it.
 
 | command | missing | required because |
 |---|---|---|
+| `add registry` | integration | the endpoint parameter --target |
+| `copy image` | integration | the endpoint parameter --source, --target |
 | `list files` | integration | the endpoint parameter --target |
+| `list registries` | unit | a spec command of a family with Rust crates |
+| `list repositories` | integration | the endpoint parameter --target |
+| `list tags` | integration | the endpoint parameter --target |
+| `remove registry` | unit | a spec command of a family with Rust crates |
 | `show file` | integration | the endpoint parameter --target |
+| `show registry` | integration | the endpoint parameter --target |
+| `update registry` | unit | a spec command of a family with Rust crates |
+| `update registry` | integration | the endpoint parameter --target |
+| `watch events` | integration | the endpoint parameter --target |
+| `watch events` | stress | the command word watch |
 
 ## 5. Called, the result not checked
 
@@ -834,24 +880,16 @@ None.
 
 | command | reason |
 |---|---|
-| `add registry` | not built yet (phase P1) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `add runtime` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `apply stack` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `convert image` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
-| `copy image` | not built yet (phase P1) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `delete stack` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `get policy` | the router's own commands (ao-clap, the same code in every family) — tested once, by aoex's scenario policy-router |
-| `list registries` | not built yet (phase P1) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
-| `list repositories` | not built yet (phase P1) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `list runtimes` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `list stacks` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
-| `list tags` | not built yet (phase P1) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
-| `remove registry` | not built yet (phase P1) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `remove runtime` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `set policy` | the router's own commands (ao-clap, the same code in every family) — tested once, by aoex's scenario policy-router |
-| `show registry` | not built yet (phase P1) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `show runtime` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `show stack` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `stop stack` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
-| `update registry` | not built yet (phase P1) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 
