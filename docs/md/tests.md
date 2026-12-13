@@ -18,15 +18,15 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 26 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 228 |
-| integration tests | `#[test]` in the crates' `tests/` | 82 |
+| unit tests | `#[test]` in the crates' `src/` | 231 |
+| integration tests | `#[test]` in the crates' `tests/` | 84 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 82 | 67 | 0 |
+| `aoex-vcft` | 85 | 69 | 0 |
 | `aoex-vcft-enterprise` | 1 | 1 | 0 |
 | `vcft-docker` | 6 | 0 | 0 |
 | `vcft-engines` | 24 | 0 | 0 |
@@ -40,7 +40,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 ## 2. The commands and their tests
 
-129 commands; 106 have every test kind their class requires.
+129 commands; 111 have every test kind their class requires.
 One row per command and test: the kind, the test, what it proves.
 A scenario with cases names them; `exit` in the check column means only the exit code is checked, `asserted` that the outcome is.
 `<family>:<scenario>` is a scenario of another family that calls the command.
@@ -81,6 +81,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `add registry` | unit | `aoex-vcft` `an_address_is_its_registry_its_repository_and_its_tag_or_digest` | test | an address is its registry its repository and its tag or digest |
 | `add registry` | unit | `aoex-vcft` `a_registry_without_a_name_is_named_after_its_host` | test | a registry without a name is named after its host |
 | `add registry` | unit | `aoex-vcft` `a_login_is_named_by_reference_never_given` | test | a login is named by reference never given |
+| `add registry` | unit | `aoex-vcft` `an_update_changes_only_what_it_names_of_a_known_registry` | test | an update changes only what it names of a known registry |
+| `add registry` | integration | `aoex-vcft` `an_update_renames_a_known_registry_after_asking_it_again` | test | an update renames a known registry after asking it again |
 | `add registry` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
 | `add runtime` | cli | `not-built-yet` | asserted | The commands of the phase P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
 | `apply stack` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
@@ -338,6 +340,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list events` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
 | `list events` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
 | `list events` | integration | `aoex-vcft` `an_act_under_a_session_is_recorded_under_the_sessions_account` | test | an act under a session is recorded under the sessions account |
+| `list events` | integration | `aoex-vcft` `two_watches_under_a_burst_lose_no_event_and_tear_no_line` | test | two watches under a burst lose no event and tear no line |
+| `list events` | stress | `aoex-vcft` `two_watches_under_a_burst_lose_no_event_and_tear_no_line` | test | two watches under a burst lose no event and tear no line |
 | `list events` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list events` | cli, integration | `engine-events-live` | live-unverified | kinds: integration tests: watch events, list events needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) that holds or reaches docker.io/library/alpine, and AO_VCFT… |
 | `list events` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
@@ -389,6 +393,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list pods` | integration | `aoex-vcft` `a_pod_is_started_stopped_restarted_and_deleted_only_stopped_or_forced` | test | a pod is started stopped restarted and deleted only stopped or forced |
 | `list pods` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `list registries` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `list registries` | unit | `aoex-vcft` `the_list_of_registries_names_each_with_where_its_login_is` | test | the list of registries names each with where its login is |
+| `list registries` | integration | `aoex-vcft` `an_update_renames_a_known_registry_after_asking_it_again` | test | an update renames a known registry after asking it again |
 | `list registries` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
 | `list repositories` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
 | `list repositories` | unit | `vcft-images` `the_catalogue_and_the_tags_are_read_page_by_page_up_to_the_limit` | test | the catalogue and the tags are read page by page up to the limit |
@@ -500,6 +506,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `remove platform` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `remove registry` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
 | `remove registry` | cli | `vift:events-members` (events-members) | asserted | vift events against the real members vvft and vcft — their own event records of the case's estate merged in order of time, and an event that comes while the stream is followed. |
+| `remove registry` | unit | `aoex-vcft` `only_a_known_registry_is_removed` | test | only a known registry is removed |
 | `remove registry` | integration | `vift:events-members` (events-members) | asserted | vift events against the real members vvft and vcft — their own event records of the case's estate merged in order of time, and an event that comes while the stream is followed. |
 | `remove registry` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
 | `remove runtime` | cli | `not-built-yet` | asserted | The commands of the phase P2 that are not built yet say so and do nothing: exit 2, the message VCFT1001E with the phase, no call to the engine. |
@@ -774,6 +781,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `update pod` | unit | `vcft-podman` `the_next_container_is_the_same_but_for_what_changes` | test | the next container is the same but for what changes |
 | `update pod` | integration | `aoex-vcft` `a_pods_container_gets_another_image_and_its_former_one_back` | test | a pods container gets another image and its former one back |
 | `update registry` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `update registry` | unit | `aoex-vcft` `an_update_changes_only_what_it_names_of_a_known_registry` | test | an update changes only what it names of a known registry |
+| `update registry` | integration | `aoex-vcft` `an_update_renames_a_known_registry_after_asking_it_again` | test | an update renames a known registry after asking it again |
 | `update stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed |
 | `update stack` | unit | `aoex-vcft` `a_containers_mark_changes_with_its_definition_and_holds_no_value` | test | a containers mark changes with its definition and holds no value |
 | `update stack` | integration | `aoex-vcft` `a_stack_is_brought_up_changed_taken_back_and_deleted` | test | a stack is brought up changed taken back and deleted |
@@ -828,6 +837,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `watch events` | unit | `aoex-vcft` `a_line_of_the_engines_stream_is_read_and_anything_else_passed_over` | test | a line of the engines stream is read and anything else passed over |
 | `watch events` | unit | `aoex-vcft` `vcfts_own_operation_shortly_before_or_just_after_explains_an_end` | test | vcfts own operation shortly before or just after explains an end |
 | `watch events` | unit | `aoex-vcft` `what_nobody_asked_for_is_a_notice_of_its_container_or_its_engine` | test | what nobody asked for is a notice of its container or its engine |
+| `watch events` | integration | `aoex-vcft` `two_watches_under_a_burst_lose_no_event_and_tear_no_line` | test | two watches under a burst lose no event and tear no line |
+| `watch events` | stress | `aoex-vcft` `two_watches_under_a_burst_lose_no_event_and_tear_no_line` | test | two watches under a burst lose no event and tear no line |
 | `watch events` | cli, integration | `engine-events-live` | live-unverified | kinds: integration tests: watch events, list events needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) that holds or reaches docker.io/library/alpine, and AO_VCFT… |
 | `watch failovers` | cli | `container-failover` | asserted | kinds: functional, stress tests: add failover, remove failover, list failovers, status failover, verify start, watch failovers CONTAINER FAILOVER THROUGH THE COMMAND (docs/md/failover.md) — three simulated nodes (AO_NOD… |
 | `watch failovers` | unit | `aoex-vcft` `the_watch_says_a_thing_once_and_again_when_it_changes_and_its_beat_reads_back` | test | the watch says a thing once and again when it changes and its beat reads back |
@@ -858,19 +869,12 @@ A required kind without a test, and the rule that requires it.
 
 | command | missing | required because |
 |---|---|---|
-| `add registry` | integration | the endpoint parameter --target |
 | `copy image` | integration | the endpoint parameter --source, --target |
 | `list files` | integration | the endpoint parameter --target |
-| `list registries` | unit | a spec command of a family with Rust crates |
 | `list repositories` | integration | the endpoint parameter --target |
 | `list tags` | integration | the endpoint parameter --target |
-| `remove registry` | unit | a spec command of a family with Rust crates |
 | `show file` | integration | the endpoint parameter --target |
 | `show registry` | integration | the endpoint parameter --target |
-| `update registry` | unit | a spec command of a family with Rust crates |
-| `update registry` | integration | the endpoint parameter --target |
-| `watch events` | integration | the endpoint parameter --target |
-| `watch events` | stress | the command word watch |
 
 ## 5. Called, the result not checked
 
