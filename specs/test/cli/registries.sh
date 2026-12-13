@@ -52,7 +52,7 @@ no 'starts with oci://' show registry --target "docker://$ha"
 # ── the catalogue and the tags, page by page ─────────────────────────────
 "$bin" list repositories --target "$A" --output json > "$work/repos.json" 2> /dev/null
 test "$(jq -r '"\([.repositories[].name] | join(","))|\(.more)|\(.repositories[0].uri)"' "$work/repos.json")" = "base/os,team/api,team/web|false|$A/base/os"
-grep -c '_catalog' "$work/reg-a/asked" | grep -qx 2
+test "$(grep -c '_catalog' "$work/reg-a/asked")" = 2
 "$bin" list repositories --target "$A" --limit 2 --output json > "$work/repos2.json" 2> /dev/null
 test "$(jq -r '"\(.repositories | length)|\(.more)"' "$work/repos2.json")" = '2|true'
 "$bin" list tags --target "$A/team/web" > "$work/tags.txt" 2>&1

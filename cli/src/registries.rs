@@ -207,10 +207,19 @@ fn checked_ref(r: Option<&String>) -> Result<Option<String>, u8> {
     }
 }
 
+/// The rows `list registries` shows: name, address, where the login is, when and by whom added.
+fn listed(all: &[Entry]) -> Vec<Vec<String>> {
+    all.iter().map(|e| vec![e.name.clone(), e.uri.clone(), credentials_word(e), e.added.clone(), e.by.clone()]).collect()
+}
+
+fn known(n: usize) -> String {
+    format!("{n} registr{} known", if n == 1 { "y" } else { "ies" })
+}
+
 pub fn list(ctx: &Ctx) -> Done {
     let all = load().map_err(|e| store_failed(&e))?;
-    let text = out::table(&["NAME", "REGISTRY", "CREDENTIALS", "ADDED", "BY"], &all.iter().map(|e| vec![e.name.clone(), e.uri.clone(), credentials_word(e), e.added.clone(), e.by.clone()]).collect::<Vec<_>>());
-    say(msgs::SUMMARY, &[("target", &path().display().to_string()), ("summary", &format!("{} registr{} known", all.len(), if all.len() == 1 { "y" } else { "ies" }))]);
+    let text = out::table(&["NAME", "REGISTRY", "CREDENTIALS", "ADDED", "BY"], &listed(&all));
+    say(msgs::SUMMARY, &[("target", &path().display().to_string()), ("summary", &known(all.len()))]);
     ctx.report(&json!({ "file": path().display().to_string(), "registries": all.iter().map(row).collect::<Vec<_>>() }), &text);
     Ok(())
 }
@@ -222,17 +231,16 @@ fn asked(http: &fndn_http::Http, entry: Option<&Entry>, a: &Address) -> Result<V
     Ok(json!({ "reached": true, "url": p.base, "api": p.api, "kind": p.kind, "auth": p.auth, "login": from, "signed_in": p.signed_in, "tls": p.base.starts_with("https://") }))
 }
 
-pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credentials: Option<&String>, update: bool) -> Done {
-    let a = registry_only(ctx, target)?;
+/// The entry `add registry` / `update registry` keeps, where it stands in
+/// the list (`None` = a new one) and the word for what happens — or why not.
+fn entry_of(all: &[Entry], a: &Address, name: Option<&String>, reference: Option<String>, update: bool) -> Result<(Entry, Option<usize>, &'static str), String> {
     let uri = a.registry_uri();
-    let reference = checked_ref(credentials)?;
-    let mut all = load().map_err(|e| store_failed(&e))?;
     let at = all.iter().position(|e| e.uri == uri);
     if update && at.is_none() {
-        return Err(refuse(ctx, &uri, "no such registry is known — `aoex vcft list registries` lists them, `add registry` adds one"));
+        return Err("no such registry is known — `aoex vcft list registries` lists them, `add registry` adds one".into());
     }
     if update && name.is_none() && reference.is_none() {
-        return Err(refuse(ctx, &uri, "nothing to change: --name, --credentials"));
+        return Err("nothing to change: --name, --credentials".into());
     }
     let mut e = at.map(|i| all[i].clone()).unwrap_or_else(|| Entry { uri: uri.clone(), ..Entry::default() });
     if let Some(n) = name.map(|n| n.trim()).filter(|n| !n.is_empty()) {
@@ -242,7 +250,7 @@ pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credential
         e.name = default_name(&a.registry);
     }
     if let Some(other) = all.iter().find(|x| x.name == e.name && x.uri != uri) {
-        return Err(refuse(ctx, &uri, &format!("the name {} is {}'s", e.name, other.uri)));
+        return Err(format!("the name {} is {}'s", e.name, other.uri));
     }
     // --credentials given replaces the reference; a registry added again without it keeps none
     if let Some(r) = reference {
@@ -251,6 +259,15 @@ pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credential
         e.credentials.clear();
     }
     let word = if update { "changed" } else if at.is_some() { "replaced" } else { "added" };
+    Ok((e, at, word))
+}
+
+pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credentials: Option<&String>, update: bool) -> Done {
+    let a = registry_only(ctx, target)?;
+    let uri = a.registry_uri();
+    let reference = checked_ref(credentials)?;
+    let mut all = load().map_err(|e| store_failed(&e))?;
+    let (mut e, at, word) = entry_of(&all, &a, name, reference, update).map_err(|why| refuse(ctx, &uri, &why))?;
     let summary = format!("registry {} {word}: its name {}, its login {}", uri, e.name, credentials_word(&e));
     if ctx.dry {
         say(8120, &[("command", &format!("aoex vcft {}", ctx.command)), ("summary", &summary.replace(word, &format!("would be {word}")))]);
@@ -272,13 +289,17 @@ pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credential
     Ok(())
 }
 
+/// Where the registry `remove registry` drops stands in the list, or why none.
+fn removed_at(all: &[Entry], a: &Address) -> Result<usize, String> {
+    let uri = a.registry_uri();
+    all.iter().position(|e| e.uri == uri).ok_or_else(|| "no such registry is known — `aoex vcft list registries` lists them".to_string())
+}
+
 pub fn remove(ctx: &Ctx, target: Option<&String>) -> Done {
     let a = registry_only(ctx, target)?;
     let uri = a.registry_uri();
     let mut all = load().map_err(|e| store_failed(&e))?;
-    let Some(i) = all.iter().position(|e| e.uri == uri) else {
-        return Err(refuse(ctx, &uri, "no such registry is known — `aoex vcft list registries` lists them"));
-    };
+    let i = removed_at(&all, &a).map_err(|why| refuse(ctx, &uri, &why))?;
     let summary = format!("registry {uri} ({}) removed from vcft's registries — the registry and its images are untouched", all[i].name);
     if ctx.dry {
         say(8120, &[("command", &format!("aoex vcft {}", ctx.command)), ("summary", &summary.replace("removed", "would be removed"))]);
@@ -539,5 +560,62 @@ mod tests {
         assert_eq!(checked_ref(Some(&String::new())), Ok(Some(String::new())));
         assert_eq!(checked_ref(Some(&"safe://vcft/registries/quay".to_string())), Ok(Some("safe://vcft/registries/quay".into())));
         assert!(checked_ref(Some(&"bs29:secret".to_string())).is_err());
+    }
+
+    fn kept(uri: &str, name: &str, credentials: &str) -> Entry {
+        Entry { uri: uri.into(), name: name.into(), credentials: credentials.into(), added: "2026-12-13T10:00:00Z".into(), by: "bs29".into() }
+    }
+
+    // tests: list registries
+    #[test]
+    fn the_list_of_registries_names_each_with_where_its_login_is() {
+        let all = [kept("oci://quay.io", "quay", "safe://vcft/registries/quay"), kept("oci://localhost:5000", "localhost-5000", "")];
+        let rows = listed(&all);
+        assert_eq!(rows[0], ["quay", "oci://quay.io", "safe://vcft/registries/quay", "2026-12-13T10:00:00Z", "bs29"]);
+        assert_eq!(rows[1][2], "the engine's login", "no reference = the engine's own login, never a secret");
+        assert_eq!(row(&all[1])["credentials"], Value::Null);
+        assert_eq!(known(0), "0 registries known");
+        assert_eq!(known(1), "1 registry known");
+        assert_eq!(known(2), "2 registries known");
+        assert!(listed(&[]).is_empty());
+        // the file as it is kept round-trips, a login reference and all
+        let text = serde_yaml::to_string(&File { registries: all.to_vec() }).unwrap();
+        assert_eq!(serde_yaml::from_str::<File>(&text).unwrap().registries, all.to_vec());
+        assert!(!text.contains("credentials: ''"), "an empty reference is not written");
+    }
+
+    // tests: remove registry
+    #[test]
+    fn only_a_known_registry_is_removed() {
+        let all = [kept("oci://quay.io", "quay", ""), kept("oci://localhost:5000", "localhost-5000", "")];
+        assert_eq!(removed_at(&all, &a("localhost:5000", "", "")), Ok(1));
+        assert_eq!(removed_at(&all, &a("quay.io", "", "")), Ok(0));
+        assert!(removed_at(&all, &a("ghcr.io", "", "")).unwrap_err().contains("no such registry"));
+        assert!(removed_at(&[], &a("quay.io", "", "")).is_err());
+    }
+
+    // tests: update registry, add registry
+    #[test]
+    fn an_update_changes_only_what_it_names_of_a_known_registry() {
+        let all = [kept("oci://quay.io", "quay", "safe://vcft/registries/quay"), kept("oci://localhost:5000", "mirror", "")];
+        let quay = a("quay.io", "", "");
+        let n = |s: &str| s.to_string();
+        // a new name keeps the login reference
+        let (e, at, word) = entry_of(&all, &quay, Some(&n("q")), None, true).unwrap();
+        assert_eq!((e.name.as_str(), e.credentials.as_str(), at, word), ("q", "safe://vcft/registries/quay", Some(0), "changed"));
+        // a new reference keeps the name; an empty one goes back to the engine's login
+        let (e, _, _) = entry_of(&all, &quay, None, Some(n("safe://vcft/registries/q2")), true).unwrap();
+        assert_eq!((e.name.as_str(), e.credentials.as_str()), ("quay", "safe://vcft/registries/q2"));
+        let (e, _, _) = entry_of(&all, &quay, None, Some(String::new()), true).unwrap();
+        assert_eq!(e.credentials, "");
+        // nothing to change, an unknown registry, a name another registry has: refused
+        assert!(entry_of(&all, &quay, None, None, true).unwrap_err().contains("nothing to change"));
+        assert!(entry_of(&all, &a("ghcr.io", "", ""), Some(&n("g")), None, true).unwrap_err().contains("no such registry"));
+        assert!(entry_of(&all, &quay, Some(&n("mirror")), None, true).unwrap_err().contains("oci://localhost:5000"));
+        // add: a new one is added under its host's name; added again without --credentials it keeps none
+        let (e, at, word) = entry_of(&all, &a("ghcr.io", "", ""), None, None, false).unwrap();
+        assert_eq!((e.name.as_str(), at, word), ("ghcr", None, "added"));
+        let (e, at, word) = entry_of(&all, &quay, None, None, false).unwrap();
+        assert_eq!((e.credentials.as_str(), at, word), ("", Some(0), "replaced"));
     }
 }
