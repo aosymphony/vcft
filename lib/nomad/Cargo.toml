@@ -10,6 +10,7 @@ description = "vcft's HashiCorp Nomad provider: a cluster reached over its HTTP 
 publish = false
 
 [dependencies]
+fndn-prim.workspace = true
 vcft-wire = { path = "../wire" }
 vcft-docker = { path = "../docker" }
 serde.workspace = true

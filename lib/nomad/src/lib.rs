@@ -189,16 +189,7 @@ fn at(ns: &Value) -> String {
     if secs <= 0 {
         return String::new();
     }
-    // civil from days (proleptic Gregorian)
-    let (days, t) = (secs.div_euclid(86_400), secs.rem_euclid(86_400));
-    let z = days + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z.rem_euclid(146_097);
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let (d, m) = (doy - (153 * mp + 2) / 5 + 1, if mp < 10 { mp + 3 } else { mp - 9 });
-    format!("{:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", yoe + era * 400 + i64::from(m <= 2), t / 3600, t / 60 % 60, t % 60)
+    fndn_prim::time::rfc3339(secs)
 }
 
 fn meta(of: &[&Value]) -> BTreeMap<String, String> {
