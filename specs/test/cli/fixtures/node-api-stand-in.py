@@ -18,7 +18,7 @@ port_file, log, store, node, binary, stub = sys.argv[1:7]
 FORWARDABLE = {
     "list containers", "list pods", "list images", "list volumes", "list networks", "list snapshots", "list workloads", "show container", "show pod", "show image", "show volume",
     "show network", "show engine", "show snapshot", "status container", "logs container", "top container", "stats container", "stats engine", "verify platform", "verify engine",
-    "probe engine", "start container", "stop container", "restart container", "kill container", "pause container", "resume container", "delete container", "update container",
+    "probe engine", "start container", "stop container", "restart container", "kill container", "pause container", "resume container", "delete container", "update container", "migrate container", "migrate pod", "receive container",
     "start pod", "stop pod", "restart pod", "restart workload", "scale workload", "create snapshot", "revert snapshot", "delete snapshot",
 }
 seen = set()

@@ -40,3 +40,4 @@ parallel-operations  journey-fake  parallel-operations.sh
 engine-failures      journey-fake  engine-failures.sh
 engine-events        journey-fake  engine-events.sh
 container-failover   journey-fake  container-failover.sh
+migrate-container    journey-fake  migrate-container.sh

@@ -8,6 +8,7 @@
 #               id.<name> its id, where the case names one (else id-<name>)
 #   i.<key>     an image — its digest (key = the reference with / : @ as _);
 #               n.<key> its name; il.<key> its labels
+#   diff.<name> what it wrote into its own layer (podman diff's JSON)
 #   v.<name>    a volume — its labels; vd.<name> its data (what import put)
 #   net.<name>  a network — its subnet
 #   p.<name>    a pod — its state word
@@ -40,6 +41,7 @@ for ff in "$D/fail.$1@"*; do
   [ -f "$ff" ] || continue
   for a in "$@"; do [ "$a" = "${ff##*@}" ] && { echo "Error: $(cat "$ff")" >&2; exit 125; }; done
 done
+repo() { echo "${1%@*}" | sed 's#:[^:/]*$##'; } # a reference without its tag and digest
 key() { echo "$1" | tr '/:@' '___'; }
 labels_json() { local f="$D/l.$1" first=1; printf '{'; [ -f "$f" ] && while IFS='=' read -r k v; do [ $first = 1 ] || printf ','; first=0; printf '"%s":"%s"' "$k" "$v"; done < "$f"; printf '}'; }
 file_json() { local first=1 k v; printf '{'; [ -f "$1" ] && while IFS='=' read -r k v; do [ -n "$k" ] || continue; [ $first = 1 ] || printf ','; first=0; printf '"%s":"%s"' "$k" "$v"; done < "$1"; printf '}'; }
@@ -121,7 +123,7 @@ case "$1" in
     case "$2" in
       exists) [ -e "$D/i.$(key "$3")" ] || exit 1 ;;
       inspect) f="$D/i.$(key "$3")"; [ -e "$f" ] || { echo "Error: $3: image not known" >&2; exit 125; }
-        printf '[{"Id":"imgid-%s","Digest":"%s","RepoTags":["%s"],"RepoDigests":["%s"],"Architecture":"amd64","Os":"linux","Size":1000,"Labels":{}}]\n' "$(key "$3")" "$(cat "$f")" "$3" "${3%@*}@$(cat "$f")" ;;
+        printf '[{"Id":"imgid-%s","Digest":"%s","RepoTags":["%s"],"RepoDigests":["%s"],"Architecture":"amd64","Os":"linux","Size":1000,"Labels":{}}]\n' "$(key "$3")" "$(cat "$f")" "$3" "$(repo "$(cat "$D/n.$(key "$3")" 2>/dev/null || echo "$3")")@$(cat "$f")" ;;
       prune) echo "pruned1" ;;
     esac ;;
   images) printf '['; first=1; for f in "$D"/i.*; do [ -e "$f" ] || continue; k="${f##*/i.}"; [ $first = 1 ] || printf ','; first=0
@@ -133,6 +135,7 @@ case "$1" in
   pull)
     ref="${@: -1}"; want="${ref##*@}"; got="$want"; [ -e "$D/pull-digest" ] && got="$(cat "$D/pull-digest")"
     echo "$got" > "$D/i.$(key "$ref")"; echo "imgid" ;;
+  diff) n="${@: -1}"; [ -e "$D/c.$n" ] || nosuch "$n"; cat "$D/diff.$n" 2>/dev/null || echo '{}' ;;
   logs) echo "line one"; echo "line two" ;;
   top) printf 'USER PID PPID %%CPU ELAPSED TTY TIME COMMAND\nroot 1 0 0.000 1s pts/0 0s /bin/bash\n' ;;
   stats) # one container's, or (no name) every running one's

@@ -13,12 +13,12 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | suite | where | tests |
 |---|---|---|
-| CLI scenarios | `specs/test/cli/scenarios.tab` | 34 cases in 34 scenario files |
+| CLI scenarios | `specs/test/cli/scenarios.tab` | 35 cases in 35 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 6 |
-| CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 26 |
+| CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 27 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 231 |
+| unit tests | `#[test]` in the crates' `src/` | 234 |
 | integration tests | `#[test]` in the crates' `tests/` | 84 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
@@ -26,7 +26,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 85 | 69 | 0 |
+| `aoex-vcft` | 88 | 69 | 0 |
 | `aoex-vcft-enterprise` | 1 | 1 | 0 |
 | `vcft-docker` | 6 | 0 | 0 |
 | `vcft-engines` | 24 | 0 | 0 |
@@ -40,7 +40,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 ## 2. The commands and their tests
 
-129 commands; 111 have every test kind their class requires.
+132 commands; 112 have every test kind their class requires.
 One row per command and test: the kind, the test, what it proves.
 A scenario with cases names them; `exit` in the check column means only the exit code is checked, `asserted` that the outcome is.
 `<family>:<scenario>` is a scenario of another family that calls the command.
@@ -135,6 +135,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `create container` | cli | `container-settings` | asserted | What a new container is like beyond its image, limits, mounts and ports: create container passes its user, working directory, host name, DNS, CPU pinning and weight, memory reservation, swap, process limit, devices and… |
 | `create container` | cli | `backups` | exit | THE BACKUPS of containers, volumes and pods, written and read by prot (a stand-in, fixtures/prot-stand-in.sh): the containers that use the volumes are paused while they are read and go on afterwards, also when prot fails |
 | `create container` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
+| `create container` | cli | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `create container` | unit | `aoex-vcft` `the_gate_reads_the_classes_of_a_container_a_pod_and_a_workload` | test | the gate reads the classes of a container a pod and a workload |
 | `create container` | unit | `aoex-vcft` `limits_are_numbers_and_sizes` | test | limits are numbers and sizes |
 | `create container` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
@@ -142,6 +143,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `create container` | unit | `aoex-vcft` `what_a_container_is_given` | test | what a container is given |
 | `create container` | unit | `vcft-lib-core` `a_must_has_no_default_and_create_container_needs_its_image` | test | a must has no default and create container needs its image |
 | `create container` | unit | 1 more in `vcft-podman` | test | |
+| `create container` | integration | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `create container` | integration | `aoex-vcft` `an_engines_verb_a_cluster_has_none_of_is_refused_and_asks_nothing` | test | an engines verb a cluster has none of is refused and asks nothing |
 | `create container` | integration | `aoex-vcft` `a_container_from_an_image_the_engine_lacks_pulls_it_verified` | test | a container from an image the engine lacks pulls it verified |
 | `create image` | cli | `images` | asserted | The images of an engine: built from a Containerfile (build image, and create image from a directory, a reference and a container), listed, shown, given a second name, saved to an archive and loaded back, pushed under an… |
@@ -164,7 +166,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `create pod` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
 | `create pod` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted |
 | `create pod` | cli | `updates` | exit | A container gets another image: previewed, made again with everything it was made with, the former one kept |
+| `create pod` | cli | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `create pod` | unit | `vcft-podman` `the_pod_calls` | test | the pod calls |
+| `create pod` | integration | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `create pod` | integration | `aoex-vcft` `a_pod_is_started_stopped_restarted_and_deleted_only_stopped_or_forced` | test | a pod is started stopped restarted and deleted only stopped or forced |
 | `create snapshot` | cli | `snapshots` | asserted | A snapshot of a container is a commit: taken, listed, shown with who took it, reverted to (clone, delete, rename, start) and deleted |
 | `create snapshot` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
@@ -179,7 +183,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `create snapshot` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `create volume` | cli | `backups` | exit | THE BACKUPS of containers, volumes and pods, written and read by prot (a stand-in, fixtures/prot-stand-in.sh): the containers that use the volumes are paused while they are read and go on afterwards, also when prot fails |
 | `create volume` | cli | `volumes` | asserted | A volume is created, listed, shown, exported to an archive, imported from one (the bytes that come back are the bytes that went in) and deleted |
+| `create volume` | cli | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `create volume` | unit | `vcft-podman` `the_volume_and_network_calls` | test | the volume and network calls |
+| `create volume` | integration | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `create volume` | integration | `aoex-vcft` `a_volume_keeps_what_is_imported_and_gives_it_back` | test | a volume keeps what is imported and gives it back |
 | `create volume` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
 | `create volume` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
@@ -335,8 +341,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list events` | cli | `estate` | asserted | THE ESTATE: one container table over the nodes (docs/md/estate.md). |
 | `list events` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list events` | cli | `engine-events` | asserted | tests: watch events, list events AN ENGINE'S OWN EVENTS, FOLLOWED AND RECORDED — against the stand-in engine, whose event stream is a file the case appends to. |
+| `list events` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `list events` | unit | `aoex-vcft` `events_are_read_newest_first_for_a_target_up_to_the_limit` | test | events are read newest first for a target up to the limit |
 | `list events` | unit | `aoex-vcft` `who_asked_is_the_checked_account_then_the_sessions_then_the_os_user` | test | who asked is the checked account then the sessions then the os user |
+| `list events` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `list events` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
 | `list events` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
 | `list events` | integration | `aoex-vcft` `an_act_under_a_session_is_recorded_under_the_sessions_account` | test | an act under a session is recorded under the sessions account |
@@ -451,6 +459,13 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `logs container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `logs container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `logs container` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
+| `migrate container` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `migrate container` | unit | `aoex-vcft` `what_a_container_wrote_into_its_layer_is_named_and_what_passes_is_not` | test | what a container wrote into its layer is named and what passes is not |
+| `migrate container` | unit | `aoex-vcft` `a_published_port_is_taken_by_the_row_that_has_it` | test | a published port is taken by the row that has it |
+| `migrate container` | unit | `aoex-vcft` `the_host_is_a_registered_engines_or_a_uri` | test | the host is a registered engines or a uri |
+| `migrate container` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `migrate pod` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `migrate pod` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `pause container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `pause container` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `pause container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
@@ -475,8 +490,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `pull image` | cli | `container-lifecycle` | asserted | A container is created from an image the engine does not hold: the image is pulled by the digest the registry's index names, checked and tagged |
 | `pull image` | cli | `updates` | exit | A container gets another image: previewed, made again with everything it was made with, the former one kept |
 | `pull image` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
+| `pull image` | cli | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `pull image` | unit | `aoex-vcft` `digests_and_what_an_image_carries` | test | digests and what an image carries |
 | `pull image` | unit | `vcft-podman` `the_image_calls_name_their_archive_tag_and_context` | test | the image calls name their archive tag and context |
+| `pull image` | integration | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `pull image` | integration | `aoex-vcft` `a_container_from_an_image_the_engine_lacks_pulls_it_verified` | test | a container from an image the engine lacks pulls it verified |
 | `pull image` | integration | `aoex-vcft` `a_registry_whose_content_differs_is_refused` | test | a registry whose content differs is refused |
 | `pull image` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
@@ -487,6 +504,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `push image` | cli | `images` | asserted | The images of an engine: built from a Containerfile (build image, and create image from a directory, a reference and a container), listed, shown, given a second name, saved to an archive and loaded back, pushed under an… |
 | `push image` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
 | `push image` | integration | `aoex-vcft` `an_image_is_built_committed_named_saved_loaded_pushed_and_deleted` | test | an image is built committed named saved loaded pushed and deleted |
+| `receive container` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `receive container` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `remove engine` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
 | `remove engine` | unit | `aoex-vcft` `the_registry_is_found_by_uri_and_reads_back_as_written` | test | the registry is found by uri and reads back as written |
 | `remove engine` | integration | `aoex-vcft` `a_registered_cluster_joins_the_lists_of_every_engine` | test | a registered cluster joins the lists of every engine |
@@ -672,6 +691,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `start container` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
 | `start container` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `start container` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
+| `start container` | cli | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `start container` | unit | `aoex-vcft` `an_image_made_here_has_no_signature_anywhere` | test | an image made here has no signature anywhere |
 | `start container` | unit | `aoex-vcft` `infrastructure_is_read_only_by_default_and_restart_allows_the_restart_only` | test | infrastructure is read only by default and restart allows the restart only |
 | `start container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
@@ -679,6 +699,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `start container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `start container` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
 | `start container` | unit | 4 more in `aoex-vcft`, `vcft-engines`, `vcft-lib-core` | test | |
+| `start container` | integration | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `start container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `start container` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `start container` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
@@ -693,7 +714,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `start container` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
 | `start pod` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
 | `start pod` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted |
+| `start pod` | cli | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `start pod` | unit | `vcft-podman` `the_pod_calls` | test | the pod calls |
+| `start pod` | integration | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `start pod` | integration | `aoex-vcft` `a_pod_is_started_stopped_restarted_and_deleted_only_stopped_or_forced` | test | a pod is started stopped restarted and deleted only stopped or forced |
 | `stats container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `stats container` | unit | `vcft-lib-core` `a_released_form_whose_words_changed_runs_as_its_new_form` | test | a released form whose words changed runs as its new form |
@@ -873,6 +896,8 @@ A required kind without a test, and the rule that requires it.
 | `list files` | integration | the endpoint parameter --target |
 | `list repositories` | integration | the endpoint parameter --target |
 | `list tags` | integration | the endpoint parameter --target |
+| `migrate pod` | unit | a spec command of a family with Rust crates |
+| `receive container` | unit | a spec command of a family with Rust crates |
 | `show file` | integration | the endpoint parameter --target |
 | `show registry` | integration | the endpoint parameter --target |
 

@@ -74,6 +74,7 @@ scripts/aoex.sh vcft generate man           # cli/man
 - [`docs/md/images.md`](docs/md/images.md)
 - [`docs/md/image-rules.md`](docs/md/image-rules.md)
 - [`docs/md/image-scans.md`](docs/md/image-scans.md)
+- [`docs/md/migration.md`](docs/md/migration.md)
 - [`docs/md/snapshots.md`](docs/md/snapshots.md)
 - [`docs/md/console.md`](docs/md/console.md)
 - [`docs/md/backups.md`](docs/md/backups.md)
