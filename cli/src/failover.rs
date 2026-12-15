@@ -88,7 +88,7 @@ fn marked_here() -> BTreeSet<String> {
     std::fs::read_to_string(marked_file()).unwrap_or_default().lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect()
 }
 
-fn set_marked(id: &str, on: bool) {
+pub fn set_marked(id: &str, on: bool) {
     let mut m = marked_here();
     if on {
         m.insert(id.to_string());
@@ -111,7 +111,7 @@ fn down_file() -> PathBuf {
 }
 
 /// The mount table; a test names another one.
-fn mountinfo() -> String {
+pub fn mountinfo() -> String {
     match std::env::var("AO_VCFT_MOUNTINFO") {
         Ok(f) => std::fs::read_to_string(f).unwrap_or_default(),
         Err(_) => fndn_source_access::reach::mountinfo_text().unwrap_or_default(),
@@ -191,13 +191,17 @@ pub struct Definition {
     pub networks: BTreeMap<String, Value>,
     /// its volumes that start empty on another node
     pub starts_empty: Vec<String>,
+    /// a move's (migrate container): its volumes on the host's disk, and its
+    /// images no registry has — both copied with it
+    pub copied: Vec<String>,
+    pub copied_images: Vec<String>,
 }
 
 fn s<'a>(v: &'a Value, p: &str) -> &'a str {
     v.pointer(p).and_then(Value::as_str).unwrap_or("")
 }
 
-fn words(made: &Value) -> Vec<String> {
+pub fn words(made: &Value) -> Vec<String> {
     made.pointer("/Config/CreateCommand").or(made.get("CreateCommand")).and_then(Value::as_array).into_iter().flatten().filter_map(|w| w.as_str().map(str::to_string)).collect()
 }
 
@@ -228,9 +232,52 @@ pub fn definition(w: &Workload) -> Result<Definition, String> {
     serde_json::from_str(&t).map_err(|e| format!("{}: {e}", p.display()))
 }
 
+// ── a planned move (migrate container, migrate pod) ────────────────────
+
+/// A PLANNED MOVE of a failover container: said to the estate before it, so
+/// that the gate and the container watch there let it in; settled by
+/// [`moved`]. `None` = it does not fail over.
+pub fn moving(id: &str, to: &str, labelled: bool) -> Result<Option<String>, String> {
+    if !labelled && !marked_here().contains(id) {
+        return Ok(None);
+    }
+    if !watch_runs(to) {
+        return Err(format!("the container watch does not run on {to} (`aoex vcft watch failovers`): a failover container does not go there"));
+    }
+    change("a planned move begins", |s| decide::begin_move(s, id, &this_node(), to))?;
+    Ok(Some(id.to_string()))
+}
+
+/// The planned move ended: the estate has it on `to` now, or where it was.
+pub fn moved(begun: &Option<String>, to: &str, arrived: bool) -> Result<(), String> {
+    let Some(id) = begun else { return Ok(()) };
+    change("a planned move ended", |s| {
+        if let Some(w) = s.containers.get_mut(id).filter(|w| w.to == to) {
+            if arrived {
+                w.from = std::mem::replace(&mut w.host, to.to_string());
+                w.moved_why = "migrated".into();
+            }
+            w.to.clear();
+        }
+        Ok(())
+    })?;
+    if arrived {
+        set_marked(id, false);
+    }
+    Ok(())
+}
+
 // ── may it fail over ───────────────────────────────────────────────────
 
-/// What `add failover` finds.
+/// What the definition is taken for: a failover (the host is gone: nothing
+/// of it can be read then), or a planned move (both hosts are there).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum For {
+    Failover { empty_ok: bool },
+    Move { copy: bool },
+}
+
+/// What `add failover` and `migrate container` find.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Fit {
     /// why it may not (each reason with what to do)
@@ -239,11 +286,14 @@ pub struct Fit {
     pub needs: Vec<String>,
     /// its volumes that would start empty
     pub starts_empty: Vec<String>,
+    /// a move's: the volumes and the images copied with it
+    pub copied: Vec<String>,
+    pub copied_images: Vec<String>,
     pub notes: Vec<String>,
 }
 
 /// The filesystem a path is on: (its type, its mount point).
-fn filesystem(mountinfo: &str, path: &str) -> Option<(String, String)> {
+pub fn filesystem(mountinfo: &str, path: &str) -> Option<(String, String)> {
     fndn_source_access::reach::covering_info(path, &fndn_source_access::reach::parse_mountinfo(mountinfo)).map(|m| (m.fstype.clone(), m.point.clone()))
 }
 
@@ -259,7 +309,7 @@ fn host_dir(path: &str, mountinfo: &str, f: &mut Fit) {
 /// A named volume: on shared storage (a local volume with `type=nfs|ceph…`
 /// options, made again with them on the next host), or it starts empty, or
 /// it is refused.
-fn volume(name: &str, inspect: &Value, empty_ok: bool, f: &mut Fit) {
+fn volume(name: &str, inspect: &Value, how: For, f: &mut Fit) {
     let driver = s(inspect, "/Driver");
     let ty = s(inspect, "/Options/type");
     let shared = (driver.is_empty() || driver == "local") && matches!(ty, "nfs" | "nfs4" | "ceph" | "cifs" | "smb3");
@@ -270,7 +320,12 @@ fn volume(name: &str, inspect: &Value, empty_ok: bool, f: &mut Fit) {
         f.notes.push(format!("the volume {name} has the driver {driver}: every node must have it"));
         return;
     }
-    if empty_ok {
+    if let For::Move { copy } = how {
+        match copy {
+            true => f.copied.push(name.to_string()),
+            false => f.refused.push(format!("the volume {name} is on this host's disk: --copy-storage copies it with the move")),
+        }
+    } else if how == (For::Failover { empty_ok: true }) {
         f.starts_empty.push(name.to_string());
     } else {
         f.refused.push(format!("the volume {name} is on this host's disk: on another host it would start empty — --starts-empty says that is meant; else a volume on shared storage (podman volume create --opt type=nfs --opt device=… or on CephFS)"));
@@ -282,20 +337,24 @@ fn restarts_by_itself(policy: &str) -> bool {
     matches!(policy.split(':').next().unwrap_or(""), "always" | "unless-stopped")
 }
 
-/// MAY THIS CONTAINER FAIL OVER — podman's record of it, its image's, its
+/// MAY THIS CONTAINER FAIL OVER, OR MOVE — podman's record of it, its image's, its
 /// volumes' (pure: the node is asked before).
-pub fn fit_container(made: &Value, image: &Value, volumes: &BTreeMap<String, Value>, mountinfo: &str, empty_ok: bool, in_stack: bool, f: &mut Fit) {
+pub fn fit_container(made: &Value, image: &Value, volumes: &BTreeMap<String, Value>, mountinfo: &str, how: For, in_stack: bool, f: &mut Fit) {
     let name = s(made, "/Name").trim_start_matches('/');
     let policy = recreate::restart_policy(made);
-    if restarts_by_itself(&policy) {
+    let moves = matches!(how, For::Move { .. });
+    // a move removes it where it was: nothing starts it there at a boot
+    if restarts_by_itself(&policy) && !moves {
         f.refused.push(format!("{name}: its restart policy is {policy}: podman would start it at a boot beside the copy on another host — `aoex vcft update container --restart on-failure` (or no); the node's container watch starts it"));
     }
     if let Some(u) = made.pointer("/Config/Labels/PODMAN_SYSTEMD_UNIT").and_then(Value::as_str).filter(|_| !in_stack) {
-        f.refused.push(format!("{name}: systemd starts it (the unit {u}), at a boot too — bring it up as a stack (apply stack) whose quadlet has no [Install] section, and fail the stack over"));
+        f.refused.push(if moves { format!("{name}: systemd makes it here (the unit {u}): its unit moves it — put the quadlet on the other host and take it off this one") } else { format!("{name}: systemd starts it (the unit {u}), at a boot too — bring it up as a stack (apply stack) whose quadlet has no [Install] section, and fail the stack over") });
     }
     if !in_stack {
-        if let Err(w) = recreate::read(&words(made)) {
-            f.refused.push(format!("{name}: {w} — what made it (a compose file, a unit) makes it again: fail its stack over"));
+        match recreate::read(&words(made)) {
+            Err(w) => f.refused.push(format!("{name}: {w} — what made it (a compose file, a unit) makes it again{}", if moves { " on the other host" } else { ": fail its stack over" })),
+            Ok(m) if moves && m.on("rm") => f.refused.push(format!("{name}: it was started with --rm: it goes with its stop, so nothing could be put back — run it anew on the other host")),
+            Ok(_) => {}
         }
     }
     if made.pointer("/HostConfig/Devices").and_then(Value::as_array).is_some_and(|d| !d.is_empty()) {
@@ -306,7 +365,7 @@ pub fn fit_container(made: &Value, image: &Value, volumes: &BTreeMap<String, Val
             "bind" => host_dir(s(m, "/Source"), mountinfo, f),
             "volume" => {
                 let n = s(m, "/Name");
-                volume(n, volumes.get(n).unwrap_or(&Value::Null), empty_ok, f);
+                volume(n, volumes.get(n).unwrap_or(&Value::Null), how, f);
             }
             _ => {}
         }
@@ -314,7 +373,13 @@ pub fn fit_container(made: &Value, image: &Value, volumes: &BTreeMap<String, Val
     let reference = s(made, "/ImageName");
     let digests: Vec<&str> = image.get("RepoDigests").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).collect();
     if uri::full_reference(reference).starts_with("localhost/") || digests.is_empty() {
-        f.refused.push(format!("{name}: the image {reference} is on this host only: push it to a registry every node pulls from (arti, a registry of the estate)"));
+        if how == (For::Move { copy: true }) {
+            f.copied_images.push(reference.to_string());
+        } else if moves {
+            f.refused.push(format!("{name}: the image {reference} is on this host only: --copy-storage copies it with the move, or push it to a registry"));
+        } else {
+            f.refused.push(format!("{name}: the image {reference} is on this host only: push it to a registry every node pulls from (arti, a registry of the estate)"));
+        }
     }
     if !made.pointer("/HostConfig/PortBindings").and_then(Value::as_object).is_none_or(|p| p.is_empty()) && !f.notes.iter().any(|n| n.starts_with("published ports")) {
         f.notes.push("published ports are published on the address of the host it runs on".into());
@@ -358,7 +423,7 @@ pub fn fit_stack(stack: &Value, mountinfo: &str, empty_ok: bool, f: &mut Fit) {
                 let create: Vec<&str> = v.get("create").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).collect();
                 let ty = create.iter().find_map(|o| o.strip_prefix("--opt=type=").or_else(|| o.strip_prefix("type="))).unwrap_or("");
                 let inspect = json!({ "Driver": "local", "Options": { "type": ty } });
-                volume(s(v, "/name"), if create.is_empty() { &Value::Null } else { &inspect }, empty_ok, f);
+                volume(s(v, "/name"), if create.is_empty() { &Value::Null } else { &inspect }, For::Failover { empty_ok }, f);
             }
         }
         "quadlet" => {
@@ -454,19 +519,21 @@ pub fn address(a: &str) -> Result<String, String> {
 
 /// What a workload is made of on its node now: the definition, and what it
 /// asks for. `Err` = refused, with every reason.
-fn gather(ctx: &Ctx, kind: &str, on: &crate::ops::On, part: &str, empty_ok: bool) -> Result<(Definition, Fit, u64, u64, bool), Vec<String>> {
+pub fn gather(ctx: &Ctx, kind: &str, on: &crate::ops::On, part: &str, how: For) -> Result<(Definition, Fit, u64, u64, bool), Vec<String>> {
     let e = &on.engine;
     let one = |x: String| vec![x];
     let raw = |what: &str, n: &str| crate::update::raw(e, what, n).map_err(|x| vec![format!("{what} {n}: {}", x.message)]);
     let mut d = Definition { kind: kind.into(), name: on.name.clone(), part: part.into(), node: this_node(), at: events::now(), ..Definition::default() };
     let mut f = Fit::default();
-    let mi = mountinfo();
+    // the mounts of this host say nothing of another host's directories
+    let mi = if part.is_empty() { String::new() } else { mountinfo() };
+    let moves = matches!(how, For::Move { .. });
     let members: Vec<String> = match kind {
         "pod" => {
             d.pod = raw("pod", &on.name)?;
             let infra = s(&d.pod, "/InfraContainerID").to_string();
             let policy = s(&d.pod, "/RestartPolicy");
-            if restarts_by_itself(policy) {
+            if restarts_by_itself(policy) && !moves {
                 f.refused.push(format!("the pod's restart policy is {policy}: podman would start it at a boot beside the copy on another host — on-failure (or no)"));
             }
             if let Err(w) = recreate::read(&{
@@ -484,7 +551,7 @@ fn gather(ctx: &Ctx, kind: &str, on: &crate::ops::On, part: &str, empty_ok: bool
             if d.stack.get("down").and_then(Value::as_bool) == Some(true) {
                 f.notes.push("it is down now: it is started on another host only when it runs".into());
             }
-            fit_stack(&d.stack, &mi, empty_ok, &mut f);
+            fit_stack(&d.stack, &mi, how == (For::Failover { empty_ok: true }), &mut f);
             crate::stack::containers_of(on).map_err(one)?
         }
         _ => vec![on.name.clone()],
@@ -499,7 +566,7 @@ fn gather(ctx: &Ctx, kind: &str, on: &crate::ops::On, part: &str, empty_ok: bool
             let v = raw("volume", s(m, "/Name")).unwrap_or(Value::Null);
             vols.insert(s(m, "/Name").to_string(), v);
         }
-        fit_container(&made, &image, &vols, &mi, empty_ok, kind == "stack", &mut f);
+        fit_container(&made, &image, &vols, &mi, how, kind == "stack", &mut f);
         for net in made.pointer("/NetworkSettings/Networks").and_then(Value::as_object).map(|o| o.keys().cloned().collect::<Vec<_>>()).unwrap_or_default() {
             if net != "podman" && !d.networks.contains_key(&net) {
                 if let Ok(v) = raw("network", &net) {
@@ -515,7 +582,8 @@ fn gather(ctx: &Ctx, kind: &str, on: &crate::ops::On, part: &str, empty_ok: bool
         cpus += c;
         mem += hc("Memory") >> 20;
         running |= s(&made, "/State/Status") == "running";
-        d.pulls.push(pull_of(&made, &image));
+        let reference = s(&made, "/ImageName").to_string();
+        d.pulls.push(if f.copied_images.contains(&reference) { uri::full_reference(&reference) } else { pull_of(&made, &image) });
         d.volumes.extend(vols);
         d.containers.push(made);
         d.images.push(image);
@@ -523,12 +591,14 @@ fn gather(ctx: &Ctx, kind: &str, on: &crate::ops::On, part: &str, empty_ok: bool
     if kind == "stack" && members.is_empty() && d.stack.get("down").and_then(Value::as_bool) != Some(true) {
         f.notes.push("none of its containers is there now".into());
     }
-    if cpus == 0 && mem == 0 {
+    if cpus == 0 && mem == 0 && !moves {
         f.notes.push("it has no CPU or memory limit: the workload manager keeps no room for it on the next host".into());
     }
     f.needs.sort();
     f.needs.dedup();
     d.starts_empty = f.starts_empty.clone();
+    d.copied = f.copied.clone();
+    d.copied_images = f.copied_images.clone();
     if !f.refused.is_empty() {
         return Err(f.refused);
     }
@@ -563,7 +633,7 @@ pub fn add_failover(ctx: &Ctx, g: &Given) -> Done {
     if crate::estate::node(&node).is_none() {
         return Err(refuse(ctx, &on.uri, "this node is not written in the estate store (`aoex vvft add node`)"));
     }
-    let (def, fit, cpus, mem, running) = gather(ctx, kind, &on, &part, g.starts_empty).map_err(|why| refuse(ctx, &on.uri, &why.join("; ")))?;
+    let (def, fit, cpus, mem, running) = gather(ctx, kind, &on, &part, For::Failover { empty_ok: g.starts_empty }).map_err(|why| refuse(ctx, &on.uri, &why.join("; ")))?;
     let id = id_of(kind, &part, &on.name);
     let class = def.containers.first().map(|c| crate::classes::class_of(&on.entry, &c.pointer("/Config/Labels").and_then(|l| serde_json::from_value(l.clone()).ok()).unwrap_or_default(), s(c, "/Name"), s(c, "/ImageName")).unwrap_or_default()).unwrap_or_default();
     if class == "infra" {
@@ -915,10 +985,38 @@ fn bring_up(ctx: &Ctx, entry: &Entry, e: &Engine, w: &Workload) -> Result<(), St
     if w.kind == "pod" && crate::update::raw(e, "pod", &w.name).is_ok() {
         return e.call(&plan::pod_act("start", &w.name)).map(|_| ()).map_err(|x| x.message);
     }
+    let mut made_here = Vec::new();
+    let undo = |made: &[Vec<String>]| {
+        for c in made.iter().rev() {
+            let _ = e.call(c);
+        }
+    };
+    // what a failover makes of networks and volumes stays (its next try finds it)
+    networks_and_volumes(e, &d, "failover", &mut Vec::new())?;
+    if w.kind == "stack" {
+        return crate::stack::bring_up(ctx, entry, e, &w.name, &d.stack);
+    }
+    let labels = ["ao.failover=on".to_string(), format!("ao.failover.from={}", d.node)];
+    make(ctx, entry, e, &w.kind, &w.name, &d, &labels, &mut made_here).inspect_err(|_| undo(&made_here))?;
+    let started = match w.kind.as_str() {
+        "pod" => e.call(&plan::pod_act("start", &w.name)).map(|_| ()),
+        _ => e.call(&plan::start(&w.name)).map(|_| ()),
+    };
+    started.map_err(|x| {
+        undo(&made_here);
+        x.message
+    })
+}
+
+/// ITS NETWORKS AND VOLUMES, where they are not: a shared volume with its
+/// options, the others new (they start empty, or a move copies them).
+/// `undo`: the calls that take back what was made.
+pub fn networks_and_volumes(e: &Engine, d: &Definition, why: &str, undo: &mut Vec<Vec<String>>) -> Result<(), String> {
     for (n, v) in &d.networks {
         if e.call(&["network".into(), "exists".into(), n.clone()]).is_err() {
             let subnet = v.pointer("/subnets/0/subnet").and_then(Value::as_str).unwrap_or("");
-            e.call(&plan::network_create(n, subnet, v.get("internal").and_then(Value::as_bool).unwrap_or(false), &[("ao.failover".into(), "made".into())])).map_err(|x| format!("the network {n}: {}", x.message))?;
+            e.call(&plan::network_create(n, subnet, v.get("internal").and_then(Value::as_bool).unwrap_or(false), &[(format!("ao.{why}"), "made".into())])).map_err(|x| format!("the network {n}: {}", x.message))?;
+            undo.push(plan::network_rm(n, false));
         }
     }
     for (n, v) in &d.volumes {
@@ -926,67 +1024,60 @@ fn bring_up(ctx: &Ctx, entry: &Entry, e: &Engine, w: &Workload) -> Result<(), St
             continue;
         }
         let mut a = vec!["volume".to_string(), "create".into()];
-        if !d.starts_empty.contains(n) {
+        if !d.starts_empty.contains(n) && !d.copied.contains(n) {
             for (k, x) in v.get("Options").and_then(Value::as_object).into_iter().flatten() {
                 a.push(format!("--opt={k}={}", x.as_str().unwrap_or("")));
             }
         }
-        a.push(format!("--label=ao.failover.volume={}", if d.starts_empty.contains(n) { "started-empty" } else { "shared" }));
+        a.push(format!("--label=ao.{why}.volume={}", if d.copied.contains(n) { "copied" } else if d.starts_empty.contains(n) { "started-empty" } else { "shared" }));
+        if d.copied.contains(n) {
+            for (k, x) in v.get("Labels").and_then(Value::as_object).into_iter().flatten().filter(|(k, _)| !k.starts_with("ao.move.") && !k.starts_with("ao.failover.")) {
+                a.push(format!("--label={k}={}", x.as_str().unwrap_or("")));
+            }
+        }
         a.push(n.clone());
         e.call(&a).map_err(|x| format!("the volume {n}: {}", x.message))?;
+        undo.push(plan::volume_rm(n, false));
     }
-    if w.kind == "stack" {
-        return crate::stack::bring_up(ctx, entry, e, &w.name, &d.stack);
-    }
-    let mut made_here: Vec<Vec<String>> = Vec::new();
-    let undo = |made: &[Vec<String>]| {
-        for c in made.iter().rev() {
-            let _ = e.call(c);
-        }
-    };
-    let pod_name = (w.kind == "pod").then(|| w.name.clone());
+    Ok(())
+}
+
+/// ITS CONTAINERS MADE from the definition, not started: the pod as it was
+/// made, each image by digest (one copied with a move by its name), each
+/// container as podman made it, with `labels` added.
+#[allow(clippy::too_many_arguments)]
+pub fn make(ctx: &Ctx, entry: &Entry, e: &Engine, kind: &str, name: &str, d: &Definition, labels: &[String], undo: &mut Vec<Vec<String>>) -> Result<(), String> {
+    let pod_name = (kind == "pod").then(|| name.to_string());
     if let Some(p) = &pod_name {
         let mut wds = words(&d.pod);
         wds.retain(|x| x != "pod");
         wds.push("image".into());
         let m = recreate::read(&wds).map_err(|x| format!("the pod: {x}"))?;
-        let mut a = vec!["pod".to_string(), "create".into(), "--name".into(), p.clone(), "--label=ao.failover=on".into()];
-        a.extend(m.opts.into_iter().filter(|(n, _)| !matches!(n.as_str(), "name" | "replace" | "infra-name" | "pod-id-file" | "label")).map(|(n, v)| v.map(|v| format!("--{n}={v}")).unwrap_or(format!("--{n}"))));
+        let mut a = vec!["pod".to_string(), "create".into(), "--name".into(), p.clone()];
+        a.extend(labels.iter().filter(|l| l.starts_with("ao.failover=")).map(|l| format!("--label={l}")));
+        a.extend(m.opts.into_iter().filter(|(n, _)| !matches!(n.as_str(), "name" | "replace" | "infra-name" | "pod-id-file") && (n != "label" || labels.is_empty())).map(|(n, v)| v.map(|v| format!("--{n}={v}")).unwrap_or(format!("--{n}"))));
         e.call(&a).map_err(|x| format!("the pod: {}", x.message))?;
-        made_here.push(plan::pod_rm(p, true));
+        undo.push(plan::pod_rm(p, true));
     }
     for (i, made) in d.containers.iter().enumerate() {
         let pull = d.pulls.get(i).cloned().unwrap_or_default();
         let image = d.images.get(i).cloned().unwrap_or(Value::Null);
         if !e.image_exists(&pull) {
             let digest = pull.rsplit_once('@').map(|(_, x)| x).unwrap_or("");
-            crate::image::pull_verified(ctx, entry, e, pull.split('@').next().unwrap_or(&pull), digest).map_err(|_| {
-                undo(&made_here);
-                format!("the image {pull} is not to be had here")
-            })?;
+            crate::image::pull_verified(ctx, entry, e, pull.split('@').next().unwrap_or(&pull), digest).map_err(|_| format!("the image {pull} is not to be had here"))?;
         }
-        let m = recreate::read(&words(made)).inspect_err(|_| undo(&made_here))?;
+        let m = recreate::read(&words(made))?;
         let mut now = made.clone();
         if let Some(p) = &pod_name {
             now["Pod"] = json!(p);
         }
         let name = s(made, "/Name").trim_start_matches('/').to_string();
-        let change = Change { image: pull.clone(), labels: vec!["ao.failover=on".into(), format!("ao.failover.from={}", d.node)], ..Change::default() };
+        let change = Change { image: pull.clone(), labels: labels.to_vec(), ..Change::default() };
         let next = recreate::next(&m, &now, &image, &change, &name);
-        crate::update::create(e, &next).map_err(|x| {
-            undo(&made_here);
-            format!("{name}: {x}")
-        })?;
-        made_here.push(plan::rm(&name, true));
+        crate::update::create(e, &next).map_err(|x| format!("{name}: {x}"))?;
+        undo.push(plan::rm(&name, true));
     }
-    let started = match &pod_name {
-        Some(p) => e.call(&plan::pod_act("start", p)).map(|_| ()),
-        None => e.call(&plan::start(&w.name)).map(|_| ()),
-    };
-    started.map_err(|x| {
-        undo(&made_here);
-        x.message
-    })
+    Ok(())
 }
 
 /// Asked once: is it recovered? (`tcp:`, `http(s)://`, `exec:<command>` in its container)
@@ -1103,8 +1194,9 @@ fn round(ctx: &Ctx, seq: u64, mem: &mut Mem) -> Result<(), String> {
             }
         };
         let loc = locals(&e)?;
-        // A COPY THAT IS ANOTHER HOST'S: put down and removed at once
-        for (id, w) in st.containers.iter().filter(|(_, w)| w.part == part && (w.free || w.host != me)) {
+        // A COPY THAT IS ANOTHER HOST'S: put down and removed at once (a
+        // planned move brings one here: `to`)
+        for (id, w) in st.containers.iter().filter(|(_, w)| w.part == part && (w.free || (w.host != me && w.to != me))) {
             let here = match w.kind.as_str() {
                 "container" => loc.iter().any(|(n, _, _)| *n == w.name),
                 _ => runs_here(&e, w, &loc),
@@ -1301,7 +1393,7 @@ mod tests {
         let mut f = Fit::default();
         let m = made(json!({ "Mounts": [{ "Type": "bind", "Source": "/mnt/cephfs/web", "Destination": "/data" }, { "Type": "volume", "Name": "nfsdata", "Destination": "/srv" }] }));
         let vols = BTreeMap::from([("nfsdata".to_string(), json!({ "Driver": "local", "Options": { "type": "nfs", "device": ":/export" } }))]);
-        fit_container(&m, &image(), &vols, MOUNTS, false, false, &mut f);
+        fit_container(&m, &image(), &vols, MOUNTS, For::Failover { empty_ok: false }, false, &mut f);
         assert!(f.refused.is_empty(), "{:?}", f.refused);
         assert_eq!(f.needs, ["fs./mnt/cephfs"]);
         assert_eq!(pull_of(&m, &image()), "docker.io/library/nginx@sha256:1111111111111111111111111111111111111111111111111111111111111111", "pulled by its digest");
@@ -1317,7 +1409,7 @@ mod tests {
         }));
         let mut m = m;
         m["Config"]["Labels"] = json!({ "PODMAN_SYSTEMD_UNIT": "web.service" });
-        fit_container(&m, &json!({ "RepoDigests": [] }), &BTreeMap::new(), MOUNTS, false, false, &mut f);
+        fit_container(&m, &json!({ "RepoDigests": [] }), &BTreeMap::new(), MOUNTS, For::Failover { empty_ok: false }, false, &mut f);
         let all = f.refused.join("\n");
         for w in ["restart policy is always", "systemd starts it", "a device of this host", "/srv/local is on this host's disk", "the volume data is on this host's disk", "on this host only"] {
             assert!(all.contains(w), "{w}: {all}");
@@ -1328,7 +1420,7 @@ mod tests {
     fn a_local_volume_starts_empty_only_when_that_is_said() {
         let mut f = Fit::default();
         let m = made(json!({ "Mounts": [{ "Type": "volume", "Name": "cache", "Destination": "/c" }] }));
-        fit_container(&m, &image(), &BTreeMap::from([("cache".to_string(), json!({ "Driver": "local", "Options": {} }))]), MOUNTS, true, false, &mut f);
+        fit_container(&m, &image(), &BTreeMap::from([("cache".to_string(), json!({ "Driver": "local", "Options": {} }))]), MOUNTS, For::Failover { empty_ok: true }, false, &mut f);
         assert!(f.refused.is_empty() && f.starts_empty == ["cache"], "{f:?}");
     }
 

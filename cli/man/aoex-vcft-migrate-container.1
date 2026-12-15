@@ -1,0 +1,56 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-migrate-container 1  "aoex-vcft-migrate-container " 
+.SH NAME
+aoex\-vcft\-migrate\-container \- Move a container to another host: made there from its definition, stopped here, started there
+.SH SYNOPSIS
+\fBaoex\-vcft\-migrate\-container\fR <\fB\-\-target\fR> <\fB\-\-host\fR> [\fB\-\-copy\-storage\fR] [\fB\-\-discard\-changes\fR] [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Move a container to another host: made there from its definition, stopped here, started there.
+.PP
+docs/md/migration.md. It is made on the other host from its definition (its image by digest, its settings, networks and volumes), stopped here, started there, and removed here once it runs (and is healthy) there; its processes start anew — its memory and open connections are not carried. Every reason against the move is named before anything changes; what fails on the way takes back what was made there and starts it here again. \-\-dry\-run ends after the checks of both hosts.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+.TP
+\fB\-\-host\fR \fI<HOST>\fR
+the host it moves to — host:<name>: the same engine of that node of the estate, else that host\*(Aqs registered Podman engine; or the engine\*(Aqs endpoint URI there (podman://kvm2)
+.TP
+\fB\-\-copy\-storage\fR
+copy its volumes of this host\*(Aqs disk, and an image no registry has, with the move; without it such a move is refused
+.TP
+\fB\-\-discard\-changes\fR
+what it wrote into its own layer may go (a move takes its volumes along, never its layer); without it such a move is refused, naming the paths
+.TP
+\fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 2m]
+how long it has to run and become healthy on the other host before it is taken back and started here again — 30s, 2m; a bare number = seconds (default 2m)
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

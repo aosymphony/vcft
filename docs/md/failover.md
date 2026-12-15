@@ -9,7 +9,7 @@ topic: failover
 
 *Consumers: operators of an estate of several nodes, architects, auditors*
 
-*Companion documents: op/vvft `docs/md/failover.md` (VM failover: the same model, the same core) · [estate.md](estate.md) (nodes, the store, the node's own Podman) · [commands.md](commands.md) · [configs.md](configs.md) · [backups.md](backups.md) (the same record of a container)*
+*Companion documents: op/vvft `docs/md/failover.md` (VM failover: the same model, the same core) · [estate.md](estate.md) (nodes, the store, the node's own Podman) · [commands.md](commands.md) · [configs.md](configs.md) · [backups.md](backups.md) (the same record of a container) · [migration.md](migration.md) (a planned move: both hosts are there)*
 
 ## 1 · What it is
 

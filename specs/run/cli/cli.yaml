@@ -2753,6 +2753,152 @@ commands:
             possible_values:
             - text
             - json
+  migrate:
+    about: 'Move to another host: container, pod'
+    compiled: true
+    commands:
+      container:
+        about: |-
+          Move a container to another host: made there from its
+          definition, stopped here, started there
+        about_long: |-
+          Move a container to another host: made there from its
+          definition, stopped here, started there.
+
+          docs/md/migration.md. It is made on the other host from its
+          definition (its image by digest, its settings, networks and
+          volumes), stopped here, started there, and removed here once it
+          runs (and is healthy) there; its processes start anew — its
+          memory and open connections are not carried. Every reason
+          against the move is named before anything changes; what fails on
+          the way takes back what was made there and starts it here again.
+          --dry-run ends after the checks of both hosts.
+        parameters:
+          target:
+            help: |-
+              the container — <engine-uri>/<name>
+              (podman:///user/web, podman://h1/web), or its name on
+              the default engine
+            type: string
+            value: TARGET
+            required: true
+          host:
+            help: |-
+              the host it moves to — host:<name>: the same engine of
+              that node of the estate, else that host's registered
+              Podman engine; or the engine's endpoint URI there
+              (podman://kvm2)
+            type: string
+            value: HOST
+            required: true
+          copy-storage:
+            help: |-
+              copy its volumes of this host's disk, and an image no
+              registry has, with the move; without it such a move is
+              refused
+          discard-changes:
+            help: |-
+              what it wrote into its own layer may go (a move takes
+              its volumes along, never its layer); without it such a
+              move is refused, naming the paths
+          timeout:
+            help: |-
+              how long it has to run and become healthy on the other
+              host before it is taken back and started here again —
+              30s, 2m; a bare number = seconds (default 2m)
+            type: string
+            value: TIMEOUT
+            default: 2m
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      pod:
+        about: |-
+          Move a pod with its containers to another host: made there from
+          its definition, stopped here, started there
+        about_long: |-
+          Move a pod with its containers to another host: made there from
+          its definition, stopped here, started there.
+
+          docs/md/migration.md. It is made on the other host from its
+          definition (its image by digest, its settings, networks and
+          volumes), stopped here, started there, and removed here once it
+          runs (and is healthy) there; its processes start anew — its
+          memory and open connections are not carried. Every reason
+          against the move is named before anything changes; what fails on
+          the way takes back what was made there and starts it here again.
+          --dry-run ends after the checks of both hosts.
+        parameters:
+          target:
+            help: |-
+              the pod — <engine-uri>/pod/<name>
+              (podman:///user/pod/web), or its name on the default
+              engine
+            type: string
+            value: TARGET
+            required: true
+          host:
+            help: |-
+              the host it moves to — host:<name>: the same engine of
+              that node of the estate, else that host's registered
+              Podman engine; or the engine's endpoint URI there
+              (podman://kvm2)
+            type: string
+            value: HOST
+            required: true
+          copy-storage:
+            help: |-
+              copy its volumes of this host's disk, and an image no
+              registry has, with the move; without it such a move is
+              refused
+          discard-changes:
+            help: |-
+              what it wrote into its own layer may go (a move takes
+              its volumes along, never its layer); without it such a
+              move is refused, naming the paths
+          timeout:
+            help: |-
+              how long it has to run and become healthy on the other
+              host before it is taken back and started here again —
+              30s, 2m; a bare number = seconds (default 2m)
+            type: string
+            value: TIMEOUT
+            default: 2m
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   pause:
     about: Pause a container
     compiled: true
@@ -2927,6 +3073,68 @@ commands:
               = the image's own name
             type: string
             value: NAME
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+  receive:
+    about: 'Take in a moved container: container'
+    compiled: true
+    commands:
+      container:
+        about: |-
+          One step of a move to this node, asked by the node the container
+          or pod comes from
+        about_long: |-
+          One step of a move to this node, asked by the node the container
+          or pod comes from.
+
+          docs/md/migration.md. `migrate container` runs it on the other
+          node through the node API; a person calls `migrate container`.
+        parameters:
+          target:
+            help: |-
+              the engine — its endpoint URI (podman:///user,
+              podman:///system, podman://h1); empty = the default
+              engine (vcft.engine.default)
+            type: string
+            value: TARGET
+          move:
+            help: |-
+              the move — the name the node it comes from gave it
+              (its files in the estate store, vcft/moves/<name>)
+            type: string
+            value: MOVE
+            required: true
+          step:
+            help: |-
+              check (changes nothing) · make · start · undo
+            type: string
+            value: STEP
+            required: true
+          timeout:
+            help: |-
+              how long it has to run and become healthy on the other
+              host before it is taken back and started here again —
+              30s, 2m; a bare number = seconds (default 2m)
+            type: string
+            value: TIMEOUT
+            default: 2m
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -4227,6 +4435,9 @@ commands:
             - remove runtime
             - probe engine
             - detect software
+            - migrate container
+            - migrate pod
+            - receive container
             - rollback container
             - rollback pod
             - rollback stack
@@ -4681,6 +4892,26 @@ commands:
             - follow
             - tail
             - output
+          migrate container:
+            about: |-
+              Move a container to another host: made there from its
+              definition, stopped here, started there
+            parameters:
+            - host
+            - copy-storage
+            - discard-changes
+            - timeout
+            - output
+          migrate pod:
+            about: |-
+              Move a pod with its containers to another host: made there from
+              its definition, stopped here, started there
+            parameters:
+            - host
+            - copy-storage
+            - discard-changes
+            - timeout
+            - output
           pause container:
             about: Pause a container's processes (they stay in memory)
             parameters:
@@ -4707,6 +4938,15 @@ commands:
             about: |-
               Push an image to a registry (its credentials are the engine's)
             parameters:
+            - output
+          receive container:
+            about: |-
+              One step of a move to this node, asked by the node the container
+              or pod comes from
+            parameters:
+            - move
+            - step
+            - timeout
             - output
           remove engine:
             about: |-

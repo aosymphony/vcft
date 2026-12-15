@@ -51,6 +51,7 @@ kind: analysis
 | C16 | AO's own containers marked read-only with their owner | **full** — label ao.owner: listed with its owner, changed by its owner only | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C17 | REST API derived from the CLI | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C18 | Live state and events from the engines | **partial** — live state by polling every engine; a Podman engine's event stream followed and recorded (`watch events`: a container that ended unexpectedly, killed for memory, unhealthy, the engine lost — live on rootless Podman; each told through ntfr as `vcft.engine.container-unexpected` or `vcft.engine.lost`); the other engines' and Kubernetes' event streams are not read; the GUI is not pushed the events | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| C19 | Move a container or a pod to another host | **partial** — Podman: `migrate container`, `migrate pod` (made there from its definition, its volumes copied, taken back when it does not run there); a stop and a start, not with its memory; Docker and system containers not | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 
 ### 2.2 The standard row groups
 
@@ -121,7 +122,7 @@ kind: analysis
 
 ## 3. Gaps — where vcft is behind
 
-- vcft's own rows: 18 — 11 full (C1, C2, C4, C9–C13, C15–C17), 7 partial (C3, C5–C8, C14, C18), none missing.
+- vcft's own rows: 19 — 11 full (C1, C2, C4, C9–C13, C15–C17), 8 partial (C3, C5–C8, C14, C18, C19), none missing.
 - Behind: pods on Podman only (C3); system, sandboxed, HPC and Wasm containers are listed, powered and entered, not created, and several of their engines are tested on recordings or declared only (C5–C8); the runtime classes and `convert image` are not built; a system container has no snapshot (C14); only Podman's event stream is followed, the other engines are polled (C18).
 - The order the gaps close in is the phase plan: P1 the first live slice, P2 the open breadth, P3 the commercial breadth, P4 the integration, P5 the GUI depth.
 

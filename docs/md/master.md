@@ -58,6 +58,7 @@ kind: overview
 - [`providers.md`](providers.md) — the platforms and engines, their reach and phase; the base-image catalogue.
 - [`container-types.md`](container-types.md) — the container types engine by engine: list, power, console, logs, how far each is proven, how it is reached.
 - [`images.md`](images.md) — where an image comes from, the pull verified by digest, the image wizard.
+- [`migration.md`](migration.md) — a container or a pod moved to another host.
 - [`snapshots.md`](snapshots.md) — a container's points in time: commit and checkpoint.
 - [`console.md`](console.md) — the container console in the GUI: terminal, log, power, full screen, the audit.
 - [`backups.md`](backups.md) — backup and restore of containers, volumes and pods: through prot, and the restore test.
