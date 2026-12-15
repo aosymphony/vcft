@@ -6,7 +6,7 @@ name: update node
 kind: atomic
 group: execute
 description: |-
-  Set the availability of a Docker Swarm's node: active, pause or drain
+  Set the availability of a Docker Swarm's or a Nomad cluster's node: active, pause or drain
 runner: shell
 parameters:
   TARGET: {required: true}
@@ -14,7 +14,7 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the node of a Docker Swarm — <swarm>/node/<host name or id>, e.g. swarm://manager1/node/worker3
+  TARGET: ''  # the node of a Docker Swarm or a Nomad cluster — <platform>/node/<name or id>, e.g. swarm://manager1/node/worker3
   AVAILABILITY: ''  # active (takes tasks) · pause (takes no new one, keeps its own) · drain (its tasks move to other nodes)
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json

@@ -1781,18 +1781,21 @@ commands:
             - text
             - json
       workload:
-        about: Delete a service of a Docker Swarm with its tasks
+        about: |-
+          Delete a service of a Docker Swarm or stop a Nomad job, with its
+          tasks
         about_long: |-
-          Delete a service of a Docker Swarm with its tasks.
+          Delete a service of a Docker Swarm or stop a Nomad job, with its
+          tasks.
 
           Its volumes, networks, secrets and configs stay. A Kubernetes
           workload is not deleted through vcft.
         parameters:
           target:
             help: |-
-              the service of a Docker Swarm —
-              <swarm>/service/<name>, e.g.
-              swarm://manager1/service/shop_web
+              the workload — a Docker Swarm's service,
+              swarm://manager1/service/shop_web, or a Nomad job,
+              nomad://server1/default/job/web
             type: string
             value: TARGET
             required: true
@@ -2487,14 +2490,14 @@ commands:
             - json
       nodes:
         about: |-
-          List the nodes of the Docker Swarms: role, availability, state,
-          the containers that run on them
+          List the nodes of the Docker Swarms and the Nomad clusters:
+          role, availability, state, the containers that run on them
         parameters:
           target:
             help: |-
-              the Docker Swarm — swarm://<manager>[:2376],
-              swarm+ssh://[<user>@]<manager>, swarm:///system (this
-              node's engine); empty = every registered one
+              the platform — a Docker Swarm (swarm://<manager>) or a
+              Nomad cluster (nomad://<server>); empty = every
+              registered one
             type: string
             value: TARGET
           output:
@@ -2791,15 +2794,17 @@ commands:
         about: |-
           List the workloads of the orchestrators: a Kubernetes platform's
           Deployments, StatefulSets and DaemonSets, a Docker Swarm's
-          services; their replicas wanted and ready, their images
+          services, a Nomad cluster's jobs by group; their replicas wanted
+          and ready, their images
         parameters:
           target:
             help: |-
-              the platform — a Docker Swarm (swarm://<manager>) or
-              Kubernetes: kubernetes://<api-server>[:6443] (also
-              k8s://, openshift://, okd://, k3s://), or one namespace
-              of it (<platform-uri>/<namespace>); empty = every
-              registered one
+              the platform — a Docker Swarm (swarm://<manager>),
+              Nomad (nomad://<server>) or Kubernetes:
+              kubernetes://<api-server>[:6443] (also k8s://,
+              openshift://, okd://, k3s://), or one namespace of it
+              (<platform-uri>/<namespace>); empty = every registered
+              one
             type: string
             value: TARGET
           output:
@@ -3318,11 +3323,12 @@ commands:
           Restart a workload of an orchestrator — the rollout restart.
 
           A Docker Swarm's service: a forced rolling update, in the order
-          of its update settings. Kubernetes: The pod template's
-          annotation kubectl.kubernetes.io/restartedAt is set (as kubectl
-          rollout restart does); the controller replaces the pods in its
-          own order. Given a pod or a container, its workload is
-          restarted; a bare pod is refused.
+          of its update settings. A Nomad job: its allocations restarted
+          in their place, one after the other. Kubernetes: The pod
+          template's annotation kubectl.kubernetes.io/restartedAt is set
+          (as kubectl rollout restart does); the controller replaces the
+          pods in its own order. Given a pod or a container, its workload
+          is restarted; a bare pod is refused.
         parameters:
           target:
             help: |-
@@ -3721,11 +3727,13 @@ commands:
           Return a workload to a former revision.
 
           A Docker Swarm keeps one former specification of a service: it
-          returns to that. Kubernetes: Its whole pod template is the
-          former one's again — images, variables, limits; the controller
-          replaces the pods in its own order. A Deployment keeps its
-          revisions as ReplicaSets, a StatefulSet and a DaemonSet as
-          ControllerRevisions (the credentials must list them).
+          returns to that. A Nomad job returns to its newest healthy
+          version, or to --revision. Kubernetes: Its whole pod template is
+          the former one's again — images, variables, limits; the
+          controller replaces the pods in its own order. A Deployment
+          keeps its revisions as ReplicaSets, a StatefulSet and a
+          DaemonSet as ControllerRevisions (the credentials must list
+          them).
         parameters:
           target:
             help: |-
@@ -3733,7 +3741,9 @@ commands:
               <platform-uri>/<namespace>/deployment/<name> (also
               statefulset, daemonset), e.g.
               kubernetes://api.k8s:6443/shop/deployment/web — or a
-              Docker Swarm's service, <swarm>/service/<name>
+              Docker Swarm's service, <swarm>/service/<name>, or a
+              group of a Nomad job,
+              <nomad>/<namespace>/job/<job>/<group>
             type: string
             value: TARGET
             required: true
@@ -4107,15 +4117,15 @@ commands:
     commands:
       workload:
         about: |-
-          Scale a Deployment, a StatefulSet or a Docker Swarm's service to
-          a number of replicas
+          Scale a Deployment, a StatefulSet, a Docker Swarm's service or a
+          Nomad job's group to a number of replicas
         about_long: |-
-          Scale a Deployment, a StatefulSet or a Docker Swarm's service to
-          a number of replicas.
+          Scale a Deployment, a StatefulSet, a Docker Swarm's service or a
+          Nomad job's group to a number of replicas.
 
           Kubernetes: the workload's scale subresource is patched. What
-          runs one on every node (a DaemonSet, a global service) has no
-          replicas and is refused.
+          runs one on every node (a DaemonSet, a global service, a system
+          job) has no replicas and is refused.
         parameters:
           target:
             help: |-
@@ -4123,7 +4133,9 @@ commands:
               <platform-uri>/<namespace>/deployment/<name> (also
               statefulset, daemonset), e.g.
               kubernetes://api.k8s:6443/shop/deployment/web — or a
-              Docker Swarm's service, <swarm>/service/<name>
+              Docker Swarm's service, <swarm>/service/<name>, or a
+              group of a Nomad job,
+              <nomad>/<namespace>/job/<job>/<group>
             type: string
             value: TARGET
             required: true
@@ -4641,7 +4653,9 @@ commands:
             - force
             - output
           delete workload:
-            about: Delete a service of a Docker Swarm with its tasks
+            about: |-
+              Delete a service of a Docker Swarm or stop a Nomad job, with its
+              tasks
             parameters:
             - output
           detect software:
@@ -4756,8 +4770,8 @@ commands:
             - output
           list nodes:
             about: |-
-              List the nodes of the Docker Swarms: role, availability, state,
-              the containers that run on them
+              List the nodes of the Docker Swarms and the Nomad clusters:
+              role, availability, state, the containers that run on them
             parameters:
             - output
           list platforms:
@@ -4827,7 +4841,8 @@ commands:
             about: |-
               List the workloads of the orchestrators: a Kubernetes platform's
               Deployments, StatefulSets and DaemonSets, a Docker Swarm's
-              services; their replicas wanted and ready, their images
+              services, a Nomad cluster's jobs by group; their replicas wanted
+              and ready, their images
             parameters:
             - output
           load image:
@@ -5002,8 +5017,8 @@ commands:
             - output
           scale workload:
             about: |-
-              Scale a Deployment, a StatefulSet or a Docker Swarm's service to
-              a number of replicas
+              Scale a Deployment, a StatefulSet, a Docker Swarm's service or a
+              Nomad job's group to a number of replicas
             parameters:
             - replicas
             - output
@@ -5168,8 +5183,8 @@ commands:
             - output
           update node:
             about: |-
-              Set the availability of a Docker Swarm's node: active, pause or
-              drain
+              Set the availability of a Docker Swarm's or a Nomad cluster's
+              node: active, pause or drain
             parameters:
             - availability
             - output
@@ -6102,20 +6117,21 @@ commands:
             - json
       node:
         about: |-
-          Set the availability of a Docker Swarm's node: active, pause or
-          drain
+          Set the availability of a Docker Swarm's or a Nomad cluster's
+          node: active, pause or drain
         about_long: |-
-          Set the availability of a Docker Swarm's node: active, pause or
-          drain.
+          Set the availability of a Docker Swarm's or a Nomad cluster's
+          node: active, pause or drain.
 
-          drain: the swarm starts the node's tasks on other nodes and ends
-          them there; pause: it gets no new task; active: it takes tasks
-          again. The swarm moves nothing back by itself.
+          drain: the platform starts the node's tasks on other nodes and
+          ends them there; pause: it gets no new task; active: it takes
+          tasks again. It moves nothing back by itself.
         parameters:
           target:
             help: |-
-              the node of a Docker Swarm — <swarm>/node/<host name
-              or id>, e.g. swarm://manager1/node/worker3
+              the node of a Docker Swarm or a Nomad cluster —
+              <platform>/node/<name or id>, e.g.
+              swarm://manager1/node/worker3
             type: string
             value: TARGET
             required: true
@@ -6296,12 +6312,13 @@ commands:
 
           A Docker Swarm's service: its image is changed, pinned to the
           digest its registry gives, and the command ends when the swarm
-          says the update is done, or with the reason when it stopped.
-          Kubernetes: The pod template's containers get the image; the
-          controller replaces the pods in its own order, and the command
-          ends when every pod is a new one, or with the reason when that
-          is not so within --timeout (the former pods keep serving until
-          then). `rollback workload` returns.
+          says the update is done, or with the reason when it stopped. A
+          Nomad job: registered again with the image, until its deployment
+          is successful. Kubernetes: The pod template's containers get the
+          image; the controller replaces the pods in its own order, and
+          the command ends when every pod is a new one, or with the reason
+          when that is not so within --timeout (the former pods keep
+          serving until then). `rollback workload` returns.
         parameters:
           target:
             help: |-
@@ -6309,7 +6326,9 @@ commands:
               <platform-uri>/<namespace>/deployment/<name> (also
               statefulset, daemonset), e.g.
               kubernetes://api.k8s:6443/shop/deployment/web — or a
-              Docker Swarm's service, <swarm>/service/<name>
+              Docker Swarm's service, <swarm>/service/<name>, or a
+              group of a Nomad job,
+              <nomad>/<namespace>/job/<job>/<group>
             type: string
             value: TARGET
             required: true

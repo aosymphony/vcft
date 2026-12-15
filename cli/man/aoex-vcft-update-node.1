@@ -2,17 +2,17 @@
 .el .ds Aq '
 .TH aoex-vcft-update-node 1  "aoex-vcft-update-node " 
 .SH NAME
-aoex\-vcft\-update\-node \- Set the availability of a Docker Swarm\*(Aqs node: active, pause or drain
+aoex\-vcft\-update\-node \- Set the availability of a Docker Swarm\*(Aqs or a Nomad cluster\*(Aqs node: active, pause or drain
 .SH SYNOPSIS
 \fBaoex\-vcft\-update\-node\fR <\fB\-\-target\fR> <\fB\-\-availability\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Set the availability of a Docker Swarm\*(Aqs node: active, pause or drain.
+Set the availability of a Docker Swarm\*(Aqs or a Nomad cluster\*(Aqs node: active, pause or drain.
 .PP
-drain: the swarm starts the node\*(Aqs tasks on other nodes and ends them there; pause: it gets no new task; active: it takes tasks again. The swarm moves nothing back by itself.
+drain: the platform starts the node\*(Aqs tasks on other nodes and ends them there; pause: it gets no new task; active: it takes tasks again. It moves nothing back by itself.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
-the node of a Docker Swarm — <swarm>/node/<host name or id>, e.g. swarm://manager1/node/worker3
+the node of a Docker Swarm or a Nomad cluster — <platform>/node/<name or id>, e.g. swarm://manager1/node/worker3
 .TP
 \fB\-\-availability\fR \fI<AVAILABILITY>\fR
 active (takes tasks) · pause (takes no new one, keeps its own) · drain (its tasks move to other nodes)

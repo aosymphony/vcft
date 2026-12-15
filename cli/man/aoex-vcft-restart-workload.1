@@ -8,7 +8,7 @@ aoex\-vcft\-restart\-workload \- Restart a workload of an orchestrator — the r
 .SH DESCRIPTION
 Restart a workload of an orchestrator — the rollout restart.
 .PP
-A Docker Swarm\*(Aqs service: a forced rolling update, in the order of its update settings. Kubernetes: The pod template\*(Aqs annotation kubectl.kubernetes.io/restartedAt is set (as kubectl rollout restart does); the controller replaces the pods in its own order. Given a pod or a container, its workload is restarted; a bare pod is refused.
+A Docker Swarm\*(Aqs service: a forced rolling update, in the order of its update settings. A Nomad job: its allocations restarted in their place, one after the other. Kubernetes: The pod template\*(Aqs annotation kubectl.kubernetes.io/restartedAt is set (as kubectl rollout restart does); the controller replaces the pods in its own order. Given a pod or a container, its workload is restarted; a bare pod is refused.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR

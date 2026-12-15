@@ -13,7 +13,7 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the workload — <platform-uri>/<namespace>/deployment/<name> (also statefulset, daemonset), e.g. kubernetes://api.k8s:6443/shop/deployment/web — or a Docker Swarm's service, <swarm>/service/<name>
+  TARGET: ''  # the workload — <platform-uri>/<namespace>/deployment/<name> (also statefulset, daemonset), e.g. kubernetes://api.k8s:6443/shop/deployment/web — or a Docker Swarm's service, <swarm>/service/<name>, or a group of a Nomad job, <nomad>/<namespace>/job/<job>/<group>
   IMAGE_NEXT: ''  # the next image: <reference> (a workload of one container) or <container>=<reference>; repeatable
   TIMEOUT: '2m'  # how long the new one has to run and become healthy before the former one is put back — 30s, 2m; a bare number = seconds (default 2m)
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false

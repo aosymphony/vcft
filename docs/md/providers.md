@@ -21,6 +21,7 @@ topic: providers
 | Podman | the `podman` command (rootless for the caller, rootful through the system socket, remote through podman's ssh connection URL); the libpod REST API comes after | open | built | wlen runtime, prot drill-sandbox and its container kind, pkmg provision scripts |
 | Docker Engine | Docker Engine API over the engine's unix socket, TCP with TLS (a client certificate where the engine asks one) or ssh (`docker system dial-stdio`) | open (Moby) / commercial (Desktop) | built | wlen runtime `docker` |
 | Docker Swarm | the Docker Engine API of one of the swarm's managers: unix socket, TLS or ssh, as the Docker Engine — a container orchestrator (type `orchestrator`) | open (Moby) | built | — |
+| Nomad | the cluster's HTTP API over TLS with an ACL token — a container orchestrator (type `orchestrator`) | BUSL (source available) | built | — |
 | Kubernetes (OpenShift, OKD, K3s) | the cluster's API over HTTPS with a bearer token or a kubeconfig and the cluster's CA; the exec terminal over the API's websocket — a container orchestrator (type `orchestrator`) | open / commercial (OpenShift) | built | prot (a namespace's backup and restore), snap, wfen runner `k8s`, vvft (KubeVirt) |
 | containerd (+ nerdctl) | `nerdctl` on the daemon's socket (namespaces); its CRI through `crictl` | open | built | — |
 | CRI-O | the CRI on its socket through `crictl` (the CRI's gRPC client) | open | built | — |
@@ -205,7 +206,7 @@ topic: providers
 - Every change names the version of the object it read: one changed by someone else in between is refused, nothing done.
 - Every change is recorded in vcft's events, refused on what carries the label `ao.owner`, and previewed by `--dry-run`.
 - `exec container` is refused: a manager opens no session in a task's container; the message names the node whose Docker engine does.
-- `list secrets`, `list configs`, `list nodes`, `update node` and `delete workload` are a swarm's alone.
+- `list secrets` and `list configs` are a swarm's alone; `list nodes`, `update node` and `delete workload` a swarm's and a Nomad cluster's.
 
 ```
 aoex vcft add platform --target swarm://manager1 --credentials /etc/ao/manager1.cred
@@ -215,6 +216,46 @@ aoex vcft scale workload --target swarm://manager1/service/shop_web --replicas 3
 aoex vcft update workload --target swarm://manager1/service/shop_web --image registry.example/shop/web:2.1
 aoex vcft rollback workload --target swarm://manager1/service/shop_web
 aoex vcft update node --target swarm://manager1/node/worker3 --availability drain
+```
+
+## Nomad
+
+| Platform URI | What it reaches |
+|---|---|
+| `nomad://<server>[:4646]` | the HTTP API of one of the cluster's agents, over TLS |
+
+| Key | What |
+|---|---|
+| `TOKEN` | an ACL token, where the cluster asks for one; it goes in a header, never on a command line |
+| `URL` | the API's address when it is not TLS to the URI's host: `https://<host>:4646`, `http://127.0.0.1:4646`, `unix:///<socket>` |
+| `CA_FILE`, `CERT_FILE`, `KEY_FILE` | the cluster's CA, a client certificate and its key (PEM) |
+| `INSECURE` | `true` = the certificate unchecked — a lab's, never a production estate's |
+
+- The objects: `<nomad>/<namespace>/job/<job>/<group>` (a workload: one task group; the group is left out where the job has one), `<nomad>/<namespace>/<allocation>/<task>` (a container; the start of the allocation's id is enough), `<nomad>/node/<name or id>`.
+- `ao.owner` and the other labels are read from the `meta` of the job, its group and its task, and from the docker and podman drivers' `labels`.
+
+| Command | On a cluster | The API's call |
+|---|---|---|
+| `verify platform` | version, region, servers alive, how many may be lost, nodes, containers | `GET /v1/agent/self`, `/v1/agent/members`, `/v1/nodes` |
+| `list nodes` | availability, state, running containers, version | `GET /v1/nodes` |
+| `list workloads` | the jobs of every namespace by task group | `GET /v1/jobs`, `/v1/job/<id>` |
+| `list containers`, `show container`, `status container` | the tasks of the allocations; one another took the place of is left out | `GET /v1/allocations` |
+| `logs container` | the last `--tail` lines of both streams; `--follow`: the standard output as it comes | `GET /v1/client/fs/logs/<allocation>` |
+| `restart workload` | its allocations restarted in their place, one after the other, the next when the last runs again | `POST /v1/client/allocation/<id>/restart` |
+| `scale workload` | the group's count; a system job is refused, and Nomad refuses it during a deployment | `POST /v1/job/<id>/scale` |
+| `update workload` | another image (`<task>=<image>` where the group has several); waits for the deployment | `POST /v1/job/<id>` with the job's index: one changed meanwhile is refused |
+| `rollback workload` | the newest version that was healthy, or `--revision` | `POST /v1/job/<id>/revert` |
+| `delete workload` | the job stopped; a group of a job with several is refused | `DELETE /v1/job/<id>` |
+| `update node` | `pause`: not eligible; `drain`: its tasks move as each group's `migrate` block says | `POST /v1/node/<id>/eligibility`, `/drain` |
+
+- Only a service job has a deployment: an update of a batch or a system job is not waited for, and the answer says so.
+- The default region of the agent is read and changed, no other one.
+
+```
+aoex vcft add platform --target nomad://server1 --credentials /etc/ao/nomad.cred
+aoex vcft list workloads --target nomad://server1
+aoex vcft update workload --target nomad://server1/default/job/web --image registry.example/shop/web:2.1
+aoex vcft rollback workload --target nomad://server1/default/job/web
 ```
 
 ## Kubernetes — the built orchestrator provider
@@ -318,6 +359,7 @@ aoex vcft update node --target swarm://manager1/node/worker3 --availability drai
 
 - The Docker Engine client: its readers, power acts, log and exec against a recorded engine on a unix socket; its URIs and endpoints.
 - Docker Swarm: the client and the command against the recorded answers of a real swarm (`lib/docker/fixtures/swarm.json`, `cli/tests/swarm_recorded.rs`); live with `AO_VCFT_LIVE_SWARM=<a manager's socket>`, on a service of the test's own.
+- Nomad: the client and the command against the recorded answers of a real cluster (`lib/nomad/fixtures/nomad.json`, `cli/tests/nomad_recorded.rs`); live with `AO_VCFT_LIVE_NOMAD=<a socket of an agent's API>`, on a job of the test's own.
 - The Proxmox LXC client: its readers and power tasks against recorded answers (vvft's `Recorded` transport).
 - The wire: HTTP/1.1 bodies (chunked, by length, to the end), the upgrade, websocket frames.
 - The Podman client: its readers against recorded answers (`podman … --format json`), its plans, its URIs; the command against a stand-in podman (`cli/tests/fixtures/podman-stub.sh`).

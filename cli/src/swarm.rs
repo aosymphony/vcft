@@ -111,7 +111,12 @@ fn service_row(swarm: &str, x: &Service) -> Value {
 /// those reached, how many, and the ones not reached, said as a warning.
 fn gather<R: Send>(entries: &[Entry], read: impl Fn(&Docker, &str) -> vcft_docker::Result<Vec<R>> + Sync) -> (Vec<R>, usize, Vec<Value>) {
     let l: Vec<String> = entries.iter().filter_map(|e| sw::split(&e.uri)).map(|(s, _)| s).collect();
-    let answers = ops::each(&l, |u| client(u).and_then(|d| d.swarm().and_then(|_| read(&d, u)).map_err(|e| e.message)));
+    reach(&l, |u| client(u).and_then(|d| d.swarm().and_then(|_| read(&d, u)).map_err(|e| e.message)))
+}
+
+/// Read the orchestrators `l`, each on its own thread.
+pub fn reach<R: Send>(l: &[String], read: impl Fn(&str) -> Result<Vec<R>, String> + Sync) -> (Vec<R>, usize, Vec<Value>) {
+    let answers = ops::each(l, |u| read(u));
     let (mut rows, mut reached, mut unreached) = (Vec::new(), 0, Vec::new());
     for (uri, a) in l.iter().zip(answers) {
         match a {
@@ -255,7 +260,10 @@ pub fn verify(ctx: &Ctx, target: &str) -> Done {
 }
 
 /// The swarms a list reads, or exit 1 for a target that is none.
-fn swarms(target: Option<&String>) -> Result<Vec<Entry>, u8> {
+fn swarms(target: Option<&String>, nomad: bool) -> Result<Vec<Entry>, u8> {
+    if nomad && target.is_some_and(|t| matches!(vcft_nomad::split(t), Some((_, vcft_nomad::Obj::Cluster)))) {
+        return ops::engines_of(&ops::registry()?, target);
+    }
     if let Some(t) = target.map(|t| t.trim()).filter(|t| !t.is_empty() && !sw::split(t).is_some_and(|(_, p)| p.is_empty())) {
         say(msgs::NOT_A_URI, &[("target", t), ("what", "swarm"), ("form", sw::FORM)]);
         return Err(1);
@@ -264,7 +272,8 @@ fn swarms(target: Option<&String>) -> Result<Vec<Entry>, u8> {
 }
 
 pub fn list_nodes(ctx: &Ctx, target: Option<&String>) -> Done {
-    let (rows, reached, unreached) = gather(&swarms(target)?, |d, u| {
+    let entries = swarms(target, true)?;
+    let (rows, reached, unreached) = gather(&entries, |d, u| {
         let tasks = sw::current(d.tasks()?);
         Ok(d.swarm_nodes()?
             .iter()
@@ -277,12 +286,15 @@ pub fn list_nodes(ctx: &Ctx, target: Option<&String>) -> Done {
             })
             .collect())
     });
+    // the nodes of the Nomad clusters beside them
+    let (more, r2, u2) = crate::nomad::node_rows(&entries);
+    let (rows, reached, unreached) = ([rows, more].concat(), reached + r2, [unreached, u2].concat());
     let s = |v: &Value, k: &str| v[k].as_str().unwrap_or("").to_string();
     let text = if rows.is_empty() {
         "no node".to_string()
     } else {
         out::table(
-            &["NODE", "ROLE", "AVAILABILITY", "STATE", "CONTAINERS", "ENGINE VERSION", "ADDRESS", "SWARM"],
+            &["NODE", "ROLE", "AVAILABILITY", "STATE", "CONTAINERS", "ENGINE VERSION", "ADDRESS", "PLATFORM"],
             &rows.iter().map(|r| vec![s(r, "hostname"), if r["leader"] == true { "manager (leader)".into() } else { s(r, "role") }, s(r, "availability"), s(r, "state"), r["containers"].to_string(), s(r, "engine_version"), s(r, "address"), s(r, "engine")]).collect::<Vec<_>>(),
         )
     };
@@ -292,12 +304,12 @@ pub fn list_nodes(ctx: &Ctx, target: Option<&String>) -> Done {
 }
 
 fn listed(what: &str, rows: &[Value], reached: usize, unreached: &[Value]) {
-    say(msgs::SUMMARY, &[("target", "swarms"), ("summary", &format!("{} {what} in {reached} swarm(s){}", rows.len(), ops::unreached_note(unreached)))]);
+    say(msgs::SUMMARY, &[("target", "orchestrators"), ("summary", &format!("{} {what} on {reached} platform(s){}", rows.len(), ops::unreached_note(unreached)))]);
 }
 
 /// `list secrets`, `list configs`: their names, never what is in them.
 pub fn list_named(ctx: &Ctx, target: Option<&String>, what: &str) -> Done {
-    let (rows, reached, unreached) = gather(&swarms(target)?, |d, u| {
+    let (rows, reached, unreached) = gather(&swarms(target, false)?, |d, u| {
         let l = if what == "secrets" { d.secrets()? } else { d.configs()? };
         Ok(l.iter().map(|x| json!({ "engine": u, "id": x.id, "name": x.name, "stack": x.stack, "created": x.created, "labels": x.labels })).collect())
     });

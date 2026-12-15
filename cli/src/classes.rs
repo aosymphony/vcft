@@ -195,6 +195,7 @@ pub fn classes_of_target(rows: &[Value], target: &str) -> Vec<String> {
             uri == t
                 || uri.starts_with(&format!("{t}/"))
                 || pod.as_ref().is_some_and(|(e, p)| e == engine && r["pod"].as_str() == Some(p.as_str()))
+                || (t.contains("/job/") && r["workload"].as_str().zip(r["namespace"].as_str()).is_some_and(|(w, ns)| format!("{engine}/{ns}/{w}/").starts_with(&format!("{t}/"))))
                 || (t.contains("/service/") && r["workload"].as_str().is_some_and(|w| t == format!("{engine}/{w}")))
                 || workload.as_ref().is_some_and(|w| r["workload"].as_str().is_some_and(|x| !x.is_empty() && *w == format!("{engine}/{}/{x}", r["namespace"].as_str().unwrap_or(""))))
         })
@@ -214,7 +215,7 @@ pub fn gate_target(ctx: &Ctx, path: &str, target: Option<&String>) -> Option<Res
     if vcft_kube::is(t) && !matches!(path, "restart container" | "restart pod" | "restart workload" | "scale workload" | "update workload" | "rollback workload" | "delete pod" | "exec container") {
         return None;
     }
-    if vcft_docker::swarm::is(t) && !crate::swarm::acts(path) {
+    if (vcft_docker::swarm::is(t) && !crate::swarm::acts(path)) || (vcft_nomad::is(t) && !crate::nomad::acts(path)) {
         return None;
     }
     let reg = crate::registry::load().ok()?;

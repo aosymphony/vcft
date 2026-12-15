@@ -2,17 +2,17 @@
 .el .ds Aq '
 .TH aoex-vcft-delete-workload 1  "aoex-vcft-delete-workload " 
 .SH NAME
-aoex\-vcft\-delete\-workload \- Delete a service of a Docker Swarm with its tasks
+aoex\-vcft\-delete\-workload \- Delete a service of a Docker Swarm or stop a Nomad job, with its tasks
 .SH SYNOPSIS
 \fBaoex\-vcft\-delete\-workload\fR <\fB\-\-target\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Delete a service of a Docker Swarm with its tasks.
+Delete a service of a Docker Swarm or stop a Nomad job, with its tasks.
 .PP
 Its volumes, networks, secrets and configs stay. A Kubernetes workload is not deleted through vcft.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
-the service of a Docker Swarm — <swarm>/service/<name>, e.g. swarm://manager1/service/shop_web
+the workload — a Docker Swarm\*(Aqs service, swarm://manager1/service/shop_web, or a Nomad job, nomad://server1/default/job/web
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
 true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it

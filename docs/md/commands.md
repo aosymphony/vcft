@@ -157,8 +157,8 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 |---|---|---|---|---|
 | `list` | `containers` | execute | List the containers of the estate in one table: node, engine, container, image and digest, state, uptime, ports, CPU and memory, pod or workload, class, owner, labels | built |
 | `list` | `pods` | execute | List the pods of the registered engines | built |
-| `list` | `workloads` | execute | List the workloads of the orchestrators: a Kubernetes platform's Deployments, StatefulSets and DaemonSets, a Docker Swarm's services; their replicas wanted and ready, their images | built |
-| `list` | `nodes` | execute | List the nodes of the Docker Swarms: role, availability, state, their containers | built |
+| `list` | `workloads` | execute | List the workloads of the orchestrators: a Kubernetes platform's Deployments, StatefulSets and DaemonSets, a Docker Swarm's services, a Nomad cluster's jobs by group; their replicas wanted and ready, their images | built |
+| `list` | `nodes` | execute | List the nodes of the Docker Swarms and the Nomad clusters: role, availability, state, their containers | built |
 | `list` | `secrets`, `configs` | execute | List the names of the Docker Swarms' secrets and configs, never a content | built |
 | `list` | `images` | execute | List the images of the registered engines | built |
 | `list` | `base-images` | execute | List the catalogue of official base images (ubuntu, debian, alpine, fedora, rockylinux, almalinux, opensuse) | built |
@@ -202,7 +202,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `start` | `container`, `pod` | execute | Start a container, a pod's containers | built |
 | `stop` | `container`, `pod` | execute | Stop a container, a pod's containers | built |
 | `restart` | `container`, `pod`, `workload` | execute | Restart a container, a pod's containers, a workload of an orchestrator (the rollout restart) | built |
-| `scale` | `workload` | execute | Scale a Deployment, a StatefulSet or a Docker Swarm's service to a number of replicas | built |
+| `scale` | `workload` | execute | Scale a Deployment, a StatefulSet, a Docker Swarm's service or a Nomad job's group to a number of replicas | built |
 | `kill` | `container` | execute | Send a signal to a container's processes (KILL by default; on env=prod with an approval) | built |
 | `pause` | `container` | execute | Pause a container's processes (they stay in memory) | built |
 | `unpause` | `container` | execute | Resume a paused container | built |
@@ -226,12 +226,12 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `update` | `pod` | execute | Give a pod's containers a newer image | built |
 | `update` | `stack` | execute | Pull the newer images of a stack and make what changed again | built |
 | `update` | `workload` | execute | Give a workload another image — the rolling update | built |
-| `update` | `node` | execute | Set the availability of a Docker Swarm's node: active, pause or drain | built |
+| `update` | `node` | execute | Set the availability of a Docker Swarm's or a Nomad cluster's node: active, pause or drain | built |
 | `rollback` | `container` | execute | Put the former container back — the one the last update kept | built |
 | `rollback` | `pod` | execute | Make a pod's containers again from the images they had before the last update | built |
 | `rollback` | `stack` | execute | Return a stack to its former definition, with the images it ran | built |
 | `rollback` | `workload` | execute | Return a workload to a former revision | built |
-| `delete` | `workload` | execute | Delete a service of a Docker Swarm with its tasks | built |
+| `delete` | `workload` | execute | Delete a service of a Docker Swarm or stop a Nomad job, with its tasks | built |
 | `commit` | `container` | execute | Make an image of a container's filesystem | built |
 | `revert` | `snapshot` | execute | Revert a container to a snapshot (on env=prod with an approval) | built |
 | `pull` | `image` | execute | Pull an image into an engine, verified by its digest | built |
@@ -294,11 +294,12 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `apply stack` | `--source` (a compose file, a quadlet directory, a Kubernetes YAML) | `--target` empty = the default engine, `--name` empty = the one its file says, else its directory's or its file's |
 | `update`, `show`, `down`, `delete` `stack` | `--target` (`<engine-uri>/stack/<name>`) | `delete stack --force` false = only one that is down |
 | `detect software` | `--target` (a container or an image) | — |
-| `restart workload`, `scale workload` | `--target` (the workload: `<platform-uri>/<namespace>/deployment/<name>` or `<swarm>/service/<name>`; a restart also takes a pod or a container of it), `scale`: `--replicas` | — |
-| `delete workload` | `--target` (`<swarm>/service/<name>`) | — |
-| `update node` | `--target` (`<swarm>/node/<host name or id>`), `--availability` | — |
+| `restart workload`, `scale workload` | `--target` (the workload: `<platform-uri>/<namespace>/deployment/<name>` `<swarm>/service/<name>` or `<nomad>/<namespace>/job/<job>[/<group>]`; a restart also takes a pod or a container of it), `scale`: `--replicas` | — |
+| `delete workload` | `--target` (`<swarm>/service/<name>`, `<nomad>/<namespace>/job/<job>`) | — |
+| `update node` | `--target` (`<platform>/node/<name or id>`), `--availability` | — |
 | `list workloads` | — | `--target` empty = every registered orchestrator |
-| `list nodes`, `list secrets`, `list configs` | — | `--target` empty = every registered Docker Swarm |
+| `list nodes` | — | `--target` empty = every registered Docker Swarm and Nomad cluster |
+| `list secrets`, `list configs` | — | `--target` empty = every registered Docker Swarm |
 | `add registry`, `update registry`, `remove registry`, `show registry`, `list repositories` | `--target` (`oci://<registry>`) | `--name` empty = the first word of its host, `--credentials` empty = the engine's own login, `--limit` empty = 1000 |
 | `list tags` | `--target` (`oci://<registry>/<repository>`) | `--limit` empty = 1000 |
 | `copy image` | `--source` (`oci://<registry>/<repository>:<tag>` or `…@sha256:<digest>`), `--target` (`oci://<registry>[/<repository>[:<tag>]]`) | the target's repository and tag empty = the source's |

@@ -6,12 +6,12 @@ name: list nodes
 kind: atomic
 group: execute
 description: |-
-  List the nodes of the Docker Swarms: role, availability, state, the containers that run on them
+  List the nodes of the Docker Swarms and the Nomad clusters: role, availability, state, the containers that run on them
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the Docker Swarm — swarm://<manager>[:2376], swarm+ssh://[<user>@]<manager>, swarm:///system (this node's engine); empty = every registered one
+  TARGET: ''  # the platform — a Docker Swarm (swarm://<manager>) or a Nomad cluster (nomad://<server>); empty = every registered one
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none

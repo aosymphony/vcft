@@ -310,15 +310,16 @@ pub fn verify(ctx: &Ctx, target: &str) -> Done {
 
 pub fn list_workloads(ctx: &Ctx, target: Option<&String>) -> Done {
     let reg = ops::registry()?;
-    if let Some(t) = target.map(|t| t.trim()).filter(|t| !t.is_empty() && !kube::is(t) && !vcft_docker::swarm::is(t)) {
+    if let Some(t) = target.map(|t| t.trim()).filter(|t| !t.is_empty() && !kube::is(t) && !vcft_docker::swarm::is(t) && !vcft_nomad::is(t)) {
         say(msgs::NOT_A_URI, &[("target", t), ("what", "Kubernetes platform"), ("form", kube::PLATFORM_FORM)]);
         return Err(1);
     }
     let entries = ops::engines_of(&reg, target)?;
     let (rows, reached, unreached) = gather(&entries, |c, platform, ns| Ok(c.workloads(ns)?.iter().map(|w| workload_json(platform, w)).collect::<Vec<_>>()));
-    // the services of the swarms beside them
+    // the services of the swarms and the jobs of the Nomad clusters beside them
     let (sw_rows, sw_reached, sw_unreached) = crate::swarm::workload_rows(&entries);
-    let (rows, reached, unreached) = ([rows, sw_rows].concat(), reached + sw_reached, [unreached, sw_unreached].concat());
+    let (nm_rows, nm_reached, nm_unreached) = crate::nomad::workload_rows(&entries);
+    let (rows, reached, unreached) = ([rows, sw_rows, nm_rows].concat(), reached + sw_reached + nm_reached, [unreached, sw_unreached, nm_unreached].concat());
     say(msgs::KUBE_WORKLOADS, &[("count", &rows.len().to_string()), ("reached", &reached.to_string()), ("unreached", &ops::unreached_note(&unreached))]);
     let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let n = |v: &Value, k: &str| v.get(k).and_then(Value::as_u64).unwrap_or(0);

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # list nodes.sh — standalone shell form of ../../../specs/run/wf/atomic/list.nodes.yaml.
-# List the nodes of the Docker Swarms: role, availability, state, the
-# containers that run on them
+# List the nodes of the Docker Swarms and the Nomad clusters: role,
+# availability, state, the containers that run on them
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --target, --output, --time-limit, --memory-limit

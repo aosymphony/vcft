@@ -90,9 +90,13 @@ pub fn collect(target: Option<&String>, labels_: &[String], filters: &crate::inv
     unreached.extend(kube_unreached);
     // the containers of the swarms' services
     let (swarm_rows, swarm_reached, swarm_unreached) = crate::swarm::container_rows(&entries, &want);
-    let kube_reached = kube_reached + swarm_reached;
     rows.extend(swarm_rows);
     unreached.extend(swarm_unreached);
+    // the tasks of the Nomad clusters
+    let (nomad_rows, nomad_reached, nomad_unreached) = crate::nomad::container_rows(&entries, &want);
+    let kube_reached = kube_reached + swarm_reached + nomad_reached;
+    rows.extend(nomad_rows);
+    unreached.extend(nomad_unreached);
     // the sandboxed, Wasm, HPC and non-Linux engines, through their own clients
     let (typed_entries, typed_rows, typed_reached, typed_unreached) = crate::types::container_rows(&entries, &want);
     let podman_engines = podman_engines.saturating_sub(typed_entries);

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # update node.sh — standalone shell form of ../../../specs/run/wf/atomic/update.node.yaml.
-# Set the availability of a Docker Swarm's node: active, pause or
-# drain
+# Set the availability of a Docker Swarm's or a Nomad cluster's node:
+# active, pause or drain
 # 1 step(s).
 # Required (export as environment variables): TARGET, AVAILABILITY
 # Optional (--flag, or environment variable): --workflow, --workload,

@@ -46,6 +46,7 @@ pub fn form(provider: &str) -> &'static str {
         "proxmox-lxc" => lxc::FORM,
         "kubernetes" => vcft_kube::PLATFORM_FORM,
         "docker-swarm" => dk::swarm::FORM,
+        "nomad" => vcft_nomad::FORM,
         other => crate::types::form(other),
     }
 }
@@ -54,6 +55,7 @@ pub fn form(provider: &str) -> &'static str {
 pub fn keys(provider: &str) -> &'static [&'static str] {
     match provider {
         "docker" | "docker-swarm" => dk::CRED_KEYS,
+        "nomad" => vcft_nomad::CRED_KEYS,
         "proxmox-lxc" => lxc::CRED_KEYS,
         "kubernetes" => vcft_kube::cred::KEYS,
         _ => &[],
@@ -63,7 +65,7 @@ pub fn keys(provider: &str) -> &'static [&'static str] {
 /// Does the platform keep credentials of its own in vcft's store (an API
 /// platform, a Kubernetes cluster)?
 pub fn keeps_cred(uri: &str) -> bool {
-    is_api(uri) || vcft_kube::is(uri) || dk::swarm::is(uri)
+    is_api(uri) || vcft_kube::is(uri) || dk::swarm::is(uri) || vcft_nomad::is(uri)
 }
 
 /// An API platform's URI split from what follows it.
@@ -143,6 +145,7 @@ pub fn check_cred(provider: &str, engine_uri: &str, values: &BTreeMap<String, St
     }
     match provider {
         "kubernetes" => crate::kube::check_cred(values),
+        "nomad" => vcft_nomad::endpoint(engine_uri, values).map(|_| ()),
         "docker" | "docker-swarm" => dk::uri::endpoint(&dk::swarm::engine_uri(engine_uri), values, Some("/run/user/0")).map(|_| ()),
         _ => {
             vr::check_cred(vr::Kind::Proxmox, values)?;
@@ -339,6 +342,11 @@ pub fn row(e: &Entry) -> Value {
         ("not built", String::new())
     } else if vcft_kube::is(&e.uri) {
         (if has { "configured" } else { "no credentials" }, "https".to_string())
+    } else if vcft_nomad::is(&e.uri) {
+        match crate::nomad::client(&e.uri) {
+            Ok(c) => ("configured", c.endpoint.transport().to_string()),
+            Err(_) => ("no credentials", String::new()),
+        }
     } else if dk::swarm::is(&e.uri) {
         match crate::swarm::client(&e.uri) {
             Ok(d) => ("configured", d.endpoint.transport().to_string()),
@@ -443,7 +451,7 @@ pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credential
         return ops::add_engine(ctx, target, name, labels_, &reach_of(reach)?);
     }
     let reach = reach_of(reach)?;
-    let whole = if vcft_kube::is(&t) { matches!(vcft_kube::split(&t), Ok((_, path)) if path.is_empty()) } else if dk::swarm::is(&t) { dk::swarm::split(&t).is_some_and(|(_, path)| path.is_empty()) } else { split(&Registry::default(), &t).filter(|(e, rest)| rest.is_empty() && *e == t).is_some() };
+    let whole = if vcft_kube::is(&t) { matches!(vcft_kube::split(&t), Ok((_, path)) if path.is_empty()) } else if vcft_nomad::is(&t) { matches!(vcft_nomad::split(&t), Some((_, vcft_nomad::Obj::Cluster))) } else if dk::swarm::is(&t) { dk::swarm::split(&t).is_some_and(|(_, path)| path.is_empty()) } else { split(&Registry::default(), &t).filter(|(e, rest)| rest.is_empty() && *e == t).is_some() };
     if !whole {
         say(msgs::NOT_A_URI, &[("target", &t), ("what", &format!("{} platform", p.title)), ("form", form(p.id))]);
         return Err(1);

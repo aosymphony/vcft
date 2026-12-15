@@ -60,6 +60,7 @@ pub mod backup;
 pub mod scan;
 mod snapshot;
 mod software;
+mod nomad;
 mod stack;
 mod swarm;
 mod types;
@@ -136,6 +137,9 @@ fn labels_of(target: &str) -> Option<std::collections::BTreeMap<String, String>>
     }
     if vcft_docker::swarm::is(target) {
         return swarm::labels_of(target);
+    }
+    if vcft_nomad::is(target) {
+        return nomad::labels_of(target);
     }
     let on = ops::resolve_quiet(&reg, target)?;
     on.engine.container(&on.name).ok().map(|d| d.labels)
@@ -336,6 +340,10 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
     }
     // a swarm's, through the Docker Engine API of one of its managers
     if let Some(done) = swarm::route(&ctx, &path, t, sm) {
+        return done;
+    }
+    // a Nomad cluster's, through its HTTP API
+    if let Some(done) = nomad::route(&ctx, &path, t, sm) {
         return done;
     }
     // a container command on a platform reached over its API (Docker

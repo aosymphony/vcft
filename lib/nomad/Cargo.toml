@@ -1,0 +1,19 @@
+[package]
+name = "vcft-nomad"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+description = "vcft's HashiCorp Nomad provider: a cluster reached over its HTTP API with an ACL token — its nodes, jobs and the tasks of their allocations, the changes of a job (scale, restart, another image, revert, stop), a node's eligibility and drain, a task's log"
+publish = false
+
+[dependencies]
+vcft-wire = { path = "../wire" }
+vcft-docker = { path = "../docker" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

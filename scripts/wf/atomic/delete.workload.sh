@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # delete workload.sh — standalone shell form of ../../../specs/run/wf/atomic/delete.workload.yaml.
-# Delete a service of a Docker Swarm with its tasks
+# Delete a service of a Docker Swarm or stop a Nomad job, with its
+# tasks
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,

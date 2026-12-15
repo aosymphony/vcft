@@ -91,7 +91,7 @@ pub enum Eng {
     /// one of the engines beside Podman (crate::engines has its client)
     Other(Entry, &'static Provider),
     /// a Kubernetes platform (cli/src/kube.rs reaches it over its API)
-    /// an orchestrator's platform (Kubernetes, a swarm): its own client reads it
+    /// an orchestrator's platform (Kubernetes, a swarm, Nomad): its own client reads it
     Kube(Entry),
     /// a sandboxed, Wasm, HPC or non-Linux engine: `crate::types` has its client
     Typed(Entry),
@@ -129,6 +129,13 @@ pub fn engine(reg: &Registry, uri_: &str) -> Result<Eng, u8> {
     if vcft_docker::swarm::is(uri_) {
         if vcft_docker::swarm::split(uri_).is_none() {
             say(msgs::NOT_A_URI, &[("target", uri_), ("what", "swarm"), ("form", vcft_docker::swarm::FORM)]);
+            return Err(1);
+        }
+        return Ok(Eng::Kube(e));
+    }
+    if vcft_nomad::is(uri_) {
+        if vcft_nomad::split(uri_).is_none() {
+            say(msgs::NOT_A_URI, &[("target", uri_), ("what", "Nomad cluster"), ("form", vcft_nomad::FORM)]);
             return Err(1);
         }
         return Ok(Eng::Kube(e));
@@ -322,7 +329,7 @@ pub type Gathered<R> = (Vec<(Entry, Vec<R>)>, Vec<Value>);
 pub fn gather<R: Send>(entries: &[Entry], read: impl Fn(&Engine) -> pm::Result<Vec<R>> + Sync) -> Result<Gathered<R>, u8> {
     let reg = registry()?;
     // a Kubernetes platform's rows are read by its own client (cli/src/kube.rs)
-    let entries: Vec<Entry> = entries.iter().filter(|e| !vcft_kube::is(&e.uri) && !vcft_docker::swarm::is(&e.uri)).cloned().collect();
+    let entries: Vec<Entry> = entries.iter().filter(|e| !vcft_kube::is(&e.uri) && !vcft_docker::swarm::is(&e.uri) && !vcft_nomad::is(&e.uri)).cloned().collect();
     let answers = each(&entries, |e| match engine(&reg, &e.uri) {
         Ok(Eng::Kube(en)) => Ok((en, Ok(Vec::new()))),
         Ok(Eng::Podman(en, x)) => Ok((en, read(&x).map_err(|er| er.message))),
@@ -474,7 +481,7 @@ pub fn probe(eng: &Eng) -> (String, String, Option<pm::json::Info>) {
             (state, reason, None)
         }
         Eng::Kube(e) => {
-            let (state, reason) = if vcft_docker::swarm::is(&e.uri) { crate::swarm::probe(&e.uri) } else { let (s, r, _) = crate::kube::probe(&e.uri); (s, r) };
+            let (state, reason) = if vcft_docker::swarm::is(&e.uri) { crate::swarm::probe(&e.uri) } else if vcft_nomad::is(&e.uri) { crate::nomad::probe(&e.uri) } else { let (s, r, _) = crate::kube::probe(&e.uri); (s, r) };
             (state, reason, None)
         }
         Eng::Typed(e) => {
@@ -505,6 +512,7 @@ pub fn engine_row(reg: &Registry, e: &Entry) -> Value {
         Ok(eng) => {
             let conn = match &eng {
                 Eng::Podman(_, x) => x.conn.join(" "),
+                Eng::Kube(e) if vcft_nomad::is(&e.uri) => "Nomad's HTTP API".to_string(),
                 Eng::Kube(e) if vcft_docker::swarm::is(&e.uri) => "the manager's Docker Engine API".to_string(),
                 Eng::Kube(_) => "the cluster's API".to_string(),
                 Eng::Api(..) | Eng::Other(..) | Eng::Typed(..) | Eng::NotBuilt(..) => String::new(),
