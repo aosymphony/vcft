@@ -1,0 +1,47 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vcft-update-node 1  "aoex-vcft-update-node " 
+.SH NAME
+aoex\-vcft\-update\-node \- Set the availability of a Docker Swarm\*(Aqs or a Nomad cluster\*(Aqs node: active, pause or drain
+.SH SYNOPSIS
+\fBaoex\-vcft\-update\-node\fR <\fB\-\-target\fR> <\fB\-\-availability\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Set the availability of a Docker Swarm\*(Aqs or a Nomad cluster\*(Aqs node: active, pause or drain.
+.PP
+drain: the platform starts the node\*(Aqs tasks on other nodes and ends them there; pause: it gets no new task; active: it takes tasks again. It moves nothing back by itself.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+the node of a Docker Swarm or a Nomad cluster — <platform>/node/<name or id>, e.g. swarm://manager1/node/worker3
+.TP
+\fB\-\-availability\fR \fI<AVAILABILITY>\fR
+active (takes tasks) · pause (takes no new one, keeps its own) · drain (its tasks move to other nodes)
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

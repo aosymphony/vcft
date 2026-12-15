@@ -9,21 +9,23 @@
 provider: enroot
 title: Enroot
 vendor: NVIDIA
-what: "NVIDIA's unprivileged HPC container tool — declared: Enroot has no engine and no list of running containers"
+what: "NVIDIA's unprivileged HPC container tool — its root filesystems listed with the containers that run on them, a command or a shell run in one, a root filesystem deleted, an image converted to its squashfs"
 class: container
 subclass: hpc
 version: 0.1.0
 supports:
-  - "Enroot 3.5"
-state: planned
+  - "Enroot 4.2 (tested)"
+state: partial
 licence: Proprietary
+requires:
+  tools: [enroot]
 contributes:
   - point: vcft.engine@1
     name: enroot
     load: builtin
     crate: vcft-engines
-    operations: [list, power, session]
-    edition: enterprise
-    state: planned
-    note: "scheme enroot:// is declared (lib/engines/src/declared.rs): a container is a process of its job (enroot start) and ends with it — nothing lists running ones, nothing is powered; an engine is registered and listed as declared and every command answers that. A list of the unpacked root filesystems (enroot list): not built"
+    operations: [verify, list, logs, session]
+    edition: tiny
+    state: partial
+    note: "scheme enroot:// (lib/engines/src/enroot.rs: enroot list --fancy, exec <pid>, remove --force, import for convert image; ://<host> over ssh). A container is a process of its job: it is not powered, its log is the job's. Live on ao01: Enroot 4.2.1 unprivileged — list, exec, delete, convert image through `aoex vcft`; the import from a registry needs the file capabilities of enroot+caps, not run"
 docs: [docs/md/providers.md]

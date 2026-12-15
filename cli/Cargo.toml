@@ -31,6 +31,7 @@ vcft-podman   = { path = "../lib/podman" }
 vcft-types    = { path = "../lib/types" }
 vcft-wire     = { path = "../lib/wire" }
 vcft-docker   = { path = "../lib/docker" }
+vcft-nomad    = { path = "../lib/nomad" }
 vcft-proxmox  = { path = "../lib/proxmox" }
 vvft-remote.workspace = true
 # CONTAINER FAILOVER (docs/md/failover.md): the estate's failover state, its

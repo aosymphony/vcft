@@ -1,0 +1,21 @@
+[
+ {
+  "argv": [
+   "enroot",
+   "version"
+  ],
+  "code": 0,
+  "stdout": "4.2.1\n",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "enroot",
+   "list",
+   "--fancy"
+  ],
+  "code": 0,
+  "stdout": "NAME       PID      COMM  STATE  STARTED  TIME   MNTNS       USERNS      COMMAND\n<unknown>  2383013  sh    S      10:42    00:03  4026543443  4026543442  sh -c sleep 14; true\na1         2383012  sh    S      10:42    00:03  4026543441  4026543438  sh -c sleep 14; true\na2                                                                       \n",
+  "stderr": ""
+ }
+]

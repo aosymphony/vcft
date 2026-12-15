@@ -2,7 +2,7 @@
 //!
 //! | URI | the engine |
 //! |---|---|
-//! | `<scheme>:///user` | the caller's own (rootless containerd, the caller's LXC containers, Apptainer instances, Wasm modules) |
+//! | `<scheme>:///user` | the caller's own (rootless containerd, the caller's LXC containers, Apptainer instances, Enroot root filesystems, Charliecloud's and Sarus's images, podman-hpc's containers, Wasm modules) |
 //! | `<scheme>:///system` | the host's, through its socket or its tools |
 //! | `<scheme>://<host>` | another host's: Incus and LXD over HTTPS (`<host>[:8443]`), every other one over ssh |
 //!
@@ -14,7 +14,7 @@
 use std::collections::BTreeMap;
 
 /// The schemes this crate has a client for, or a declared answer.
-pub const SCHEMES: &[&str] = &["containerd", "containerd+cri", "crio", "incus", "lxd", "lxc", "nspawn", "apptainer", "sif", "wasm", "openvz", "enroot", "charliecloud"];
+pub const SCHEMES: &[&str] = &["containerd", "containerd+cri", "crio", "incus", "lxd", "lxc", "nspawn", "apptainer", "sif", "wasm", "enroot", "podman-hpc", "charliecloud", "sarus", "openvz"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {

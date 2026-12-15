@@ -5,7 +5,7 @@ topic: providers
 
 # VCFT providers
 
-*The platforms and engines AO FT Container virtualisation works with, how it reaches them and the phase that builds each client. Podman (the crate `vcft-podman`), Docker Engine (`vcft-docker`), Proxmox LXC (`vcft-proxmox`) and Kubernetes (`vcft-kube`) are built, and so are containerd, the CRI of containerd and CRI-O, Incus, LXD, LXC, systemd-nspawn, Apptainer and wasmtime (the crate `vcft-engines`, one module each) and the sandboxed, WebAssembly, HPC and non-Linux engines of `vcft-types`; every other provider is declared, not runnable. [`container-types.md`](container-types.md) is the coverage by type.*
+*The platforms and engines AO FT Container virtualisation works with, how it reaches them and the phase that builds each client. Podman (the crate `vcft-podman`), Docker Engine (`vcft-docker`), Proxmox LXC (`vcft-proxmox`) and Kubernetes (`vcft-kube`) are built, and so are containerd, the CRI of containerd and CRI-O, Incus, LXD, LXC, systemd-nspawn, Apptainer, Enroot, podman-hpc and wasmtime (the crate `vcft-engines`, one module each) and the sandboxed, WebAssembly, HPC and non-Linux engines of `vcft-types`; every other provider is declared, not runnable. [`container-types.md`](container-types.md) is the coverage by type.*
 
 ## The rules
 
@@ -20,6 +20,8 @@ topic: providers
 |---|---|---|---|---|
 | Podman | the `podman` command (rootless for the caller, rootful through the system socket, remote through podman's ssh connection URL); the libpod REST API comes after | open | built | wlen runtime, prot drill-sandbox and its container kind, pkmg provision scripts |
 | Docker Engine | Docker Engine API over the engine's unix socket, TCP with TLS (a client certificate where the engine asks one) or ssh (`docker system dial-stdio`) | open (Moby) / commercial (Desktop) | built | wlen runtime `docker` |
+| Docker Swarm | the Docker Engine API of one of the swarm's managers: unix socket, TLS or ssh, as the Docker Engine — a container orchestrator (type `orchestrator`) | open (Moby) | built | — |
+| Nomad | the cluster's HTTP API over TLS with an ACL token — a container orchestrator (type `orchestrator`) | BUSL (source available) | built | — |
 | Kubernetes (OpenShift, OKD, K3s) | the cluster's API over HTTPS with a bearer token or a kubeconfig and the cluster's CA; the exec terminal over the API's websocket — a container orchestrator (type `orchestrator`) | open / commercial (OpenShift) | built | prot (a namespace's backup and restore), snap, wfen runner `k8s`, vvft (KubeVirt) |
 | containerd (+ nerdctl) | `nerdctl` on the daemon's socket (namespaces); its CRI through `crictl` | open | built | — |
 | CRI-O | the CRI on its socket through `crictl` (the CRI's gRPC client) | open | built | — |
@@ -33,10 +35,12 @@ topic: providers
 | Kata Containers | the containers of containerd (or Docker) whose runtime is the Kata shim, through `nerdctl` (`docker`) | open | built | — |
 | gVisor (runsc) | the containers of Podman, containerd or Docker whose runtime is runsc, through the host engine's command | open | built | — |
 | Firecracker | the Firecracker API on each microVM's unix socket; firecracker-containerd's containers through `nerdctl` | open | built | vvft (Firecracker microVMs as VMs: its own client) |
-| Apptainer / SingularityCE | `apptainer instance …`, `apptainer exec instance://…` | open | built | wlen runtime `apptainer` (batch) |
-| Enroot, Charliecloud | CLI | open | P3 (declared: no engine to ask, the answer says so) | — |
+| Apptainer / SingularityCE | `apptainer instance …`, `apptainer exec instance://…`; `apptainer build` / `singularity build` for `convert image` | open | built | wlen runtimes `apptainer`, `singularity` (batch) |
+| Enroot | `enroot list --fancy`, `enroot exec`, `enroot remove`; `enroot import` for `convert image` | open | built | wlen runtimes `enroot`, `pyxis` (batch) |
+| podman-hpc | `podman-hpc ps`, `start`, `stop`, `restart`, `rm`, `logs`, `exec` | open | built | wlen runtime `podman-hpc` (batch) |
+| Charliecloud | `ch-image list`, `ch-image delete`, `ch-run` | open | built | wlen runtime `charliecloud` (batch) |
 | Shifter | `shifterimg`, `shifter` over ssh; the image gateway's API | open | built | — |
-| Sarus | CLI | open | P3 (profile only) | — |
+| Sarus | `sarus ps`, `images`, `kill`, `rmi`, `run` | open | built | wlen runtime `sarus` (batch) |
 | wasmtime | `wasmtime run`, as processes vcft keeps | open | built | — |
 | WasmEdge | `wasmedge` as a process vcft keeps; the runwasi shim's containers through `nerdctl` | open | built | — |
 | Spin | `spin up` as a process vcft keeps; the Spin shim's containers through `nerdctl` | open | built | — |
@@ -138,11 +142,11 @@ topic: providers
 
 | Engine URI | What it reaches |
 |---|---|
-| `<scheme>:///user` | the caller's own: rootless containerd, the caller's LXC containers, Apptainer instances, Wasm modules, the Incus user socket |
+| `<scheme>:///user` | the caller's own: rootless containerd, the caller's LXC containers, Apptainer instances, Enroot root filesystems, podman-hpc's containers, Charliecloud's and Sarus's images, Wasm modules, the Incus user socket |
 | `<scheme>:///system` | the host's engine, through its socket or its tools |
 | `<scheme>://<host>` | another host's: Incus and LXD over HTTPS (`<host>[:8443]`), every other engine over ssh |
 
-- The schemes: `containerd`, `containerd+cri`, `crio`, `incus`, `lxd`, `lxc`, `nspawn`, `apptainer` (and `sif`), `wasm`; declared: `openvz`, `enroot`, `charliecloud`.
+- The schemes: `containerd`, `containerd+cri`, `crio`, `incus`, `lxd`, `lxc`, `nspawn`, `apptainer` (and `sif`), `enroot`, `podman-hpc`, `charliecloud`, `sarus`, `wasm`; declared: `openvz`.
 - Options follow a `?`: `socket=<path>`, `namespace=<containerd namespace>`, `project=<Incus/LXD project>`, `remote=<the incus/lxc client's remote>`, `lxcpath=<path>`, `client=singularity`.
 - A container is `<engine-uri>/<name>`; an engine URI with options is registered (`add engine`) and its containers are found by that prefix.
 - An Incus or LXD container in another project is `<engine-uri>/<project>/<name>`.
@@ -159,11 +163,102 @@ topic: providers
 | Apptainer / SingularityCE (`apptainer://`) | the caller's instances (`instance list --json`) | start from its image (`…/<name>?image=<file.sif>`: an instance exists only while it runs) · stop · restart | the instance's two log files | `apptainer exec instance://<name>` | live: Apptainer 1.5, unprivileged |
 | wasmtime (`wasm:///user`) | the modules vcft keeps (`$AO_DATA/vcft/wasm/<name>.json`), running while their process lives | run from a module file (`…/<name>?module=<file.wasm>`) · stop (SIGTERM, then SIGKILL) · start again | the module's output | refused: a module has no shell | live: wasmtime 51 |
 | OpenVZ / Virtuozzo (`openvz://`) | — | — | — | — | declared only: the client is the Enterprise edition's and is not built |
-| Enroot, Charliecloud (`enroot://`, `charliecloud://`) | — | — | — | — | declared only: no engine to ask — a container is a process of its job |
+| Enroot (`enroot://`) | the caller's root filesystems, each with the containers that run on it; a container started from a squashfs file as `pid-<n>` (`enroot list --fancy`) | refused: a container starts and ends with its job; a root filesystem at rest is deleted (`enroot remove`) | refused: the job's output | `enroot exec <pid>` in a running one | live: Enroot 4.2, unprivileged |
+| podman-hpc (`podman-hpc://`) | the containers of its own store (`podman-hpc ps --all`) | start · stop · restart · delete | `podman-hpc logs` | `podman-hpc exec` | live: podman-hpc 1.2, rootless |
+| Charliecloud (`charliecloud://`) | the images of `ch-image`'s storage (`CH_IMAGE_STORAGE`, else its default), each `…/<image reference>`; nothing lists the running containers | refused: a container starts and ends with its job; an image is deleted (`ch-image delete`) | refused: the job's output | `ch-run <image>`: a container of the image for the session | live: Charliecloud 0.45, unprivileged |
+| Sarus (`sarus://`) | the caller's running containers (`sarus ps`) and the images (`sarus images`) | stop of a running one (`sarus kill`); start and restart refused; an image is deleted (`sarus rmi`) | refused: the job's output | `sarus run <image>`: a container of the image for the session; refused in a running one | not run: on the answers of Sarus 1.7's user guide |
 
-- The recorded answers are `lib/engines/fixtures/<engine>.json`: containerd's and Apptainer's were recorded from the real engines, the CRI's, Incus's and LXD's, LXC's and nspawn's containers follow the documented answers of their API or tools.
+- Enroot's clean-up after an import from Podman calls `docker`; `convert image` gives it a `docker` that is Podman for that one call, so no container of the import stays.
+- The recorded answers are `lib/engines/fixtures/<engine>.json`: containerd's, Apptainer's, Enroot's, podman-hpc's and Charliecloud's were recorded from the real engines, the CRI's, Incus's and LXD's, LXC's, nspawn's and Sarus's follow the documented answers of their API or tools.
 - The live test is `cli/tests/engines_real.rs` (`AO_VCFT_LIVE_ENGINES=<directories of the engines' programs>`).
 - The command on stand-in programs (a `machinectl`, a `journalctl`, a `curl` answering as the Incus API, an `incus`): `cli/tests/engines_stub.rs`.
+## Docker Swarm — the orchestrator in the Docker Engine
+
+| Platform URI | What it reaches |
+|---|---|
+| `swarm://<manager>[:2376]` | the Docker Engine API of one of the swarm's managers, over TLS |
+| `swarm+ssh://[<user>@]<manager>` | the same over ssh |
+| `swarm:///system` | this node's engine, where it is a manager |
+
+- A swarm is a container platform of the type `orchestrator`; its client and its credentials are the Docker Engine's.
+- The engine alone stays `docker://<host>`: its containers, images and volumes; a swarm is registered beside it.
+- The objects: `<swarm>/service/<name>` (a workload), `<swarm>/<service>.<slot>` (a container; `list containers` names it with its task id), `<swarm>/node/<host name or id>` (a node).
+- A worker cannot answer for the swarm: the command is refused and the message names the managers.
+- An engine that is in no swarm is refused with that reason.
+
+| Command | In a swarm | The API's call |
+|---|---|---|
+| `verify platform` | the swarm reached, its nodes, its managers reachable, how many of them may be lost | `GET /info`, `/nodes`, `/services`, `/tasks` |
+| `list nodes` | role, availability, state, running containers, engine version | `GET /nodes`, `/tasks` |
+| `list workloads` | the services: mode, replicas wanted and running, image; the stack is the namespace | `GET /services?status=true` |
+| `list containers`, `show container`, `status container` | the services' tasks, of each slot the newest, of a job every one | `GET /tasks` |
+| `logs container` | a task's log, its last `--tail` lines, `--follow` as it comes | `GET /tasks/<id>/logs` |
+| `list stacks` | the services of one `com.docker.stack.namespace` label | `GET /services` |
+| `list networks` | the swarm's networks | `GET /networks` |
+| `list secrets`, `list configs` | their names, never a content | `GET /secrets`, `/configs` |
+| `restart workload` | a forced rolling update | `POST /services/<id>/update` (`ForceUpdate`) |
+| `scale workload` | a replicated service set to `--replicas`; a global service and a job are refused | the same (`Replicas`) |
+| `update workload` | another image, pinned to the digest its registry gives; waits until the swarm says the update is done | the same (`Image`) |
+| `rollback workload` | the one former specification a swarm keeps; `--revision` is refused | the same (`rollback=previous`) |
+| `delete workload` | the service with its tasks; volumes, networks, secrets and configs stay | `DELETE /services/<name>` |
+| `update node` | `--availability active`, `pause` or `drain` | `POST /nodes/<id>/update` |
+
+- An update that does not finish within `--timeout` fails with the tasks' own reason and names `rollback workload`; vcft rolls nothing back by itself.
+- Every change names the version of the object it read: one changed by someone else in between is refused, nothing done.
+- Every change is recorded in vcft's events, refused on what carries the label `ao.owner`, and previewed by `--dry-run`.
+- `exec container` is refused: a manager opens no session in a task's container; the message names the node whose Docker engine does.
+- `list secrets` and `list configs` are a swarm's alone; `list nodes`, `update node` and `delete workload` a swarm's and a Nomad cluster's.
+
+```
+aoex vcft add platform --target swarm://manager1 --credentials /etc/ao/manager1.cred
+aoex vcft verify platform --target swarm://manager1
+aoex vcft list nodes --target swarm://manager1
+aoex vcft scale workload --target swarm://manager1/service/shop_web --replicas 3
+aoex vcft update workload --target swarm://manager1/service/shop_web --image registry.example/shop/web:2.1
+aoex vcft rollback workload --target swarm://manager1/service/shop_web
+aoex vcft update node --target swarm://manager1/node/worker3 --availability drain
+```
+
+## Nomad
+
+| Platform URI | What it reaches |
+|---|---|
+| `nomad://<server>[:4646]` | the HTTP API of one of the cluster's agents, over TLS |
+
+| Key | What |
+|---|---|
+| `TOKEN` | an ACL token, where the cluster asks for one; it goes in a header, never on a command line |
+| `URL` | the API's address when it is not TLS to the URI's host: `https://<host>:4646`, `http://127.0.0.1:4646`, `unix:///<socket>` |
+| `CA_FILE`, `CERT_FILE`, `KEY_FILE` | the cluster's CA, a client certificate and its key (PEM) |
+| `INSECURE` | `true` = the certificate unchecked — a lab's, never a production estate's |
+
+- The objects: `<nomad>/<namespace>/job/<job>/<group>` (a workload: one task group; the group is left out where the job has one), `<nomad>/<namespace>/<allocation>/<task>` (a container; the start of the allocation's id is enough), `<nomad>/node/<name or id>`.
+- `ao.owner` and the other labels are read from the `meta` of the job, its group and its task, and from the docker and podman drivers' `labels`.
+
+| Command | On a cluster | The API's call |
+|---|---|---|
+| `verify platform` | version, region, servers alive, how many may be lost, nodes, containers | `GET /v1/agent/self`, `/v1/agent/members`, `/v1/nodes` |
+| `list nodes` | availability, state, running containers, version | `GET /v1/nodes` |
+| `list workloads` | the jobs of every namespace by task group | `GET /v1/jobs`, `/v1/job/<id>` |
+| `list containers`, `show container`, `status container` | the tasks of the allocations; one another took the place of is left out | `GET /v1/allocations` |
+| `logs container` | the last `--tail` lines of both streams; `--follow`: the standard output as it comes | `GET /v1/client/fs/logs/<allocation>` |
+| `restart workload` | its allocations restarted in their place, one after the other, the next when the last runs again | `POST /v1/client/allocation/<id>/restart` |
+| `scale workload` | the group's count; a system job is refused, and Nomad refuses it during a deployment | `POST /v1/job/<id>/scale` |
+| `update workload` | another image (`<task>=<image>` where the group has several); waits for the deployment | `POST /v1/job/<id>` with the job's index: one changed meanwhile is refused |
+| `rollback workload` | the newest version that was healthy, or `--revision` | `POST /v1/job/<id>/revert` |
+| `delete workload` | the job stopped; a group of a job with several is refused | `DELETE /v1/job/<id>` |
+| `update node` | `pause`: not eligible; `drain`: its tasks move as each group's `migrate` block says | `POST /v1/node/<id>/eligibility`, `/drain` |
+
+- Only a service job has a deployment: an update of a batch or a system job is not waited for, and the answer says so.
+- The default region of the agent is read and changed, no other one.
+
+```
+aoex vcft add platform --target nomad://server1 --credentials /etc/ao/nomad.cred
+aoex vcft list workloads --target nomad://server1
+aoex vcft update workload --target nomad://server1/default/job/web --image registry.example/shop/web:2.1
+aoex vcft rollback workload --target nomad://server1/default/job/web
+```
+
 ## Kubernetes — the built orchestrator provider
 
 | Platform URI | What it reaches |
@@ -264,6 +359,8 @@ topic: providers
 ## Tests
 
 - The Docker Engine client: its readers, power acts, log and exec against a recorded engine on a unix socket; its URIs and endpoints.
+- Docker Swarm: the client and the command against the recorded answers of a real swarm (`lib/docker/fixtures/swarm.json`, `cli/tests/swarm_recorded.rs`); live with `AO_VCFT_LIVE_SWARM=<a manager's socket>`, on a service of the test's own.
+- Nomad: the client and the command against the recorded answers of a real cluster (`lib/nomad/fixtures/nomad.json`, `cli/tests/nomad_recorded.rs`); live with `AO_VCFT_LIVE_NOMAD=<a socket of an agent's API>`, on a job of the test's own.
 - The Proxmox LXC client: its readers and power tasks against recorded answers (vvft's `Recorded` transport).
 - The wire: HTTP/1.1 bodies (chunked, by length, to the end), the upgrade, websocket frames.
 - The Podman client: its readers against recorded answers (`podman … --format json`), its plans, its URIs; the command against a stand-in podman (`cli/tests/fixtures/podman-stub.sh`).

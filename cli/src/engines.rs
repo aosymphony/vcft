@@ -1,10 +1,10 @@
 //! THE ENGINES BESIDE PODMAN — containerd (and its CRI), CRI-O, Incus, LXD,
-//! LXC, systemd-nspawn, Apptainer, wasmtime (crate vcft-engines, one client
+//! LXC, systemd-nspawn, Apptainer, Enroot, podman-hpc, Charliecloud, Sarus, wasmtime (crate vcft-engines, one client
 //! each). On them vcft lists the containers (and the CRI's pods), shows one
 //! and its state, starts, stops and restarts it where the engine has the
 //! act, reads its output and opens the audited session — the same commands,
 //! messages and events as on Podman. What an engine cannot do is refused
-//! with the engine's reason; OpenVZ / Virtuozzo, Enroot and Charliecloud
+//! with the engine's reason; OpenVZ / Virtuozzo
 //! are declared and answer why they have no client.
 
 use std::collections::BTreeMap;
@@ -43,7 +43,7 @@ pub fn client(engine_uri: &str) -> Option<en::Result<Box<dyn Client>>> {
 }
 
 /// The form of these engines' URIs, for a refusal.
-pub const FORM: &str = "<scheme>:///user, <scheme>:///system, <scheme>://<host> — containerd, containerd+cri, crio, incus, lxd, lxc, nspawn, apptainer, wasm";
+pub const FORM: &str = "<scheme>:///user, <scheme>:///system, <scheme>://<host> — containerd, containerd+cri, crio, incus, lxd, lxc, nspawn, apptainer, enroot, podman-hpc, charliecloud, sarus, wasm";
 
 /// What a probe says of such an engine: (state, reason).
 pub fn probe(engine_uri: &str) -> (String, String) {
@@ -70,7 +70,7 @@ pub fn probe(engine_uri: &str) -> (String, String) {
 fn row(engine_uri: &str, i: &Instance) -> Value {
     json!({
         "uri": format!("{engine_uri}/{}", i.name), "engine": engine_uri, "name": i.name, "id": i.id,
-        "image": i.image, "state": i.state, "status": i.status, "created": i.created, "started": "",
+        "kind": i.kind, "image": i.image, "state": i.state, "status": i.status, "created": i.created, "started": "",
         "exit_code": Value::Null, "ports": Vec::<String>::new(), "labels": i.labels, "owner": owner(&i.labels),
         "pod": i.pod, "networks": Vec::<String>::new(), "command": Vec::<String>::new(), "addresses": i.addresses, "pid": i.pid,
     })
@@ -157,8 +157,10 @@ pub fn at(ctx: &Ctx, reg: &Registry, target: Option<&String>) -> Option<Result<A
     let (name, query) = path.split_once('?').unwrap_or((&path, ""));
     let options: BTreeMap<String, String> = query.split('&').filter(|kv| !kv.is_empty()).map(|kv| kv.split_once('=').unwrap_or((kv, ""))).map(|(k, v)| (k.to_string(), v.to_string())).collect();
     // a project's container (<project>/<name>) is Incus's and LXD's alone
-    let nested = name.contains('/') && !(entry.uri.starts_with("incus:") || entry.uri.starts_with("lxd:"));
-    if !en::uri::is_name(name) || nested || name.matches('/').count() > 1 {
+    let project = entry.uri.starts_with("incus:") || entry.uri.starts_with("lxd:");
+    // Charliecloud's and Sarus's names are image references
+    let reference = entry.uri.starts_with("charliecloud:") || entry.uri.starts_with("sarus:");
+    if !en::uri::is_name(name) || (!reference && name.matches('/').count() > usize::from(project)) {
         say(msgs::NOT_A_URI, &[("target", &t), ("what", "container"), ("form", &format!("<engine-uri>/<name> — {FORM}"))]);
         return Some(Err(1));
     }
@@ -236,7 +238,7 @@ pub fn status(ctx: &Ctx, target: Option<&String>) -> Option<Done> {
 }
 
 /// The dry run's report: the engine's calls it would make, nothing done.
-fn preview(ctx: &Ctx, target: &str, calls: &[en::Call], state: &str, summary: &str) -> Done {
+pub fn preview(ctx: &Ctx, target: &str, calls: &[en::Call], state: &str, summary: &str) -> Done {
     let lines: Vec<String> = calls.iter().map(|c| command_spec::dry_run::quoted(c)).collect();
     for l in &lines {
         say(8121, &[("what", l)]);
@@ -320,6 +322,38 @@ pub fn power(ctx: &Ctx, target: Option<&String>, op: Power, timeout: Option<&Str
     })())
 }
 
+/// `delete container` on the engines whose containers vcft deletes (Enroot's
+/// root filesystems, podman-hpc's): `None` = not one of them.
+pub fn delete(ctx: &Ctx, target: Option<&String>, force: bool) -> Option<Done> {
+    let reg = ops::registry().ok()?;
+    let at = match at(ctx, &reg, target)? {
+        Ok(a) => a,
+        Err(c) => return Some(Err(c)),
+    };
+    if at.client.plan_delete(&Instance::default(), force).is_none() {
+        return None;
+    }
+    Some((|| {
+        let i = find(ctx, &at)?;
+        ops::not_owned(ctx, &at.uri, &i.labels)?;
+        let calls = at.client.plan_delete(&i, force).unwrap_or(Ok(vec![])).map_err(|e| failed(ctx, &at, &e))?;
+        if (i.running() || i.state == "paused") && !force {
+            return Err(refuse(ctx, &at.uri, &format!("the container is {} — stop it first, or --force", i.state)));
+        }
+        if ctx.dry {
+            return preview(ctx, &at.uri, &calls, &i.state, "the container would be deleted");
+        }
+        if let Err(e) = at.client.run(&calls) {
+            events::record(&ctx.command, &at.uri, "failed", &e.message);
+            return Err(failed(ctx, &at, &e));
+        }
+        say(msgs::DELETED, &[("kind", "container"), ("target", &at.uri), ("detail", "")]);
+        events::record(&ctx.command, &at.uri, "ok", &format!("deleted ({})", i.state));
+        ctx.report(&json!({ "ok": true, "command": ctx.command, "target": at.uri, "state_before": i.state }), &format!("{}: deleted", at.uri));
+        Ok(())
+    })())
+}
+
 pub fn logs(ctx: &Ctx, target: Option<&String>, follow: bool, tail: Option<&String>) -> Option<Done> {
     let reg = ops::registry().ok()?;
     let at = match at(ctx, &reg, target)? {
@@ -372,7 +406,10 @@ pub fn exec(ctx: &Ctx, target: Option<&String>, command: Option<&String>, tty: O
             v => return Err(bad("tty", v, "true, false or empty")),
         };
         let i = find(ctx, &at)?;
-        if !i.running() {
+        // a session on an image is a container of it, made for the session
+        if !i.running() && i.kind != "image" {
+            // an engine whose containers are not started here says it itself
+            at.client.console(&i, "", false).map_err(|e| failed(ctx, &at, &e))?;
             return Err(refuse(ctx, &at.uri, &format!("the container is {} — a session needs it running (start container)", i.state)));
         }
         let session = crate::container::session_id();
@@ -480,16 +517,19 @@ mod tests {
         assert!(t("podman:///user/web").is_none(), "Podman's flow goes on");
         assert!(t("web").is_none(), "a bare name is the default engine's");
         assert_eq!(t("nspawn:///system/-rf").unwrap().err(), Some(1), "an option is no name");
+        for image in ["charliecloud:///user/tools/alpine:3.20", "sarus:///user/nvcr.io/nvidia/k8s/cuda-sample:nbody"] {
+            assert_eq!(t(image).unwrap().unwrap().name, image.split_once("/user/").unwrap().1, "an image's name is its reference");
+        }
         assert_eq!(t("wasm:///user/a/b").unwrap().err(), Some(1), "only Incus and LXD have <project>/<name>");
-        assert_eq!(t("enroot:///user/job1").unwrap().err(), Some(1), "a declared engine answers why");
+        assert_eq!(t("openvz:///system/job1").unwrap().err(), Some(1), "a declared engine answers why");
         assert_eq!(t("nspawn:///elsewhere/web").unwrap().err(), Some(1));
     }
 
     // tests: list engines, probe engine, verify engine
     #[test]
     fn a_declared_engine_is_probed_as_declared_and_lists_keep_to_built_engines() {
-        let (state, reason) = probe("charliecloud:///user");
-        assert!(state == "declared" && reason.contains("ch-run"), "{state}: {reason}");
+        let (state, reason) = probe("openvz:///system");
+        assert!(state == "declared" && reason.contains("vzctl"), "{state}: {reason}");
         let e = |u: &str| Entry { uri: u.into(), ..Entry::default() };
         let (podman, these) = partition(vec![e("podman:///user"), e("nspawn:///system"), e("openvz://n1"), e("docker://h1")]);
         assert_eq!(these.iter().map(|x| x.uri.as_str()).collect::<Vec<_>>(), ["nspawn:///system"]);

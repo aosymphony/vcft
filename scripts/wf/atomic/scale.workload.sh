@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scale workload.sh — standalone shell form of ../../../specs/run/wf/atomic/scale.workload.yaml.
-# Scale a Deployment or a StatefulSet of a Kubernetes platform to a
-# number of replicas
+# Scale a Deployment, a StatefulSet, a Docker Swarm's service or a
+# Nomad job's group to a number of replicas
 # 1 step(s).
 # Required (export as environment variables): TARGET, REPLICAS
 # Optional (--flag, or environment variable): --workflow, --workload,

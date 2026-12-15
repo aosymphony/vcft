@@ -177,7 +177,7 @@ pub fn is_act(path: &str) -> bool {
     matches!(
         path,
         "start container" | "stop container" | "restart container" | "kill container" | "pause container" | "resume container" | "delete container" | "update container" | "update pod" | "rollback container" | "rollback pod" | "migrate container" | "migrate pod" | "commit container"
-            | "exec container" | "attach container" | "start pod" | "stop pod" | "restart pod" | "delete pod" | "restart workload" | "scale workload" | "update workload" | "rollback workload" | "create snapshot" | "revert snapshot" | "delete snapshot"
+            | "exec container" | "attach container" | "start pod" | "stop pod" | "restart pod" | "delete pod" | "restart workload" | "scale workload" | "update workload" | "rollback workload" | "delete workload" | "create snapshot" | "revert snapshot" | "delete snapshot"
     )
 }
 
@@ -195,6 +195,8 @@ pub fn classes_of_target(rows: &[Value], target: &str) -> Vec<String> {
             uri == t
                 || uri.starts_with(&format!("{t}/"))
                 || pod.as_ref().is_some_and(|(e, p)| e == engine && r["pod"].as_str() == Some(p.as_str()))
+                || (t.contains("/job/") && r["workload"].as_str().zip(r["namespace"].as_str()).is_some_and(|(w, ns)| format!("{engine}/{ns}/{w}/").starts_with(&format!("{t}/"))))
+                || (t.contains("/service/") && r["workload"].as_str().is_some_and(|w| t == format!("{engine}/{w}")))
                 || workload.as_ref().is_some_and(|w| r["workload"].as_str().is_some_and(|x| !x.is_empty() && *w == format!("{engine}/{}/{x}", r["namespace"].as_str().unwrap_or(""))))
         })
         .filter_map(|r| r["class"].as_str().map(str::to_string))
@@ -211,6 +213,9 @@ pub fn gate_target(ctx: &Ctx, path: &str, target: Option<&String>) -> Option<Res
     let t = target.map(|t| t.trim()).filter(|t| !t.is_empty())?;
     // a Kubernetes platform does only its own acts (the others are refused there, asking nothing)
     if vcft_kube::is(t) && !matches!(path, "restart container" | "restart pod" | "restart workload" | "scale workload" | "update workload" | "rollback workload" | "delete pod" | "exec container") {
+        return None;
+    }
+    if (vcft_docker::swarm::is(t) && !crate::swarm::acts(path)) || (vcft_nomad::is(t) && !crate::nomad::acts(path)) {
         return None;
     }
     let reg = crate::registry::load().ok()?;

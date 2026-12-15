@@ -15,9 +15,8 @@ rc=0; "$bin" list runtimes > "$work/o.txt" 2>&1 || rc=$?; refused
 rc=0; "$bin" show runtime --name crun > "$work/o.txt" 2>&1 || rc=$?; refused
 rc=0; "$bin" add runtime --name kata > "$work/o.txt" 2>&1 || rc=$?; refused
 rc=0; "$bin" remove runtime --name kata > "$work/o.txt" 2>&1 || rc=$?; refused
-rc=0; "$bin" convert image --target localhost/a:1 --format docker > "$work/o.txt" 2>&1 || rc=$?; refused
 # nothing was asked of the engine, the container is as it was
 test "$(calls | wc -l)" = 0
 test "$(cstate web)" = running
 "$bin" info > "$work/info.txt" 2>&1
-grep -Eq '^ +convert image +P2 ' "$work/info.txt"
+grep -Eq '^ +add runtime +P2 ' "$work/info.txt"

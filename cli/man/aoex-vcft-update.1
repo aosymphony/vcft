@@ -2,11 +2,11 @@
 .el .ds Aq '
 .TH aoex-vcft-update 1  "aoex-vcft-update " 
 .SH NAME
-aoex\-vcft\-update \- Change: container, pod, stack, workload, registry
+aoex\-vcft\-update \- Change: container, pod, stack, workload, node, registry
 .SH SYNOPSIS
 \fBaoex\-vcft\-update\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-Change: container, pod, stack, workload, registry
+Change: container, pod, stack, workload, node, registry
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
@@ -23,7 +23,10 @@ aoex\-vcft\-update\-stack(1)
 Pull the newer images of a stack and make what changed again
 .TP
 aoex\-vcft\-update\-workload(1)
-Give a Kubernetes workload another image — the rolling update
+Give a workload another image — the rolling update
+.TP
+aoex\-vcft\-update\-node(1)
+Set the availability of a Docker Swarm\*(Aqs or a Nomad cluster\*(Aqs node: active, pause or drain
 .TP
 aoex\-vcft\-update\-registry(1)
 Change a registry\*(Aqs connection

@@ -6,7 +6,9 @@
 //! whose program is not there is said and left out; without the variable
 //! nothing is done. The test only touches what it made: a container
 //! `vcft-live-<pid>` (containerd), an instance of the same name (Apptainer;
-//! AO_VCFT_LIVE_SIF names the image), a module of the same name (wasmtime).
+//! AO_VCFT_LIVE_SIF names the image), a module of the same name (wasmtime), a
+//! root filesystem and a podman-hpc container of the same name (Enroot,
+//! podman-hpc), the SIF and the squashfs converted from alpine:3.20.
 //!
 //! containerd is the caller's rootless one (XDG_RUNTIME_DIR as its
 //! RootlessKit was started with); the image `docker.io/library/alpine:3.20`
@@ -244,14 +246,120 @@ fn declared_and_absent_engines_answer_what_they_are() {
         return;
     }
     let e = Estate::new();
-    for u in ["enroot:///user", "openvz://node1", "wasm:///user"] {
+    for u in ["openvz://node1", "wasm:///user"] {
         e.ok(&["add", "engine", "--target", u]);
     }
     let rows = e.ok(&["list", "engines"]);
     let by = |u: &str| rows["engines"].as_array().and_then(|a| a.iter().find(|r| r["uri"] == u).cloned()).unwrap_or_default();
-    assert_eq!(by("enroot:///user")["state"], "declared");
     assert_eq!(by("openvz://node1")["state"], "declared");
     assert!(by("openvz://node1")["reason"].as_str().unwrap_or("").contains("Enterprise edition"));
-    assert!(e.no(&["start", "container", "--target", "enroot:///user/job1"]).contains("declared only"));
+    assert!(e.no(&["start", "container", "--target", "openvz://node1/job1"]).contains("declared only"));
     assert!(e.no(&["add", "engine", "--target", "nspawn:///elsewhere"]).contains("VCFT1014E"));
+}
+
+const ALPINE: &str = "podman:///user/image/docker.io/library/alpine:3.20";
+
+fn tool(p: &std::path::Path, args: &[&str]) -> Output {
+    let o = Command::new(p).args(args).output().unwrap();
+    assert!(o.status.success(), "{args:?}: {}", String::from_utf8_lossy(&o.stderr));
+    o
+}
+
+// tests: convert image, verify engine, list containers, exec container, stop container, delete container
+/// An image becomes Enroot's squashfs, its root filesystem is listed at
+/// rest and with a container on it, a command runs in that one, and it is
+/// deleted when nothing runs on it.
+#[test]
+fn enroot_lists_what_runs_and_deletes_what_rests() {
+    let Some(enroot) = program("enroot") else { return };
+    let (e, n, engine) = (Estate::new(), name(), "enroot:///user");
+    assert!(e.ok(&["verify", "engine", "--target", engine])["version"].as_str().unwrap_or("").starts_with("enroot "));
+    let file = e.0.path().join("a.sqsh").display().to_string();
+    let plan = e.ok(&["convert", "image", "--target", ALPINE, "--format", "enroot", "--archive", &file, "--dry-run"]);
+    assert!(plan.to_string().contains("import --output") && !std::path::Path::new(&file).exists(), "{plan}");
+    assert!(e.ok(&["convert", "image", "--target", ALPINE, "--format", "enroot", "--archive", &file])["bytes"].as_u64() > Some(1 << 20));
+    assert!(!std::path::Path::new(&format!("{file}.path")).exists());
+    assert!(e.no(&["convert", "image", "--target", ALPINE, "--format", "enroot", "--archive", &file]).contains("already there"));
+    tool(&enroot, &["create", "--name", &n, &file]);
+    let uri = format!("{engine}/{n}");
+    assert_eq!(e.state(&uri), "stopped");
+    assert!(e.no(&["exec", "container", "--target", &uri, "--command", "id"]).contains("no process runs"));
+    let mut job = Command::new(&enroot).args(["start", &n, "sleep", "60"]).spawn().unwrap();
+    let up = (0..50).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        e.state(&uri) == "running"
+    });
+    assert!(up, "the container runs on {n}");
+    let o = e.run(&["exec", "container", "--target", &uri, "--command", "cat /etc/alpine-release"]);
+    assert!(o.status.success() && String::from_utf8_lossy(&o.stdout).contains("3.20"), "{o:?}");
+    assert!(e.no(&["stop", "container", "--target", &uri]).contains("process of its job"));
+    assert!(e.no(&["logs", "container", "--target", &uri]).contains("output of its job"));
+    assert!(e.no(&["delete", "container", "--target", &uri, "--force"]).contains("running processes"));
+    let _ = job.kill();
+    let _ = job.wait();
+    let rests = (0..50).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        e.state(&uri) == "stopped"
+    });
+    assert!(rests, "nothing runs on {n} any more");
+    e.ok(&["delete", "container", "--target", &uri]);
+    assert!(e.listed(engine, &n).is_none());
+}
+
+// tests: verify engine, list containers, start container, stop container, restart container, logs container, exec container, delete container
+#[test]
+fn podman_hpc_s_containers_are_powered_read_and_deleted() {
+    let Some(hpc) = program("podman-hpc") else { return };
+    let (e, n, engine) = (Estate::new(), name(), "podman-hpc:///user");
+    assert!(e.ok(&["verify", "engine", "--target", engine])["version"].as_str().unwrap_or("").starts_with("Podman-HPC "));
+    tool(&hpc, &["run", "-d", "--name", &n, "docker.io/library/alpine:3.20", "sh", "-c", "echo out; echo err >&2; exec sleep 300"]);
+    let uri = format!("{engine}/{n}");
+    assert_eq!(e.state(&uri), "running");
+    let o = e.run(&["logs", "container", "--target", &uri]);
+    let t = String::from_utf8_lossy(&o.stdout).into_owned();
+    assert!(o.status.success() && t.contains("out") && t.contains("err"), "{o:?}");
+    let o = e.run(&["exec", "container", "--target", &uri, "--command", "cat /etc/alpine-release"]);
+    assert!(o.status.success() && String::from_utf8_lossy(&o.stdout).contains("3.20"), "{o:?}");
+    assert!(e.no(&["delete", "container", "--target", &uri]).contains("stop it first"));
+    e.ok(&["stop", "container", "--target", &uri, "--timeout", "1"]);
+    assert_ne!(e.state(&uri), "running");
+    e.ok(&["start", "container", "--target", &uri]);
+    e.ok(&["restart", "container", "--target", &uri, "--timeout", "1"]);
+    assert_eq!(e.state(&uri), "running");
+    e.ok(&["delete", "container", "--target", &uri, "--force"]);
+    assert!(e.listed(engine, &n).is_none());
+}
+
+// tests: convert image
+#[test]
+fn an_image_becomes_a_sif_that_starts() {
+    let Some(made) = program("apptainer").or_else(|| program("singularity")) else { return };
+    let e = Estate::new();
+    let file = e.0.path().join("a.sif").display().to_string();
+    let v = e.ok(&["convert", "image", "--target", ALPINE, "--archive", &file]);
+    assert_eq!((v["format"].as_str(), v["file"].as_str()), (Some("sif"), Some(file.as_str())));
+    assert!(!std::path::Path::new(&format!("{file}.oci.tar")).exists(), "the archive between is gone");
+    let o = tool(&made, &["exec", &file, "cat", "/etc/alpine-release"]);
+    assert!(String::from_utf8_lossy(&o.stdout).starts_with("3.20"));
+}
+
+// tests: verify engine, list containers, exec container, stop container, delete container
+/// The images of ch-image's storage: listed, a session in a container of
+/// one, deleted. CH_IMAGE_STORAGE names the storage, ALPINE_ROOT_TAR the
+/// tarball of a root filesystem to import.
+#[test]
+fn charliecloud_s_images_are_listed_run_and_deleted() {
+    let (Some(ch), Ok(tar)) = (program("ch-image"), std::env::var("ALPINE_ROOT_TAR")) else { return };
+    let (e, n, engine) = (Estate::new(), name(), "charliecloud:///user");
+    assert!(e.ok(&["verify", "engine", "--target", engine])["version"].as_str().unwrap_or("").starts_with("Charliecloud "));
+    let image = format!("tools/{n}:1");
+    tool(&ch, &["import", &tar, &image]);
+    let uri = format!("{engine}/{image}");
+    assert_eq!(e.listed(engine, &image).expect("listed")["uri"], uri.as_str());
+    let o = e.run(&["exec", "container", "--target", &uri, "--command", "cat /etc/alpine-release"]);
+    assert!(o.status.success() && String::from_utf8_lossy(&o.stdout).contains("3.20"), "{o:?}");
+    assert!(e.no(&["stop", "container", "--target", &uri]).contains("process of its job"));
+    assert!(e.no(&["delete", "container", "--target", &format!("{engine}/tools/none:1")]).contains("VCFT1013E"));
+    e.ok(&["delete", "container", "--target", &uri]);
+    assert!(e.listed(engine, &image).is_none());
 }

@@ -21,7 +21,7 @@ Print version
 .SH SUBCOMMANDS
 .TP
 aoex\-vcft\-list(1)
-List: containers, pods, workloads, software, images, image\-rules, scans, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
+List: containers, pods, workloads, nodes, secrets, configs, software, images, image\-rules, scans, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
 .TP
 aoex\-vcft\-show(1)
 Show one: container, pod, image, volume, network, engine, snapshot, stack, registry, runtime, scan, sbom
@@ -54,7 +54,7 @@ aoex\-vcft\-resume(1)
 Resume: container
 .TP
 aoex\-vcft\-delete(1)
-Delete: container, pod, image, volume, network, snapshot, stack, image\-rule
+Delete: container, pod, workload, image, volume, network, snapshot, stack, image\-rule
 .TP
 aoex\-vcft\-logs(1)
 A container\*(Aqs log
@@ -75,7 +75,7 @@ aoex\-vcft\-status(1)
 The state of: container, failover
 .TP
 aoex\-vcft\-update(1)
-Change: container, pod, stack, workload, registry
+Change: container, pod, stack, workload, node, registry
 .TP
 aoex\-vcft\-commit(1)
 Make an image of a container

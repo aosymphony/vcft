@@ -34,6 +34,8 @@ topic: container-types
 | Podman | oci | yes | start, stop, restart, kill, pause, unpause | exec | yes, followed | live | the `podman` command: the caller's, the host's socket, ssh |
 | Docker Engine | oci | yes | start, stop, restart, kill, pause, unpause | exec | yes, followed | live on the same API as Podman serves it | Docker Engine API: unix socket, TLS, ssh |
 | Kubernetes (OpenShift, OKD, K3s) | orchestrator | the pods with the containers inside, the workloads (Deployments, StatefulSets, DaemonSets) | restart workload (rollout restart), scale workload, delete pod; start, stop, pause and kill of a container refused | exec (the API's websocket) | yes, followed | live: kind (Kubernetes v1.37.0) read and changed, a lab K3s read | the cluster's API with a bearer token or a kubeconfig |
+| Docker Swarm | orchestrator | the services' tasks (containers), the services (workloads), the nodes, the stacks, the networks; the names of the secrets and configs | restart, scale, update, rollback and delete workload, update node (active, pause, drain); start, stop, pause and kill of a container refused | refused: the node's own Docker engine has the session | yes, followed | live: Docker 29.10, two nodes, services on the host's network; overlay networks and published ports not proven | the Docker Engine API of a manager: unix socket, TLS, ssh |
+| Nomad | orchestrator | the tasks of the allocations (containers), the jobs by task group (workloads), the nodes | restart, scale, update, rollback and delete workload, update node (active, pause, drain); start, stop, pause and kill of a container refused | refused: the Docker engine of its node has the session | yes; followed: the standard output | live: Nomad 2.1, one node, the docker driver; the ACL token and a drain on recordings | the HTTP API of an agent, TLS, an ACL token |
 | containerd | oci | a namespace's containers; its CRI's pod sandboxes and their containers | start, stop, restart (the CRI: start and stop, restart refused — the kubelet restarts) | exec | yes, followed | live: rootless containerd 2.4 with nerdctl 2.4; the CRI's pods, containers and acts on recordings | `nerdctl` on the daemon's socket; its CRI through `crictl` |
 | CRI-O | oci | pod sandboxes and their containers | start, stop; restart refused (the kubelet restarts) | exec | yes, followed | recordings | the CRI on its socket through `crictl` |
 | Incus | system | the containers of every project (virtual machines are vvft's) | start, stop, restart | `incus exec` | the console log, read, not followed | live for verify, list, show and status (Incus 6.0); power, console log and session on recordings | REST over unix socket / HTTPS |
@@ -43,7 +45,10 @@ topic: container-types
 | Proxmox LXC | system | yes | start, stop, restart, kill | the container's terminal | no: the log stays inside | live | Proxmox VE REST API |
 | OpenVZ / Virtuozzo | system | — | — | — | — | declared: the client is the Enterprise edition's and is not built | — |
 | Apptainer / SingularityCE | hpc | the caller's instances | start from its image, stop, restart | exec in the instance | the instance's two log files, followed | live: Apptainer 1.5, unprivileged | `apptainer instance …`, `apptainer exec instance://…` |
-| Enroot, Charliecloud | hpc | — | — | — | — | declared: no engine to ask — a container is a process of its job | — |
+| Enroot | hpc | the caller's root filesystems and the containers that run on them | refused: a container starts and ends with its job; a root filesystem at rest is deleted | exec in a running one | refused: the job's output | live: Enroot 4.2, unprivileged | `enroot list --fancy`, `enroot exec`, `enroot remove` |
+| podman-hpc | hpc | the containers of its own store | start, stop, restart, delete | exec | yes, followed | live: podman-hpc 1.2, rootless | `podman-hpc …`, on the node or over ssh |
+| Charliecloud | hpc | the images of `ch-image`'s storage, of kind image; nothing lists the running ones | refused: a container starts and ends with its job; an image is deleted | a container of the image for the session | refused: the job's output | live: Charliecloud 0.45, unprivileged | `ch-image list`, `ch-image delete`, `ch-run` |
+| Sarus | hpc | the caller's running containers; the images, of kind image | stop ends a running one, the rest refused: a container starts with its job; an image is deleted | a container of an image for the session; refused in a running one | refused: the job's output | on the answers of its user guide (Sarus 1.7); not run: it needs a setuid root program | `sarus ps`, `sarus images`, `sarus kill`, `sarus rmi`, `sarus run` |
 | Shifter | hpc | the image gateway's images | refused: a container is a process of its batch job | a container of the image for the session | refused: the job's output | recordings | `shifterimg` and `shifter` over ssh or on the node; the image gateway's API with a munge credential |
 | gVisor | sandboxed | the host engine's containers whose runtime is runsc | start, stop, restart; a new one from an image | exec | yes, followed | live under rootless Podman; under containerd and Docker written, not run | the host engine's command: `podman`, `nerdctl`, `docker`; another host over ssh |
 | Kata Containers | sandboxed | containerd's containers whose runtime is the Kata shim | start, stop, restart; a new one from an image | exec | yes, followed | recordings | `nerdctl` (or `docker`) on the host or over ssh |
@@ -58,7 +63,7 @@ topic: container-types
 ## The rules
 
 - An engine of a built provider is added as a platform (`aoex vcft add platform --target <uri>`), tested (`verify platform`) and listed with its type (`list platforms`); its containers join `list containers` with `type` and `kind` in the JSON answer.
-- `show`, `status`, `start`, `stop`, `restart`, `logs` and `exec container` take a container on such an engine; every other command is refused there and does nothing.
+- `show`, `status`, `start`, `stop`, `restart`, `logs` and `exec container` take a container on such an engine; `delete container` one of Enroot's and podman-hpc's; every other command is refused there and does nothing.
 - What an engine does not have is refused with the engine's reason and what does it instead; nothing is listed that the engine did not answer.
 - A change shows its calls with `--dry-run` and makes exactly those calls in the run.
 - A container that exists only while it runs is started from what the target names: `…/<name>?image=<reference>` (a runtime under a host engine, `&command=<word>+<word>`), `…/<name>?module=<file.wasm>` (WasmEdge, `&args=<a>+<b>`), `…/<name>?from=<application>&listen=<ip:port>` (Spin).
@@ -107,6 +112,8 @@ topic: container-types
 
 | Engine URI | What it reaches |
 |---|---|
+| `enroot:///user`, `enroot://<host>` | the calling account's Enroot: its root filesystems (`ENROOT_DATA_PATH`) and what runs on them; another host's over ssh |
+| `podman-hpc:///user`, `podman-hpc://<host>` | the calling account's podman-hpc store; another host's over ssh |
 | `shifter://<login-node>` | a site's Shifter over ssh: `shifterimg images` |
 | `shifter:///system` | Shifter on this node |
 | `shifter://<login-node>?gateway=http://<host>:5000&system=<name>` | the image gateway's API (`GET /api/list/<system>/`), authenticated with the caller's munge credential |
@@ -115,6 +122,25 @@ topic: container-types
 - vcft lists the gateway's images, each of kind `image` with the gateway's status (READY, PULLING, FAILURE); an image has no power state.
 - `exec container` on an image runs `shifter --image=<type>:<tag>`: a container of that image for the length of the session.
 - The jobs themselves are the workload manager's.
+- An Enroot container is a process of its job too, but Enroot lists it: a root filesystem is `running` while a container runs on it and `stopped` at rest.
+- A container Enroot started straight from a squashfs file has no name there: vcft lists it as `pid-<its first process>`.
+- `delete container` on Enroot removes a root filesystem at rest; one with a running container is refused, `--force` too.
+
+### Jobs in containers
+
+| Runtime of `aoex wlen submit --oci-runtime` | Image | Made by |
+|---|---|---|
+| `apptainer`, `singularity` | a SIF file, a sandbox directory, `docker://<reference>` | `aoex vcft convert image --format sif` |
+| `podman-hpc` | an image reference | `podman-hpc pull` |
+| `enroot` | a root filesystem's name, a squashfs file | `aoex vcft convert image --format enroot` |
+| `pyxis` (a Slurm partition) | a reference, a squashfs file the nodes see | `aoex vcft convert image --format enroot` |
+
+### An image converted
+
+- `aoex vcft convert image --target podman:///user/image/<reference> --format sif` saves the image as an OCI archive and has `apptainer build` (else `singularity build`) make the SIF, unprivileged; any Podman engine's image.
+- `--format enroot` has `enroot import` make the squashfs from the calling account's own Podman; an image of another engine is refused with that reason.
+- The file is `--archive <path>`, else `$AO_DATA/vcft/exports/<name>-<time>.sif` or `.sqsh`; one that is there is never overwritten, half a file is removed.
+- Enroot's import from a registry (`docker://`) needs the file capabilities of its package `enroot+caps`; the import from Podman needs none.
 
 ## Non-Linux
 

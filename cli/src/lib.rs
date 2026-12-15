@@ -33,6 +33,7 @@
 //! prod.
 
 mod container;
+mod convert;
 mod checks;
 mod classes;
 mod compose;
@@ -60,7 +61,9 @@ pub mod backup;
 pub mod scan;
 mod snapshot;
 mod software;
+mod nomad;
 mod stack;
+mod swarm;
 mod types;
 mod update;
 
@@ -132,6 +135,12 @@ fn labels_of(target: &str) -> Option<std::collections::BTreeMap<String, String>>
     let reg = registry::load().ok()?;
     if vcft_kube::is(target) {
         return kube::labels_of(target);
+    }
+    if vcft_docker::swarm::is(target) {
+        return swarm::labels_of(target);
+    }
+    if vcft_nomad::is(target) {
+        return nomad::labels_of(target);
     }
     let on = ops::resolve_quiet(&reg, target)?;
     on.engine.container(&on.name).ok().map(|d| d.labels)
@@ -330,6 +339,14 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
     if let Some(done) = kube::route(&ctx, &path, t, sm) {
         return done;
     }
+    // a swarm's, through the Docker Engine API of one of its managers
+    if let Some(done) = swarm::route(&ctx, &path, t, sm) {
+        return done;
+    }
+    // a Nomad cluster's, through its HTTP API
+    if let Some(done) = nomad::route(&ctx, &path, t, sm) {
+        return done;
+    }
     // a container command on a platform reached over its API (Docker
     // Engine, Proxmox LXC)
     if let Some(r) = platform::route(&ctx, &path, t, &|k| one(sm, k).cloned(), &|k| many(sm, k), switch(sm, "follow")) {
@@ -452,6 +469,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "delete image" => image::delete(&ctx, t, switch(sm, "force")),
         "load image" => image::load(&ctx, one(sm, "source"), t.map(String::as_str)),
         "save image" => image::save(&ctx, t, one(sm, "archive")),
+        "convert image" => convert::image(&ctx, t, one(sm, "format"), one(sm, "archive")),
         "sign image" => checks::sign(&ctx, t, one(sm, "key")),
         "verify image" => checks::verify(&ctx, t, one(sm, "key")),
         "list image-rules" => checks::list(&ctx),
@@ -504,6 +522,12 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "scale workload" => kube::no_workload(t),
         "update workload" => kube::no_workload(t),
         "rollback workload" => kube::no_workload(t),
+        // a swarm's own (swarm::route takes a swarm's target before this)
+        "delete workload" => swarm::no_swarm(t, "the workload", vcft_docker::swarm::SERVICE_FORM),
+        "update node" => swarm::no_swarm(t, "the node", vcft_docker::swarm::NODE_FORM),
+        "list nodes" => swarm::list_nodes(&ctx, t),
+        "list secrets" => swarm::list_named(&ctx, t, "secrets"),
+        "list configs" => swarm::list_named(&ctx, t, "configs"),
         other => match core::unbuilt(&FAMILY, &other.split(' ').collect::<Vec<_>>()) {
             Some((p, c)) => core::refuse_unbuilt(&FAMILY, &p, c),
             None => {

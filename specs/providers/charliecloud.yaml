@@ -1,29 +1,30 @@
 # vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
-# §2.3): what vcft does with the outside system for ITS purpose (the
-# container engines it works with: their containers, power acts, logs and
-# sessions — the client is lib/engines). Checked by `aoex prvd check`.
-# `version` is this PART's own version; `supports` names the PRODUCT
-# versions — ` (tested)` = a real run proved it, the rest are written for
-# from the vendor's documentation. `subclass` is the engine's type in
-# vcft's engine table (lib/core/src/providers.rs).
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the engine as a platform under management; the
+# client is lib/engines). Checked by `aoex prvd check`. `version` is this
+# PART's own version; `supports` names the PRODUCT versions — ` (tested)` =
+# a real run proved it. `subclass` is the engine's type in vcft's engine
+# table (lib/core/src/providers.rs).
 provider: charliecloud
 title: Charliecloud
 vendor: Los Alamos National Laboratory
-what: "LANL's unprivileged HPC container tool — declared: Charliecloud has no engine and no list of running containers"
+what: "LANL's unprivileged HPC container tool — the images of ch-image's storage listed, a session run in a container of one, an image deleted"
 class: container
 subclass: hpc
 version: 0.1.0
 supports:
-  - "Charliecloud 0.38"
-state: planned
+  - "Charliecloud 0.45 (tested)"
+state: partial
 licence: Proprietary
+requires:
+  tools: [ch-image, ch-run]
 contributes:
   - point: vcft.engine@1
     name: charliecloud
     load: builtin
     crate: vcft-engines
-    operations: [list, power, session]
-    edition: enterprise
-    state: planned
-    note: "scheme charliecloud:// is declared (lib/engines/src/declared.rs): ch-run starts a container as a process of its job and nothing lists running ones; an engine is registered and listed as declared and every command answers that"
+    operations: [verify, list, logs, session]
+    edition: tiny
+    state: partial
+    note: "scheme charliecloud:// (lib/engines/src/charliecloud.rs: ch-image --version, list, delete; ch-run <image> -- for a session; ://<host> over ssh). A container is a process of its job and nothing lists the running ones: nothing is powered, the log is the job's. Live on ao01: Charliecloud 0.45.2 unprivileged — verify, list, exec, delete through `aoex vcft`. Not built: ch-image pull, build"
 docs: [docs/md/providers.md]

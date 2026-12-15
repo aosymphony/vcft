@@ -119,7 +119,7 @@ topic: failover
 - A Kubernetes, OpenShift, OKD or K3s platform reschedules its pods on another node by itself.
 - vcft never starts a second copy: `add failover` on such a container is refused with that sentence.
 - `status failover` names each such platform: `orchestrator`.
-- Nomad and Docker Swarm are no providers of vcft: their own schedulers do the same.
+- Docker Swarm and Nomad are providers of vcft (type `orchestrator`): their schedulers start the tasks of a lost node on another one by themselves, so `add failover` on a container of theirs is refused with the same sentence.
 
 ## 6 · Placing and starting
 

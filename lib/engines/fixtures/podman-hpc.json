@@ -1,0 +1,33 @@
+[
+ {
+  "argv": [
+   "podman-hpc",
+   "infohpc"
+  ],
+  "code": 0,
+  "stdout": "Podman-HPC Version: 1.2.2\npodman_bin (default): /usr/bin/podman\nmount_program (env: PODMANHPC_MOUNT_PROGRAM): /usr/bin/fuse-overlayfs-wrap\nmodules_dir (env: PODMANHPC_MODULES_DIR): /scratch/bs29/podman-hpc/modules\nshared_run_exec_args  (default): (list)\n - -e\n - SLURM_*\n - -e\n - PALS_*\n - -e\n - PMI_*\nshared_run_command  (default): (list)\n - sleep\n - infinity\ngraph_root (env: PODMANHPC_GRAPH_ROOT): /scratch/bs29/podman-hpc/storage\nrun_root (env: PODMANHPC_RUN_ROOT): /scratch/bs29/podman-hpc/run\nadditional_stores  (default): (list)\nhooks_dir (env: PODMANHPC_HOOKS_DIR): /scratch/bs29/podman-hpc/hooks\nlocalid_var (default): SLURM_LOCALID\ntasks_per_node_var (default): SLURM_STEP_TASKS_PER_NODE\nntasks_pattern (default): [0-9]+\nconfig_home (env: PODMANHPC_CONFIG_HOME): /scratch/bs29/podman-hpc/config\nmksquashfs_bin (default): mksquashfs.static\nwait_timeout (default): 10\nwait_poll_interval (default): 0.2\nuse_default_args (default): True\nactive_modules : (list)\n",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "podman-hpc",
+   "ps",
+   "--all",
+   "--format",
+   "json"
+  ],
+  "code": 0,
+  "stdout": "[\n  {\n    \"AutoRemove\": false,\n    \"Command\": [\n      \"sleep\",\n      \"60\"\n    ],\n    \"CreatedAt\": \"4 seconds ago\",\n    \"CIDFile\": \"\",\n    \"Exited\": false,\n    \"ExitedAt\": -62135596800,\n    \"ExitCode\": 0,\n    \"ExposedPorts\": null,\n    \"Id\": \"23e97f5ce84d459e80287cae3ce9677fc69c998379258175bbaa38cbf9cdef75\",\n    \"Image\": \"docker.io/library/alpine:3.20\",\n    \"ImageID\": \"bf8527eb54c3680e728d5b4b383a8ba730d72dae7236fbc8dff97ed6b224a731\",\n    \"IsInfra\": false,\n    \"Labels\": null,\n    \"Mounts\": [],\n    \"Names\": [\n      \"job1\"\n    ],\n    \"Namespaces\": {\n      \n    },\n    \"Networks\": [],\n    \"Pid\": 2383709,\n    \"Pod\": \"\",\n    \"PodName\": \"\",\n    \"Ports\": null,\n    \"Restarts\": 0,\n    \"Size\": null,\n    \"StartedAt\": 1797327756,\n    \"State\": \"running\",\n    \"Status\": \"Up 4 seconds\",\n    \"Created\": 1797327756\n  },\n  {\n    \"AutoRemove\": false,\n    \"Command\": [\n      \"sh\",\n      \"-c\",\n      \"echo out; echo err \\u003e\\u00262\"\n    ],\n    \"CreatedAt\": \"3 seconds ago\",\n    \"CIDFile\": \"\",\n    \"Exited\": true,\n    \"ExitedAt\": 1797327757,\n    \"ExitCode\": 0,\n    \"ExposedPorts\": null,\n    \"Id\": \"c4f2f1f347055ec6763a41854142b1c41d939e635a7b15ade99c5b67a424c559\",\n    \"Image\": \"docker.io/library/alpine:3.20\",\n    \"ImageID\": \"bf8527eb54c3680e728d5b4b383a8ba730d72dae7236fbc8dff97ed6b224a731\",\n    \"IsInfra\": false,\n    \"Labels\": null,\n    \"Mounts\": [],\n    \"Names\": [\n      \"job2\"\n    ],\n    \"Namespaces\": {\n      \n    },\n    \"Networks\": [],\n    \"Pid\": 0,\n    \"Pod\": \"\",\n    \"PodName\": \"\",\n    \"Ports\": null,\n    \"Restarts\": 0,\n    \"Size\": null,\n    \"StartedAt\": 1797327757,\n    \"State\": \"exited\",\n    \"Status\": \"Exited (0) 3 seconds ago\",\n    \"Created\": 1797327756\n  }\n]\n",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "podman-hpc",
+   "logs",
+   "job2"
+  ],
+  "code": 0,
+  "stdout": "out\n",
+  "stderr": "err\n"
+ }
+]

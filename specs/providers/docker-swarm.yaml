@@ -1,0 +1,30 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — a swarm as a container platform under
+# management). Checked by `aoex prvd check`. `version` is this PART's own
+# version; `supports` names the PRODUCT versions — ` (tested)` = a real run
+# proved it, the rest are written for from the vendor's documentation.
+# `subclass` is the engine's type in vcft's engine table
+# (lib/core/src/providers.rs): a container orchestrator.
+provider: docker-swarm
+title: Docker Swarm
+vendor: Docker
+what: "the orchestrator in the Docker Engine — a swarm managed as a container platform through one of its managers: its nodes, its services and their containers, its stacks and networks, the names of its secrets and configs; restart, scale, update, roll back and delete a service, set a node's availability"
+class: container
+subclass: orchestrator
+also: [workload]
+version: 0.1.0
+supports:
+  - "Docker Engine 29.10 (tested)"
+state: live
+licence: Proprietary
+contributes:
+  - point: vcft.engine@1
+    name: docker-swarm
+    load: builtin
+    crate: vcft-docker
+    operations: [verify, list, show, restart, logs]
+    edition: tiny
+    state: live
+    note: "scheme swarm:// (swarm+ssh:// over ssh). The Docker Engine API of one manager, with the Docker Engine client and its credentials (lib/docker/src/swarm.rs). A worker is refused and the managers are named. Live: two Docker 29.10.2 engines in one rootless, unprivileged container — verify, every list, show and logs of a task, scale, restart, update to another image, an update that fails, rollback, delete, drain and active of a node. The engines ran without overlay networks: services on the host's network only; overlay networks and published ports are read, not proven. Several managers, autolock, TLS and ssh not run against a swarm"
+docs: [docs/md/providers.md]

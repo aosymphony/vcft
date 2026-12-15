@@ -1,0 +1,29 @@
+[
+ {
+  "argv": [
+   "sarus",
+   "--version"
+  ],
+  "code": 0,
+  "stdout": "1.7.0\n",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "sarus",
+   "ps"
+  ],
+  "code": 0,
+  "stdout": "ID             PID         STATUS      BUNDLE                                CREATED                          OWNER\nmy-container   651945      running     /opt/sarus/default/var/OCIBundleDir   2024-02-19T12:57:26.053166138Z   root\n",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "sarus",
+   "images"
+  ],
+  "code": 0,
+  "stdout": "REPOSITORY                       TAG          IMAGE ID       CREATED               SIZE         SERVER\nnvcr.io/nvidia/k8s/cuda-sample   nbody        29e2298d9f71   2019-01-14T12:22:25   91.88MB      nvcr.io\n",
+  "stderr": ""
+ }
+]

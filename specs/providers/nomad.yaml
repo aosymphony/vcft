@@ -1,0 +1,30 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — a Nomad cluster as a container platform under
+# management). Checked by `aoex prvd check`. `version` is this PART's own
+# version; `supports` names the PRODUCT versions — ` (tested)` = a real run
+# proved it, the rest are written for from the vendor's documentation.
+# `subclass` is the engine's type in vcft's engine table
+# (lib/core/src/providers.rs): a container orchestrator.
+provider: nomad
+title: Nomad
+vendor: HashiCorp
+what: "the workload orchestrator — a cluster managed as a container platform over its HTTP API: its nodes, its jobs by task group and the tasks of their allocations; restart, scale, update, revert and stop a job, set a node's availability"
+class: container
+subclass: orchestrator
+also: [workload]
+version: 0.1.0
+supports:
+  - "Nomad 2.1 (tested)"
+state: live
+licence: Proprietary
+contributes:
+  - point: vcft.engine@1
+    name: nomad
+    load: builtin
+    crate: vcft-nomad
+    operations: [verify, list, show, restart, logs]
+    edition: tiny
+    state: live
+    note: "scheme nomad://. lib/nomad speaks the HTTP API with TLS and an ACL token (TOKEN, in a header). Live: one Nomad 2.1.1 agent (server and client) with the docker driver on a Docker 29.10.2 engine, in a rootless, unprivileged container — verify, nodes, workloads, tasks, show, status, logs, restart, scale, update, an update that fails, rollback, stop, a node paused and active again. On recordings: the ACL token, a drain. Not run: several servers, TLS, other regions, other drivers"
+docs: [docs/md/providers.md]
