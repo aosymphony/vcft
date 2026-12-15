@@ -40,7 +40,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 ## 2. The commands and their tests
 
-132 commands; 112 have every test kind their class requires.
+132 commands; 114 have every test kind their class requires.
 One row per command and test: the kind, the test, what it proves.
 A scenario with cases names them; `exit` in the check column means only the exit code is checked, `asserted` that the outcome is.
 `<family>:<scenario>` is a scenario of another family that calls the command.
@@ -465,6 +465,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `migrate container` | unit | `aoex-vcft` `the_host_is_a_registered_engines_or_a_uri` | test | the host is a registered engines or a uri |
 | `migrate container` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `migrate pod` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `migrate pod` | unit | `aoex-vcft` `what_a_container_wrote_into_its_layer_is_named_and_what_passes_is_not` | test | what a container wrote into its layer is named and what passes is not |
+| `migrate pod` | unit | `aoex-vcft` `a_published_port_is_taken_by_the_row_that_has_it` | test | a published port is taken by the row that has it |
+| `migrate pod` | unit | `aoex-vcft` `the_host_is_a_registered_engines_or_a_uri` | test | the host is a registered engines or a uri |
 | `migrate pod` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `pause container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `pause container` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
@@ -505,6 +508,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `push image` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
 | `push image` | integration | `aoex-vcft` `an_image_is_built_committed_named_saved_loaded_pushed_and_deleted` | test | an image is built committed named saved loaded pushed and deleted |
 | `receive container` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `receive container` | unit | `aoex-vcft` `a_published_port_is_taken_by_the_row_that_has_it` | test | a published port is taken by the row that has it |
+| `receive container` | unit | `aoex-vcft` `the_host_is_a_registered_engines_or_a_uri` | test | the host is a registered engines or a uri |
 | `receive container` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `remove engine` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
 | `remove engine` | unit | `aoex-vcft` `the_registry_is_found_by_uri_and_reads_back_as_written` | test | the registry is found by uri and reads back as written |
@@ -896,8 +901,6 @@ A required kind without a test, and the rule that requires it.
 | `list files` | integration | the endpoint parameter --target |
 | `list repositories` | integration | the endpoint parameter --target |
 | `list tags` | integration | the endpoint parameter --target |
-| `migrate pod` | unit | a spec command of a family with Rust crates |
-| `receive container` | unit | a spec command of a family with Rust crates |
 | `show file` | integration | the endpoint parameter --target |
 | `show registry` | integration | the endpoint parameter --target |
 
