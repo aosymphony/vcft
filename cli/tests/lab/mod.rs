@@ -93,6 +93,7 @@ impl Lab {
             .env("AO_DATA", n.join("data"))
             .env("AO_USERS_FILE", self.d.path().join("no-accounts.toml"))
             .env("AO_ESTATE_STORE", self.store())
+            .env("AO_VCFT_FAILOVER_STORE", format!("shared:{}", self.store().display()))
             .env("AO_NODE", node)
             .env("AO_VCFT_ESTATE_ACCOUNT", &self.me)
             .env("AO_VCFT_ESTATE_TIMEOUT", self.timeout)

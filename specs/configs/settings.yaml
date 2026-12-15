@@ -138,6 +138,21 @@ settings:
       reaches that account's Podman only as that account itself, never
       another one's.
     applies: [next-command]
+  - key: vcft.failover.store
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_FAILOVER_STORE
+    label: "container failover — state directory"
+    type: string
+    default: ""
+    help: >-
+      The directory of the failover state, the same as the host watch's vvft.failover.store. Every node must mount the same one (CephFS, NFS, GPFS …): a decision is made once because the filesystem creates a name once. Empty = the estate store, where that is on such a filesystem; an estate store each node keeps on its own disk is refused. "shared:<directory>" = your word that a filesystem AO does not know is one for all nodes.
+    examples:
+      - { value: "", gives: "the estate store's own filesystem is shared" }
+      - { value: "/dat/aoadm/cephfs/failover", gives: "the state on CephFS, the estate store on each node's disk" }
+    applies: [next-command]
   - key: vcft.failover.after
     group: resources
     scope: estate

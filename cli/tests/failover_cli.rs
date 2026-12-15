@@ -47,6 +47,7 @@ impl Estate {
             .env("HOME", self.d.path().join("user"))
             .env("AO_USERS_FILE", self.d.path().join("no-accounts.toml"))
             .env("AO_ESTATE_STORE", self.d.path().join("store"))
+            .env("AO_VCFT_FAILOVER_STORE", format!("shared:{}", self.d.path().join("store").display()))
             .env("AO_NODE", node)
             .env("AO_VCFT_ESTATE_ACCOUNT", "aoadm")
             .env("AO_VCFT_ESTATE_TIMEOUT", "5")
