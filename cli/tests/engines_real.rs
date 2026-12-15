@@ -246,15 +246,14 @@ fn declared_and_absent_engines_answer_what_they_are() {
         return;
     }
     let e = Estate::new();
-    for u in ["charliecloud:///user", "openvz://node1", "wasm:///user"] {
+    for u in ["openvz://node1", "wasm:///user"] {
         e.ok(&["add", "engine", "--target", u]);
     }
     let rows = e.ok(&["list", "engines"]);
     let by = |u: &str| rows["engines"].as_array().and_then(|a| a.iter().find(|r| r["uri"] == u).cloned()).unwrap_or_default();
-    assert_eq!(by("charliecloud:///user")["state"], "declared");
     assert_eq!(by("openvz://node1")["state"], "declared");
     assert!(by("openvz://node1")["reason"].as_str().unwrap_or("").contains("Enterprise edition"));
-    assert!(e.no(&["start", "container", "--target", "charliecloud:///user/job1"]).contains("declared only"));
+    assert!(e.no(&["start", "container", "--target", "openvz://node1/job1"]).contains("declared only"));
     assert!(e.no(&["add", "engine", "--target", "nspawn:///elsewhere"]).contains("VCFT1014E"));
 }
 
@@ -342,4 +341,25 @@ fn an_image_becomes_a_sif_that_starts() {
     assert!(!std::path::Path::new(&format!("{file}.oci.tar")).exists(), "the archive between is gone");
     let o = tool(&made, &["exec", &file, "cat", "/etc/alpine-release"]);
     assert!(String::from_utf8_lossy(&o.stdout).starts_with("3.20"));
+}
+
+// tests: verify engine, list containers, exec container, stop container, delete container
+/// The images of ch-image's storage: listed, a session in a container of
+/// one, deleted. CH_IMAGE_STORAGE names the storage, ALPINE_ROOT_TAR the
+/// tarball of a root filesystem to import.
+#[test]
+fn charliecloud_s_images_are_listed_run_and_deleted() {
+    let (Some(ch), Ok(tar)) = (program("ch-image"), std::env::var("ALPINE_ROOT_TAR")) else { return };
+    let (e, n, engine) = (Estate::new(), name(), "charliecloud:///user");
+    assert!(e.ok(&["verify", "engine", "--target", engine])["version"].as_str().unwrap_or("").starts_with("Charliecloud "));
+    let image = format!("tools/{n}:1");
+    tool(&ch, &["import", &tar, &image]);
+    let uri = format!("{engine}/{image}");
+    assert_eq!(e.listed(engine, &image).expect("listed")["uri"], uri.as_str());
+    let o = e.run(&["exec", "container", "--target", &uri, "--command", "cat /etc/alpine-release"]);
+    assert!(o.status.success() && String::from_utf8_lossy(&o.stdout).contains("3.20"), "{o:?}");
+    assert!(e.no(&["stop", "container", "--target", &uri]).contains("process of its job"));
+    assert!(e.no(&["delete", "container", "--target", &format!("{engine}/tools/none:1")]).contains("VCFT1013E"));
+    e.ok(&["delete", "container", "--target", &uri]);
+    assert!(e.listed(engine, &image).is_none());
 }

@@ -14,9 +14,11 @@
 //! * [`nspawn`] — systemd-nspawn, through machinectl;
 //! * [`apptainer`] — Apptainer / SingularityCE instances;
 //! * [`wasm`] — Wasm modules run by wasmtime as processes vcft keeps;
+//! * [`charliecloud`] — the images of ch-image's storage;
+//! * [`sarus`] — Sarus's running containers and its images;
 //! * [`enroot`] — Enroot's root filesystems and what runs on them;
 //! * [`podman_hpc`] — podman-hpc's containers, in its own store;
-//! * [`declared`] — OpenVZ / Virtuozzo, Charliecloud: declared, no client.
+//! * [`declared`] — OpenVZ / Virtuozzo: declared, no client.
 //!
 //! Every call runs through a [`run::Runner`]: the real programs, or recorded
 //! answers in the tests of the engines a build host does not have.
@@ -25,7 +27,9 @@ pub mod apptainer;
 pub mod containerd;
 pub mod cri;
 pub mod declared;
+pub mod charliecloud;
 pub mod enroot;
+pub mod sarus;
 pub mod incus;
 pub mod lxc;
 pub mod nspawn;
@@ -126,7 +130,7 @@ pub struct Instance {
     pub name: String,
     /// the engine's own id (empty when the name is all it has)
     pub id: String,
-    /// container | pod
+    /// container | pod | image (an HPC runtime's, whose containers are its jobs')
     pub kind: String,
     /// running | created | exited | stopped | paused | unknown
     pub state: String,
@@ -326,6 +330,8 @@ pub fn client(engine_uri: &str, set: Settings, runner: Arc<dyn run::Runner>) -> 
         "lxc" => Ok(Box::new(lxc::Lxc(base))),
         "nspawn" => Ok(Box::new(nspawn::Nspawn(base))),
         "apptainer" | "sif" => Ok(Box::new(apptainer::Apptainer(base))),
+        "charliecloud" => Ok(Box::new(charliecloud::Charliecloud(base))),
+        "sarus" => Ok(Box::new(sarus::Sarus(base))),
         "enroot" => Ok(Box::new(enroot::Enroot(base))),
         "podman-hpc" => Ok(Box::new(podman_hpc::PodmanHpc(base))),
         "wasm" => wasm::Wasm::new(base).map(|w| Box::new(w) as Box<dyn Client>),
@@ -376,7 +382,7 @@ mod tests {
         for s in uri::SCHEMES {
             let r = real(&format!("{s}:///user"), Settings::default()).expect("a scheme of this crate");
             match *s {
-                "openvz" | "charliecloud" => assert_eq!(r.err().map(|e| e.kind), Some(ErrorKind::Refused), "{s} is declared"),
+                "openvz" => assert_eq!(r.err().map(|e| e.kind), Some(ErrorKind::Refused), "{s} is declared"),
                 _ => assert!(r.is_ok(), "{s} has a client"),
             }
         }

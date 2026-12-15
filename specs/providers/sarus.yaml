@@ -1,0 +1,30 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (manage the
+# customer's containers — the engine as a platform under management; the
+# client is lib/engines). Checked by `aoex prvd check`. `version` is this
+# PART's own version; `supports` names the PRODUCT versions — ` (tested)` =
+# a real run proved it. `subclass` is the engine's type in vcft's engine
+# table (lib/core/src/providers.rs).
+provider: sarus
+title: Sarus
+vendor: CSCS
+what: "CSCS's HPC container engine — the caller's running containers and the images listed, a running one ended, a session run as a container of an image, an image deleted"
+class: container
+subclass: hpc
+version: 0.1.0
+supports:
+  - "Sarus 1.7"
+state: partial
+licence: Proprietary
+requires:
+  tools: [sarus]
+contributes:
+  - point: vcft.engine@1
+    name: sarus
+    load: builtin
+    crate: vcft-engines
+    operations: [verify, list, logs, session]
+    edition: tiny
+    state: partial
+    note: "scheme sarus:// (lib/engines/src/sarus.rs: sarus --version, ps, images, kill, rmi, run; ://<host> over ssh). A container starts with its job, its log is the job's; no session in a running one. NOT run against Sarus: it needs a setuid root program — tested on the answers of Sarus 1.7.0's user guide (lib/engines/fixtures/sarus.json). Not built: sarus pull, load, hooks"
+docs: [docs/md/providers.md]

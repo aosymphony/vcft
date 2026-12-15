@@ -1,0 +1,20 @@
+[
+ {
+  "argv": [
+   "ch-image",
+   "--version"
+  ],
+  "code": 0,
+  "stdout": "0.45.2\n",
+  "stderr": ""
+ },
+ {
+  "argv": [
+   "ch-image",
+   "list"
+  ],
+  "code": 0,
+  "stdout": "other\ntools/alpine:3.20\n",
+  "stderr": ""
+ }
+]

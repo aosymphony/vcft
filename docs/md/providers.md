@@ -38,9 +38,9 @@ topic: providers
 | Apptainer / SingularityCE | `apptainer instance …`, `apptainer exec instance://…`; `apptainer build` / `singularity build` for `convert image` | open | built | wlen runtimes `apptainer`, `singularity` (batch) |
 | Enroot | `enroot list --fancy`, `enroot exec`, `enroot remove`; `enroot import` for `convert image` | open | built | wlen runtimes `enroot`, `pyxis` (batch) |
 | podman-hpc | `podman-hpc ps`, `start`, `stop`, `restart`, `rm`, `logs`, `exec` | open | built | wlen runtime `podman-hpc` (batch) |
-| Charliecloud | CLI | open | P3 (declared: no engine to ask, the answer says so) | — |
+| Charliecloud | `ch-image list`, `ch-image delete`, `ch-run` | open | built | wlen runtime `charliecloud` (batch) |
 | Shifter | `shifterimg`, `shifter` over ssh; the image gateway's API | open | built | — |
-| Sarus | CLI | open | P3 (profile only) | — |
+| Sarus | `sarus ps`, `images`, `kill`, `rmi`, `run` | open | built | wlen runtime `sarus` (batch) |
 | wasmtime | `wasmtime run`, as processes vcft keeps | open | built | — |
 | WasmEdge | `wasmedge` as a process vcft keeps; the runwasi shim's containers through `nerdctl` | open | built | — |
 | Spin | `spin up` as a process vcft keeps; the Spin shim's containers through `nerdctl` | open | built | — |
@@ -142,11 +142,11 @@ topic: providers
 
 | Engine URI | What it reaches |
 |---|---|
-| `<scheme>:///user` | the caller's own: rootless containerd, the caller's LXC containers, Apptainer instances, Enroot root filesystems, podman-hpc's containers, Wasm modules, the Incus user socket |
+| `<scheme>:///user` | the caller's own: rootless containerd, the caller's LXC containers, Apptainer instances, Enroot root filesystems, podman-hpc's containers, Charliecloud's and Sarus's images, Wasm modules, the Incus user socket |
 | `<scheme>:///system` | the host's engine, through its socket or its tools |
 | `<scheme>://<host>` | another host's: Incus and LXD over HTTPS (`<host>[:8443]`), every other engine over ssh |
 
-- The schemes: `containerd`, `containerd+cri`, `crio`, `incus`, `lxd`, `lxc`, `nspawn`, `apptainer` (and `sif`), `enroot`, `podman-hpc`, `wasm`; declared: `openvz`, `charliecloud`.
+- The schemes: `containerd`, `containerd+cri`, `crio`, `incus`, `lxd`, `lxc`, `nspawn`, `apptainer` (and `sif`), `enroot`, `podman-hpc`, `charliecloud`, `sarus`, `wasm`; declared: `openvz`.
 - Options follow a `?`: `socket=<path>`, `namespace=<containerd namespace>`, `project=<Incus/LXD project>`, `remote=<the incus/lxc client's remote>`, `lxcpath=<path>`, `client=singularity`.
 - A container is `<engine-uri>/<name>`; an engine URI with options is registered (`add engine`) and its containers are found by that prefix.
 - An Incus or LXD container in another project is `<engine-uri>/<project>/<name>`.
@@ -165,10 +165,11 @@ topic: providers
 | OpenVZ / Virtuozzo (`openvz://`) | — | — | — | — | declared only: the client is the Enterprise edition's and is not built |
 | Enroot (`enroot://`) | the caller's root filesystems, each with the containers that run on it; a container started from a squashfs file as `pid-<n>` (`enroot list --fancy`) | refused: a container starts and ends with its job; a root filesystem at rest is deleted (`enroot remove`) | refused: the job's output | `enroot exec <pid>` in a running one | live: Enroot 4.2, unprivileged |
 | podman-hpc (`podman-hpc://`) | the containers of its own store (`podman-hpc ps --all`) | start · stop · restart · delete | `podman-hpc logs` | `podman-hpc exec` | live: podman-hpc 1.2, rootless |
-| Charliecloud (`charliecloud://`) | — | — | — | — | declared only: no engine to ask — a container is a process of its job |
+| Charliecloud (`charliecloud://`) | the images of `ch-image`'s storage (`CH_IMAGE_STORAGE`, else its default), each `…/<image reference>`; nothing lists the running containers | refused: a container starts and ends with its job; an image is deleted (`ch-image delete`) | refused: the job's output | `ch-run <image>`: a container of the image for the session | live: Charliecloud 0.45, unprivileged |
+| Sarus (`sarus://`) | the caller's running containers (`sarus ps`) and the images (`sarus images`) | stop of a running one (`sarus kill`); start and restart refused; an image is deleted (`sarus rmi`) | refused: the job's output | `sarus run <image>`: a container of the image for the session; refused in a running one | not run: on the answers of Sarus 1.7's user guide |
 
 - Enroot's clean-up after an import from Podman calls `docker`; `convert image` gives it a `docker` that is Podman for that one call, so no container of the import stays.
-- The recorded answers are `lib/engines/fixtures/<engine>.json`: containerd's, Apptainer's, Enroot's and podman-hpc's were recorded from the real engines, the CRI's, Incus's and LXD's, LXC's and nspawn's containers follow the documented answers of their API or tools.
+- The recorded answers are `lib/engines/fixtures/<engine>.json`: containerd's, Apptainer's, Enroot's, podman-hpc's and Charliecloud's were recorded from the real engines, the CRI's, Incus's and LXD's, LXC's, nspawn's and Sarus's follow the documented answers of their API or tools.
 - The live test is `cli/tests/engines_real.rs` (`AO_VCFT_LIVE_ENGINES=<directories of the engines' programs>`).
 - The command on stand-in programs (a `machinectl`, a `journalctl`, a `curl` answering as the Incus API, an `incus`): `cli/tests/engines_stub.rs`.
 ## Docker Swarm — the orchestrator in the Docker Engine
