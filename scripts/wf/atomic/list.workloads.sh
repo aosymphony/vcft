@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # list workloads.sh — standalone shell form of ../../../specs/run/wf/atomic/list.workloads.yaml.
-# List the workloads of the Kubernetes platforms: Deployments,
-# StatefulSets and DaemonSets, their replicas wanted and ready, their
-# images
+# List the workloads of the orchestrators: a Kubernetes platform's
+# Deployments, StatefulSets and DaemonSets, a Docker Swarm's services;
+# their replicas wanted and ready, their images
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --target, --output, --time-limit, --memory-limit

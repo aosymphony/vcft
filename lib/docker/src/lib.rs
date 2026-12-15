@@ -19,6 +19,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod swarm;
 pub mod uri;
 
 use std::collections::BTreeMap;

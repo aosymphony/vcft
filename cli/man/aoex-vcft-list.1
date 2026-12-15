@@ -2,11 +2,11 @@
 .el .ds Aq '
 .TH aoex-vcft-list 1  "aoex-vcft-list " 
 .SH NAME
-aoex\-vcft\-list \- List: containers, pods, workloads, software, images, image\-rules, scans, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
+aoex\-vcft\-list \- List: containers, pods, workloads, nodes, secrets, configs, software, images, image\-rules, scans, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
 .SH SYNOPSIS
 \fBaoex\-vcft\-list\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-List: containers, pods, workloads, software, images, image\-rules, scans, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
+List: containers, pods, workloads, nodes, secrets, configs, software, images, image\-rules, scans, base\-images, volumes, networks, platforms, engines, snapshots, events, backups, stacks, registries, repositories, tags, runtimes
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
@@ -20,7 +20,16 @@ aoex\-vcft\-list\-pods(1)
 List the pods of the registered engines
 .TP
 aoex\-vcft\-list\-workloads(1)
-List the workloads of the Kubernetes platforms: Deployments, StatefulSets and DaemonSets, their replicas wanted and ready, their images
+List the workloads of the orchestrators: a Kubernetes platform\*(Aqs Deployments, StatefulSets and DaemonSets, a Docker Swarm\*(Aqs services; their replicas wanted and ready, their images
+.TP
+aoex\-vcft\-list\-nodes(1)
+List the nodes of the Docker Swarms: role, availability, state, the containers that run on them
+.TP
+aoex\-vcft\-list\-secrets(1)
+List the names of the Docker Swarms\*(Aq secrets
+.TP
+aoex\-vcft\-list\-configs(1)
+List the names of the Docker Swarms\*(Aq configs
 .TP
 aoex\-vcft\-list\-images(1)
 List the images of the registered engines

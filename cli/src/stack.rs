@@ -699,8 +699,11 @@ fn rows(entry: &Entry, cs: &[pm::json::Container]) -> Vec<Value> {
 pub fn list(ctx: &Ctx, target: Option<&String>) -> Done {
     let entries = engines_of(&registry()?, target)?;
     let entries: Vec<Entry> = entries.into_iter().filter(|e| !crate::platform::is_api(&e.uri)).collect();
-    let (got, unreached) = gather(&entries, |x| x.containers())?;
-    let l: Vec<Value> = got.iter().flat_map(|(e, cs)| rows(e, cs)).collect();
+    let (got, mut unreached) = gather(&entries, |x| x.containers())?;
+    let mut l: Vec<Value> = got.iter().flat_map(|(e, cs)| rows(e, cs)).collect();
+    let (more, _, not) = crate::swarm::stack_rows(&entries);
+    l.extend(more);
+    unreached.extend(not);
     let t = |v: &Value, k: &str| v[k].as_str().unwrap_or("").to_string();
     let lines: Vec<Vec<String>> = l.iter().map(|v| vec![t(v, "name"), t(v, "kind"), t(v, "state"), t(v, "applied"), t(v, "by"), t(v, "engine")]).collect();
     ctx.report(&json!({ "stacks": l, "unreached": unreached }), &format!("{}{}", out::table(&["STACK", "KIND", "STATE", "APPLIED", "BY", "ENGINE"], &lines), unreached_note(&unreached)));

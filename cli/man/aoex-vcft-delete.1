@@ -2,11 +2,11 @@
 .el .ds Aq '
 .TH aoex-vcft-delete 1  "aoex-vcft-delete " 
 .SH NAME
-aoex\-vcft\-delete \- Delete: container, pod, image, volume, network, snapshot, stack, image\-rule
+aoex\-vcft\-delete \- Delete: container, pod, workload, image, volume, network, snapshot, stack, image\-rule
 .SH SYNOPSIS
 \fBaoex\-vcft\-delete\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-Delete: container, pod, image, volume, network, snapshot, stack, image\-rule
+Delete: container, pod, workload, image, volume, network, snapshot, stack, image\-rule
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
@@ -18,6 +18,9 @@ Delete a container (\-\-force: a running one too)
 .TP
 aoex\-vcft\-delete\-pod(1)
 Delete a pod and its containers
+.TP
+aoex\-vcft\-delete\-workload(1)
+Delete a service of a Docker Swarm with its tasks
 .TP
 aoex\-vcft\-delete\-image(1)
 Delete an image from an engine

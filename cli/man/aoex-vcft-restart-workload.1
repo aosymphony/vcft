@@ -2,13 +2,13 @@
 .el .ds Aq '
 .TH aoex-vcft-restart-workload 1  "aoex-vcft-restart-workload " 
 .SH NAME
-aoex\-vcft\-restart\-workload \- Restart a workload of a Kubernetes platform — the rollout restart
+aoex\-vcft\-restart\-workload \- Restart a workload of an orchestrator — the rollout restart
 .SH SYNOPSIS
 \fBaoex\-vcft\-restart\-workload\fR <\fB\-\-target\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Restart a workload of a Kubernetes platform — the rollout restart.
+Restart a workload of an orchestrator — the rollout restart.
 .PP
-The pod template\*(Aqs annotation kubectl.kubernetes.io/restartedAt is set (as kubectl rollout restart does); the controller replaces the pods in its own order. Given a pod or a container, its workload is restarted; a bare pod is refused.
+A Docker Swarm\*(Aqs service: a forced rolling update, in the order of its update settings. Kubernetes: The pod template\*(Aqs annotation kubectl.kubernetes.io/restartedAt is set (as kubectl rollout restart does); the controller replaces the pods in its own order. Given a pod or a container, its workload is restarted; a bare pod is refused.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR

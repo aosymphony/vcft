@@ -20,6 +20,7 @@ topic: providers
 |---|---|---|---|---|
 | Podman | the `podman` command (rootless for the caller, rootful through the system socket, remote through podman's ssh connection URL); the libpod REST API comes after | open | built | wlen runtime, prot drill-sandbox and its container kind, pkmg provision scripts |
 | Docker Engine | Docker Engine API over the engine's unix socket, TCP with TLS (a client certificate where the engine asks one) or ssh (`docker system dial-stdio`) | open (Moby) / commercial (Desktop) | built | wlen runtime `docker` |
+| Docker Swarm | the Docker Engine API of one of the swarm's managers: unix socket, TLS or ssh, as the Docker Engine — a container orchestrator (type `orchestrator`) | open (Moby) | built | — |
 | Kubernetes (OpenShift, OKD, K3s) | the cluster's API over HTTPS with a bearer token or a kubeconfig and the cluster's CA; the exec terminal over the API's websocket — a container orchestrator (type `orchestrator`) | open / commercial (OpenShift) | built | prot (a namespace's backup and restore), snap, wfen runner `k8s`, vvft (KubeVirt) |
 | containerd (+ nerdctl) | `nerdctl` on the daemon's socket (namespaces); its CRI through `crictl` | open | built | — |
 | CRI-O | the CRI on its socket through `crictl` (the CRI's gRPC client) | open | built | — |
@@ -169,6 +170,53 @@ topic: providers
 - The recorded answers are `lib/engines/fixtures/<engine>.json`: containerd's, Apptainer's, Enroot's and podman-hpc's were recorded from the real engines, the CRI's, Incus's and LXD's, LXC's and nspawn's containers follow the documented answers of their API or tools.
 - The live test is `cli/tests/engines_real.rs` (`AO_VCFT_LIVE_ENGINES=<directories of the engines' programs>`).
 - The command on stand-in programs (a `machinectl`, a `journalctl`, a `curl` answering as the Incus API, an `incus`): `cli/tests/engines_stub.rs`.
+## Docker Swarm — the orchestrator in the Docker Engine
+
+| Platform URI | What it reaches |
+|---|---|
+| `swarm://<manager>[:2376]` | the Docker Engine API of one of the swarm's managers, over TLS |
+| `swarm+ssh://[<user>@]<manager>` | the same over ssh |
+| `swarm:///system` | this node's engine, where it is a manager |
+
+- A swarm is a container platform of the type `orchestrator`; its client and its credentials are the Docker Engine's.
+- The engine alone stays `docker://<host>`: its containers, images and volumes; a swarm is registered beside it.
+- The objects: `<swarm>/service/<name>` (a workload), `<swarm>/<service>.<slot>` (a container; `list containers` names it with its task id), `<swarm>/node/<host name or id>` (a node).
+- A worker cannot answer for the swarm: the command is refused and the message names the managers.
+- An engine that is in no swarm is refused with that reason.
+
+| Command | In a swarm | The API's call |
+|---|---|---|
+| `verify platform` | the swarm reached, its nodes, its managers reachable, how many of them may be lost | `GET /info`, `/nodes`, `/services`, `/tasks` |
+| `list nodes` | role, availability, state, running containers, engine version | `GET /nodes`, `/tasks` |
+| `list workloads` | the services: mode, replicas wanted and running, image; the stack is the namespace | `GET /services?status=true` |
+| `list containers`, `show container`, `status container` | the services' tasks, of each slot the newest, of a job every one | `GET /tasks` |
+| `logs container` | a task's log, its last `--tail` lines, `--follow` as it comes | `GET /tasks/<id>/logs` |
+| `list stacks` | the services of one `com.docker.stack.namespace` label | `GET /services` |
+| `list networks` | the swarm's networks | `GET /networks` |
+| `list secrets`, `list configs` | their names, never a content | `GET /secrets`, `/configs` |
+| `restart workload` | a forced rolling update | `POST /services/<id>/update` (`ForceUpdate`) |
+| `scale workload` | a replicated service set to `--replicas`; a global service and a job are refused | the same (`Replicas`) |
+| `update workload` | another image, pinned to the digest its registry gives; waits until the swarm says the update is done | the same (`Image`) |
+| `rollback workload` | the one former specification a swarm keeps; `--revision` is refused | the same (`rollback=previous`) |
+| `delete workload` | the service with its tasks; volumes, networks, secrets and configs stay | `DELETE /services/<name>` |
+| `update node` | `--availability active`, `pause` or `drain` | `POST /nodes/<id>/update` |
+
+- An update that does not finish within `--timeout` fails with the tasks' own reason and names `rollback workload`; vcft rolls nothing back by itself.
+- Every change names the version of the object it read: one changed by someone else in between is refused, nothing done.
+- Every change is recorded in vcft's events, refused on what carries the label `ao.owner`, and previewed by `--dry-run`.
+- `exec container` is refused: a manager opens no session in a task's container; the message names the node whose Docker engine does.
+- `list secrets`, `list configs`, `list nodes`, `update node` and `delete workload` are a swarm's alone.
+
+```
+aoex vcft add platform --target swarm://manager1 --credentials /etc/ao/manager1.cred
+aoex vcft verify platform --target swarm://manager1
+aoex vcft list nodes --target swarm://manager1
+aoex vcft scale workload --target swarm://manager1/service/shop_web --replicas 3
+aoex vcft update workload --target swarm://manager1/service/shop_web --image registry.example/shop/web:2.1
+aoex vcft rollback workload --target swarm://manager1/service/shop_web
+aoex vcft update node --target swarm://manager1/node/worker3 --availability drain
+```
+
 ## Kubernetes — the built orchestrator provider
 
 | Platform URI | What it reaches |
@@ -269,6 +317,7 @@ topic: providers
 ## Tests
 
 - The Docker Engine client: its readers, power acts, log and exec against a recorded engine on a unix socket; its URIs and endpoints.
+- Docker Swarm: the client and the command against the recorded answers of a real swarm (`lib/docker/fixtures/swarm.json`, `cli/tests/swarm_recorded.rs`); live with `AO_VCFT_LIVE_SWARM=<a manager's socket>`, on a service of the test's own.
 - The Proxmox LXC client: its readers and power tasks against recorded answers (vvft's `Recorded` transport).
 - The wire: HTTP/1.1 bodies (chunked, by length, to the end), the upgrade, websocket frames.
 - The Podman client: its readers against recorded answers (`podman … --format json`), its plans, its URIs; the command against a stand-in podman (`cli/tests/fixtures/podman-stub.sh`).

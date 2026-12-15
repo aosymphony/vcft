@@ -6,7 +6,7 @@ name: scale workload
 kind: atomic
 group: execute
 description: |-
-  Scale a Deployment or a StatefulSet of a Kubernetes platform to a number of replicas
+  Scale a Deployment, a StatefulSet or a Docker Swarm's service to a number of replicas
 runner: shell
 parameters:
   TARGET: {required: true}
@@ -14,7 +14,7 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the workload — <platform-uri>/<namespace>/deployment/<name> (also statefulset, daemonset), e.g. kubernetes://api.k8s:6443/shop/deployment/web
+  TARGET: ''  # the workload — <platform-uri>/<namespace>/deployment/<name> (also statefulset, daemonset), e.g. kubernetes://api.k8s:6443/shop/deployment/web — or a Docker Swarm's service, <swarm>/service/<name>
   REPLICAS: ''  # the number of replicas the workload shall have (0 = none running)
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json

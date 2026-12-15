@@ -6,7 +6,7 @@ name: restart workload
 kind: atomic
 group: execute
 description: |-
-  Restart a workload of a Kubernetes platform — the rollout restart
+  Restart a workload of an orchestrator — the rollout restart
 runner: shell
 parameters:
   TARGET: {required: true}

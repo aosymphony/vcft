@@ -2,17 +2,17 @@
 .el .ds Aq '
 .TH aoex-vcft-update-workload 1  "aoex-vcft-update-workload " 
 .SH NAME
-aoex\-vcft\-update\-workload \- Give a Kubernetes workload another image — the rolling update
+aoex\-vcft\-update\-workload \- Give a workload another image — the rolling update
 .SH SYNOPSIS
 \fBaoex\-vcft\-update\-workload\fR <\fB\-\-target\fR> [\fB\-\-image\fR] [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Give a Kubernetes workload another image — the rolling update.
+Give a workload another image — the rolling update.
 .PP
-The pod template\*(Aqs containers get the image; the controller replaces the pods in its own order, and the command ends when every pod is a new one, or with the reason when that is not so within \-\-timeout (the former pods keep serving until then). `rollback workload` returns.
+A Docker Swarm\*(Aqs service: its image is changed, pinned to the digest its registry gives, and the command ends when the swarm says the update is done, or with the reason when it stopped. Kubernetes: The pod template\*(Aqs containers get the image; the controller replaces the pods in its own order, and the command ends when every pod is a new one, or with the reason when that is not so within \-\-timeout (the former pods keep serving until then). `rollback workload` returns.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
-the workload — <platform\-uri>/<namespace>/deployment/<name> (also statefulset, daemonset), e.g. kubernetes://api.k8s:6443/shop/deployment/web
+the workload — <platform\-uri>/<namespace>/deployment/<name> (also statefulset, daemonset), e.g. kubernetes://api.k8s:6443/shop/deployment/web — or a Docker Swarm\*(Aqs service, <swarm>/service/<name>
 .TP
 \fB\-\-image\fR \fI<IMAGE_NEXT>\fR
 the next image: <reference> (a workload of one container) or <container>=<reference>; repeatable

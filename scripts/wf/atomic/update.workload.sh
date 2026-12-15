@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # update workload.sh — standalone shell form of ../../../specs/run/wf/atomic/update.workload.yaml.
-# Give a Kubernetes workload another image — the rolling update
+# Give a workload another image — the rolling update
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,

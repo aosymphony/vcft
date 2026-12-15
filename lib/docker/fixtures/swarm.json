@@ -1,0 +1,894 @@
+{
+ "manager": {
+  "Name": "node1",
+  "Swarm": {
+   "NodeID": "upcevp5rbso9cozm7oiz3h41r",
+   "NodeAddr": "127.0.0.1",
+   "LocalNodeState": "active",
+   "ControlAvailable": true,
+   "Error": "",
+   "RemoteManagers": [
+    {
+     "NodeID": "upcevp5rbso9cozm7oiz3h41r",
+     "Addr": "127.0.0.1:2377"
+    }
+   ],
+   "Nodes": 2,
+   "Managers": 1,
+   "Cluster": {
+    "ID": "s0dm4bolcsqwlhn7uhlbxpial",
+    "Version": {
+     "Index": 10
+    },
+    "CreatedAt": "2026-12-15T10:14:49.047057193Z",
+    "UpdatedAt": "2026-12-15T10:14:49.152652405Z",
+    "Spec": {
+     "Name": "default",
+     "Labels": {},
+     "Orchestration": {
+      "TaskHistoryRetentionLimit": 5
+     },
+     "Raft": {
+      "SnapshotInterval": 10000,
+      "KeepOldSnapshots": 0,
+      "LogEntriesForSlowFollowers": 500,
+      "ElectionTick": 10,
+      "HeartbeatTick": 1
+     },
+     "Dispatcher": {
+      "HeartbeatPeriod": 5000000000
+     },
+     "CAConfig": {
+      "NodeCertExpiry": 7776000000000000
+     },
+     "TaskDefaults": {},
+     "EncryptionConfig": {
+      "AutoLockManagers": false
+     }
+    },
+    "RootRotationInProgress": false,
+    "DefaultAddrPool": null,
+    "SubnetSize": 24,
+    "DataPathPort": 4789
+   }
+  }
+ },
+ "worker": {
+  "Name": "node2",
+  "Swarm": {
+   "NodeID": "0z6hdkr508td9x1dwz5app967",
+   "NodeAddr": "127.0.0.2",
+   "LocalNodeState": "active",
+   "ControlAvailable": false,
+   "Error": "",
+   "RemoteManagers": [
+    {
+     "NodeID": "upcevp5rbso9cozm7oiz3h41r",
+     "Addr": "127.0.0.1:2377"
+    }
+   ]
+  }
+ },
+ "version": {
+  "Platform": {
+   "Name": "Docker Engine - Community"
+  },
+  "Version": "29.10.2",
+  "ApiVersion": "1.57",
+  "MinAPIVersion": "1.40",
+  "Os": "linux",
+  "Arch": "amd64",
+  "Components": [
+   {
+    "Name": "Engine",
+    "Version": "29.10.2",
+    "Details": {
+     "ApiVersion": "1.57",
+     "Arch": "amd64",
+     "BuildTime": "2026-12-10T20:26:34.000000000+00:00",
+     "Experimental": "false",
+     "GitCommit": "d47b472",
+     "GoVersion": "go1.27.5",
+     "KernelVersion": "6.12.0-264.22.1.el10_3.x86_64",
+     "MinAPIVersion": "1.40",
+     "Module": "github.com/moby/moby/v2",
+     "ModuleVersion": "v2.0.0+unknown",
+     "Os": "linux"
+    }
+   },
+   {
+    "Name": "containerd",
+    "Version": "v2.4.3",
+    "Details": {
+     "GitCommit": "4c315d1b6e22360ebab31214e9e4302f503988df"
+    }
+   },
+   {
+    "Name": "runc",
+    "Version": "1.5.3",
+    "Details": {
+     "GitCommit": "v1.5.3-0-g46365c62"
+    }
+   },
+   {
+    "Name": "docker-init",
+    "Version": "0.19.0",
+    "Details": {
+     "GitCommit": "de40ad0"
+    }
+   }
+  ],
+  "GitCommit": "d47b472",
+  "GoVersion": "go1.27.5",
+  "KernelVersion": "6.12.0-264.22.1.el10_3.x86_64",
+  "BuildTime": "2026-12-10T20:26:34.000000000+00:00"
+ },
+ "nodes": [
+  {
+   "ID": "0z6hdkr508td9x1dwz5app967",
+   "Version": {
+    "Index": 15
+   },
+   "CreatedAt": "2026-12-15T10:14:49.509120415Z",
+   "UpdatedAt": "2026-12-15T10:14:49.552230045Z",
+   "Spec": {
+    "Labels": {},
+    "Role": "worker",
+    "Availability": "active"
+   },
+   "Description": {
+    "Hostname": "node2",
+    "Platform": {
+     "Architecture": "x86_64",
+     "OS": "linux"
+    },
+    "Resources": {
+     "NanoCPUs": 96000000000,
+     "MemoryBytes": 269528596480
+    },
+    "Engine": {
+     "EngineVersion": "29.10.2"
+    }
+   },
+   "Status": {
+    "State": "ready",
+    "Addr": "127.0.0.1"
+   }
+  },
+  {
+   "ID": "upcevp5rbso9cozm7oiz3h41r",
+   "Version": {
+    "Index": 9
+   },
+   "CreatedAt": "2026-12-15T10:14:49.047074207Z",
+   "UpdatedAt": "2026-12-15T10:14:49.148874916Z",
+   "Spec": {
+    "Labels": {},
+    "Role": "manager",
+    "Availability": "active"
+   },
+   "Description": {
+    "Hostname": "node1",
+    "Platform": {
+     "Architecture": "x86_64",
+     "OS": "linux"
+    },
+    "Resources": {
+     "NanoCPUs": 96000000000,
+     "MemoryBytes": 269528596480
+    },
+    "Engine": {
+     "EngineVersion": "29.10.2"
+    }
+   },
+   "Status": {
+    "State": "ready",
+    "Addr": "127.0.0.1"
+   },
+   "ManagerStatus": {
+    "Leader": true,
+    "Reachability": "reachable",
+    "Addr": "127.0.0.1:2377"
+   }
+  }
+ ],
+ "services": [
+  {
+   "ID": "hwhm23x2otq2bkndpqt5st88f",
+   "Version": {
+    "Index": 24
+   },
+   "CreatedAt": "2026-12-15T10:14:56.250565714Z",
+   "UpdatedAt": "2026-12-15T10:14:56.250892842Z",
+   "Spec": {
+    "Name": "j1",
+    "Labels": {},
+    "TaskTemplate": {
+     "ContainerSpec": {
+      "Image": "alpine:3.20",
+      "Args": [
+       "sh",
+       "-c",
+       "echo hi $FOO; echo err >&2; exit 7"
+      ],
+      "Env": [
+       "FOO=x"
+      ],
+      "Init": false,
+      "DNSConfig": {},
+      "Isolation": "default"
+     },
+     "Resources": {
+      "Limits": {},
+      "Reservations": {}
+     },
+     "RestartPolicy": {
+      "Condition": "none",
+      "Delay": 5000000000,
+      "MaxAttempts": 0
+     },
+     "Placement": {},
+     "Networks": [
+      {
+       "Target": "zo02ls04yq9uvdwqupjxf8oim"
+      }
+     ],
+     "ForceUpdate": 0,
+     "Runtime": "container"
+    },
+    "Mode": {
+     "ReplicatedJob": {
+      "MaxConcurrent": 1,
+      "TotalCompletions": 1
+     }
+    },
+    "EndpointSpec": {
+     "Mode": "vip"
+    }
+   },
+   "Endpoint": {
+    "Spec": {
+     "Mode": "vip"
+    },
+    "VirtualIPs": [
+     {
+      "NetworkID": "zo02ls04yq9uvdwqupjxf8oim"
+     }
+    ]
+   },
+   "ServiceStatus": {
+    "RunningTasks": 0,
+    "DesiredTasks": 1,
+    "CompletedTasks": 0
+   },
+   "JobStatus": {
+    "JobIteration": {},
+    "LastExecution": "2026-12-15T10:14:56.250539781Z"
+   }
+  },
+  {
+   "ID": "xju41aak0hkv2syo20rtjco82",
+   "Version": {
+    "Index": 17
+   },
+   "CreatedAt": "2026-12-15T10:14:49.903338559Z",
+   "UpdatedAt": "2026-12-15T10:14:49.903646973Z",
+   "Spec": {
+    "Name": "shop_web",
+    "Labels": {
+     "com.docker.stack.namespace": "shop"
+    },
+    "TaskTemplate": {
+     "ContainerSpec": {
+      "Image": "alpine:3.20",
+      "Args": [
+       "sh",
+       "-c",
+       "echo started; exec sleep 100000"
+      ],
+      "Init": false,
+      "DNSConfig": {},
+      "Isolation": "default"
+     },
+     "Resources": {
+      "Limits": {
+       "MemoryBytes": 67108864
+      },
+      "Reservations": {}
+     },
+     "Placement": {},
+     "Networks": [
+      {
+       "Target": "zo02ls04yq9uvdwqupjxf8oim"
+      }
+     ],
+     "ForceUpdate": 0,
+     "Runtime": "container"
+    },
+    "Mode": {
+     "Replicated": {
+      "Replicas": 2
+     }
+    },
+    "EndpointSpec": {
+     "Mode": "vip"
+    }
+   },
+   "Endpoint": {
+    "Spec": {
+     "Mode": "vip"
+    },
+    "VirtualIPs": [
+     {
+      "NetworkID": "zo02ls04yq9uvdwqupjxf8oim"
+     }
+    ]
+   },
+   "ServiceStatus": {
+    "RunningTasks": 2,
+    "DesiredTasks": 2,
+    "CompletedTasks": 0
+   }
+  },
+  {
+   "ID": "zm28vovfdhz7nepqvbbcbox0j",
+   "Version": {
+    "Index": 36
+   },
+   "CreatedAt": "2026-12-15T10:15:19.726045888Z",
+   "UpdatedAt": "2026-12-15T10:15:19.726881734Z",
+   "Spec": {
+    "Name": "logger",
+    "Labels": {},
+    "TaskTemplate": {
+     "ContainerSpec": {
+      "Image": "alpine:3.20",
+      "Args": [
+       "sleep",
+       "100000"
+      ],
+      "Init": false,
+      "DNSConfig": {},
+      "Isolation": "default"
+     },
+     "Resources": {
+      "Limits": {},
+      "Reservations": {}
+     },
+     "Placement": {},
+     "Networks": [
+      {
+       "Target": "zo02ls04yq9uvdwqupjxf8oim"
+      }
+     ],
+     "ForceUpdate": 0,
+     "Runtime": "container"
+    },
+    "Mode": {
+     "Global": {}
+    },
+    "EndpointSpec": {
+     "Mode": "vip"
+    }
+   },
+   "Endpoint": {
+    "Spec": {
+     "Mode": "vip"
+    },
+    "VirtualIPs": [
+     {
+      "NetworkID": "zo02ls04yq9uvdwqupjxf8oim"
+     }
+    ]
+   },
+   "ServiceStatus": {
+    "RunningTasks": 2,
+    "DesiredTasks": 2,
+    "CompletedTasks": 0
+   }
+  }
+ ],
+ "tasks": [
+  {
+   "ID": "3cdhx2bjjyrh2r3i5u6e2ve5t",
+   "Version": {
+    "Index": 42
+   },
+   "CreatedAt": "2026-12-15T10:15:19.728459426Z",
+   "UpdatedAt": "2026-12-15T10:15:20.136320032Z",
+   "Labels": {},
+   "Spec": {
+    "ContainerSpec": {
+     "Image": "alpine:3.20",
+     "Args": [
+      "sleep",
+      "100000"
+     ],
+     "Init": false,
+     "DNSConfig": {},
+     "Isolation": "default"
+    },
+    "Resources": {
+     "Limits": {},
+     "Reservations": {}
+    },
+    "Placement": {},
+    "Networks": [
+     {
+      "Target": "zo02ls04yq9uvdwqupjxf8oim"
+     }
+    ],
+    "ForceUpdate": 0
+   },
+   "ServiceID": "zm28vovfdhz7nepqvbbcbox0j",
+   "NodeID": "0z6hdkr508td9x1dwz5app967",
+   "Status": {
+    "Timestamp": "2026-12-15T10:15:20.08553502Z",
+    "State": "running",
+    "Message": "started",
+    "ContainerStatus": {
+     "ContainerID": "19ec5ec6937ba1459882df13f410d060c754bde5aedbdc83ca6c6a672fcf3192",
+     "PID": 202,
+     "ExitCode": 0
+    },
+    "PortStatus": {}
+   },
+   "DesiredState": "running",
+   "NetworksAttachments": [
+    {
+     "Network": {
+      "ID": "zo02ls04yq9uvdwqupjxf8oim",
+      "Version": {
+       "Index": 6
+      },
+      "CreatedAt": "2026-12-15T10:14:49.047140748Z",
+      "UpdatedAt": "2026-12-15T10:14:49.048717468Z",
+      "Spec": {
+       "Name": "host",
+       "Labels": {
+        "com.docker.swarm.predefined": "true"
+       },
+       "DriverConfiguration": {
+        "Name": "host"
+       },
+       "Scope": "swarm"
+      },
+      "DriverState": {
+       "Name": "host"
+      },
+      "IPAMOptions": {
+       "Driver": {}
+      }
+     }
+    }
+   ],
+   "Volumes": null
+  },
+  {
+   "ID": "d7adk1jg231qkqsp2r1af4uyv",
+   "Version": {
+    "Index": 22
+   },
+   "CreatedAt": "2026-12-15T10:14:49.90392426Z",
+   "UpdatedAt": "2026-12-15T10:14:50.257264423Z",
+   "Labels": {},
+   "Spec": {
+    "ContainerSpec": {
+     "Image": "alpine:3.20",
+     "Args": [
+      "sh",
+      "-c",
+      "echo started; exec sleep 100000"
+     ],
+     "Init": false,
+     "DNSConfig": {},
+     "Isolation": "default"
+    },
+    "Resources": {
+     "Limits": {
+      "MemoryBytes": 67108864
+     },
+     "Reservations": {}
+    },
+    "Placement": {},
+    "Networks": [
+     {
+      "Target": "zo02ls04yq9uvdwqupjxf8oim"
+     }
+    ],
+    "ForceUpdate": 0
+   },
+   "ServiceID": "xju41aak0hkv2syo20rtjco82",
+   "Slot": 1,
+   "NodeID": "upcevp5rbso9cozm7oiz3h41r",
+   "Status": {
+    "Timestamp": "2026-12-15T10:14:50.220347867Z",
+    "State": "running",
+    "Message": "started",
+    "ContainerStatus": {
+     "ContainerID": "542d232484d36f8b5dbc15dad4205998bc4bcb99bc1e242d9be7f62280248d52",
+     "PID": 152,
+     "ExitCode": 0
+    },
+    "PortStatus": {}
+   },
+   "DesiredState": "running",
+   "NetworksAttachments": [
+    {
+     "Network": {
+      "ID": "zo02ls04yq9uvdwqupjxf8oim",
+      "Version": {
+       "Index": 6
+      },
+      "CreatedAt": "2026-12-15T10:14:49.047140748Z",
+      "UpdatedAt": "2026-12-15T10:14:49.048717468Z",
+      "Spec": {
+       "Name": "host",
+       "Labels": {
+        "com.docker.swarm.predefined": "true"
+       },
+       "DriverConfiguration": {
+        "Name": "host"
+       },
+       "Scope": "swarm"
+      },
+      "DriverState": {
+       "Name": "host"
+      },
+      "IPAMOptions": {
+       "Driver": {}
+      }
+     }
+    }
+   ],
+   "Volumes": null
+  },
+  {
+   "ID": "hptgc9rpq0hughmtka3hpgh5w",
+   "Version": {
+    "Index": 22
+   },
+   "CreatedAt": "2026-12-15T10:14:49.903995675Z",
+   "UpdatedAt": "2026-12-15T10:14:50.257372116Z",
+   "Labels": {},
+   "Spec": {
+    "ContainerSpec": {
+     "Image": "alpine:3.20",
+     "Args": [
+      "sh",
+      "-c",
+      "echo started; exec sleep 100000"
+     ],
+     "Init": false,
+     "DNSConfig": {},
+     "Isolation": "default"
+    },
+    "Resources": {
+     "Limits": {
+      "MemoryBytes": 67108864
+     },
+     "Reservations": {}
+    },
+    "Placement": {},
+    "Networks": [
+     {
+      "Target": "zo02ls04yq9uvdwqupjxf8oim"
+     }
+    ],
+    "ForceUpdate": 0
+   },
+   "ServiceID": "xju41aak0hkv2syo20rtjco82",
+   "Slot": 2,
+   "NodeID": "0z6hdkr508td9x1dwz5app967",
+   "Status": {
+    "Timestamp": "2026-12-15T10:14:50.220618628Z",
+    "State": "running",
+    "Message": "started",
+    "ContainerStatus": {
+     "ContainerID": "5566196500dca90cfa5ed7546c8e321608cc7cbecf5b22faf58a46d3db724c14",
+     "PID": 148,
+     "ExitCode": 0
+    },
+    "PortStatus": {}
+   },
+   "DesiredState": "running",
+   "NetworksAttachments": [
+    {
+     "Network": {
+      "ID": "zo02ls04yq9uvdwqupjxf8oim",
+      "Version": {
+       "Index": 6
+      },
+      "CreatedAt": "2026-12-15T10:14:49.047140748Z",
+      "UpdatedAt": "2026-12-15T10:14:49.048717468Z",
+      "Spec": {
+       "Name": "host",
+       "Labels": {
+        "com.docker.swarm.predefined": "true"
+       },
+       "DriverConfiguration": {
+        "Name": "host"
+       },
+       "Scope": "swarm"
+      },
+      "DriverState": {
+       "Name": "host"
+      },
+      "IPAMOptions": {
+       "Driver": {}
+      }
+     }
+    }
+   ],
+   "Volumes": null
+  },
+  {
+   "ID": "uzxa7ykyupx5si3w9uaw9rlzz",
+   "Version": {
+    "Index": 42
+   },
+   "CreatedAt": "2026-12-15T10:15:19.727934317Z",
+   "UpdatedAt": "2026-12-15T10:15:20.136408896Z",
+   "Labels": {},
+   "Spec": {
+    "ContainerSpec": {
+     "Image": "alpine:3.20",
+     "Args": [
+      "sleep",
+      "100000"
+     ],
+     "Init": false,
+     "DNSConfig": {},
+     "Isolation": "default"
+    },
+    "Resources": {
+     "Limits": {},
+     "Reservations": {}
+    },
+    "Placement": {},
+    "Networks": [
+     {
+      "Target": "zo02ls04yq9uvdwqupjxf8oim"
+     }
+    ],
+    "ForceUpdate": 0
+   },
+   "ServiceID": "zm28vovfdhz7nepqvbbcbox0j",
+   "NodeID": "upcevp5rbso9cozm7oiz3h41r",
+   "Status": {
+    "Timestamp": "2026-12-15T10:15:20.082964128Z",
+    "State": "running",
+    "Message": "started",
+    "ContainerStatus": {
+     "ContainerID": "2e9d77e25f497b96085c798e0546e023c77cc58d70b1a8eef7a55639a344dcf5",
+     "PID": 270,
+     "ExitCode": 0
+    },
+    "PortStatus": {}
+   },
+   "DesiredState": "running",
+   "NetworksAttachments": [
+    {
+     "Network": {
+      "ID": "zo02ls04yq9uvdwqupjxf8oim",
+      "Version": {
+       "Index": 6
+      },
+      "CreatedAt": "2026-12-15T10:14:49.047140748Z",
+      "UpdatedAt": "2026-12-15T10:14:49.048717468Z",
+      "Spec": {
+       "Name": "host",
+       "Labels": {
+        "com.docker.swarm.predefined": "true"
+       },
+       "DriverConfiguration": {
+        "Name": "host"
+       },
+       "Scope": "swarm"
+      },
+      "DriverState": {
+       "Name": "host"
+      },
+      "IPAMOptions": {
+       "Driver": {}
+      }
+     }
+    }
+   ],
+   "Volumes": null
+  },
+  {
+   "ID": "yefx2r04f2w2jkhi63sf8fnn5",
+   "Version": {
+    "Index": 32
+   },
+   "CreatedAt": "2026-12-15T10:14:56.25109184Z",
+   "UpdatedAt": "2026-12-15T10:14:57.198943649Z",
+   "Labels": {},
+   "Spec": {
+    "ContainerSpec": {
+     "Image": "alpine:3.20",
+     "Args": [
+      "sh",
+      "-c",
+      "echo hi $FOO; echo err >&2; exit 7"
+     ],
+     "Env": [
+      "FOO=x"
+     ],
+     "Init": false,
+     "DNSConfig": {},
+     "Isolation": "default"
+    },
+    "Resources": {
+     "Limits": {},
+     "Reservations": {}
+    },
+    "RestartPolicy": {
+     "Condition": "none",
+     "Delay": 5000000000,
+     "MaxAttempts": 0
+    },
+    "Placement": {},
+    "Networks": [
+     {
+      "Target": "zo02ls04yq9uvdwqupjxf8oim"
+     }
+    ],
+    "ForceUpdate": 0
+   },
+   "ServiceID": "hwhm23x2otq2bkndpqt5st88f",
+   "NodeID": "upcevp5rbso9cozm7oiz3h41r",
+   "Status": {
+    "Timestamp": "2026-12-15T10:14:56.983047045Z",
+    "State": "failed",
+    "Message": "started",
+    "Err": "task: non-zero exit (7)",
+    "ContainerStatus": {
+     "ContainerID": "c48584e40f34a558b71487a6222b1a85578e923f2835daa5d0af04a5fc613ba4",
+     "PID": 0,
+     "ExitCode": 7
+    },
+    "PortStatus": {}
+   },
+   "DesiredState": "shutdown",
+   "NetworksAttachments": [
+    {
+     "Network": {
+      "ID": "zo02ls04yq9uvdwqupjxf8oim",
+      "Version": {
+       "Index": 6
+      },
+      "CreatedAt": "2026-12-15T10:14:49.047140748Z",
+      "UpdatedAt": "2026-12-15T10:14:49.048717468Z",
+      "Spec": {
+       "Name": "host",
+       "Labels": {
+        "com.docker.swarm.predefined": "true"
+       },
+       "DriverConfiguration": {
+        "Name": "host"
+       },
+       "Scope": "swarm"
+      },
+      "DriverState": {
+       "Name": "host"
+      },
+      "IPAMOptions": {
+       "Driver": {}
+      }
+     }
+    }
+   ],
+   "JobIteration": {},
+   "Volumes": null
+  }
+ ],
+ "networks": [
+  {
+   "Name": "ingress",
+   "Id": "959o4x182awcgth5xo894jccc",
+   "Created": "2026-12-15T10:14:49.047108516Z",
+   "Scope": "swarm",
+   "Driver": "overlay",
+   "EnableIPv4": true,
+   "EnableIPv6": false,
+   "IPAM": {
+    "Driver": "default",
+    "Options": null,
+    "Config": [
+     {
+      "Subnet": "10.0.0.0/24",
+      "Gateway": "10.0.0.1"
+     }
+    ]
+   },
+   "Internal": false,
+   "Attachable": false,
+   "Ingress": true,
+   "ConfigFrom": {
+    "Network": ""
+   },
+   "ConfigOnly": false,
+   "Options": {
+    "com.docker.network.driver.overlay.vxlanid_list": "4096"
+   },
+   "Labels": null
+  },
+  {
+   "Name": "none",
+   "Id": "7a0247d9f2d134bb44a9c30a466ac045359f4b49267a962fdb5753e1e11595f7",
+   "Created": "2026-12-15T10:14:46.847151841Z",
+   "Scope": "local",
+   "Driver": "null",
+   "EnableIPv4": true,
+   "EnableIPv6": false,
+   "IPAM": {
+    "Driver": "default",
+    "Options": null,
+    "Config": null
+   },
+   "Internal": false,
+   "Attachable": false,
+   "Ingress": false,
+   "ConfigFrom": {
+    "Network": ""
+   },
+   "ConfigOnly": false,
+   "Options": {},
+   "Labels": {}
+  },
+  {
+   "Name": "host",
+   "Id": "c79f42f0f8ef8aa05ec0f921ccaa4bee5b462cd578072dca2b56b625d40f3448",
+   "Created": "2026-12-15T10:14:46.847702729Z",
+   "Scope": "local",
+   "Driver": "host",
+   "EnableIPv4": true,
+   "EnableIPv6": false,
+   "IPAM": {
+    "Driver": "default",
+    "Options": null,
+    "Config": null
+   },
+   "Internal": false,
+   "Attachable": false,
+   "Ingress": false,
+   "ConfigFrom": {
+    "Network": ""
+   },
+   "ConfigOnly": false,
+   "Options": {},
+   "Labels": {}
+  }
+ ],
+ "secrets": [
+  {
+   "ID": "itv3dz872zeqtua7vq3ud8eyk",
+   "Version": {
+    "Index": 33
+   },
+   "CreatedAt": "2026-12-15T10:15:19.400653356Z",
+   "UpdatedAt": "2026-12-15T10:15:19.400653356Z",
+   "Spec": {
+    "Name": "shop_key",
+    "Labels": {}
+   }
+  }
+ ],
+ "configs": [
+  {
+   "ID": "ojfwmdx0o6oe3iaud4f3ac7r4",
+   "Version": {
+    "Index": 34
+   },
+   "CreatedAt": "2026-12-15T10:15:19.564732697Z",
+   "UpdatedAt": "2026-12-15T10:15:19.564732697Z",
+   "Spec": {
+    "Name": "shop_conf",
+    "Labels": {},
+    "Data": "Yz0xCg=="
+   }
+  }
+ ]
+}

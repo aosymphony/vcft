@@ -6,12 +6,12 @@ name: list workloads
 kind: atomic
 group: execute
 description: |-
-  List the workloads of the Kubernetes platforms: Deployments, StatefulSets and DaemonSets, their replicas wanted and ready, their images
+  List the workloads of the orchestrators: a Kubernetes platform's Deployments, StatefulSets and DaemonSets, a Docker Swarm's services; their replicas wanted and ready, their images
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the Kubernetes platform — kubernetes://<api-server>[:6443] (also k8s://, openshift://, okd://, k3s://), or one namespace of it (<platform-uri>/<namespace>); empty = every registered one
+  TARGET: ''  # the platform — a Docker Swarm (swarm://<manager>) or Kubernetes: kubernetes://<api-server>[:6443] (also k8s://, openshift://, okd://, k3s://), or one namespace of it (<platform-uri>/<namespace>); empty = every registered one
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # rollback workload.sh — standalone shell form of ../../../specs/run/wf/atomic/rollback.workload.yaml.
-# Return a Kubernetes workload to a former revision
+# Return a workload to a former revision
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,

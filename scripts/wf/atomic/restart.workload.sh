@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # restart workload.sh — standalone shell form of ../../../specs/run/wf/atomic/restart.workload.yaml.
-# Restart a workload of a Kubernetes platform — the rollout restart
+# Restart a workload of an orchestrator — the rollout restart
 # 1 step(s).
 # Required (export as environment variables): TARGET
 # Optional (--flag, or environment variable): --workflow, --workload,

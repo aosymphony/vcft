@@ -91,6 +91,7 @@ pub enum Eng {
     /// one of the engines beside Podman (crate::engines has its client)
     Other(Entry, &'static Provider),
     /// a Kubernetes platform (cli/src/kube.rs reaches it over its API)
+    /// an orchestrator's platform (Kubernetes, a swarm): its own client reads it
     Kube(Entry),
     /// a sandboxed, Wasm, HPC or non-Linux engine: `crate::types` has its client
     Typed(Entry),
@@ -124,6 +125,13 @@ pub fn engine(reg: &Registry, uri_: &str) -> Result<Eng, u8> {
                 Err(1)
             }
         };
+    }
+    if vcft_docker::swarm::is(uri_) {
+        if vcft_docker::swarm::split(uri_).is_none() {
+            say(msgs::NOT_A_URI, &[("target", uri_), ("what", "swarm"), ("form", vcft_docker::swarm::FORM)]);
+            return Err(1);
+        }
+        return Ok(Eng::Kube(e));
     }
     if crate::platform::is_api(uri_) {
         return Ok(Eng::Api(e, p));
@@ -194,7 +202,7 @@ pub fn podman(reg: &Registry, uri_: &str) -> Result<(Entry, Engine), u8> {
     match engine(reg, uri_)? {
         Eng::Podman(e, x) => Ok((e, x)),
         Eng::Kube(e) => {
-            say(msgs::REFUSED, &[("target", &e.uri), ("reason", "this is an engine's command — a Kubernetes platform has no images, volumes, networks or snapshots of its own through vcft")]);
+            say(msgs::REFUSED, &[("target", &e.uri), ("reason", "this is an engine's command — an orchestrator's platform has no images, volumes or snapshots of its own through vcft")]);
             Err(1)
         }
         Eng::Api(e, _) => Err(crate::platform::not_offered(&e.uri, "this command")),
@@ -314,7 +322,7 @@ pub type Gathered<R> = (Vec<(Entry, Vec<R>)>, Vec<Value>);
 pub fn gather<R: Send>(entries: &[Entry], read: impl Fn(&Engine) -> pm::Result<Vec<R>> + Sync) -> Result<Gathered<R>, u8> {
     let reg = registry()?;
     // a Kubernetes platform's rows are read by its own client (cli/src/kube.rs)
-    let entries: Vec<Entry> = entries.iter().filter(|e| !vcft_kube::is(&e.uri)).cloned().collect();
+    let entries: Vec<Entry> = entries.iter().filter(|e| !vcft_kube::is(&e.uri) && !vcft_docker::swarm::is(&e.uri)).cloned().collect();
     let answers = each(&entries, |e| match engine(&reg, &e.uri) {
         Ok(Eng::Kube(en)) => Ok((en, Ok(Vec::new()))),
         Ok(Eng::Podman(en, x)) => Ok((en, read(&x).map_err(|er| er.message))),
@@ -466,7 +474,7 @@ pub fn probe(eng: &Eng) -> (String, String, Option<pm::json::Info>) {
             (state, reason, None)
         }
         Eng::Kube(e) => {
-            let (state, reason, _) = crate::kube::probe(&e.uri);
+            let (state, reason) = if vcft_docker::swarm::is(&e.uri) { crate::swarm::probe(&e.uri) } else { let (s, r, _) = crate::kube::probe(&e.uri); (s, r) };
             (state, reason, None)
         }
         Eng::Typed(e) => {
@@ -497,6 +505,7 @@ pub fn engine_row(reg: &Registry, e: &Entry) -> Value {
         Ok(eng) => {
             let conn = match &eng {
                 Eng::Podman(_, x) => x.conn.join(" "),
+                Eng::Kube(e) if vcft_docker::swarm::is(&e.uri) => "the manager's Docker Engine API".to_string(),
                 Eng::Kube(_) => "the cluster's API".to_string(),
                 Eng::Api(..) | Eng::Other(..) | Eng::Typed(..) | Eng::NotBuilt(..) => String::new(),
             };
@@ -871,14 +880,17 @@ pub fn import_volume(ctx: &Ctx, target: Option<&String>, source: Option<&String>
 pub fn list_networks(ctx: &Ctx, target: Option<&String>) -> Done {
     let reg = registry()?;
     let entries = engines_of(&reg, target)?;
-    let (got, unreached) = gather(&entries, |x| x.networks())?;
+    let (got, mut unreached) = gather(&entries, |x| x.networks())?;
     let mut rows = Vec::new();
     for (e, ns) in &got {
         for n in ns {
             rows.push(json!({ "uri": uri::object_uri(&e.uri, "network", &n.name), "engine": e.uri, "name": n.name, "driver": n.driver, "subnets": n.subnets, "internal": n.internal, "dns": n.dns, "labels": n.labels, "interface": n.interface }));
         }
     }
-    say(msgs::NETWORKS, &[("count", &rows.len().to_string()), ("reached", &got.len().to_string()), ("unreached", &unreached_note(&unreached))]);
+    let (more, swarms, not) = crate::swarm::network_rows(&entries);
+    rows.extend(more);
+    unreached.extend(not);
+    say(msgs::NETWORKS, &[("count", &rows.len().to_string()), ("reached", &(got.len() + swarms).to_string()), ("unreached", &unreached_note(&unreached))]);
     let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let subnets = |v: &Value| v.get("subnets").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(",")).unwrap_or_default();
     let text = out::table(&["NAME", "ENGINE", "DRIVER", "SUBNET"], &rows.iter().map(|r| vec![s(r, "name"), s(r, "engine"), s(r, "driver"), subnets(r)]).collect::<Vec<_>>());

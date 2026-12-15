@@ -74,6 +74,7 @@ pub const PROVIDERS: &[Provider] = &[
     Provider { id: "apptainer", title: "Apptainer / SingularityCE", schemes: &["apptainer", "sif"], phase: 0, ty: Type::Hpc },
     Provider { id: "wasmtime", title: "wasmtime", schemes: &["wasm"], phase: 0, ty: Type::Wasm },
     Provider { id: "openvz", title: "OpenVZ / Virtuozzo", schemes: &["openvz"], phase: 3, ty: Type::System },
+    Provider { id: "docker-swarm", title: "Docker Swarm", schemes: &["swarm", "swarm+ssh"], phase: 0, ty: Type::Orchestrator },
     Provider { id: "enroot", title: "Enroot", schemes: &["enroot"], phase: 0, ty: Type::Hpc },
     Provider { id: "podman-hpc", title: "podman-hpc", schemes: &["podman-hpc"], phase: 0, ty: Type::Hpc },
     Provider { id: "charliecloud", title: "Charliecloud", schemes: &["charliecloud"], phase: 3, ty: Type::Hpc },
