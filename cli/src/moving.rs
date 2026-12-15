@@ -581,7 +581,7 @@ fn pod_name(e: &Engine, id: &str) -> String {
 mod tests {
     use super::*;
 
-    // tests: migrate container
+    // tests: migrate container, migrate pod
     #[test]
     fn what_a_container_wrote_into_its_layer_is_named_and_what_passes_is_not() {
         let diff = r#"{"changed":["/etc","/srv","/var","/var/log"],"added":["/etc/app.conf","/run/app.pid","/tmp/x","/srv/data","/var/log/app.log"],"deleted":["/opt/old"]}"#;
@@ -591,7 +591,7 @@ mod tests {
         assert_eq!(own_changes(r#"{"added":["/running"]}"#, &[]), ["/running"], "a path is whole words");
     }
 
-    // tests: migrate container
+    // tests: migrate container, migrate pod, receive container
     #[test]
     fn a_published_port_is_taken_by_the_row_that_has_it() {
         assert!(taken("0.0.0.0:8080->80/tcp", 8080, "tcp"));
@@ -603,7 +603,7 @@ mod tests {
         assert_eq!(p, [(5353, "udp".to_string()), (8080, "tcp".to_string())]);
     }
 
-    // tests: migrate container
+    // tests: migrate container, migrate pod, receive container
     #[test]
     fn the_host_is_a_registered_engines_or_a_uri() {
         let e = |u: &str, n: &str| Entry { uri: u.into(), name: n.into(), ..Entry::default() };
