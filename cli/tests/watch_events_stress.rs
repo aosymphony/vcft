@@ -8,7 +8,9 @@
 //! What it shows: no event is lost or written twice and no line of the
 //! record is torn while two watches append to it at once; every unexpected
 //! end is told once; what is not a container's is passed over; both watches
-//! end by their time, not as lost.
+//! end by their time, not as lost. COMPLETENESS, NOT SPEED: an event the
+//! engine delivered is recorded however long that takes — on a loaded node,
+//! or with a slow notifier, the watch ends late, never short of an event.
 
 use std::path::Path;
 use std::process::{Command, Output, Stdio};
@@ -17,7 +19,8 @@ const BIN: &str = env!("CARGO_BIN_EXE_aoex-vcft");
 /// the lines of one burst: per container a start and a removal (events), every 25th one killed for memory
 const CONTAINERS: usize = 250;
 
-fn stand_in(dir: &Path) -> std::path::PathBuf {
+/// The stand-in engine and notifier; each notice takes `told_secs`.
+fn stand_in(dir: &Path, told_secs: &str) -> std::path::PathBuf {
     let p = dir.join("podman");
     std::fs::write(
         &p,
@@ -26,7 +29,7 @@ fn stand_in(dir: &Path) -> std::path::PathBuf {
     )
     .unwrap();
     let n = dir.join("notifier");
-    std::fs::write(&n, "#!/bin/bash\nprintf '%s\\n' \"$*\" >> \"$STUB_DIR/notices\"\necho '{\"delivered\":[{\"channel\":\"ops\",\"kind\":\"webhook\",\"ok\":true,\"detail\":\"\"}],\"ok\":true}'\n").unwrap();
+    std::fs::write(&n, format!("#!/bin/bash\nsleep {told_secs}\nprintf '%s\\n' \"$*\" >> \"$STUB_DIR/notices\"\necho '{{\"delivered\":[{{\"channel\":\"ops\",\"kind\":\"webhook\",\"ok\":true,\"detail\":\"\"}}],\"ok\":true}}'\n")).unwrap();
     use std::os::unix::fs::PermissionsExt;
     for f in [&p, &n] {
         std::fs::set_permissions(f, std::fs::Permissions::from_mode(0o755)).unwrap();
@@ -63,12 +66,24 @@ fn text(o: &Output) -> String {
 // tests: watch events, list events
 #[test]
 fn two_watches_under_a_burst_lose_no_event_and_tear_no_line() {
+    two_watches("20s", "0");
+}
+
+// tests: watch events
+/// Telling of the ten killed containers alone takes twice the watch's time:
+/// what the engine had delivered by its end is recorded all the same.
+#[test]
+fn a_watch_that_records_slower_than_its_time_still_records_every_event() {
+    two_watches("10s", "2");
+}
+
+fn two_watches(duration: &str, told_secs: &str) {
     let d = tempfile::tempdir().unwrap();
     for s in ["home", "data", "user", "stub"] {
         std::fs::create_dir_all(d.path().join(s)).unwrap();
     }
     let stub = d.path().join("stub");
-    let podman = stand_in(&stub);
+    let podman = stand_in(&stub, told_secs);
     let (lines, events, oom) = burst();
     std::fs::write(stub.join("burst"), lines).unwrap();
     let cmd = |args: &[&str]| {
@@ -98,7 +113,7 @@ fn two_watches_under_a_burst_lose_no_event_and_tear_no_line() {
         c
     };
     let watches: Vec<_> = (0..2)
-        .map(|_| cmd(&["watch", "events", "--duration", "20s", "--output", "json"]).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap())
+        .map(|_| cmd(&["watch", "events", "--duration", duration, "--output", "json"]).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap())
         .collect();
     for w in watches {
         let o = w.wait_with_output().unwrap();
