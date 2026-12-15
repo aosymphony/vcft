@@ -19,14 +19,14 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
 | unit tests | `#[test]` in the crates' `src/` | 231 |
-| integration tests | `#[test]` in the crates' `tests/` | 84 |
+| integration tests | `#[test]` in the crates' `tests/` | 85 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 85 | 69 | 0 |
+| `aoex-vcft` | 85 | 70 | 0 |
 | `aoex-vcft-enterprise` | 1 | 1 | 0 |
 | `vcft-docker` | 6 | 0 | 0 |
 | `vcft-engines` | 24 | 0 | 0 |
@@ -838,7 +838,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `watch events` | unit | `aoex-vcft` `vcfts_own_operation_shortly_before_or_just_after_explains_an_end` | test | vcfts own operation shortly before or just after explains an end |
 | `watch events` | unit | `aoex-vcft` `what_nobody_asked_for_is_a_notice_of_its_container_or_its_engine` | test | what nobody asked for is a notice of its container or its engine |
 | `watch events` | integration | `aoex-vcft` `two_watches_under_a_burst_lose_no_event_and_tear_no_line` | test | two watches under a burst lose no event and tear no line |
+| `watch events` | integration | `aoex-vcft` `a_watch_that_records_slower_than_its_time_still_records_every_event` | test | a watch that records slower than its time still records every event |
 | `watch events` | stress | `aoex-vcft` `two_watches_under_a_burst_lose_no_event_and_tear_no_line` | test | two watches under a burst lose no event and tear no line |
+| `watch events` | stress | `aoex-vcft` `a_watch_that_records_slower_than_its_time_still_records_every_event` | test | a watch that records slower than its time still records every event |
 | `watch events` | cli, integration | `engine-events-live` | live-unverified | kinds: integration tests: watch events, list events needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) that holds or reaches docker.io/library/alpine, and AO_VCFT… |
 | `watch failovers` | cli | `container-failover` | asserted | kinds: functional, stress tests: add failover, remove failover, list failovers, status failover, verify start, watch failovers CONTAINER FAILOVER THROUGH THE COMMAND (docs/md/failover.md) — three simulated nodes (AO_NOD… |
 | `watch failovers` | unit | `aoex-vcft` `the_watch_says_a_thing_once_and_again_when_it_changes_and_its_beat_reads_back` | test | the watch says a thing once and again when it changes and its beat reads back |

@@ -51,6 +51,11 @@ pub const OWN_WINDOW: i64 = 2;
 /// or a rollback makes the new container before it says it is done.
 pub const GRACE: u64 = 10;
 
+/// How long a stream ended by its time may be silent before what it had
+/// delivered counts as read (s) — only where a child of the engine's command
+/// still holds the pipe open; else the pipe's end says it.
+const DRAINED: u64 = 10;
+
 /// One line of the engine's stream that is a container's.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Heard {
@@ -246,9 +251,14 @@ pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> D
     };
     let mut over = false;
     let mut ended = false;
+    // when a line last came: what the stream had delivered when its time was
+    // over is still read and recorded — an event is never dropped because
+    // recording the ones before it took long
+    let mut last = Instant::now();
     while !ended {
         match rx.recv_timeout(Duration::from_millis(500)) {
             Ok(line) => {
+                last = Instant::now();
                 if let Some(h) = heard(&line) {
                     match class(&h) {
                         Class::Skip => {}
@@ -258,15 +268,15 @@ pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> D
                     }
                 }
             }
-            Err(mpsc::RecvTimeoutError::Timeout) => {}
+            Err(mpsc::RecvTimeoutError::Timeout) => ended = over && last.elapsed() >= Duration::from_secs(DRAINED),
             Err(mpsc::RecvTimeoutError::Disconnected) => ended = true,
         }
         settle(&mut waiting, &mut c, false);
         // its time over: the stream is this command's own, and is ended here
-        if !ended && limit.is_some_and(|s| started.elapsed() >= Duration::from_secs(s)) {
+        if !ended && !over && limit.is_some_and(|s| started.elapsed() >= Duration::from_secs(s)) {
             let _ = child.kill();
             over = true;
-            ended = true;
+            last = Instant::now();
         }
     }
     if !waiting.is_empty() {
