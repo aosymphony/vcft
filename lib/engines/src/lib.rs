@@ -14,7 +14,9 @@
 //! * [`nspawn`] — systemd-nspawn, through machinectl;
 //! * [`apptainer`] — Apptainer / SingularityCE instances;
 //! * [`wasm`] — Wasm modules run by wasmtime as processes vcft keeps;
-//! * [`declared`] — OpenVZ / Virtuozzo, Enroot, Charliecloud: declared, no client.
+//! * [`enroot`] — Enroot's root filesystems and what runs on them;
+//! * [`podman_hpc`] — podman-hpc's containers, in its own store;
+//! * [`declared`] — OpenVZ / Virtuozzo, Charliecloud: declared, no client.
 //!
 //! Every call runs through a [`run::Runner`]: the real programs, or recorded
 //! answers in the tests of the engines a build host does not have.
@@ -23,9 +25,11 @@ pub mod apptainer;
 pub mod containerd;
 pub mod cri;
 pub mod declared;
+pub mod enroot;
 pub mod incus;
 pub mod lxc;
 pub mod nspawn;
+pub mod podman_hpc;
 pub mod run;
 pub mod uri;
 pub mod wasm;
@@ -261,6 +265,11 @@ pub trait Client: Send + Sync {
     fn plan_absent(&self, name: &str, _options: &BTreeMap<String, String>) -> Result<Vec<Call>> {
         Err(failed(ErrorKind::NotFound, format!("no such container {name}")))
     }
+    /// The calls that delete a container, where this engine's are deleted
+    /// by vcft (None = its containers are not vcft's to delete).
+    fn plan_delete(&self, _i: &Instance, _force: bool) -> Option<Result<Vec<Call>>> {
+        None
+    }
     /// Run the planned calls in order.
     fn run(&self, calls: &[Call]) -> Result<()> {
         for c in calls {
@@ -317,6 +326,8 @@ pub fn client(engine_uri: &str, set: Settings, runner: Arc<dyn run::Runner>) -> 
         "lxc" => Ok(Box::new(lxc::Lxc(base))),
         "nspawn" => Ok(Box::new(nspawn::Nspawn(base))),
         "apptainer" | "sif" => Ok(Box::new(apptainer::Apptainer(base))),
+        "enroot" => Ok(Box::new(enroot::Enroot(base))),
+        "podman-hpc" => Ok(Box::new(podman_hpc::PodmanHpc(base))),
         "wasm" => wasm::Wasm::new(base).map(|w| Box::new(w) as Box<dyn Client>),
         s => Err(refused(declared::answer(s))),
     })
@@ -365,7 +376,7 @@ mod tests {
         for s in uri::SCHEMES {
             let r = real(&format!("{s}:///user"), Settings::default()).expect("a scheme of this crate");
             match *s {
-                "openvz" | "enroot" | "charliecloud" => assert_eq!(r.err().map(|e| e.kind), Some(ErrorKind::Refused), "{s} is declared"),
+                "openvz" | "charliecloud" => assert_eq!(r.err().map(|e| e.kind), Some(ErrorKind::Refused), "{s} is declared"),
                 _ => assert!(r.is_ok(), "{s} has a client"),
             }
         }

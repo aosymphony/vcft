@@ -1,0 +1,31 @@
+# vcft's manifest part for this provider (ao-ao/docs/md/provider-concept.md
+# §2.3): what vcft does with the outside system for ITS purpose (the
+# container engines it works with: their containers, power acts, logs and
+# sessions — the client is lib/engines). Checked by `aoex prvd check`.
+# `version` is this PART's own version; `supports` names the PRODUCT
+# versions — ` (tested)` = a real run proved it, the rest are written for
+# from the vendor's documentation. `subclass` is the engine's type in
+# vcft's engine table (lib/core/src/providers.rs).
+provider: podman-hpc
+title: podman-hpc
+vendor: NERSC
+what: "podman for the nodes of an HPC system — the containers of its own store listed, started, stopped, restarted and deleted, their output read and a command or a shell run in them"
+class: container
+subclass: hpc
+version: 0.1.0
+supports:
+  - "podman-hpc 1.2 (tested)"
+state: partial
+licence: Proprietary
+requires:
+  tools: [podman-hpc]
+contributes:
+  - point: vcft.engine@1
+    name: podman-hpc
+    load: builtin
+    crate: vcft-engines
+    operations: [verify, list, power, logs, session]
+    edition: tiny
+    state: partial
+    note: "scheme podman-hpc:// (lib/engines/src/podman_hpc.rs: podman-hpc infohpc, ps --all --format json, start, stop --time, restart --time, rm, logs, exec; ://<host> over ssh). Live on ao01: podman-hpc 1.2.2 on rootless Podman, every command through `aoex vcft`; the site modules (GPU, MPI) and the squashed image store (migrate) not run"
+docs: [docs/md/providers.md]

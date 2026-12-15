@@ -737,8 +737,20 @@ commands:
     commands:
       image:
         about: |-
-          Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs,
-          to an Incus image
+          Convert an OCI image of an engine to a file an HPC runtime
+          starts: SIF (Apptainer, SingularityCE) or an Enroot squashfs
+        about_long: |-
+          Convert an OCI image of an engine to a file an HPC runtime
+          starts: SIF (Apptainer, SingularityCE) or an Enroot squashfs.
+
+          The image is one of a Podman engine. sif: it is saved as an OCI
+          archive and `apptainer build` (else `singularity build`) makes
+          the SIF of it, unprivileged. enroot: `enroot import` makes the
+          squashfs of it — from the calling account's own Podman
+          (podman:///user), the one Enroot reads. The file is written
+          once: one that is there is refused. `aoex wlen submit
+          --oci-runtime apptainer | singularity | enroot --oci-image
+          <file>` runs a job in it.
         parameters:
           target:
             help: |-
@@ -750,9 +762,25 @@ commands:
             required: true
           format:
             help: |-
-              what it becomes: sif · enroot · incus; empty = sif
+              what it becomes: sif · enroot; empty = sif
             type: string
             value: FORMAT
+          archive:
+            help: |-
+              the file written (a .sif or .sqsh of this host); empty =
+              $AO_DATA/vcft/exports/<name>-<time>.sif | .sqsh
+            type: string
+            value: ARCHIVE
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -4363,10 +4391,11 @@ commands:
             - output
           convert image:
             about: |-
-              Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs,
-              to an Incus image
+              Convert an OCI image of an engine to a file an HPC runtime
+              starts: SIF (Apptainer, SingularityCE) or an Enroot squashfs
             parameters:
             - format
+            - archive
             - output
           copy image:
             about: Copy an image from one registry to another

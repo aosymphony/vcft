@@ -445,6 +445,9 @@ pub fn power(ctx: &Ctx, target: Option<&String>, op: Power, timeout: Option<&Str
 }
 
 pub fn delete(ctx: &Ctx, target: Option<&String>, force: bool) -> Done {
+    if let Some(r) = crate::engines::delete(ctx, target, force) {
+        return r;
+    }
     let reg = registry()?;
     let on = resolve(&reg, target, "container")?;
     let d = read(ctx, &on)?;

@@ -33,6 +33,7 @@
 //! prod.
 
 mod container;
+mod convert;
 mod checks;
 mod classes;
 mod compose;
@@ -449,6 +450,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "delete image" => image::delete(&ctx, t, switch(sm, "force")),
         "load image" => image::load(&ctx, one(sm, "source"), t.map(String::as_str)),
         "save image" => image::save(&ctx, t, one(sm, "archive")),
+        "convert image" => convert::image(&ctx, t, one(sm, "format"), one(sm, "archive")),
         "sign image" => checks::sign(&ctx, t, one(sm, "key")),
         "verify image" => checks::verify(&ctx, t, one(sm, "key")),
         "list image-rules" => checks::list(&ctx),

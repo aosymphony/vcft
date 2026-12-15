@@ -238,7 +238,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `save` | `image` | execute | Save an image to an archive (OCI archive) | built |
 | `prune` | `images` | execute | Delete the images no container uses (the untagged ones; --all every unused one; a snapshot's never) | built |
 | `copy` | `image` | execute | Copy an image from one registry to another | built |
-| `convert` | `image` | execute | Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs, to an Incus image | P2 |
+| `convert` | `image` | execute | Convert an OCI image of an engine to a file an HPC runtime starts: SIF (Apptainer, SingularityCE) or an Enroot squashfs | built |
 | `sign` | `image` | execute | Sign an image with a key | built |
 | `verify` | `start` | execute | May this failover container, pod or stack start on this node now — the gate's answer, by hand | built |
 | `verify` | `image` | execute | Check that an image is signed with a key | built |

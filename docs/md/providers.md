@@ -5,7 +5,7 @@ topic: providers
 
 # VCFT providers
 
-*The platforms and engines AO FT Container virtualisation works with, how it reaches them and the phase that builds each client. Podman (the crate `vcft-podman`), Docker Engine (`vcft-docker`), Proxmox LXC (`vcft-proxmox`) and Kubernetes (`vcft-kube`) are built, and so are containerd, the CRI of containerd and CRI-O, Incus, LXD, LXC, systemd-nspawn, Apptainer and wasmtime (the crate `vcft-engines`, one module each) and the sandboxed, WebAssembly, HPC and non-Linux engines of `vcft-types`; every other provider is declared, not runnable. [`container-types.md`](container-types.md) is the coverage by type.*
+*The platforms and engines AO FT Container virtualisation works with, how it reaches them and the phase that builds each client. Podman (the crate `vcft-podman`), Docker Engine (`vcft-docker`), Proxmox LXC (`vcft-proxmox`) and Kubernetes (`vcft-kube`) are built, and so are containerd, the CRI of containerd and CRI-O, Incus, LXD, LXC, systemd-nspawn, Apptainer, Enroot, podman-hpc and wasmtime (the crate `vcft-engines`, one module each) and the sandboxed, WebAssembly, HPC and non-Linux engines of `vcft-types`; every other provider is declared, not runnable. [`container-types.md`](container-types.md) is the coverage by type.*
 
 ## The rules
 
@@ -33,8 +33,10 @@ topic: providers
 | Kata Containers | the containers of containerd (or Docker) whose runtime is the Kata shim, through `nerdctl` (`docker`) | open | built | — |
 | gVisor (runsc) | the containers of Podman, containerd or Docker whose runtime is runsc, through the host engine's command | open | built | — |
 | Firecracker | the Firecracker API on each microVM's unix socket; firecracker-containerd's containers through `nerdctl` | open | built | vvft (Firecracker microVMs as VMs: its own client) |
-| Apptainer / SingularityCE | `apptainer instance …`, `apptainer exec instance://…` | open | built | wlen runtime `apptainer` (batch) |
-| Enroot, Charliecloud | CLI | open | P3 (declared: no engine to ask, the answer says so) | — |
+| Apptainer / SingularityCE | `apptainer instance …`, `apptainer exec instance://…`; `apptainer build` / `singularity build` for `convert image` | open | built | wlen runtimes `apptainer`, `singularity` (batch) |
+| Enroot | `enroot list --fancy`, `enroot exec`, `enroot remove`; `enroot import` for `convert image` | open | built | wlen runtimes `enroot`, `pyxis` (batch) |
+| podman-hpc | `podman-hpc ps`, `start`, `stop`, `restart`, `rm`, `logs`, `exec` | open | built | wlen runtime `podman-hpc` (batch) |
+| Charliecloud | CLI | open | P3 (declared: no engine to ask, the answer says so) | — |
 | Shifter | `shifterimg`, `shifter` over ssh; the image gateway's API | open | built | — |
 | Sarus | CLI | open | P3 (profile only) | — |
 | wasmtime | `wasmtime run`, as processes vcft keeps | open | built | — |
@@ -138,11 +140,11 @@ topic: providers
 
 | Engine URI | What it reaches |
 |---|---|
-| `<scheme>:///user` | the caller's own: rootless containerd, the caller's LXC containers, Apptainer instances, Wasm modules, the Incus user socket |
+| `<scheme>:///user` | the caller's own: rootless containerd, the caller's LXC containers, Apptainer instances, Enroot root filesystems, podman-hpc's containers, Wasm modules, the Incus user socket |
 | `<scheme>:///system` | the host's engine, through its socket or its tools |
 | `<scheme>://<host>` | another host's: Incus and LXD over HTTPS (`<host>[:8443]`), every other engine over ssh |
 
-- The schemes: `containerd`, `containerd+cri`, `crio`, `incus`, `lxd`, `lxc`, `nspawn`, `apptainer` (and `sif`), `wasm`; declared: `openvz`, `enroot`, `charliecloud`.
+- The schemes: `containerd`, `containerd+cri`, `crio`, `incus`, `lxd`, `lxc`, `nspawn`, `apptainer` (and `sif`), `enroot`, `podman-hpc`, `wasm`; declared: `openvz`, `charliecloud`.
 - Options follow a `?`: `socket=<path>`, `namespace=<containerd namespace>`, `project=<Incus/LXD project>`, `remote=<the incus/lxc client's remote>`, `lxcpath=<path>`, `client=singularity`.
 - A container is `<engine-uri>/<name>`; an engine URI with options is registered (`add engine`) and its containers are found by that prefix.
 - An Incus or LXD container in another project is `<engine-uri>/<project>/<name>`.
@@ -159,9 +161,12 @@ topic: providers
 | Apptainer / SingularityCE (`apptainer://`) | the caller's instances (`instance list --json`) | start from its image (`…/<name>?image=<file.sif>`: an instance exists only while it runs) · stop · restart | the instance's two log files | `apptainer exec instance://<name>` | live: Apptainer 1.5, unprivileged |
 | wasmtime (`wasm:///user`) | the modules vcft keeps (`$AO_DATA/vcft/wasm/<name>.json`), running while their process lives | run from a module file (`…/<name>?module=<file.wasm>`) · stop (SIGTERM, then SIGKILL) · start again | the module's output | refused: a module has no shell | live: wasmtime 51 |
 | OpenVZ / Virtuozzo (`openvz://`) | — | — | — | — | declared only: the client is the Enterprise edition's and is not built |
-| Enroot, Charliecloud (`enroot://`, `charliecloud://`) | — | — | — | — | declared only: no engine to ask — a container is a process of its job |
+| Enroot (`enroot://`) | the caller's root filesystems, each with the containers that run on it; a container started from a squashfs file as `pid-<n>` (`enroot list --fancy`) | refused: a container starts and ends with its job; a root filesystem at rest is deleted (`enroot remove`) | refused: the job's output | `enroot exec <pid>` in a running one | live: Enroot 4.2, unprivileged |
+| podman-hpc (`podman-hpc://`) | the containers of its own store (`podman-hpc ps --all`) | start · stop · restart · delete | `podman-hpc logs` | `podman-hpc exec` | live: podman-hpc 1.2, rootless |
+| Charliecloud (`charliecloud://`) | — | — | — | — | declared only: no engine to ask — a container is a process of its job |
 
-- The recorded answers are `lib/engines/fixtures/<engine>.json`: containerd's and Apptainer's were recorded from the real engines, the CRI's, Incus's and LXD's, LXC's and nspawn's containers follow the documented answers of their API or tools.
+- Enroot's clean-up after an import from Podman calls `docker`; `convert image` gives it a `docker` that is Podman for that one call, so no container of the import stays.
+- The recorded answers are `lib/engines/fixtures/<engine>.json`: containerd's, Apptainer's, Enroot's and podman-hpc's were recorded from the real engines, the CRI's, Incus's and LXD's, LXC's and nspawn's containers follow the documented answers of their API or tools.
 - The live test is `cli/tests/engines_real.rs` (`AO_VCFT_LIVE_ENGINES=<directories of the engines' programs>`).
 - The command on stand-in programs (a `machinectl`, a `journalctl`, a `curl` answering as the Incus API, an `incus`): `cli/tests/engines_stub.rs`.
 ## Kubernetes — the built orchestrator provider

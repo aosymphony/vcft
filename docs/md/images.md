@@ -24,7 +24,7 @@ topic: images
 - Every create is one event of vcft (`list events`), with the digest of what was made.
 - `sign image` and `verify image` are about its signature: [`image-rules.md`](image-rules.md).
 - `scan image` and `show sbom` are about its packages: [`image-scans.md`](image-scans.md).
-- `convert image` (P2) is a planned surface and answers "not built yet".
+- `convert image` makes a SIF or an Enroot squashfs of an image for the HPC runtimes: [`container-types.md`](container-types.md).
 
 ## Pulls through the estate's artifact repository
 

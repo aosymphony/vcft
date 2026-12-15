@@ -2,18 +2,36 @@
 .el .ds Aq '
 .TH aoex-vcft-convert-image 1  "aoex-vcft-convert-image " 
 .SH NAME
-aoex\-vcft\-convert\-image \- Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs, to an Incus image
+aoex\-vcft\-convert\-image \- Convert an OCI image of an engine to a file an HPC runtime starts: SIF (Apptainer, SingularityCE) or an Enroot squashfs
 .SH SYNOPSIS
-\fBaoex\-vcft\-convert\-image\fR <\fB\-\-target\fR> [\fB\-\-format\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-convert\-image\fR <\fB\-\-target\fR> [\fB\-\-format\fR] [\fB\-\-archive\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Convert an image: OCI to SIF (Apptainer), to an Enroot squashfs, to an Incus image
+Convert an OCI image of an engine to a file an HPC runtime starts: SIF (Apptainer, SingularityCE) or an Enroot squashfs.
+.PP
+The image is one of a Podman engine. sif: it is saved as an OCI archive and `apptainer build` (else `singularity build`) makes the SIF of it, unprivileged. enroot: `enroot import` makes the squashfs of it — from the calling account\*(Aqs own Podman (podman:///user), the one Enroot reads. The file is written once: one that is there is refused. `aoex wlen submit \-\-oci\-runtime apptainer | singularity | enroot \-\-oci\-image <file>` runs a job in it.
 .SH OPTIONS
 .TP
 \fB\-\-target\fR \fI<TARGET>\fR
 the image — <engine\-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine
 .TP
 \fB\-\-format\fR \fI<FORMAT>\fR
-what it becomes: sif · enroot · incus; empty = sif
+what it becomes: sif · enroot; empty = sif
+.TP
+\fB\-\-archive\fR \fI<ARCHIVE>\fR
+the file written (a .sif or .sqsh of this host); empty = $AO_DATA/vcft/exports/<name>\-<time>.sif | .sqsh
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program
@@ -29,4 +47,4 @@ json
 .RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)

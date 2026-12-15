@@ -67,16 +67,16 @@ fn help_lists_every_command_and_serve() {
 #[test]
 fn a_command_not_built_yet_is_refused_with_its_message() {
     let e = Estate::new();
-    let o = e.run(&["convert", "image", "--target", "a:1", "--format", "sif"]);
+    let o = e.run(&["add", "runtime", "--name", "kata"]);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o));
     let t = text(&o);
     assert!(t.contains("VCFT1001E") && t.contains("not built yet (phase P2"), "{t}");
     assert!(o.stdout.is_empty(), "nothing on stdout: {t}");
     // its help still shows the command
-    let h = e.run(&["convert", "image", "--help"]);
+    let h = e.run(&["add", "runtime", "--help"]);
     assert!(h.status.success(), "{}", text(&h));
     // in the other order it is the same command
-    let o = e.run(&["image", "convert", "--target", "a:1", "--format", "sif"]);
+    let o = e.run(&["runtime", "add", "--name", "kata"]);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o));
     assert!(text(&o).contains("VCFT1001E"), "{}", text(&o));
 }
