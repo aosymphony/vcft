@@ -46,20 +46,29 @@ pub fn allowed() -> Result<(), String> {
 
 // ── where things are ───────────────────────────────────────────────────
 
+/// Where the estate's failover state is kept: vcft.failover.store (the same
+/// directory as the host watch's vvft.failover.store), else the estate store.
+fn root() -> Result<vvft_failover::Root, String> {
+    let named = vcft_lib_core::setting(&vcft_lib_core::surface::FAMILY, "vcft.failover.store").map(|v| v.trim().to_string()).unwrap_or_default();
+    let estate = if named.is_empty() { crate::estate::store_there()? } else { None };
+    vvft_failover::Root::of(&named, estate)
+}
+
 /// The estate's failover state — the shared one (`vvft/failover`).
 pub fn dir() -> Result<PathBuf, String> {
-    match crate::estate::store_there()? {
-        Some(s) => Ok(s.join(vvft_failover::STATE_DIR)),
-        None => Err("this estate has no store (the setting invt.estate.store): failover needs one on the estate's shared filesystem".into()),
-    }
+    Ok(root()?.path.join(vvft_failover::STATE_DIR))
 }
 
 /// vcft's own part of it: the definitions and the container watches' beats.
 fn own_dir() -> Result<PathBuf, String> {
-    match crate::estate::store_there()? {
-        Some(s) => Ok(s.join(vvft_failover::CONTAINER_DIR)),
-        None => Err("this estate has no store".into()),
-    }
+    Ok(root()?.path.join(vvft_failover::CONTAINER_DIR))
+}
+
+/// The state is one for all nodes, or nothing is decided from it.
+pub fn one_for_all() -> Result<(), String> {
+    let r = root()?;
+    let real = r.path.canonicalize().unwrap_or_else(|_| r.path.clone());
+    r.one_for_all(crate::estate::nodes().len(), filesystem(&mountinfo(), &real.to_string_lossy()))
 }
 
 pub fn read() -> Result<State, String> {
@@ -67,6 +76,7 @@ pub fn read() -> Result<State, String> {
 }
 
 pub fn change<T>(why: &str, mut f: impl FnMut(&mut State) -> Result<T, String>) -> Result<T, String> {
+    one_for_all()?;
     vvft_failover::change_at(&dir()?, why, &this_node(), &events::now, &mut f)
 }
 
@@ -1325,7 +1335,7 @@ fn guard(after: Duration) {
 /// `watch failovers`: the standing command, one on every node.
 pub fn watch_failovers(ctx: &Ctx) -> Done {
     allowed().map_err(|e| refuse(ctx, &this_node(), &e))?;
-    dir().map_err(|e| refuse(ctx, &this_node(), &e))?;
+    one_for_all().map_err(|e| refuse(ctx, &this_node(), &e))?;
     let me = this_node();
     if crate::estate::node(&me).is_none() {
         return Err(refuse(ctx, &me, "this node is not written in the estate store (`aoex vvft add node`)"));

@@ -25,7 +25,7 @@ store="$tmp/store"; mkdir -p "$store/nodes"
 for n in ao01 ao02 ao03; do printf 'node: %s\napi: http://127.0.0.1:9\n' "$n" > "$store/nodes/$n.yaml"; done
 printf '0123456789abcdef0123456789abcdef0123' > "$store/node.key"; chmod 600 "$store/node.key"
 edition() { printf '#!/bin/sh\necho '"'"'{"edition": "%s", "features": {}}'"'"'\n' "$1" > "$tmp/aoex"; chmod +x "$tmp/aoex"; }
-export AO_ESTATE_STORE="$store" AO_VCFT_ESTATE_ACCOUNT=aoadm AO_VCFT_ESTATE_TIMEOUT=5 AOEX_AO_BIN="$tmp/aoex"
+export AO_ESTATE_STORE="$store" AO_VCFT_FAILOVER_STORE="shared:$store" AO_VCFT_ESTATE_ACCOUNT=aoadm AO_VCFT_ESTATE_TIMEOUT=5 AOEX_AO_BIN="$tmp/aoex"
 on() { local n="$1"; shift; AO_NODE="$n" "$@"; }
 web="podman+node://ao01/system/web"
 state="$store/vvft/failover/state"

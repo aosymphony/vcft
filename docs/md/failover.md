@@ -16,6 +16,7 @@ topic: failover
 - A VM that fails over is restarted on another host: it boots again there. A container that fails over is started on another host: it starts again there. Both are a restart.
 - Container failover is VM failover's model and words, on VM failover's core: one failover state of the estate, one store, one set of rules, one fence per host.
 - A container, a pod or a stack (compose, quadlets, a kube YAML) is declared with `add failover`; its definition is kept in the estate store.
+- The failover state lies in one directory every node mounts: `vcft.failover.store`, the same as the host watch's `vvft.failover.store`; empty = the estate store. A store on each node's own disk is refused.
 - When its host fails and is confirmed fenced, the estate places it on a surviving host, and that host's container watch makes it again from the definition and starts it.
 - The definition is kept, never the dead host's state: the container is made anew.
 
