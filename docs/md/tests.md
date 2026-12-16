@@ -18,7 +18,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 27 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 248 |
+| unit tests | `#[test]` in the crates' `src/` | 251 |
 | integration tests | `#[test]` in the crates' `tests/` | 97 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
@@ -26,7 +26,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 86 | 82 | 0 |
+| `aoex-vcft` | 89 | 82 | 0 |
 | `aoex-vcft-enterprise` | 1 | 1 | 0 |
 | `vcft-docker` | 11 | 0 | 0 |
 | `vcft-engines` | 30 | 0 | 0 |
@@ -41,7 +41,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 ## 2. The commands and their tests
 
-134 commands; 111 have every test kind their class requires.
+137 commands; 114 have every test kind their class requires.
 One row per command and test: the kind, the test, what it proves.
 A scenario with cases names them; `exit` in the check column means only the exit code is checked, `asserted` that the outcome is.
 `<family>:<scenario>` is a scenario of another family that calls the command.
@@ -573,6 +573,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `restart container` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
 | `restart container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `restart container` | unit | 3 more in `vcft-engines`, `vcft-kube`, `vcft-podman` | test | |
+| `restart container` | integration | `migr:converge-actuate` (converge-actuate) | exit | aoex migr actuate turns converge's calls into vvft and vcft commands, takes the estate's own rows first, refuses a call no row answers |
 | `restart container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `restart container` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `restart container` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
@@ -580,6 +581,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `restart container` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
 | `restart container` | integration | `aoex-vcft` `a_restart_is_the_workloads_rollout_restart` | test | a restart is the workloads rollout restart |
 | `restart container` | integration | 4 more in `aoex-vcft` | test | |
+| `restart container` | failure | `migr:converge-actuate` (converge-actuate) | exit | aoex migr actuate turns converge's calls into vvft and vcft commands, takes the estate's own rows first, refuses a call no row answers |
 | `restart container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `restart container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `restart container` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
