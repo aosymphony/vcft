@@ -145,7 +145,7 @@ settings:
     file: config/vcft/vcft.env
     env: AO_VCFT_FAILOVER_STORE
     label: "container failover — state directory"
-    type: string
+    type: text
     default: ""
     help: >-
       The directory of the failover state, the same as the host watch's vvft.failover.store. Every node must mount the same one (CephFS, NFS, GPFS …): a decision is made once because the filesystem creates a name once. Empty = the estate store, where that is on such a filesystem; an estate store each node keeps on its own disk is refused. "shared:<directory>" = your word that a filesystem AO does not know is one for all nodes.
