@@ -29,6 +29,8 @@ Its containers, images, volumes, networks and pods are files under `$STUB_DIR`, 
 | `networks` | `create network`, `list networks`, `show network`, `delete network` |
 | `pods` | `create pod`, `list pods`, `show pod`, `start pod`, `stop pod`, `restart pod`, `delete pod` |
 | `updates` | `run container`, `update container`, `rollback container`, `update pod`, `rollback pod`, `detect software`, `list software`, `show container` |
+| `image-convert` | `convert image` — to a SIF and to an Enroot squashfs, with stand-ins of `apptainer` and `enroot` |
+| `swarm` | a Docker Swarm behind a stand-in manager (`fixtures/swarm-stand-in.py`, the recorded answers of `lib/docker/fixtures`): `list nodes`, `list secrets`, `list configs`, `update node`, `delete workload`, and the refusals |
 | `stacks` | `apply stack`, `update stack`, `rollback stack`, `list stacks`, `show stack`, `stop stack`, `delete stack` |
 | `snapshots` | `create snapshot`, `list snapshots`, `show snapshot`, `revert snapshot`, `delete snapshot` |
 | `kubernetes` | a Kubernetes cluster behind a stand-in API (`fixtures/kubernetes-stand-in.py`, the recorded answers of `lib/kube/tests/fixtures`): `add platform`, `list platforms`, `verify platform`, `remove platform`, `verify engine`, `list engines`, `probe engine`, `show engine`, `list containers`, `list pods`, `list workloads`, `show container`, `status container`, `show pod`, `logs container`, `restart workload`, `restart container`, `scale workload`, `update workload`, `rollback workload`, `delete pod` |

@@ -475,6 +475,7 @@ mod tests {
         assert_eq!((object(""), object("web"), object("service/")), (Some(Obj::Swarm), None, None));
     }
 
+    // tests: list nodes, list workloads
     #[test]
     fn the_nodes_services_and_tasks_are_read_as_the_manager_gives_them() {
         let n = nodes_of(&rec("nodes"));
@@ -495,6 +496,7 @@ mod tests {
         assert_eq!(l.slot, l.node_id, "a global service's slot is its node, as in the container's name");
     }
 
+    // tests: list secrets, list configs
     #[test]
     fn a_secret_and_a_config_are_names_only() {
         assert!(rec("configs").to_string().contains("\"Data\""), "the API gives a config's content");
@@ -504,6 +506,7 @@ mod tests {
         assert!(!t.contains("Data") && !t.contains("Yz0xCg"), "{t}");
     }
 
+    // tests: update node, update workload
     #[test]
     fn a_change_is_the_whole_specification_at_the_version_read() {
         let v = rec("services").as_array().unwrap().iter().find(|s| s["Spec"]["Name"] == "shop_web").unwrap().clone();
@@ -514,6 +517,34 @@ mod tests {
         let (p, b) = Docker::node_call(&n, "drain");
         assert!(p.contains("/update?version="));
         assert_eq!((b["Availability"].as_str(), &b["Role"]), (Some("drain"), &n["Spec"]["Role"]));
+    }
+
+    // tests: delete workload
+    #[test]
+    fn a_service_is_deleted_by_its_name_and_a_refusal_says_why() {
+        use std::io::{Read, Write};
+        let dir = tempfile::tempdir().unwrap();
+        let sock = dir.path().join("m1.sock");
+        let l = std::os::unix::net::UnixListener::bind(&sock).unwrap();
+        let manager = std::thread::spawn(move || {
+            ["HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n", "HTTP/1.1 404 Not Found\r\nContent-Length: 34\r\n\r\n{\"message\":\"service web not found\"}"]
+                .map(|answer| {
+                    let mut c = l.accept().unwrap().0;
+                    let (mut got, mut b) = (Vec::new(), [0u8; 1024]);
+                    while !got.windows(4).any(|w| w == b"\r\n\r\n") {
+                        let n = c.read(&mut b).unwrap();
+                        got.extend_from_slice(&b[..n]);
+                    }
+                    c.write_all(answer.as_bytes()).unwrap();
+                    String::from_utf8_lossy(&got).lines().next().unwrap().to_string()
+                })
+        });
+        let d = Docker::new(crate::Endpoint::Unix(sock), std::time::Duration::from_secs(5));
+        d.service_delete("shop web").unwrap();
+        let e = d.service_delete("web").unwrap_err();
+        assert_eq!(e.kind, ErrorKind::NotFound);
+        assert!(e.message.contains("service web not found"), "{}", e.message);
+        assert_eq!(manager.join().unwrap(), ["DELETE /services/shop%20web HTTP/1.1", "DELETE /services/web HTTP/1.1"]);
     }
 
     #[test]

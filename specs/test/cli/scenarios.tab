@@ -20,6 +20,7 @@ images               journey-fake  images.sh
 backups              journey-fake  backups.sh
 image-scans          journey-fake  image-scans.sh
 image-rules          journey-fake  image-rules.sh
+image-convert        journey-fake  image-convert.sh
 registries           journey-fake  registries.sh
 volumes              journey-fake  volumes.sh
 networks             journey-fake  networks.sh
@@ -27,6 +28,7 @@ pods                 journey-fake  pods.sh
 updates              journey-fake  updates.sh
 stacks               journey-fake  stacks.sh
 snapshots            journey-fake  snapshots.sh
+swarm                journey-fake  swarm.sh
 kubernetes           journey-fake  kubernetes.sh
 estate               journey-fake  estate.sh
 inventory-registry   journey-fake  inventory-registry.sh
