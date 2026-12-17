@@ -12,13 +12,14 @@ vendor: Microsoft
 what: "the containers of a Windows host — process-isolated or Hyper-V-isolated — managed through that host's Docker Engine"
 class: container
 subclass: non-linux
-version: 0.1.0
+version: 1.0.0
 supports:
   - "Windows Server 2019"
   - "Windows Server 2022"
-  - "Windows Server 2025"
+  - "Windows Server 2025 (tested)"
   - "Docker Engine 27 (Windows)"
-state: partial
+  - "Docker Engine 29.10 (Windows) (tested)"
+state: live
 licence: Proprietary
 requires:
   tools: [docker]
@@ -29,6 +30,6 @@ contributes:
     crate: vcft-types
     operations: [verify, list, show, start, stop, restart, logs, exec]
     edition: tiny
-    state: partial
-    note: "scheme windows://<host>[:2375] | windows://<host>:2376?tls=1 | windows://<host>?via=ssh (lib/types/src/windows.rs over hosted.rs: the Docker Engine of a Windows host, asked with the docker client — verify refuses an engine whose OS is not windows (that one is the docker provider's); every container is listed with its isolation, process or hyperv; start, stop, restart, logs; a session is cmd in the container; a new one is run from …/<name>?image=<ref>, isolated as ?isolation= says). NOT run against Windows: no Windows host in the lab — tested on answers written from the documented output of Docker Engine 27 on Windows Server 2022 (lib/types/fixtures/windows.json) and through the CLI with a stand-in docker. The engine drives the Host Compute Service; containerd on Windows (hcsshim, for Kubernetes nodes) is the CRI's. Once the Docker Engine client of lib/docker takes a platform field, this provider moves onto it (no docker program needed)"
+    state: live
+    note: "scheme windows://<host>[:2375] | windows://<host>:2376?tls=1 | windows://<host>?via=ssh (lib/types/src/windows.rs over hosted.rs: the Docker Engine of a Windows host, asked with the docker client — verify refuses an engine whose OS is not windows (that one is the docker provider's); every container is listed with its isolation, process or hyperv; start, stop, restart, logs; a session is cmd in the container; a new one is run from …/<name>?image=<ref>, isolated as ?isolation= says). LIVE (ao01, 2026-12-17): scenario windows-containers-live against Windows Server 2025 Standard Evaluation 10.0.26100 with the Docker Engine 29.10.2 (the Windows lab, op/disc specs/test/cli/fixtures/live/windows-lab; the docker client is the lab's own docker.exe, run there over WinRM by the lab's docker stand-in): the engine verified and probed, a nanoserver:ltsc2025 container run process-isolated, listed with its isolation, shown, a command run in it, its output read, restarted, stopped; a Hyper-V-isolated one run in a utility VM (nested Hyper-V). Repaired by that run: a container's own ?isolation= was dropped (it ran process-isolated). Not run live: TLS on 2376, via=ssh, a session with a terminal; also tested on answers written from the documented output of Docker Engine 27 on Windows Server 2022 (lib/types/fixtures/windows.json) and through the CLI with a stand-in docker. The engine drives the Host Compute Service; containerd on Windows (hcsshim, for Kubernetes nodes) is the CRI's. Once the Docker Engine client of lib/docker takes a platform field, this provider moves onto it (no docker program needed)"
 docs: [docs/md/container-types.md, docs/md/providers.md]
