@@ -235,7 +235,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `delete pod` | integration | `aoex-vcft` `a_pod_is_deleted_and_its_workload_named` | test | a pod is deleted and its workload named |
 | `delete pod` | integration | `aoex-vcft` `a_pod_is_started_stopped_restarted_and_deleted_only_stopped_or_forced` | test | a pod is started stopped restarted and deleted only stopped or forced |
 | `delete pod` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
-| `delete policy` | — | — | — | not tested yet |
+| `delete policy` | — | — | — | excluded by the test plan |
 | `delete snapshot` | cli | `snapshots` | asserted | A snapshot of a container is a commit: taken, listed, shown with who took it, reverted to (clone, delete, rename, start) and deleted |
 | `delete snapshot` | unit | `aoex-vcft` `names_and_retentions` | test | names and retentions |
 | `delete snapshot` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
@@ -968,8 +968,6 @@ A required kind without a test, and the rule that requires it.
 | command | missing | required because |
 |---|---|---|
 | `copy image` | integration | the endpoint parameter --source, --target |
-| `delete policy` | cli | every command |
-| `delete policy` | unit | a spec command of a family with Rust crates |
 | `list files` | integration | the endpoint parameter --target |
 | `list repositories` | integration | the endpoint parameter --target |
 | `list tags` | integration | the endpoint parameter --target |
@@ -986,6 +984,7 @@ None.
 |---|---|
 | `add runtime` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `apply stack` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
+| `delete policy` | the router's own commands (ao-clap, the same code in every family) — tested once, by aoex's scenario policy-router |
 | `delete stack` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
 | `get policy` | the router's own commands (ao-clap, the same code in every family) — tested once, by aoex's scenario policy-router |
 | `list runtimes` | not built yet (phase P2) — the command answers VCFT1001E, exit 2, and does nothing; the scenario not-built-yet pins that refusal |
