@@ -16,7 +16,7 @@ version: 0.1.0
 supports:
   - "wasmtime 51 (tested)"
   - "wasmtime 2x–5x"
-state: partial
+state: live
 licence: Proprietary
 requires:
   tools: [wasmtime]
@@ -27,6 +27,6 @@ contributes:
     crate: vcft-engines
     operations: [verify, list, power, logs]
     edition: tiny
-    state: partial
-    note: "scheme wasm:///user (lib/engines/src/wasm.rs: wasmtime has no daemon — vcft starts `wasmtime run <module>` detached with its output in a log and keeps a record ($AO_DATA/vcft/wasm/<name>.json: the module, the pid, the process's start time); a module runs while that very process lives; stop = SIGTERM to it, SIGKILL after the limit; start = the recorded module again; a first run names the file (…/<name>?module=<file.wasm>)). A session is refused with the reason: a module has no shell. Live on ao01: wasmtime 51.0.0, a WASI module — run, list, logs, stop, restart through `aoex vcft` (cli/tests/engines_real.rs). `wasmtime serve`, arguments and WASI capabilities per module: not built"
+    state: live
+    note: "scheme wasm:///user (lib/engines/src/wasm.rs: wasmtime has no daemon — vcft starts `wasmtime run <module>` detached with its output in a log and keeps a record ($AO_DATA/vcft/wasm/<name>.json: the module, the pid, the process's start time); a module runs while that very process lives; stop = SIGTERM to it, SIGKILL after the limit; start = the recorded module again; a first run names the file (…/<name>?module=<file.wasm>)). A session is refused with the reason: a module has no shell. Live on ao01: wasmtime 51.0.0, a WASI module — run, list, logs, stop, restart through `aoex vcft` (cli/tests/engines_real.rs). `wasmtime serve`, arguments and WASI capabilities per module: not built LIVE (ao01, 2026-12-17): wasmtime 51.0.1 (the Bytecode Alliance release tarball, sha256 checked) — cli/tests/engines_real.rs wasm_modules_under_wasmtime with AO_VCFT_LIVE_ENGINES naming its directory: verify, start from the module, listed with its pid, its output read, a session refused (no shell), stop ends that very process, restart, stop"
 docs: [docs/md/providers.md]
