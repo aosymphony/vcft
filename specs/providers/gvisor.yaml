@@ -14,9 +14,10 @@ class: container
 subclass: sandboxed
 version: 0.1.0
 supports:
+  - "gVisor release-20261214 (tested)"
   - "gVisor release-20261123 (tested)"
   - "gVisor 2024–2026 releases"
-state: partial
+state: live
 licence: Proprietary
 requires:
   tools: [runsc, podman]
@@ -27,6 +28,6 @@ contributes:
     crate: vcft-types
     operations: [verify, list, show, start, stop, restart, logs, exec]
     edition: tiny
-    state: partial
-    note: "scheme gvisor:///user | gvisor:///system | gvisor://<host> (lib/types/src/gvisor.rs over hosted.rs: gVisor is no engine — vcft lists the host engine's containers whose OCI runtime is runsc, powers them with the host engine's start/stop/restart, reads their log, opens a session with exec, and runs a new one from …/<name>?image=<ref> with --runtime runsc; `runsc list` is parsed too). Live on ao01: runsc release-20261123.0 under rootless Podman 6.1.4 (--cgroup-manager cgroupfs --runtime-flag ignore-cgroups, --security-opt label=disable) — verify, list (a crun container beside is left out), run from an image, stop, start, restart, logs, exec, dry run through `aoex vcft`; the unit tests replay answers recorded there. ?via=containerd (io.containerd.runsc.v1 through nerdctl) and ?via=docker: the calls are built and unit-tested, NOT run against such an engine. Not built: create with a spec, delete, checkpoint (runsc checkpoint), the sandbox's own metrics"
+    state: live
+    note: "scheme gvisor:///user | gvisor:///system | gvisor://<host> (lib/types/src/gvisor.rs over hosted.rs: gVisor is no engine — vcft lists the host engine's containers whose OCI runtime is runsc, powers them with the host engine's start/stop/restart, reads their log, opens a session with exec, and runs a new one from …/<name>?image=<ref> with --runtime runsc; `runsc list` is parsed too). Live on ao01: runsc release-20261123.0 under rootless Podman 6.1.4 (--cgroup-manager cgroupfs --runtime-flag ignore-cgroups, --security-opt label=disable) — verify, list (a crun container beside is left out), run from an image, stop, start, restart, logs, exec, dry run through `aoex vcft`; the unit tests replay answers recorded there. ?via=containerd (io.containerd.runsc.v1 through nerdctl) and ?via=docker: the calls are built and unit-tested, NOT run against such an engine. Not built: create with a spec, delete, checkpoint (runsc checkpoint), the sandbox's own metrics LIVE (ao01, 2026-12-17) again against runsc release-20261214.0 (the GitHub release of google/gvisor, its SHA256SUMS checked) under rootless Podman: cli/tests/types_real.rs a_sandbox_runs_on_the_real_gvisor (AO_VCFT_LIVE=1, AO_VCFT_GVISOR_IMAGE) — run from an image, listed with runtime runsc, a command answered by gVisor's kernel, stop, start, remove"
 docs: [docs/md/container-types.md, docs/md/providers.md]

@@ -19,7 +19,7 @@ version: 0.1.0
 supports:
   - "Firecracker 1.18 (tested)"
   - "Firecracker 1.x"
-state: partial
+state: live
 licence: Proprietary
 requires:
   tools: [firecracker, curl, find]
@@ -30,6 +30,6 @@ contributes:
     crate: vcft-types
     operations: [verify, list, show, start, stop]
     edition: tiny
-    state: partial
-    note: "scheme firecracker:///system | firecracker:///user | firecracker://<host> with ?sockets=<dir> or ?socket=<path> (lib/types/src/firecracker.rs: every Firecracker process serves one microVM on one unix socket — GET / and GET /vm/config give its id, state, vCPUs, memory, kernel and root drive; start = InstanceStart on a configured microVM or Resumed on a paused one; stop = SendCtrlAltDel; a socket nobody answers is listed as ended). Live on ao01 (/dev/kvm): Firecracker v1.18.0, three processes — one booted to its login prompt, one configured and started through `aoex vcft start container`, one ended; stop shut the guest down; the unit tests replay answers recorded there. Refused with the reason: restart (Firecracker has none), logs and exec (the log and the serial console belong to what launched the process). ?via=containerd (firecracker-containerd, runtime aws.firecracker, through nerdctl on its socket): calls built and unit-tested, NOT run. WHO OWNS WHAT: a microVM as a machine of its own — created, snapshotted, removed — is a VM and vvft's (its Firecracker provider); vcft creates none"
+    state: live
+    note: "scheme firecracker:///system | firecracker:///user | firecracker://<host> with ?sockets=<dir> or ?socket=<path> (lib/types/src/firecracker.rs: every Firecracker process serves one microVM on one unix socket — GET / and GET /vm/config give its id, state, vCPUs, memory, kernel and root drive; start = InstanceStart on a configured microVM or Resumed on a paused one; stop = SendCtrlAltDel; a socket nobody answers is listed as ended). Live on ao01 (/dev/kvm): Firecracker v1.18.0, three processes — one booted to its login prompt, one configured and started through `aoex vcft start container`, one ended; stop shut the guest down; the unit tests replay answers recorded there. Refused with the reason: restart (Firecracker has none), logs and exec (the log and the serial console belong to what launched the process). ?via=containerd (firecracker-containerd, runtime aws.firecracker, through nerdctl on its socket): calls built and unit-tested, NOT run. WHO OWNS WHAT: a microVM as a machine of its own — created, snapshotted, removed — is a VM and vvft's (its Firecracker provider); vcft creates none LIVE (ao01, 2026-12-17) again against Firecracker v1.18.0 (the GitHub release): cli/tests/types_real.rs a_firecracker_process_is_a_microvm_behind_its_socket (AO_VCFT_LIVE=1) — a process of the test's own registered, verified, its microVM listed as created, start without a kernel, restart, exec and logs refused with the reason, ended"
 docs: [docs/md/container-types.md, docs/md/providers.md]
