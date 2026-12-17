@@ -14,9 +14,10 @@ class: container
 subclass: wasm
 version: 0.1.0
 supports:
+  - "Spin 4.4 (tested)"
   - "Spin 4.3 (tested)"
   - "Spin 2.x–4.x"
-state: partial
+state: live
 licence: Proprietary
 requires:
   tools: [spin]
@@ -27,6 +28,6 @@ contributes:
     crate: vcft-types
     operations: [verify, list, show, start, stop, restart, logs]
     edition: tiny
-    state: partial
-    note: "scheme spin:///user (lib/types/src/spin.rs over kept.rs: `spin up --from <app> --listen <ip:port>` detached with its output in a log and a record ($AO_DATA/vcft/spin/<name>.json); a first run names the application — its directory, its spin.toml or a registry reference (…/<name>?from=<app>&listen=<ip:port>, default 127.0.0.1:3000); the address is listed; stop = SIGTERM to that process; start = the recorded application again). A session is refused with the reason. Live on ao01: Spin 4.3.0, a static file-server application — run, answered over HTTP, list, logs, stop (the port closed), start again through `aoex vcft`. ?via=containerd (runtime io.containerd.spin.v2 through nerdctl): calls built and unit-tested, NOT run. Not listed: what `spin deploy` published to Fermyon Cloud (a service of its own); the SpinApps of a Kubernetes cluster are the Kubernetes platform's"
+    state: live
+    note: "scheme spin:///user (lib/types/src/spin.rs over kept.rs: `spin up --from <app> --listen <ip:port>` detached with its output in a log and a record ($AO_DATA/vcft/spin/<name>.json); a first run names the application — its directory, its spin.toml or a registry reference (…/<name>?from=<app>&listen=<ip:port>, default 127.0.0.1:3000); the address is listed; stop = SIGTERM to that process; start = the recorded application again). A session is refused with the reason. Live on ao01: Spin 4.3.0, a static file-server application — run, answered over HTTP, list, logs, stop (the port closed), start again through `aoex vcft`. ?via=containerd (runtime io.containerd.spin.v2 through nerdctl): calls built and unit-tested, NOT run. Not listed: what `spin deploy` published to Fermyon Cloud (a service of its own); the SpinApps of a Kubernetes cluster are the Kubernetes platform's LIVE (ao01, 2026-12-17) against Spin 4.4.0 with the static file server component spin_static_fs 0.3.0 (fermyon/spin-fileserver, its checksum checked): cli/tests/types_real.rs a_spin_application_runs_and_answers (AO_VCFT_SPIN_APP) — run, answered over HTTP, listed with its address, stopped, the address closed"
 docs: [docs/md/container-types.md, docs/md/providers.md]

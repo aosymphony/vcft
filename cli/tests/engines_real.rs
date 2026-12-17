@@ -6,7 +6,8 @@
 //! whose program is not there is said and left out; without the variable
 //! nothing is done. The test only touches what it made: a container
 //! `vcft-live-<pid>` (containerd), an instance of the same name (Apptainer;
-//! AO_VCFT_LIVE_SIF names the image), a module of the same name (wasmtime), a
+//! AO_VCFT_LIVE_SIF names the image), a module of the same name (wasmtime,
+//! WasmEdge), a
 //! root filesystem and a podman-hpc container of the same name (Enroot,
 //! podman-hpc), the SIF and the squashfs converted from alpine:3.20.
 //!
@@ -50,6 +51,20 @@ impl Estate {
             .env("AO_DATA", self.0.path().join("data"))
             .env("AO_USERS_FILE", self.0.path().join("no-accounts.toml"))
             .env("AO_VCFT_ENGINES_PATH", std::env::var("AO_VCFT_LIVE_ENGINES").unwrap_or_default())
+            .env_remove("AO_SESSION")
+            .env_remove("AO_VCFT_ENGINE_DEFAULT")
+            .env_remove("AO_VCFT_ENGINES_FILE")
+            .output()
+            .unwrap()
+    }
+    /// as `run`, with one more variable of the command's environment
+    fn run_with(&self, args: &[&str], var: (&str, &str)) -> Output {
+        Command::new(BIN)
+            .args(args)
+            .env("AO_HOME", self.0.path().join("home"))
+            .env("AO_DATA", self.0.path().join("data"))
+            .env("AO_USERS_FILE", self.0.path().join("no-accounts.toml"))
+            .env(var.0, var.1)
             .env_remove("AO_SESSION")
             .env_remove("AO_VCFT_ENGINE_DEFAULT")
             .env_remove("AO_VCFT_ENGINES_FILE")
@@ -186,6 +201,53 @@ fn wasm_modules_under_wasmtime() {
     let n = name();
     let uri = format!("{engine}/{n}");
     let module = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/wasm/sleeper.wat");
+    assert!(e.no(&["start", "container", "--target", &uri]).contains("?module="));
+    let run = || {
+        assert_eq!(e.ok(&["start", "container", "--target", &format!("{uri}?module={module}")])["state"], "running");
+        let row = e.listed(engine, &n).expect("listed");
+        assert_eq!((row["state"].as_str(), row["image"].as_str()), (Some("running"), Some(module)));
+        let pid = row["pid"].as_u64().unwrap_or(0);
+        assert!(pid > 0 && std::path::Path::new(&format!("/proc/{pid}")).exists());
+        // the module says hello, then sleeps
+        let mut lines = serde_json::Value::Null;
+        for _ in 0..50 {
+            lines = e.ok(&["logs", "container", "--target", &uri])["lines"].clone();
+            if lines.as_array().is_some_and(|l| !l.is_empty()) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        assert_eq!(lines[0], "hello from a wasm module");
+        assert!(e.no(&["exec", "container", "--target", &uri, "--command", "id"]).contains("no shell"));
+        assert_eq!(e.ok(&["stop", "container", "--target", &uri])["state"], "exited");
+        assert!(!std::path::Path::new(&format!("/proc/{pid}")).exists(), "that very process ended");
+        assert_eq!(e.ok(&["restart", "container", "--target", &uri])["state"], "running");
+        assert_ne!(e.listed(engine, &n).expect("listed")["pid"].as_u64(), Some(pid));
+        assert_eq!(e.ok(&["stop", "container", "--target", &uri])["state"], "exited");
+    };
+    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(run));
+    if e.listed(engine, &n).is_some_and(|r| r["state"] == "running") {
+        let _ = e.run(&["stop", "container", "--target", &uri]);
+    }
+    if let Err(p) = r {
+        std::panic::resume_unwind(p);
+    }
+}
+
+/// WasmEdge runs binary modules only: sleeper.wasm is sleeper.wat assembled
+/// (`wasm-tools parse sleeper.wat -o sleeper.wasm`).
+// tests: list containers, status container, start container, stop container, restart container, logs container, exec container, verify engine
+#[test]
+fn wasm_modules_under_wasmedge() {
+    if program("wasmedge").is_none() {
+        return;
+    }
+    let e = Estate::new();
+    let engine = "wasmedge:///user";
+    assert!(e.ok(&["verify", "engine", "--target", engine])["version"].as_str().unwrap_or("").starts_with("wasmedge "));
+    let n = name();
+    let uri = format!("{engine}/{n}");
+    let module = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/wasm/sleeper.wasm");
     assert!(e.no(&["start", "container", "--target", &uri]).contains("?module="));
     let run = || {
         assert_eq!(e.ok(&["start", "container", "--target", &format!("{uri}?module={module}")])["state"], "running");
@@ -362,4 +424,60 @@ fn charliecloud_s_images_are_listed_run_and_deleted() {
     assert!(e.no(&["delete", "container", "--target", &format!("{engine}/tools/none:1")]).contains("VCFT1013E"));
     e.ok(&["delete", "container", "--target", &uri]);
     assert!(e.listed(engine, &image).is_none());
+}
+
+// tests: verify engine, list containers, list images, status container, start container, stop container, restart container, logs container, exec container
+/// A REAL DOCKER ENGINE over its unix socket: AO_VCFT_LIVE_DOCKER names the
+/// directory of the engine's docker.sock (it becomes XDG_RUNTIME_DIR of
+/// `docker:///user`), AO_VCFT_LIVE_DOCKER_CLI the docker CLI that makes the
+/// test's container (vcft does not create; `docker.io/library/alpine:3.20`
+/// must be in the engine's store, the network `none`). The test touches only
+/// the container `vcft-live-<pid>` and removes it.
+#[test]
+fn a_docker_engine_over_its_socket() {
+    let (Ok(dir), Ok(cli)) = (std::env::var("AO_VCFT_LIVE_DOCKER"), std::env::var("AO_VCFT_LIVE_DOCKER_CLI")) else {
+        eprintln!("AO_VCFT_LIVE_DOCKER / AO_VCFT_LIVE_DOCKER_CLI not set: no Docker Engine is used");
+        return;
+    };
+    let sock = format!("unix://{dir}/docker.sock");
+    let d = |args: &[&str]| Command::new(&cli).args(args).env("DOCKER_HOST", &sock).output().unwrap();
+    let (e, n, engine) = (Estate::new(), name(), "docker:///user");
+    let ok = |args: &[&str]| -> serde_json::Value {
+        let mut a = args.to_vec();
+        a.extend(["--output", "json"]);
+        let o = e.run_with(&a, ("XDG_RUNTIME_DIR", &dir));
+        assert!(o.status.success(), "{args:?}: {}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
+        serde_json::from_slice(&o.stdout).unwrap_or(serde_json::Value::Null)
+    };
+    let created = d(&["create", "--name", &n, "--network", "none", "docker.io/library/alpine:3.20", "sh", "-c", "echo hello from docker; exec sleep 600"]);
+    assert!(created.status.success(), "{}", String::from_utf8_lossy(&created.stderr));
+    let run = || {
+        let v = ok(&["verify", "engine", "--target", engine]);
+        assert!(!v["version"].as_str().unwrap_or("").is_empty(), "{v}");
+        let listed = |n: &str| ok(&["list", "containers", "--target", engine])["containers"].as_array().and_then(|a| a.iter().find(|c| c["name"] == n).cloned());
+        assert!(listed(&n).is_some(), "the created container is listed");
+        let images = ok(&["list", "images", "--target", engine]);
+        assert!(images.to_string().contains("alpine"), "{images}");
+        let uri = format!("{engine}/{n}");
+        assert_eq!(ok(&["start", "container", "--target", &uri])["state"], "running");
+        assert_eq!(listed(&n).expect("listed")["state"], "running");
+        let mut lines = serde_json::Value::Null;
+        for _ in 0..50 {
+            lines = ok(&["logs", "container", "--target", &uri])["lines"].clone();
+            if lines.as_array().is_some_and(|l| !l.is_empty()) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        assert_eq!(lines[0], "hello from docker");
+        let x = e.run_with(&["exec", "container", "--target", &uri, "--command", "echo inside-$((6*7))"], ("XDG_RUNTIME_DIR", &dir));
+        assert_eq!(String::from_utf8_lossy(&x.stdout).trim(), "inside-42", "{}", String::from_utf8_lossy(&x.stderr));
+        assert_eq!(ok(&["restart", "container", "--target", &uri])["state"], "running");
+        assert_eq!(ok(&["stop", "container", "--target", &uri])["state"], "exited");
+    };
+    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(run));
+    let _ = d(&["rm", "-f", &n]);
+    if let Err(p) = r {
+        std::panic::resume_unwind(p);
+    }
 }

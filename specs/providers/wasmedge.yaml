@@ -16,7 +16,7 @@ version: 0.1.0
 supports:
   - "WasmEdge 0.18 (tested)"
   - "WasmEdge 0.13–0.17"
-state: partial
+state: live
 licence: Proprietary
 requires:
   tools: [wasmedge]
@@ -27,6 +27,6 @@ contributes:
     crate: vcft-types
     operations: [verify, list, show, start, stop, restart, logs]
     edition: tiny
-    state: partial
-    note: "scheme wasmedge:///user (lib/types/src/wasmedge.rs over kept.rs: WasmEdge has no daemon — vcft starts `wasmedge <module> [args]` detached with its output in a log and keeps a record ($AO_DATA/vcft/wasmedge/<name>.json: the module, the pid, the process's start time); a module runs while that very process lives; stop = SIGTERM to it, SIGKILL after the limit; start = the recorded module again; a first run names the file (…/<name>?module=<file.wasm>&args=<a>+<b>)). A session is refused with the reason: a module has no shell. Live on ao01: WasmEdge 0.18.1, a WASI module — run, list, logs, restart, stop, start through `aoex vcft`. ?via=containerd (runtime io.containerd.wasmedge.v1 through nerdctl): calls built and unit-tested, NOT run. Not built: WASI capabilities and plugins per module, AOT compilation"
+    state: live
+    note: "scheme wasmedge:///user (lib/types/src/wasmedge.rs over kept.rs: WasmEdge has no daemon — vcft starts `wasmedge <module> [args]` detached with its output in a log and keeps a record ($AO_DATA/vcft/wasmedge/<name>.json: the module, the pid, the process's start time); a module runs while that very process lives; stop = SIGTERM to it, SIGKILL after the limit; start = the recorded module again; a first run names the file (…/<name>?module=<file.wasm>&args=<a>+<b>)). A session is refused with the reason: a module has no shell. Live on ao01: WasmEdge 0.18.1, a WASI module — run, list, logs, restart, stop, start through `aoex vcft`. ?via=containerd (runtime io.containerd.wasmedge.v1 through nerdctl): calls built and unit-tested, NOT run. Not built: WASI capabilities and plugins per module, AOT compilation LIVE (ao01, 2026-12-17): WasmEdge 0.18.2 (the project's manylinux_2_28 release tarball, sha256 checked) — cli/tests/engines_real.rs wasm_modules_under_wasmedge (new) with AO_VCFT_LIVE_ENGINES naming its bin directory: verify, start from a binary module (sleeper.wasm, assembled from sleeper.wat by wasm-tools), listed with its pid, its output read, a session refused (no shell), stop ends that very process, restart, stop; the runwasi shim through containerd is not run"
 docs: [docs/md/container-types.md, docs/md/providers.md]

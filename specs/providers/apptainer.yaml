@@ -14,10 +14,11 @@ class: container
 subclass: hpc
 version: 0.1.0
 supports:
+  - "Apptainer 1.6 (tested)"
   - "Apptainer 1.5 (tested)"
   - "Apptainer 1.3–1.4"
   - "SingularityCE 4.x"
-state: partial
+state: live
 licence: Proprietary
 requires:
   tools: [apptainer]
@@ -28,6 +29,6 @@ contributes:
     crate: vcft-engines
     operations: [verify, list, power, logs, session]
     edition: tiny
-    state: partial
-    note: "schemes apptainer://, sif:// (lib/engines/src/apptainer.rs: apptainer instance list --json; instance start <image> <name> — an instance exists only while it runs, so a start names its image (…/<name>?image=<file.sif | docker://…>); instance stop --timeout; restart = both from the image it ran; the instance's two log files; exec instance://<name>; ?client=singularity for SingularityCE; ://<host> over ssh). Live on ao01: Apptainer 1.5.5 unprivileged, an instance of alpine:3.20 — start, list, exec, restart, logs, stop through `aoex vcft` (cli/tests/engines_real.rs); SingularityCE: the same commands, not run"
+    state: live
+    note: "schemes apptainer://, sif:// (lib/engines/src/apptainer.rs: apptainer instance list --json; instance start <image> <name> — an instance exists only while it runs, so a start names its image (…/<name>?image=<file.sif | docker://…>); instance stop --timeout; restart = both from the image it ran; the instance's two log files; exec instance://<name>; ?client=singularity for SingularityCE; ://<host> over ssh). Live on ao01: Apptainer 1.5.5 unprivileged, an instance of alpine:3.20 — start, list, exec, restart, logs, stop through `aoex vcft` (cli/tests/engines_real.rs); SingularityCE: the same commands, not run LIVE (ao01, 2026-12-17) again against Apptainer 1.6.1 installed unprivileged with the publisher's tools/install-unprivileged.sh: cli/tests/engines_real.rs apptainer_instances (AO_VCFT_LIVE_ENGINES, AO_VCFT_LIVE_SIF = a SIF built from alpine:3.20) and an_image_becomes_a_sif_that_starts — start from the image, listed, exec, logs, restart, stop, a convert to SIF that starts"
 docs: [docs/md/providers.md]
