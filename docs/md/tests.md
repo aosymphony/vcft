@@ -18,18 +18,18 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 29 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 252 |
-| integration tests | `#[test]` in the crates' `tests/` | 97 |
+| unit tests | `#[test]` in the crates' `src/` | 253 |
+| integration tests | `#[test]` in the crates' `tests/` | 99 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 89 | 82 | 0 |
+| `aoex-vcft` | 89 | 84 | 0 |
 | `aoex-vcft-enterprise` | 1 | 1 | 0 |
 | `vcft-docker` | 12 | 0 | 0 |
-| `vcft-engines` | 30 | 0 | 0 |
+| `vcft-engines` | 31 | 0 | 0 |
 | `vcft-images` | 10 | 0 | 0 |
 | `vcft-kube` | 23 | 13 | 0 |
 | `vcft-lib-core` | 17 | 0 | 0 |
@@ -274,10 +274,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `exec container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `exec container` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `exec container` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
+| `exec container` | integration | `aoex-vcft` `wasm_modules_under_wasmedge` | test | wasm modules under wasmedge |
 | `exec container` | integration | `aoex-vcft` `enroot_lists_what_runs_and_deletes_what_rests` | test | enroot lists what runs and deletes what rests |
 | `exec container` | integration | `aoex-vcft` `podman_hpc_s_containers_are_powered_read_and_deleted` | test | podman hpc s containers are powered read and deleted |
-| `exec container` | integration | `aoex-vcft` `charliecloud_s_images_are_listed_run_and_deleted` | test | charliecloud s images are listed run and deleted |
-| `exec container` | integration | 11 more in `aoex-vcft` | test | |
+| `exec container` | integration | 13 more in `aoex-vcft` | test | |
 | `exec container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `exec container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `exec container` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
@@ -329,9 +329,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list containers` | integration | `aoex-vcft` `the_cri_of_rootless_containerd_through_crictl` | test | the cri of rootless containerd through crictl |
 | `list containers` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `list containers` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
+| `list containers` | integration | `aoex-vcft` `wasm_modules_under_wasmedge` | test | wasm modules under wasmedge |
 | `list containers` | integration | `aoex-vcft` `systemd_nspawn_through_machinectl` | test | systemd nspawn through machinectl |
-| `list containers` | integration | `aoex-vcft` `enroot_lists_what_runs_and_deletes_what_rests` | test | enroot lists what runs and deletes what rests |
-| `list containers` | integration | 20 more in `aoex-vcft`, `vcft-podman` | test | |
+| `list containers` | integration | 22 more in `aoex-vcft`, `vcft-podman` | test | |
 | `list containers` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `list containers` | stress | policy many-containers (volume, load) | policy | 500 containers on one engine, 300 of them labelled — the list names exactly the labelled ones, within the time limit |
 | `list containers` | failure | policy engine-gone (failure) | policy | the engine's socket is gone — the list is empty, the engine is named with its reason |
@@ -391,6 +391,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list images` | cli | `images` | asserted | The images of an engine: built from a Containerfile (build image, and create image from a directory, a reference and a container), listed, shown, given a second name, saved to an archive and loaded back, pushed under an… |
 | `list images` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list images` | unit | `vcft-podman` `images_volumes_networks_pods` | test | images volumes networks pods |
+| `list images` | integration | `aoex-vcft` `a_docker_engine_over_its_socket` | test | a docker engine over its socket |
 | `list images` | integration | `aoex-vcft` `an_image_is_built_committed_named_saved_loaded_pushed_and_deleted` | test | an image is built committed named saved loaded pushed and deleted |
 | `list images` | integration | `aoex-vcft` `a_docker_platform_is_verified_and_its_containers_listed_started_and_entered` | test | a docker platform is verified and its containers listed started and entered |
 | `list images` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
@@ -489,10 +490,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `logs container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `logs container` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `logs container` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
+| `logs container` | integration | `aoex-vcft` `wasm_modules_under_wasmedge` | test | wasm modules under wasmedge |
 | `logs container` | integration | `aoex-vcft` `podman_hpc_s_containers_are_powered_read_and_deleted` | test | podman hpc s containers are powered read and deleted |
-| `logs container` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
-| `logs container` | integration | `aoex-vcft` `an_incus_server_through_the_command` | test | an incus server through the command |
-| `logs container` | integration | 9 more in `aoex-vcft` | test | |
+| `logs container` | integration | `aoex-vcft` `a_docker_engine_over_its_socket` | test | a docker engine over its socket |
+| `logs container` | integration | 11 more in `aoex-vcft` | test | |
 | `logs container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `logs container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `logs container` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
@@ -589,10 +590,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `restart container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `restart container` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `restart container` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
+| `restart container` | integration | `aoex-vcft` `wasm_modules_under_wasmedge` | test | wasm modules under wasmedge |
 | `restart container` | integration | `aoex-vcft` `podman_hpc_s_containers_are_powered_read_and_deleted` | test | podman hpc s containers are powered read and deleted |
-| `restart container` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
-| `restart container` | integration | `aoex-vcft` `a_restart_is_the_workloads_rollout_restart` | test | a restart is the workloads rollout restart |
-| `restart container` | integration | 4 more in `aoex-vcft` | test | |
+| `restart container` | integration | `aoex-vcft` `a_docker_engine_over_its_socket` | test | a docker engine over its socket |
+| `restart container` | integration | 6 more in `aoex-vcft` | test | |
 | `restart container` | failure | `migr:converge-actuate` (converge-actuate) | exit | aoex migr actuate turns converge's calls into vvft and vcft commands, takes the estate's own rows first, refuses a call no row answers |
 | `restart container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `restart container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
@@ -760,10 +761,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `start container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `start container` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `start container` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
+| `start container` | integration | `aoex-vcft` `wasm_modules_under_wasmedge` | test | wasm modules under wasmedge |
 | `start container` | integration | `aoex-vcft` `systemd_nspawn_through_machinectl` | test | systemd nspawn through machinectl |
 | `start container` | integration | `aoex-vcft` `declared_and_absent_engines_answer_what_they_are` | test | declared and absent engines answer what they are |
-| `start container` | integration | `aoex-vcft` `podman_hpc_s_containers_are_powered_read_and_deleted` | test | podman hpc s containers are powered read and deleted |
-| `start container` | integration | 12 more in `aoex-vcft` | test | |
+| `start container` | integration | 14 more in `aoex-vcft` | test | |
 | `start container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `start container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `start container` | failure | policy refused-by-engine (failure) | policy | the engine refuses the start — exit 1 with its reason, the container stays exited, the event says failed |
@@ -794,10 +795,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `status container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `status container` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `status container` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
+| `status container` | integration | `aoex-vcft` `wasm_modules_under_wasmedge` | test | wasm modules under wasmedge |
+| `status container` | integration | `aoex-vcft` `a_docker_engine_over_its_socket` | test | a docker engine over its socket |
 | `status container` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
-| `status container` | integration | `aoex-vcft` `an_incus_server_through_the_command` | test | an incus server through the command |
-| `status container` | integration | `aoex-vcft` `a_container_that_never_started_is_not_running_and_not_ready` | test | a container that never started is not running and not ready |
-| `status container` | integration | 7 more in `aoex-vcft` | test | |
+| `status container` | integration | 9 more in `aoex-vcft` | test | |
 | `status container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `status container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `status container` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
@@ -824,10 +825,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `stop container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `stop container` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `stop container` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
+| `stop container` | integration | `aoex-vcft` `wasm_modules_under_wasmedge` | test | wasm modules under wasmedge |
 | `stop container` | integration | `aoex-vcft` `enroot_lists_what_runs_and_deletes_what_rests` | test | enroot lists what runs and deletes what rests |
 | `stop container` | integration | `aoex-vcft` `podman_hpc_s_containers_are_powered_read_and_deleted` | test | podman hpc s containers are powered read and deleted |
-| `stop container` | integration | `aoex-vcft` `charliecloud_s_images_are_listed_run_and_deleted` | test | charliecloud s images are listed run and deleted |
-| `stop container` | integration | 12 more in `aoex-vcft` | test | |
+| `stop container` | integration | 14 more in `aoex-vcft` | test | |
 | `stop container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `stop container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `stop container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
@@ -897,9 +898,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `verify engine` | integration | `aoex-vcft` `the_cri_of_rootless_containerd_through_crictl` | test | the cri of rootless containerd through crictl |
 | `verify engine` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `verify engine` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
+| `verify engine` | integration | `aoex-vcft` `wasm_modules_under_wasmedge` | test | wasm modules under wasmedge |
 | `verify engine` | integration | `aoex-vcft` `systemd_nspawn_through_machinectl` | test | systemd nspawn through machinectl |
-| `verify engine` | integration | `aoex-vcft` `enroot_lists_what_runs_and_deletes_what_rests` | test | enroot lists what runs and deletes what rests |
-| `verify engine` | integration | 12 more in `aoex-vcft` | test | |
+| `verify engine` | integration | 14 more in `aoex-vcft` | test | |
 | `verify engine` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `verify engine` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `verify engine` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
