@@ -57,6 +57,20 @@ impl Estate {
             .output()
             .unwrap()
     }
+    /// as `run`, with one more variable of the command's environment
+    fn run_with(&self, args: &[&str], var: (&str, &str)) -> Output {
+        Command::new(BIN)
+            .args(args)
+            .env("AO_HOME", self.0.path().join("home"))
+            .env("AO_DATA", self.0.path().join("data"))
+            .env("AO_USERS_FILE", self.0.path().join("no-accounts.toml"))
+            .env(var.0, var.1)
+            .env_remove("AO_SESSION")
+            .env_remove("AO_VCFT_ENGINE_DEFAULT")
+            .env_remove("AO_VCFT_ENGINES_FILE")
+            .output()
+            .unwrap()
+    }
     fn ok(&self, args: &[&str]) -> serde_json::Value {
         let mut a = args.to_vec();
         a.extend(["--output", "json"]);
@@ -410,4 +424,60 @@ fn charliecloud_s_images_are_listed_run_and_deleted() {
     assert!(e.no(&["delete", "container", "--target", &format!("{engine}/tools/none:1")]).contains("VCFT1013E"));
     e.ok(&["delete", "container", "--target", &uri]);
     assert!(e.listed(engine, &image).is_none());
+}
+
+// tests: verify engine, list containers, list images, status container, start container, stop container, restart container, logs container, exec container
+/// A REAL DOCKER ENGINE over its unix socket: AO_VCFT_LIVE_DOCKER names the
+/// directory of the engine's docker.sock (it becomes XDG_RUNTIME_DIR of
+/// `docker:///user`), AO_VCFT_LIVE_DOCKER_CLI the docker CLI that makes the
+/// test's container (vcft does not create; `docker.io/library/alpine:3.20`
+/// must be in the engine's store, the network `none`). The test touches only
+/// the container `vcft-live-<pid>` and removes it.
+#[test]
+fn a_docker_engine_over_its_socket() {
+    let (Ok(dir), Ok(cli)) = (std::env::var("AO_VCFT_LIVE_DOCKER"), std::env::var("AO_VCFT_LIVE_DOCKER_CLI")) else {
+        eprintln!("AO_VCFT_LIVE_DOCKER / AO_VCFT_LIVE_DOCKER_CLI not set: no Docker Engine is used");
+        return;
+    };
+    let sock = format!("unix://{dir}/docker.sock");
+    let d = |args: &[&str]| Command::new(&cli).args(args).env("DOCKER_HOST", &sock).output().unwrap();
+    let (e, n, engine) = (Estate::new(), name(), "docker:///user");
+    let ok = |args: &[&str]| -> serde_json::Value {
+        let mut a = args.to_vec();
+        a.extend(["--output", "json"]);
+        let o = e.run_with(&a, ("XDG_RUNTIME_DIR", &dir));
+        assert!(o.status.success(), "{args:?}: {}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
+        serde_json::from_slice(&o.stdout).unwrap_or(serde_json::Value::Null)
+    };
+    let created = d(&["create", "--name", &n, "--network", "none", "docker.io/library/alpine:3.20", "sh", "-c", "echo hello from docker; exec sleep 600"]);
+    assert!(created.status.success(), "{}", String::from_utf8_lossy(&created.stderr));
+    let run = || {
+        let v = ok(&["verify", "engine", "--target", engine]);
+        assert!(!v["version"].as_str().unwrap_or("").is_empty(), "{v}");
+        let listed = |n: &str| ok(&["list", "containers", "--target", engine])["containers"].as_array().and_then(|a| a.iter().find(|c| c["name"] == n).cloned());
+        assert!(listed(&n).is_some(), "the created container is listed");
+        let images = ok(&["list", "images", "--target", engine]);
+        assert!(images.to_string().contains("alpine"), "{images}");
+        let uri = format!("{engine}/{n}");
+        assert_eq!(ok(&["start", "container", "--target", &uri])["state"], "running");
+        assert_eq!(listed(&n).expect("listed")["state"], "running");
+        let mut lines = serde_json::Value::Null;
+        for _ in 0..50 {
+            lines = ok(&["logs", "container", "--target", &uri])["lines"].clone();
+            if lines.as_array().is_some_and(|l| !l.is_empty()) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        assert_eq!(lines[0], "hello from docker");
+        let x = e.run_with(&["exec", "container", "--target", &uri, "--command", "echo inside-$((6*7))"], ("XDG_RUNTIME_DIR", &dir));
+        assert_eq!(String::from_utf8_lossy(&x.stdout).trim(), "inside-42", "{}", String::from_utf8_lossy(&x.stderr));
+        assert_eq!(ok(&["restart", "container", "--target", &uri])["state"], "running");
+        assert_eq!(ok(&["stop", "container", "--target", &uri])["state"], "exited");
+    };
+    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(run));
+    let _ = d(&["rm", "-f", &n]);
+    if let Err(p) = r {
+        std::panic::resume_unwind(p);
+    }
 }
