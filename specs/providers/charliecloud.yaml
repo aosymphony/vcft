@@ -14,7 +14,7 @@ subclass: hpc
 version: 0.1.0
 supports:
   - "Charliecloud 0.45 (tested)"
-state: partial
+state: live
 licence: Proprietary
 requires:
   tools: [ch-image, ch-run]
@@ -25,6 +25,6 @@ contributes:
     crate: vcft-engines
     operations: [verify, list, logs, session]
     edition: tiny
-    state: partial
-    note: "scheme charliecloud:// (lib/engines/src/charliecloud.rs: ch-image --version, list, delete; ch-run <image> -- for a session; ://<host> over ssh). A container is a process of its job and nothing lists the running ones: nothing is powered, the log is the job's. Live on ao01: Charliecloud 0.45.2 unprivileged — verify, list, exec, delete through `aoex vcft`. Not built: ch-image pull, build"
+    state: live
+    note: "scheme charliecloud:// (lib/engines/src/charliecloud.rs: ch-image --version, list, delete; ch-run <image> -- for a session; ://<host> over ssh). A container is a process of its job and nothing lists the running ones: nothing is powered, the log is the job's. Live on ao01: Charliecloud 0.45.2 unprivileged — verify, list, exec, delete through `aoex vcft`. Not built: ch-image pull, build LIVE (ao01, 2026-12-17) again against Charliecloud 0.45.2 built unprivileged from the publisher's release tarball (gitlab.com/charliecloud): cli/tests/engines_real.rs charliecloud_s_images_are_listed_run_and_deleted (AO_VCFT_LIVE_ENGINES, CH_IMAGE_STORAGE, ALPINE_ROOT_TAR) — verify, an imported image listed, a session in it, stop refused with the reason, delete"
 docs: [docs/md/providers.md]
