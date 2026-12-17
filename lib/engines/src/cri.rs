@@ -33,7 +33,10 @@ impl Cri {
 
     /// crictl on the runtime's socket. The caller's rootless containerd
     /// (`containerd+cri:///user`) listens inside its RootlessKit namespaces:
-    /// crictl is run there (nsenter into the child whose pid RootlessKit wrote).
+    /// crictl is run there (nsenter into the child whose pid RootlessKit wrote;
+    /// into its network namespace only when it has one of its own — with
+    /// RootlessKit's host network driver the child shares the caller's, and
+    /// entering that one is refused).
     fn argv(&self, words: &[&str]) -> Result<Call> {
         let b = &self.0;
         let mut a = Vec::new();
@@ -44,7 +47,12 @@ impl Cri {
             let Some(pid) = pid else {
                 return Err(failed(ErrorKind::Unreachable, format!("the caller's rootless {} is not running (no {pidfile})", self.title())));
             };
-            a.extend(call(&["nsenter", "-U", "--preserve-credentials", "-m", "-n", "-t", &pid]));
+            let mut ns = vec!["nsenter", "-U", "--preserve-credentials", "-m"];
+            if !shares_my_network(&pid) {
+                ns.push("-n");
+            }
+            ns.extend(["-t", pid.as_str()]);
+            a.extend(call(&ns));
         }
         let socket = b.conn.option("socket").unwrap_or(default_socket(&b.conn.scheme));
         a.extend([b.bin("crictl"), "--runtime-endpoint".to_string(), format!("unix://{socket}")]);
@@ -55,6 +63,15 @@ impl Cri {
     fn json(&self, words: &[&str]) -> Result<Value> {
         let out = self.0.ask(&self.argv(words)?)?;
         serde_json::from_str(&out).map_err(|e| failed(ErrorKind::Failed, format!("crictl's answer does not parse: {e}")))
+    }
+}
+
+/// The process `pid` is in this process's network namespace (both links
+/// read and equal); anything unread counts as a namespace of its own.
+fn shares_my_network(pid: &str) -> bool {
+    match (std::fs::read_link(format!("/proc/{pid}/ns/net")), std::fs::read_link("/proc/self/ns/net")) {
+        (Ok(theirs), Ok(mine)) => theirs == mine,
+        _ => false,
     }
 }
 
@@ -258,6 +275,16 @@ mod tests {
         assert_eq!(c.console(by("web-0.nginx"), "", true).unwrap()[3..6].join(" "), "exec --interactive --tty");
         assert_eq!(c.console(by("web-0.init"), "", true).unwrap_err().kind, ErrorKind::Refused);
         assert_eq!(c.follow(by("web-0.nginx"), 200).unwrap()[3..6].join(" "), "logs --follow --tail");
+    }
+
+    #[test]
+    fn the_rootless_cri_enters_a_network_namespace_only_of_its_own() {
+        let i = crate::Instance { id: "abc".into(), state: "running".into(), ..Default::default() };
+        let me = std::process::id().to_string();
+        let (c, _) = replay(&format!("containerd+cri:///user?rootlesskit-pid={me}"), REC);
+        assert_eq!(c.plan(&i, Act::Stop, 5).unwrap()[0][..6].join(" "), format!("nsenter -U --preserve-credentials -m -t {me}"), "host network driver: the caller's own namespace is not entered");
+        let (c, _) = replay("containerd+cri:///user?rootlesskit-pid=4194999", REC);
+        assert_eq!(c.plan(&i, Act::Stop, 5).unwrap()[0][..7].join(" "), "nsenter -U --preserve-credentials -m -n -t 4194999");
     }
 
     #[test]
