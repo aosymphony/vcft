@@ -40,22 +40,22 @@ fn a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_t
     ran("ao01", &["create", "--name", "cached", "-v", "cache:/c", IMAGE, "sleep", "3600"]);
 
     // WHAT MAY NOT FAIL OVER is refused, each reason by name
-    let o = lab.run("ao01", &["add", "failover", "--target", &lab.target("ao01", "always")], &[]);
+    let o = lab.run("ao01", &["add", "failover", "--container", &lab.target("ao01", "always")], &[]);
     assert_eq!(o.status.code(), Some(1), "{}", String::from_utf8_lossy(&o.stderr));
     assert!(String::from_utf8_lossy(&o.stderr).contains("restart policy is always"), "{}", String::from_utf8_lossy(&o.stderr));
-    let o = lab.run("ao01", &["add", "failover", "--target", &lab.target("ao01", "cached")], &[]);
+    let o = lab.run("ao01", &["add", "failover", "--container", &lab.target("ao01", "cached")], &[]);
     assert!(String::from_utf8_lossy(&o.stderr).contains("the volume cache is on this host's disk"), "{}", String::from_utf8_lossy(&o.stderr));
-    let v = lab.ok("ao01", &["add", "failover", "--target", &lab.target("ao01", "cached"), "--starts-empty", "--dry-run"]);
+    let v = lab.ok("ao01", &["add", "failover", "--container", &lab.target("ao01", "cached"), "--starts-empty", "true", "--dry-run"]);
     assert!(v.to_string().contains("would"), "a dry run says what it would do: {v}");
     // a community estate refuses it
-    let o = lab.run("ao01", &["add", "failover", "--target", &web], &[("AOEX_AO_BIN", "/bin/true")]);
+    let o = lab.run("ao01", &["add", "failover", "--container", &web], &[("AOEX_AO_BIN", "/bin/true")]);
     assert_eq!(o.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&o.stderr).contains("enterprise feature"), "{}", String::from_utf8_lossy(&o.stderr));
     // another node's container is added on that node
-    assert_ne!(lab.run("ao02", &["add", "failover", "--target", &web], &[]).status.code(), Some(0));
+    assert_ne!(lab.run("ao02", &["add", "failover", "--container", &web], &[]).status.code(), Some(0));
 
     // ADDED: its definition kept, its image by digest
-    let v = lab.ok("ao01", &["add", "failover", "--target", &web, "--priority", "10", "--ready", "exec:true", "--ready-within", "30s"]);
+    let v = lab.ok("ao01", &["add", "failover", "--container", &web, "--priority", "10", "--ready", "exec:true", "--ready-within", "30s"]);
     assert_eq!(v["id"], id.as_str());
     assert_eq!(v["memory_mib"], 64);
     assert!(v["images"][0].as_str().unwrap().starts_with("docker.io/library/alpine@sha256:"), "{v}");
@@ -71,7 +71,7 @@ fn a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_t
     let s = lab.ok("ao02", &["status", "failover"]);
     assert_eq!(s["containers"], 1, "{s}");
     // on ao02 it may not start
-    let o = lab.run("ao02", &["verify", "start", "--target", &lab.target("ao02", "web")], &[]);
+    let o = lab.run("ao02", &["verify", "start", "--container", &lab.target("ao02", "web")], &[]);
     assert_eq!(o.status.code(), Some(1));
 
     // AO01 FAILS — the fence begins but is not confirmed: nothing is placed, ao02 starts nothing
@@ -107,7 +107,7 @@ fn a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_t
     assert_eq!(lab.state_of("ao01", "web"), "running", "ao01 only hung: its copy still runs");
     lab.round("ao01", 1);
     assert_ne!(lab.state_of("ao01", "web"), "running", "a fenced host stops its failover containers");
-    let o = lab.run("ao01", &["start", "container", "--target", &web], &[]);
+    let o = lab.run("ao01", &["start", "container", "--container", &web], &[]);
     assert_ne!(o.status.code(), Some(0), "start container asks the state: {}", String::from_utf8_lossy(&o.stderr));
     assert_ne!(lab.state_of("ao01", "web"), "running");
     lab.change(&mut |s| {
@@ -129,6 +129,6 @@ fn a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_t
     assert_eq!(lab.state_of("ao02", "web"), "running", "started again once the host watch hears the majority");
 
     // REMOVED on its host: it stays down when its host fails
-    lab.ok("ao02", &["remove", "failover", "--target", &lab.target("ao02", "web")]);
+    lab.ok("ao02", &["remove", "failover", "--container", &lab.target("ao02", "web")]);
     assert!(vvft_failover::read_at(&lab.state()).unwrap().containers.is_empty());
 }

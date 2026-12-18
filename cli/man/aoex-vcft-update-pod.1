@@ -4,21 +4,31 @@
 .SH NAME
 aoex\-vcft\-update\-pod \- Give a pod\*(Aqs containers a newer image
 .SH SYNOPSIS
-\fBaoex\-vcft\-update\-pod\fR <\fB\-\-target\fR> [\fB\-\-image\fR] [\fB\-\-pull\fR] [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-update\-pod\fR <\fB\-\-pod\fR> [\fB\-\-image\fR] [\fB\-\-pull\fR] [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Give a pod\*(Aqs containers a newer image.
 .PP
-Each container is made again from the image \-\-image names for it, or with \-\-pull from the newest of the image it has; one that does not become healthy puts the ones before it back. `rollback pod` returns to the former images.
+Each container is made again from the image \-\-image names for it, or with \-\-pull true from the newest of the image it has; one that does not become healthy puts the ones before it back. `rollback pod` returns to the former images.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-pod\fR \fI<POD>\fR
 the pod — <engine\-uri>/pod/<name> (podman:///user/pod/web), or its name on the default engine
 .TP
 \fB\-\-image\fR \fI<IMAGE_NEXT>\fR
 a container\*(Aqs next image: <container>=<reference>; repeatable
 .TP
-\fB\-\-pull\fR
+\fB\-\-pull\fR \fI<PULL>\fR [default: false]
 pull the image it has again and take the newer one
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
 \fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 2m]
 how long the new one has to run and become healthy before the former one is put back — 30s, 2m; a bare number = seconds (default 2m)

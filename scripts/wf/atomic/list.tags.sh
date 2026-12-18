@@ -2,14 +2,14 @@
 # list tags.sh — standalone shell form of ../../../specs/run/wf/atomic/list.tags.yaml.
 # The tags of one repository
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): REPOSITORY
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --limit, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${REPOSITORY:?required — set the REPOSITORY environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: tags"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft list tags --target "${TARGET}" --limit "${LIMIT}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft list tags --repository "${REPOSITORY}" --limit "${LIMIT}" --output "${OUTPUT}"
 
 log "list tags complete."

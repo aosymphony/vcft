@@ -111,8 +111,8 @@ esac"#,
     );
     e.tool("zlogin", r#"z="$1"; shift; case "$1" in tail) echo "Nov 25 21:02:11 $z sshd[812]: Server listening on :: port 22." ;; *) echo "in zone $z: $*" ;; esac"#);
 
-    assert!(e.ok(&["add", "platform", "--target", "zone:///system", "--name", "omni"]).contains("Solaris / illumos zones"));
-    assert!(e.ok(&["verify", "platform", "--target", "zone:///system"]).contains("SunOS omnios-r151050-b3e8b04a7c, zones"));
+    assert!(e.ok(&["add", "platform", "--platform", "zone:///system", "--name", "omni"]).contains("Solaris / illumos zones"));
+    assert!(e.ok(&["verify", "platform", "--platform", "zone:///system"]).contains("SunOS omnios-r151050-b3e8b04a7c, zones"));
     let p = e.json(&["list", "platforms"]);
     assert_eq!((p["platforms"][0]["provider"].as_str(), p["platforms"][0]["type"].as_str()), (Some("solaris-zones"), Some("non-linux")));
     for (id, ty) in [("gvisor", "sandboxed"), ("kata-containers", "sandboxed"), ("firecracker", "sandboxed"), ("wasmedge", "wasm"), ("spin", "wasm"), ("shifter", "hpc"), ("freebsd-jails", "non-linux"), ("solaris-zones", "non-linux"), ("windows-containers", "non-linux")] {
@@ -125,31 +125,31 @@ esac"#,
     assert_eq!(rows(&l, "state"), [("web", "running"), ("db", "stopped"), ("draft", "created")], "the global zone is the host");
     assert_eq!(rows(&l, "type"), [("web", "non-linux"), ("db", "non-linux"), ("draft", "non-linux")]);
     assert_eq!(l["containers"][0]["uri"], "zone:///system/web");
-    assert!(e.ok(&["show", "container", "--target", "zone:///system/web"]).contains("zonepath=/zones/web"));
-    assert_eq!(e.json(&["status", "container", "--target", "zone:///system/db"])["state"], "stopped");
+    assert!(e.ok(&["show", "container", "--container", "zone:///system/web"]).contains("zonepath=/zones/web"));
+    assert_eq!(e.json(&["status", "container", "--container", "zone:///system/db"])["state"], "stopped");
 
     // the dry run names the call and makes none
-    let dry = e.ok(&["start", "container", "--target", "zone:///system/db", "--dry-run"]);
+    let dry = e.ok(&["start", "container", "--container", "zone:///system/db", "--dry-run"]);
     assert!(dry.contains("zoneadm -z db boot") && !e.calls().contains("zoneadm -z db boot"), "{dry}");
-    assert!(e.ok(&["start", "container", "--target", "zone:///system/db"]).contains("stopped → running"));
-    assert!(e.ok(&["start", "container", "--target", "zone:///system/db"]).contains("nothing to do"));
-    assert!(e.ok(&["stop", "container", "--target", "zone:///system/db"]).contains("running → stopped"));
-    assert!(e.ok(&["restart", "container", "--target", "zone:///system/web"]).contains("zone:///system/web"));
+    assert!(e.ok(&["start", "container", "--container", "zone:///system/db"]).contains("stopped → running"));
+    assert!(e.ok(&["start", "container", "--container", "zone:///system/db"]).contains("nothing to do"));
+    assert!(e.ok(&["stop", "container", "--container", "zone:///system/db"]).contains("running → stopped"));
+    assert!(e.ok(&["restart", "container", "--container", "zone:///system/web"]).contains("zone:///system/web"));
     assert!(e.calls().contains("zoneadm -z web reboot"));
 
     // a command in the zone, as an audited session; its log
-    let x = e.ok(&["exec", "container", "--target", "zone:///system/web", "--command", "svcs -x", "--tty", "false"]);
+    let x = e.ok(&["exec", "container", "--container", "zone:///system/web", "--command", "svcs -x", "--tty", "false"]);
     assert!(x.contains("in zone web: /bin/sh -c svcs -x") && x.contains("opened by") && x.contains("closed after"), "{x}");
-    assert!(e.ok(&["logs", "container", "--target", "zone:///system/web", "--tail", "3"]).contains("web sshd[812]"));
+    assert!(e.ok(&["logs", "container", "--container", "zone:///system/web", "--tail", "3"]).contains("web sshd[812]"));
     assert!(e.calls().contains("zlogin web tail -3 /var/adm/messages"));
 
     // what a zone host does not have is said
-    assert!(e.refused(&["start", "container", "--target", "zone:///system/draft"]).contains("not installed"));
-    assert!(e.refused(&["exec", "container", "--target", "zone:///system/db", "--command", "true", "--tty", "false"]).contains("needs it running"));
-    assert!(e.refused(&["show", "container", "--target", "zone:///system/nosuch"]).contains("nosuch"));
-    assert!(e.refused(&["pause", "container", "--target", "zone:///system/web"]).contains("kill, pause and unpause"));
-    assert!(e.refused(&["delete", "container", "--target", "zone:///system/web"]).contains("built for Podman engines"));
-    assert!(e.refused(&["add", "platform", "--target", "zone:///user"]).contains("zone://"), "a zone host is the system's or another host");
+    assert!(e.refused(&["start", "container", "--container", "zone:///system/draft"]).contains("not installed"));
+    assert!(e.refused(&["exec", "container", "--container", "zone:///system/db", "--command", "true", "--tty", "false"]).contains("needs it running"));
+    assert!(e.refused(&["show", "container", "--container", "zone:///system/nosuch"]).contains("nosuch"));
+    assert!(e.refused(&["pause", "container", "--container", "zone:///system/web"]).contains("kill, pause and unpause"));
+    assert!(e.refused(&["delete", "container", "--container", "zone:///system/web"]).contains("built for Podman engines"));
+    assert!(e.refused(&["add", "platform", "--platform", "zone:///user"]).contains("zone://"), "a zone host is the system's or another host");
 }
 
 // tests: list containers, start container, stop container, verify engine
@@ -172,14 +172,14 @@ exit 0"#,
   *) echo "jail: unknown" >&2; exit 1 ;;
 esac"#,
     );
-    assert!(e.ok(&["verify", "engine", "--target", "jail:///system"]).contains("FreeBSD 14.1-RELEASE-p5, jails"));
-    let l = e.json(&["list", "containers", "--target", "jail:///system"]);
+    assert!(e.ok(&["verify", "engine", "--engine", "jail:///system"]).contains("FreeBSD 14.1-RELEASE-p5, jails"));
+    let l = e.json(&["list", "containers", "--platform", "jail:///system"]);
     assert_eq!(rows(&l, "state"), [("web", "running"), ("db", "stopped")], "a configured jail that does not run is listed stopped");
     assert_eq!(l["containers"][0]["addresses"][0], "192.0.2.10");
-    assert!(e.ok(&["start", "container", "--target", "jail:///system/db"]).contains("stopped → running"));
+    assert!(e.ok(&["start", "container", "--container", "jail:///system/db"]).contains("stopped → running"));
     assert!(e.calls().contains("jail -c db"));
-    assert_eq!(rows(&e.json(&["list", "containers", "--target", "jail:///system"]), "id"), [("web", "3"), ("db", "9")]);
-    assert!(e.ok(&["stop", "container", "--target", "jail:///system/db"]).contains("running → stopped"));
+    assert_eq!(rows(&e.json(&["list", "containers", "--platform", "jail:///system"]), "id"), [("web", "3"), ("db", "9")]);
+    assert!(e.ok(&["stop", "container", "--container", "jail:///system/db"]).contains("running → stopped"));
     assert!(e.calls().contains("jail -r db"));
 }
 
@@ -189,17 +189,17 @@ fn shifter_lists_the_gateways_images_and_a_session_is_a_container_of_one() {
     let e = Estate::new();
     e.tool("shifterimg", "echo 'perlmutter docker     READY    ad9d66f5ac   2026-10-11T12:20:45 ubuntu:22.04'; echo 'perlmutter docker     PULLING  0000000000   2026-11-25T21:58:02 lammps/lammps:stable'");
     e.tool("shifter", r#"[ "$1" = --version ] && { echo 22.02.1; exit 0; }; echo "container of ${1#--image=}: $5""#);
-    assert!(e.ok(&["verify", "engine", "--target", "shifter:///system"]).contains("Shifter 22.02.1"));
-    let l = e.json(&["list", "containers", "--target", "shifter:///system"]);
+    assert!(e.ok(&["verify", "engine", "--engine", "shifter:///system"]).contains("Shifter 22.02.1"));
+    let l = e.json(&["list", "containers", "--platform", "shifter:///system"]);
     assert_eq!(rows(&l, "kind"), [("docker:ubuntu:22.04", "image"), ("docker:lammps/lammps:stable", "image")]);
     assert_eq!(rows(&l, "status"), [("docker:ubuntu:22.04", "image READY"), ("docker:lammps/lammps:stable", "image PULLING")]);
     assert_eq!(rows(&l, "type")[0].1, "hpc");
-    let r = e.refused(&["start", "container", "--target", "shifter:///system/docker:ubuntu:22.04"]);
+    let r = e.refused(&["start", "container", "--container", "shifter:///system/docker:ubuntu:22.04"]);
     assert!(r.contains("batch job"), "{r}");
-    assert!(e.refused(&["logs", "container", "--target", "shifter:///system/docker:ubuntu:22.04"]).contains("the job's"));
-    let x = e.ok(&["exec", "container", "--target", "shifter:///system/docker:ubuntu:22.04", "--command", "cat /etc/os-release", "--tty", "false"]);
+    assert!(e.refused(&["logs", "container", "--container", "shifter:///system/docker:ubuntu:22.04"]).contains("the job's"));
+    let x = e.ok(&["exec", "container", "--container", "shifter:///system/docker:ubuntu:22.04", "--command", "cat /etc/os-release", "--tty", "false"]);
     assert!(x.contains("container of docker:ubuntu:22.04: cat /etc/os-release"), "{x}");
-    let r = e.refused(&["exec", "container", "--target", "shifter:///system/docker:lammps/lammps:stable", "--command", "true", "--tty", "false"]);
+    let r = e.refused(&["exec", "container", "--container", "shifter:///system/docker:lammps/lammps:stable", "--command", "true", "--tty", "false"]);
     assert!(r.contains("needs it READY"), "{r}");
 }
 
@@ -218,11 +218,11 @@ fn kata_and_windows_containers_are_their_host_engines_own() {
   *) exit 1 ;;
 esac"#,
     );
-    assert!(e.ok(&["verify", "engine", "--target", "kata:///system"]).contains("kata-runtime  : 3.21.0 under nerdctl version 2.1.6"));
-    let l = e.json(&["list", "containers", "--target", "kata:///system"]);
+    assert!(e.ok(&["verify", "engine", "--engine", "kata:///system"]).contains("kata-runtime  : 3.21.0 under nerdctl version 2.1.6"));
+    let l = e.json(&["list", "containers", "--platform", "kata:///system"]);
     assert_eq!(rows(&l, "type"), [("web-kata", "sandboxed")], "the runc container is containerd's, not Kata's");
     assert_eq!(l["containers"][0]["labels"]["runtime"], "io.containerd.kata.v2");
-    assert!(e.ok(&["stop", "container", "--target", "kata:///system/web-kata", "--timeout", "5", "--dry-run"]).contains("nerdctl stop -t 5 web-kata"));
+    assert!(e.ok(&["stop", "container", "--container", "kata:///system/web-kata", "--timeout", "5", "--dry-run"]).contains("nerdctl stop -t 5 web-kata"));
 
     // a Windows engine, asked with the docker client
     e.tool(
@@ -236,12 +236,12 @@ case "$1" in
   *) exit 1 ;;
 esac"#,
     );
-    assert!(e.ok(&["verify", "engine", "--target", "windows://win1"]).contains("Docker Engine windows/amd64 27.5.1, default isolation process"));
-    let l = e.json(&["list", "containers", "--target", "windows://win1"]);
+    assert!(e.ok(&["verify", "engine", "--engine", "windows://win1"]).contains("Docker Engine windows/amd64 27.5.1, default isolation process"));
+    let l = e.json(&["list", "containers", "--platform", "windows://win1"]);
     assert_eq!(rows(&l, "status"), [("iis", "Up 39 hours (process isolation)"), ("legacy-app", "Up 3 hours (hyperv isolation)")]);
     assert_eq!(rows(&l, "type")[0].1, "non-linux");
     assert!(e.calls().contains("docker -H tcp://win1:2375 ps --all --no-trunc --format {{json .}}"));
-    let r = e.refused(&["verify", "engine", "--target", "windows://lin1"]);
+    let r = e.refused(&["verify", "engine", "--engine", "windows://lin1"]);
     assert!(r.contains("not Windows ones") && r.contains("docker://lin1"), "{r}");
 }
 

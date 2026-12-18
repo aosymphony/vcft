@@ -2,18 +2,28 @@
 .el .ds Aq '
 .TH aoex-vcft-prune-images 1  "aoex-vcft-prune-images " 
 .SH NAME
-aoex\-vcft\-prune\-images \- Delete the images no container uses (the untagged ones; \-\-all every unused one; a snapshot\*(Aqs never)
+aoex\-vcft\-prune\-images \- Delete the images no container uses (the untagged ones; \-\-all true every unused one; a snapshot\*(Aqs never)
 .SH SYNOPSIS
-\fBaoex\-vcft\-prune\-images\fR [\fB\-\-target\fR] [\fB\-\-all\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-prune\-images\fR [\fB\-\-engine\fR] [\fB\-\-all\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Delete the images no container uses (the untagged ones; \-\-all every unused one; a snapshot\*(Aqs never)
+Delete the images no container uses (the untagged ones; \-\-all true every unused one; a snapshot\*(Aqs never)
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-engine\fR \fI<CONTAINER_ENGINE>\fR
 the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
 .TP
-\fB\-\-all\fR
+\fB\-\-all\fR \fI<ALL>\fR [default: false]
 every image no container uses, not only the untagged ones (a snapshot\*(Aqs image never)
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
 true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it

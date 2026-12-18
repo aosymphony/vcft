@@ -2,14 +2,14 @@
 # show network.sh — standalone shell form of ../../../specs/run/wf/atomic/show.network.yaml.
 # One network: its driver, subnet and the containers on it
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): NETWORK
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${NETWORK:?required — set the NETWORK environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -32,6 +32,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: network"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft show network --target "${TARGET}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft show network --network "${NETWORK}" --output "${OUTPUT}"
 
 log "show network complete."

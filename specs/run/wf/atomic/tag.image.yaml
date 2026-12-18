@@ -9,12 +9,12 @@ description: |-
   Give an image another name
 runner: shell
 parameters:
-  TARGET: {required: true}
+  IMAGE: {required: true}
   NAME: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the image — <engine-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine
+  IMAGE: ''  # the image — <engine-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine
   NAME: ''  # the image's other name — a reference (localhost/web:1.2, quay.io/team/web:1.2)
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
@@ -23,5 +23,5 @@ variables:
 tasks:
 - name: image
   command: >-
-    aoex vcft tag image --target "${TARGET}" --name "${NAME}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft tag image --image "${IMAGE}" --name "${NAME}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-rollback\-stack \- Return a stack to its former definition, with the images it ran
 .SH SYNOPSIS
-\fBaoex\-vcft\-rollback\-stack\fR <\fB\-\-target\fR> [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-rollback\-stack\fR <\fB\-\-stack\fR> [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Return a stack to its former definition, with the images it ran.
 .PP
 The two change over, so a second rollback goes forward again. Its volumes are not touched.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-stack\fR \fI<STACK>\fR
 the stack — <engine\-uri>/stack/<name>
 .TP
 \fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 2m]

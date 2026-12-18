@@ -294,7 +294,7 @@ fn read(on: &On, words: &[String], path: &str, env: &[String], labels: &BTreeMap
 
 // ── the commands ───────────────────────────────────────────────────────
 
-/// What a `--target` names: (it, is it an image, its container id, its image id).
+/// What a its object flag names: (it, is it an image, its container id, its image id).
 fn named(ctx: &Ctx, target: Option<&String>) -> Result<(On, bool, String, String), u8> {
     let reg = registry()?;
     let image = target.is_some_and(|t| t.contains("/image/"));

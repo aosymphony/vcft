@@ -4,16 +4,26 @@
 .SH NAME
 aoex\-vcft\-delete\-image \- Delete an image from an engine
 .SH SYNOPSIS
-\fBaoex\-vcft\-delete\-image\fR <\fB\-\-target\fR> [\fB\-\-force\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-delete\-image\fR <\fB\-\-image\fR> [\fB\-\-force\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Delete an image from an engine
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-image\fR \fI<IMAGE>\fR
 the image — <engine\-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine
 .TP
-\fB\-\-force\fR
+\fB\-\-force\fR \fI<FORCE>\fR [default: false]
 also an image containers are made from (they are deleted with it)
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
 true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it

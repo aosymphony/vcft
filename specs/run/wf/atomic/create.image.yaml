@@ -14,7 +14,7 @@ variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   SOURCE: ''  # what the image is made from: base:<name> (the catalogue, `list base-images`), a registry reference (docker.io/library/ubuntu:24.04), dir:<path> (a Containerfile directory), container:<container-uri> (commit), archive:<path> (load)
-  TARGET: ''  # the image made — <engine-uri>/image/<reference>, or a reference on the default engine; empty = the source's own name (base, registry), localhost/<directory>:latest (build), localhost/vcft/<container>:<time> (commit), the archive's name (load)
+  IMAGE: ''  # the image made — <engine-uri>/image/<reference>, or a reference on the default engine; empty = the source's own name (base, registry), localhost/<directory>:latest (build), localhost/vcft/<container>:<time> (commit), the archive's name (load)
   DIGEST: ''  # the digest the image must have (sha256:…); empty = the one the registry's index names for this host's platform
   FILE: ''  # the Containerfile, relative to the context; empty = Containerfile, else Dockerfile
   BUILD_ARG: ''  # a build argument K=V; repeatable
@@ -26,5 +26,5 @@ variables:
 tasks:
 - name: image
   command: >-
-    aoex vcft create image --source "${SOURCE}" --target "${TARGET}" --digest "${DIGEST}" --file "${FILE}" --build-arg "${BUILD_ARG}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft create image --source "${SOURCE}" --image "${IMAGE}" --digest "${DIGEST}" --file "${FILE}" --build-arg "${BUILD_ARG}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

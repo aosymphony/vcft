@@ -636,7 +636,7 @@ pub fn preview(ctx: &Ctx, target: &str, calls: &[String], state: &str, summary: 
         say(8121, &[("what", l)]);
     }
     say(8120, &[("command", &format!("aoex vcft {}", ctx.command)), ("summary", summary)]);
-    let mut text = format!("DRY RUN — aoex vcft {} --target {target}\n", ctx.command);
+    let mut text = format!("DRY RUN — aoex vcft {} {} {target}\n", ctx.command, crate::ops::object_flag(&ctx.command));
     if !state.is_empty() {
         text.push_str(&format!("  state now: {state}\n"));
     }
@@ -725,7 +725,7 @@ pub fn scale(ctx: &Ctx, target: &str, replicas: Option<&String>) -> Done {
     done(ctx, &a.uri, &format!("{} replica(s)", w.replicas), &format!("{got} replica(s)"), "", json!({ "replicas_before": w.replicas, "replicas": got }))
 }
 
-/// The workload a `--target` names: (its place, the object as the API has it, its row).
+/// The workload a its object flag names: (its place, the object as the API has it, its row).
 type Named = (At, String, WorkloadKind, String, Value, Workload);
 
 fn named(ctx: &Ctx, target: &str) -> Result<Named, u8> {

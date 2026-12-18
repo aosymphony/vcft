@@ -272,7 +272,7 @@ pub fn create(ctx: &Ctx, target: Option<&String>, spec: &Spec, start: bool) -> D
     let on = resolve(&reg, target, "container")?;
     let img = ops::need(spec.image, "the image", "a reference — docker.io/library/ubuntu:24.04 — or an image id")?;
     let img = img.trim().trim_start_matches("oci://").trim_start_matches("docker://").to_string();
-    // `--image` is not `--target`: name the flag on its own
+    // `--image` is not the object: name the flag on its own
     if !uri::is_reference(&img) {
         return Err(bad("image", &img, "an image reference (docker.io/library/ubuntu:24.04) or an image id"));
     }
@@ -462,7 +462,7 @@ pub fn delete(ctx: &Ctx, target: Option<&String>, force: bool) -> Done {
     let d = read(ctx, &on)?;
     not_owned(ctx, &on.uri, &d.labels)?;
     if (d.state == "running" || d.state == "paused") && !force {
-        return Err(refuse(ctx, &on.uri, &format!("the container is {} — stop it first, or --force", d.state)));
+        return Err(refuse(ctx, &on.uri, &format!("the container is {} — stop it first, or --force true", d.state)));
     }
     let mut calls = vec![plan::rm(&on.name, force)];
     // what `update container` set aside goes with it: a new container of this
@@ -1005,7 +1005,7 @@ fn mode_word(kind: &str, mode: u32) -> String {
     format!("{k}{bits}")
 }
 
-/// `list files --target <container> --path <dir>` — read only (no exec).
+/// `list files --container <container> --path <dir>` — read only (no exec).
 pub fn list_files(ctx: &Ctx, target: Option<&String>, path: Option<&String>) -> Done {
     if let Some(r) = files_not_offered(ctx, target) {
         return r;
@@ -1057,7 +1057,7 @@ pub fn list_files(ctx: &Ctx, target: Option<&String>, path: Option<&String>) -> 
     Ok(())
 }
 
-/// `show file --target <container> --path <file> [--file <local>]` — read
+/// `show file --container <container> --path <file> [--file <local>]` — read
 /// only (no exec): shown, or copied out to a new file of this host.
 pub fn show_file(ctx: &Ctx, target: Option<&String>, path: Option<&String>, file: Option<&String>) -> Done {
     if let Some(r) = files_not_offered(ctx, target) {
@@ -1082,7 +1082,7 @@ pub fn show_file(ctx: &Ctx, target: Option<&String>, path: Option<&String>, file
         return Err(refuse(ctx, &on.uri, &format!("{p}: the engine copied nothing out")));
     };
     match e.kind {
-        "directory" => return Err(refuse(ctx, &on.uri, &format!("{p} is a directory — `aoex vcft list files --target {} --path {p}` lists it", on.uri))),
+        "directory" => return Err(refuse(ctx, &on.uri, &format!("{p} is a directory — `aoex vcft list files --container {} --path {p}` lists it", on.uri))),
         "link" => {
             ctx.report(&json!({ "target": on.uri, "path": p, "kind": "link", "link": e.link }), &format!("{}:{p} is a link to {}", on.uri, e.link));
             return Ok(());

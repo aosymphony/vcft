@@ -10,7 +10,7 @@
 //! it over (or vcft's first change carries it over). Every node's own
 //! Podman is a platform by itself (`podman+node://<node>/system`, the
 //! daemons' account's `podman+node://<node>/user?account=<account>`). A
-//! list with no --target is every platform — the caller's own Podman
+//! list with no its object flag is every platform — the caller's own Podman
 //! (`podman:///user`) when there is none; a command given an engine's URI
 //! that is not registered still reaches it (ad hoc), named after its URI.
 

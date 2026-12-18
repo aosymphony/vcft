@@ -9,12 +9,12 @@ description: |-
   Move a container to another host: made there from its definition, stopped here, started there
 runner: shell
 parameters:
-  TARGET: {required: true}
+  CONTAINER: {required: true}
   HOST: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+  CONTAINER: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
   HOST: ''  # the host it moves to — host:<name>: the same engine of that node of the estate, else that host's registered Podman engine; or the engine's endpoint URI there (podman://kvm2)
   COPY_STORAGE: 'false'  # copy its volumes of this host's disk, and an image no registry has, with the move; without it such a move is refused — true | false
   DISCARD_CHANGES: 'false'  # what it wrote into its own layer may go (a move takes its volumes along, never its layer); without it such a move is refused, naming the paths — true | false
@@ -26,5 +26,5 @@ variables:
 tasks:
 - name: container
   command: >-
-    aoex vcft migrate container --target "${TARGET}" --host "${HOST}" --copy-storage "${COPY_STORAGE}" --discard-changes "${DISCARD_CHANGES}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft migrate container --container "${CONTAINER}" --host "${HOST}" --copy-storage "${COPY_STORAGE}" --discard-changes "${DISCARD_CHANGES}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

@@ -4,12 +4,12 @@
 .SH NAME
 aoex\-vcft\-stop\-container \- Stop a container (SIGTERM, then SIGKILL after \-\-timeout)
 .SH SYNOPSIS
-\fBaoex\-vcft\-stop\-container\fR <\fB\-\-target\fR> [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-stop\-container\fR <\fB\-\-container\fR> [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Stop a container (SIGTERM, then SIGKILL after \-\-timeout)
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-container\fR \fI<CONTAINER>\fR
 the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
 .TP
 \fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 10s]

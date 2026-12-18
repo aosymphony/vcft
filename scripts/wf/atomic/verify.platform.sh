@@ -3,14 +3,14 @@
 # Test a platform's connection: its version, its nodes, its containers
 # and images (read-only)
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): PLATFORM
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${PLATFORM:?required — set the PLATFORM environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -33,6 +33,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: platform"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft verify platform --target "${TARGET}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft verify platform --platform "${PLATFORM}" --output "${OUTPUT}"
 
 log "verify platform complete."

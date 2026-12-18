@@ -3,14 +3,14 @@
 # Attach to a container's console — its main process (an audited
 # session; Ctrl-P Ctrl-Q detaches)
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): CONTAINER
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${CONTAINER:?required — set the CONTAINER environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -31,6 +31,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: container"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft attach container --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft attach container --container "${CONTAINER}"
 
 log "attach container complete."

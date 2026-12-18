@@ -1,0 +1,22 @@
+# specs/run/cli/former.yaml — the former forms of this family's commands (accepted with a warning until `until`, then refused).
+family: vcft
+until: v1.1.69
+commands: []
+flags:
+  - {old: --target, new: --container, commands: ["add failover", "attach container", "commit container", "create container", "create snapshot", "delete container", "delete snapshot", "detect software", "exec container", "kill container", "list backups", "list events", "list files", "list snapshots", "list software", "logs container", "migrate container", "pause container", "remove failover", "restart container", "resume container", "revert snapshot", "rollback container", "run container", "show container", "show file", "show snapshot", "start container", "stats container", "status container", "stop container", "top container", "update container", "verify start"]}
+  - {old: --target, new: --engine, commands: ["add engine", "add runtime", "apply stack", "list base-images", "list images", "list networks", "list pods", "list runtimes", "list stacks", "list volumes", "load image", "probe engine", "prune images", "pull image", "receive container", "remove engine", "remove runtime", "scan images", "show engine", "show runtime", "stats engine", "verify engine", "watch events"]}
+  - {old: --target, new: --image, commands: ["build image", "convert image", "create image", "create image-rule", "delete image", "delete image-rule", "push image", "save image", "scan image", "show image", "show sbom", "show scan", "sign image", "tag image", "verify image"]}
+  - {old: --target, new: --network, commands: ["create network", "delete network", "show network"]}
+  - {old: --target, new: --node, commands: ["update node"]}
+  - {old: --target, new: --platform, commands: ["add platform", "list configs", "list containers", "list nodes", "list secrets", "list workloads", "remove platform", "verify platform"]}
+  - {old: --target, new: --pod, commands: ["create pod", "delete pod", "migrate pod", "restart pod", "rollback pod", "show pod", "start pod", "stop pod", "update pod"]}
+  - {old: --target, new: --registry, commands: ["add registry", "list repositories", "remove registry", "show registry", "update registry"]}
+  - {old: --target, new: --repository, commands: ["list tags"]}
+  - {old: --target, new: --stack, commands: ["delete stack", "rollback stack", "show stack", "stop stack", "update stack"]}
+  - {old: --target, new: --volume, commands: ["create volume", "delete volume", "export volume", "import volume", "show volume"]}
+  - {old: --target, new: --workload, commands: ["delete workload", "restart workload", "rollback workload", "scale workload", "update workload"]}
+positionals: []
+by-hand:
+  - "the commands of several objects (add failover, remove failover, verify start: container, pod or stack; list events: container, pod, stack or engine; list backups: container, volume or pod; list software, detect software: container or image): the old --target is read as --container; a URI that names a pod, a stack, a volume, an image or an engine (its /pod/, /stack/, /volume/, /image/ part, or an engine's URI alone) is taken as that object; the warning names --container"
+  - "the access check (cli/src/rights.rs object_of) reads the old --target beside the object flags, so an old call is judged as its new form"
+  - "backup container|pod|volume, restore container|pod|volume, verify backup and copy image keep --source/--target (prot endpoint pairs): no entry"

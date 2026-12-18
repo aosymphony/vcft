@@ -3,7 +3,7 @@
 # Take a snapshot of a container: its filesystem as an image (commit)
 # or its whole state (checkpoint, CRIU)
 # 1 step(s).
-# Required (export as environment variables): TARGET, NAME
+# Required (export as environment variables): CONTAINER, NAME
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --snapshot-kind, --leave-running, --retention, --dry-run, --output,
 # --time-limit, --memory-limit
@@ -11,7 +11,7 @@
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${CONTAINER:?required — set the CONTAINER environment variable}"
 : "${NAME:?required — set the NAME environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
@@ -43,6 +43,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: snapshot"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create snapshot --target "${TARGET}" --name "${NAME}" --snapshot-kind "${SNAPSHOT_KIND}" --leave-running "${LEAVE_RUNNING}" --retention "${RETENTION}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create snapshot --container "${CONTAINER}" --name "${NAME}" --snapshot-kind "${SNAPSHOT_KIND}" --leave-running "${LEAVE_RUNNING}" --retention "${RETENTION}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "create snapshot complete."

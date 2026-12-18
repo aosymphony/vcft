@@ -4,15 +4,24 @@
 .SH NAME
 aoex\-vcft\-list\-events \- List vcft\*(Aqs own events: every change it made or refused, every console session, who asked, how it ended
 .SH SYNOPSIS
-\fBaoex\-vcft\-list\-events\fR [\fB\-\-target\fR] [\fB\-\-limit\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-list\-events\fR [\fB\-\-container\fR] [\fB\-\-pod\fR] [\fB\-\-stack\fR] [\fB\-\-engine\fR] [\fB\-\-limit\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 List vcft\*(Aqs own events: every change it made or refused, every console session, who asked, how it ended.
 .PP
 The append\-only record of vcft\*(Aqs operations ($AO_DATA/vcft/events.jsonl). No event is ever changed or deleted.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
-a container, an engine or another object — its endpoint URI; empty = every event
+\fB\-\-container\fR \fI<CONTAINER>\fR
+a container — its endpoint URI; empty = every event; or \-\-pod or \-\-stack or \-\-engine
+.TP
+\fB\-\-pod\fR \fI<POD>\fR
+a pod — its endpoint URI; empty = every event; or \-\-container or \-\-stack or \-\-engine
+.TP
+\fB\-\-stack\fR \fI<STACK>\fR
+a stack — its endpoint URI; empty = every event; or \-\-container or \-\-pod or \-\-engine
+.TP
+\fB\-\-engine\fR \fI<CONTAINER_ENGINE>\fR
+an engine — its endpoint URI; empty = every event; or \-\-container or \-\-pod or \-\-stack
 .TP
 \fB\-\-limit\fR \fI<LIMIT>\fR
 at most this many events, the newest first; empty = 100

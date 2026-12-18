@@ -2,14 +2,14 @@
 # remove engine.sh — standalone shell form of ../../../specs/run/wf/atomic/remove.engine.yaml.
 # Take an engine off vcft's registry (its containers keep running)
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): CONTAINER_ENGINE
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${CONTAINER_ENGINE:?required — set the CONTAINER_ENGINE environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: engine"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft remove engine --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft remove engine --engine "${CONTAINER_ENGINE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "remove engine complete."

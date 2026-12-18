@@ -9,11 +9,11 @@ description: |-
   The tags of one repository
 runner: shell
 parameters:
-  TARGET: {required: true}
+  REPOSITORY: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the repository — oci://<registry>/<repository> (oci://quay.io/team/web)
+  REPOSITORY: ''  # the repository — oci://<registry>/<repository> (oci://quay.io/team/web)
   LIMIT: ''  # at most this many names; empty = 1000
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
@@ -21,5 +21,5 @@ variables:
 tasks:
 - name: tags
   command: >-
-    aoex vcft list tags --target "${TARGET}" --limit "${LIMIT}" --output "${OUTPUT}"
+    aoex vcft list tags --repository "${REPOSITORY}" --limit "${LIMIT}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

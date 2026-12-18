@@ -2,7 +2,7 @@
 # create pod.sh — standalone shell form of ../../../specs/run/wf/atomic/create.pod.yaml.
 # Create a pod
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): POD
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --publish, --label, --dry-run, --output, --time-limit, --memory-
 # limit
@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${POD:?required — set the POD environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -39,6 +39,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: pod"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create pod --target "${TARGET}" --publish "${PUBLISH}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create pod --pod "${POD}" --publish "${PUBLISH}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "create pod complete."

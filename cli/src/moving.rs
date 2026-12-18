@@ -480,7 +480,7 @@ pub fn migrate(ctx: &Ctx, kind: &str, g: &Given) -> Done {
         match &there {
             There::Reached(entry, e) => step(ctx, entry, e, failover::part_of(&entry.uri).is_some(), &dir, what, limit),
             There::Node(node, uri) => {
-                let argv: Vec<String> = ["receive", "container", "--target", uri, "--move", &name, "--step", what, "--timeout", &format!("{}s", limit.as_secs()), "--output", "json"].iter().map(|x| x.to_string()).collect();
+                let argv: Vec<String> = ["receive", "container", "--engine", uri, "--move", &name, "--step", what, "--timeout", &format!("{}s", limit.as_secs()), "--output", "json"].iter().map(|x| x.to_string()).collect();
                 let a = estate::forward(node, &argv)?;
                 let v: Value = serde_json::from_str(a.stdout.trim()).unwrap_or(Value::Null);
                 match (a.code, v["ok"].as_bool()) {

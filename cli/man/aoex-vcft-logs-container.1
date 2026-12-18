@@ -2,18 +2,28 @@
 .el .ds Aq '
 .TH aoex-vcft-logs-container 1  "aoex-vcft-logs-container " 
 .SH NAME
-aoex\-vcft\-logs\-container \- A container\*(Aqs log (\-\-follow: as it comes)
+aoex\-vcft\-logs\-container \- A container\*(Aqs log (\-\-follow true: as it comes)
 .SH SYNOPSIS
-\fBaoex\-vcft\-logs\-container\fR <\fB\-\-target\fR> [\fB\-\-follow\fR] [\fB\-\-tail\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-logs\-container\fR <\fB\-\-container\fR> [\fB\-\-follow\fR] [\fB\-\-tail\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-A container\*(Aqs log (\-\-follow: as it comes)
+A container\*(Aqs log (\-\-follow true: as it comes)
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-container\fR \fI<CONTAINER>\fR
 the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
 .TP
-\fB\-\-follow\fR
+\fB\-\-follow\fR \fI<FOLLOW>\fR [default: false]
 keep printing as it comes, until stopped
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
 \fB\-\-tail\fR \fI<TAIL>\fR [default: 200]
 the last this many lines (0 = the whole log; default 200)

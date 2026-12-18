@@ -9,12 +9,12 @@ description: |-
   Delete a snapshot
 runner: shell
 parameters:
-  TARGET: {required: true}
+  CONTAINER: {required: true}
   NAME: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+  CONTAINER: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
   NAME: ''  # the name of the snapshot (unique per container)
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
@@ -23,5 +23,5 @@ variables:
 tasks:
 - name: snapshot
   command: >-
-    aoex vcft delete snapshot --target "${TARGET}" --name "${NAME}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft delete snapshot --container "${CONTAINER}" --name "${NAME}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

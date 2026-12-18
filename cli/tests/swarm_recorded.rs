@@ -90,7 +90,7 @@ impl Estate {
         let f = self.dir.path().join("cred");
         std::fs::write(&f, format!("URL=unix://{sock}\n")).unwrap();
         std::fs::set_permissions(&f, std::fs::Permissions::from_mode(0o600)).unwrap();
-        self.ok(&["add", "platform", "--target", "swarm://m1", "--credentials", &f.display().to_string()]);
+        self.ok(&["add", "platform", "--platform", "swarm://m1", "--credentials", &f.display().to_string()]);
     }
 
     fn run(&self, args: &[&str]) -> Output {
@@ -126,22 +126,22 @@ const WEB: &str = "swarm://m1/service/shop_web";
 #[test]
 fn a_swarm_is_read_through_its_manager() {
     let e = Estate::new("manager");
-    let v = e.ok(&["verify", "platform", "--target", "swarm://m1"]);
+    let v = e.ok(&["verify", "platform", "--platform", "swarm://m1"]);
     assert_eq!((v["type"].as_str(), v["nodes"].as_u64(), v["managers"].as_u64(), v["managers_spare"].as_u64(), v["containers"].as_u64()), (Some("orchestrator"), Some(2), Some(1), Some(0), Some(4)), "{v}");
     let n = e.ok(&["list", "nodes"]);
     assert_eq!(n["nodes"].as_array().unwrap().iter().map(|n| (n["hostname"].as_str().unwrap(), n["role"].as_str().unwrap(), n["availability"].as_str().unwrap(), n["containers"].as_u64().unwrap())).collect::<Vec<_>>(), [("node1", "manager", "active", 2), ("node2", "worker", "active", 2)]);
-    let w = e.ok(&["list", "workloads", "--target", "swarm://m1"]);
+    let w = e.ok(&["list", "workloads", "--platform", "swarm://m1"]);
     assert_eq!(w["workloads"].as_array().unwrap().iter().map(|w| (w["name"].as_str().unwrap(), w["mode"].as_str().unwrap(), w["ready"].as_u64().unwrap(), w["replicas"].as_u64().unwrap())).collect::<Vec<_>>(), [("j1", "replicated-job", 0, 1), ("logger", "global", 2, 2), ("shop_web", "replicated", 2, 2)]);
-    let c = e.ok(&["list", "containers", "--target", "swarm://m1"]);
+    let c = e.ok(&["list", "containers", "--platform", "swarm://m1"]);
     assert_eq!(c["containers"].as_array().unwrap().len(), 5);
-    let s = e.ok(&["list", "stacks", "--target", "swarm://m1"]);
+    let s = e.ok(&["list", "stacks", "--engine", "swarm://m1"]);
     assert_eq!((s["stacks"][0]["name"].as_str(), s["stacks"][0]["kind"].as_str(), s["stacks"][0]["state"].as_str()), (Some("shop"), Some("swarm"), Some("running")));
-    assert_eq!(e.ok(&["list", "networks", "--target", "swarm://m1"])["networks"][0]["name"], "ingress");
+    assert_eq!(e.ok(&["list", "networks", "--engine", "swarm://m1"])["networks"][0]["name"], "ingress");
     assert_eq!(e.ok(&["list", "secrets"])["secrets"][0]["name"], "shop_key");
     let o = e.run(&["list", "configs", "--output", "json"]);
     let t = String::from_utf8_lossy(&o.stdout).into_owned();
     assert!(t.contains("shop_conf") && !t.contains("Yz0xCg"), "a config's name, never its content: {t}");
-    let c = e.ok(&["show", "container", "--target", "swarm://m1/shop_web.2"]);
+    let c = e.ok(&["show", "container", "--container", "swarm://m1/shop_web.2"]);
     assert_eq!((c["node"].as_str(), c["workload"].as_str(), c["state"].as_str()), (Some("node2"), Some("service/shop_web"), Some("running")));
     assert!(e.asked().is_empty(), "a read changes nothing");
 }
@@ -150,26 +150,26 @@ fn a_swarm_is_read_through_its_manager() {
 #[test]
 fn a_change_is_one_call_and_a_dry_run_none() {
     let e = Estate::new("manager");
-    for a in [&["restart", "workload", "--target", WEB][..], &["scale", "workload", "--target", WEB, "--replicas", "3"], &["update", "workload", "--target", WEB, "--image", "alpine:3.21"], &["delete", "workload", "--target", WEB], &["update", "node", "--target", "swarm://m1/node/node2", "--availability", "drain"]] {
+    for a in [&["restart", "workload", "--workload", WEB][..], &["scale", "workload", "--workload", WEB, "--replicas", "3"], &["update", "workload", "--workload", WEB, "--image", "alpine:3.21"], &["delete", "workload", "--workload", WEB], &["update", "node", "--node", "swarm://m1/node/node2", "--availability", "drain"]] {
         assert_eq!(e.ok(&[a, &["--dry-run"]].concat())["changed"], false);
     }
     assert!(e.asked().is_empty());
     let body = |c: &str| serde_json::from_str::<Value>(c.splitn(3, ' ').nth(2).unwrap()).unwrap();
-    e.ok(&["scale", "workload", "--target", WEB, "--replicas", "3"]);
+    e.ok(&["scale", "workload", "--workload", WEB, "--replicas", "3"]);
     let c = e.asked();
     assert!(c.len() == 1 && c[0].contains("/update?version="), "{c:?}");
     assert_eq!((body(&c[0])["Mode"]["Replicated"]["Replicas"].as_u64(), body(&c[0])["Name"].as_str()), (Some(3), Some("shop_web")));
-    e.ok(&["restart", "workload", "--target", "swarm://m1/shop_web.1"]);
+    e.ok(&["restart", "workload", "--workload", "swarm://m1/shop_web.1"]);
     assert_eq!(body(&e.asked()[0])["TaskTemplate"]["ForceUpdate"], 1);
     let u = Estate::new("manager");
-    let v = u.ok(&["update", "workload", "--target", WEB, "--image", "alpine:3.21"]);
+    let v = u.ok(&["update", "workload", "--workload", WEB, "--image", "alpine:3.21"]);
     assert_eq!((v["images_before"][0].as_str(), v["images"][0].as_str()), (Some("alpine:3.20"), Some("alpine:3.21")));
     let r = Estate::new("manager");
-    assert!(r.no(&["rollback", "workload", "--target", WEB]).contains("no former specification"));
-    e.ok(&["update", "node", "--target", "swarm://m1/node/node2", "--availability", "drain"]);
+    assert!(r.no(&["rollback", "workload", "--workload", WEB]).contains("no former specification"));
+    e.ok(&["update", "node", "--node", "swarm://m1/node/node2", "--availability", "drain"]);
     let n = body(&e.asked()[0]);
     assert_eq!((n["Availability"].as_str(), n["Role"].as_str()), (Some("drain"), Some("worker")), "the rest of the node's specification stays");
-    e.ok(&["delete", "workload", "--target", WEB]);
+    e.ok(&["delete", "workload", "--workload", WEB]);
     assert_eq!(e.asked()[0].trim(), "DELETE /services/shop_web");
 }
 
@@ -177,18 +177,18 @@ fn a_change_is_one_call_and_a_dry_run_none() {
 #[test]
 fn what_a_swarm_does_not_do_is_refused_with_the_reason() {
     let e = Estate::new("manager");
-    assert!(e.no(&["scale", "workload", "--target", "swarm://m1/service/logger", "--replicas", "3"]).contains("global service"));
-    assert!(e.no(&["scale", "workload", "--target", "swarm://m1/service/j1", "--replicas", "3"]).contains("job service"));
-    assert!(e.no(&["update", "node", "--target", "swarm://m1/node/node2", "--availability", "off"]).contains("drain"));
-    assert!(e.no(&["exec", "container", "--target", "swarm://m1/shop_web.2", "--command", "id"]).contains("node node2"));
-    assert!(e.no(&["stop", "container", "--target", "swarm://m1/shop_web.2"]).contains("a container is a service's task"));
-    assert!(e.no(&["delete", "workload", "--target", "swarm://m1/shop_web.2"]).contains("starts another in its place"));
-    assert!(e.no(&["delete", "workload", "--target", "kubernetes://k:6443/shop/deployment/web"]).contains("not done on a Kubernetes platform"));
-    let f = e.no(&["add", "failover", "--target", "swarm://m1/shop_web.2"]);
+    assert!(e.no(&["scale", "workload", "--workload", "swarm://m1/service/logger", "--replicas", "3"]).contains("global service"));
+    assert!(e.no(&["scale", "workload", "--workload", "swarm://m1/service/j1", "--replicas", "3"]).contains("job service"));
+    assert!(e.no(&["update", "node", "--node", "swarm://m1/node/node2", "--availability", "off"]).contains("drain"));
+    assert!(e.no(&["exec", "container", "--container", "swarm://m1/shop_web.2", "--command", "id"]).contains("node node2"));
+    assert!(e.no(&["stop", "container", "--container", "swarm://m1/shop_web.2"]).contains("a container is a service's task"));
+    assert!(e.no(&["delete", "workload", "--workload", "swarm://m1/shop_web.2"]).contains("starts another in its place"));
+    assert!(e.no(&["delete", "workload", "--workload", "kubernetes://k:6443/shop/deployment/web"]).contains("not done on a Kubernetes platform"));
+    let f = e.no(&["add", "failover", "--container", "swarm://m1/shop_web.2"]);
     assert!(f.contains("swarm") && f.contains("node"), "{f}");
     assert!(e.asked().is_empty());
     let w = Estate::new("worker");
-    for a in [&["verify", "platform", "--target", "swarm://m1"][..], &["restart", "workload", "--target", WEB], &["update", "node", "--target", "swarm://m1/node/node1", "--availability", "pause"]] {
+    for a in [&["verify", "platform", "--platform", "swarm://m1"][..], &["restart", "workload", "--workload", WEB], &["update", "node", "--node", "swarm://m1/node/node1", "--availability", "pause"]] {
         let t = w.no(a);
         assert!(t.contains("node2 is a worker of its swarm") && t.contains("127.0.0.1:2377"), "{t}");
     }
@@ -212,27 +212,27 @@ fn a_real_swarm_rolls_a_service_forward_back_and_away() {
     let ready = |want: u64| {
         (0..120).any(|_| {
             std::thread::sleep(std::time::Duration::from_millis(500));
-            e.ok(&["list", "workloads", "--target", "swarm://m1"])["workloads"].as_array().unwrap().iter().any(|w| w["name"] == name.as_str() && w["ready"] == want && w["replicas"] == want)
+            e.ok(&["list", "workloads", "--platform", "swarm://m1"])["workloads"].as_array().unwrap().iter().any(|w| w["name"] == name.as_str() && w["ready"] == want && w["replicas"] == want)
         })
     };
     assert!(ready(2));
-    e.ok(&["scale", "workload", "--target", &uri, "--replicas", "3"]);
+    e.ok(&["scale", "workload", "--workload", &uri, "--replicas", "3"]);
     assert!(ready(3));
-    let v = e.ok(&["update", "workload", "--target", &uri, "--image", "lane/alpine:2"]);
+    let v = e.ok(&["update", "workload", "--workload", &uri, "--image", "lane/alpine:2"]);
     assert_eq!(v["images"][0], "lane/alpine:2", "{v}");
-    let v = e.ok(&["rollback", "workload", "--target", &uri]);
+    let v = e.ok(&["rollback", "workload", "--workload", &uri]);
     assert_eq!(v["images"][0], "alpine:3.20", "{v}");
-    let o = e.run(&["logs", "container", "--target", &format!("swarm://m1/{name}.1")]);
+    let o = e.run(&["logs", "container", "--container", &format!("swarm://m1/{name}.1")]);
     assert!(String::from_utf8_lossy(&o.stdout).contains("up"), "{o:?}");
-    e.ok(&["update", "node", "--target", "swarm://m1/node/node2", "--availability", "drain"]);
+    e.ok(&["update", "node", "--node", "swarm://m1/node/node2", "--availability", "drain"]);
     let moved = (0..120).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(500));
-        let l = e.ok(&["list", "containers", "--target", "swarm://m1"]);
+        let l = e.ok(&["list", "containers", "--platform", "swarm://m1"]);
         let mine: Vec<_> = l["containers"].as_array().unwrap().iter().filter(|c| c["workload"] == format!("service/{name}").as_str() && c["state"] == "running").cloned().collect();
         mine.len() == 3 && mine.iter().all(|c| c["node"] == "node1")
     });
-    e.ok(&["update", "node", "--target", "swarm://m1/node/node2", "--availability", "active"]);
+    e.ok(&["update", "node", "--node", "swarm://m1/node/node2", "--availability", "active"]);
     assert!(moved, "a drained node's tasks run on the other one");
-    e.ok(&["delete", "workload", "--target", &uri]);
-    assert!(e.no(&["restart", "workload", "--target", &uri]).contains("VCFT1045E"));
+    e.ok(&["delete", "workload", "--workload", &uri]);
+    assert!(e.no(&["restart", "workload", "--workload", &uri]).contains("VCFT1045E"));
 }

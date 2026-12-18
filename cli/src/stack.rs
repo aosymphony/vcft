@@ -601,7 +601,7 @@ pub fn apply(ctx: &Ctx, source: Option<&String>, target: Option<&String>, name: 
     change(ctx, &on, s, pull, false, limit)
 }
 
-/// The stack a `--target` names and what is kept of it.
+/// The stack a its object flag names and what is kept of it.
 fn named(ctx: &Ctx, target: Option<&String>) -> Result<(On, Stack), u8> {
     let on = resolve(&registry()?, target, "stack")?;
     match load(&on.entry.uri, &on.name, "current") {
@@ -643,7 +643,7 @@ pub fn down(ctx: &Ctx, target: Option<&String>, delete: bool, force: bool) -> Do
     allowed(ctx, &on, "delete container")?;
     let before = if s.down { "down" } else { "up" };
     if delete && !force && !s.down {
-        return Err(refuse(ctx, &on.uri, "it is up — take it down first (stop stack), or --force"));
+        return Err(refuse(ctx, &on.uri, "it is up — take it down first (stop stack), or --force true"));
     }
     let what = if delete { "its containers, networks and volumes would be deleted, and what vcft keeps of it" } else { "its containers and networks would be removed; its volumes and its definition stay" };
     if ctx.dry {

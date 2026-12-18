@@ -3,14 +3,15 @@
 # Scan every named image of an engine for known vulnerabilities
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --target, --dry-run, --output, --time-limit, --memory-limit
+# --container-engine, --dry-run, --output, --time-limit, --memory-
+# limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
-TARGET="${TARGET:-}"
+CONTAINER_ENGINE="${CONTAINER_ENGINE:-}"
 DRY_RUN="${DRY_RUN:-false}"
 OUTPUT="${OUTPUT:-text}"
 TIME_LIMIT="${TIME_LIMIT:-}"
@@ -20,7 +21,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
-    --target) TARGET="$2"; shift 2 ;;
+    --container-engine) CONTAINER_ENGINE="$2"; shift 2 ;;
     --dry-run) DRY_RUN="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
     --time-limit) TIME_LIMIT="$2"; shift 2 ;;
@@ -33,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: images"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft scan images --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft scan images --engine "${CONTAINER_ENGINE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "scan images complete."

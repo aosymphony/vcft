@@ -2,14 +2,14 @@
 # show pod.sh — standalone shell form of ../../../specs/run/wf/atomic/show.pod.yaml.
 # One pod: its containers, its network, its state
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): POD
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${POD:?required — set the POD environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -32,6 +32,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: pod"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft show pod --target "${TARGET}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft show pod --pod "${POD}" --output "${OUTPUT}"
 
 log "show pod complete."

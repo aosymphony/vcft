@@ -3,7 +3,7 @@
 # Create an image rule: what an image must have — a signature, a scan
 # — before a container starts from it
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): IMAGE
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --key-ref, --unsigned-image, --vulnerable-image, --vulnerability-
 # severity, --scan-age, --dry-run, --output, --time-limit, --memory-
@@ -12,7 +12,7 @@
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${IMAGE:?required — set the IMAGE environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -47,6 +47,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: image-rule"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create image-rule --target "${TARGET}" --key "${KEY_REF}" --unsigned "${UNSIGNED_IMAGE}" --vulnerable "${VULNERABLE_IMAGE}" --severity "${VULNERABILITY_SEVERITY}" --scan-age "${SCAN_AGE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create image-rule --image "${IMAGE}" --key "${KEY_REF}" --unsigned "${UNSIGNED_IMAGE}" --vulnerable "${VULNERABLE_IMAGE}" --severity "${VULNERABILITY_SEVERITY}" --scan-age "${SCAN_AGE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "create image-rule complete."

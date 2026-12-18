@@ -49,7 +49,7 @@ topic: estate
 | a Docker Engine, Proxmox LXC, another engine | its URI ([providers.md](providers.md)) | the same |
 
 - `<account>` is the setting `vcft.estate.account`; `self` = the account the command runs as (on the nodes the daemons' account, aoadm).
-- A node's own Podman is not registered and cannot be removed; `add platform --target podman+node://<node>/system --class infra --label …` gives it a class and labels.
+- A node's own Podman is not registered and cannot be removed; `add platform --platform podman+node://<node>/system --class infra --label …` gives it a class and labels.
 - `--reach` names a node written in the store; another name is refused.
 - A Kubernetes platform's `TOKEN_FILE` or `KUBECONFIG` is read where it lies: in an estate it lies in the store or at the same path on every node that reaches it.
 
@@ -146,11 +146,11 @@ topic: estate
 | On ao01–ao03, as the daemons' account | Command |
 |---|---|
 | the store's directory there | `aoex vvft list nodes` (the same store on each node, it says it is there) |
-| this node's own registry into the estate's (each node, once) | `aoex vcft import platforms --dry-run`, then `aoex vcft import platforms` |
-| the rootful Podman's class | `aoex vcft add platform --target podman+node://<node>/system --class infra` (recognised by name already; the label makes it explicit) |
+| this node's own registry into the estate's (each node, once) | `aoex vcft import platforms --dry-run true`, then `aoex vcft import platforms` |
+| the rootful Podman's class | `aoex vcft add platform --platform podman+node://<node>/system --class infra` (recognised by name already; the label makes it explicit) |
 | the rootful Podman reached by the daemons' account (each node) | `systemctl edit podman.socket` with `[Socket]` `SocketGroup=aoadm` and `SocketMode=0660`, then `systemctl enable --now podman.socket` — or `vcft.estate.system-podman=sudo` with a sudoers rule for `aoadm` naming `podman ps --all --format json`, `podman container inspect *`, `podman stats --no-stream --format json` |
-| the KubeVirt lab | a reader's credentials file `TOKEN_FILE=<store>/vcft/credentials/kubevirt-lab.token`, `CA_FILE=<the lab CA>`; `aoex vcft add platform --target kubernetes://kubevirt-lab:16443 --name kubevirt-lab --credentials <file> --class test --label lab=bs29`; `aoex vcft verify platform --target kubernetes://kubevirt-lab:16443` |
-| the Incus lab | the client certificate in vcft's place for Incus: `<store>/vcft/credentials/incus/client.crt`, `client.key` (the lab's `secrets/client.pem` split), the server's `<store>/vcft/credentials/incus/incus-lab.crt` (the lab's `server.crt`); `aoex vcft add platform --target incus://incus-lab:19110 --name incus-lab --class test --label lab=bs29 --reach ao01` |
+| the KubeVirt lab | a reader's credentials file `TOKEN_FILE=<store>/vcft/credentials/kubevirt-lab.token`, `CA_FILE=<the lab CA>`; `aoex vcft add platform --platform kubernetes://kubevirt-lab:16443 --name kubevirt-lab --credentials <file> --class test --label lab=bs29`; `aoex vcft verify platform --platform kubernetes://kubevirt-lab:16443` |
+| the Incus lab | the client certificate in vcft's place for Incus: `<store>/vcft/credentials/incus/client.crt`, `client.key` (the lab's `secrets/client.pem` split), the server's `<store>/vcft/credentials/incus/incus-lab.crt` (the lab's `server.crt`); `aoex vcft add platform --platform incus://incus-lab:19110 --name incus-lab --class test --label lab=bs29 --reach ao01` |
 | the table | `aoex vcft list containers`, `aoex vcft list containers --class infra`, `aoex vcft check` |
 
 - The `--reach ao01` of the Incus lab is for a lab whose API answers only on ao01; drop it where `incus-lab` resolves and answers on every node.
@@ -168,9 +168,9 @@ A node's own registry from before the estate store:
 
 
 1. Check the store on every node: `aoex vvft list nodes` names the same store path on each and says it is there; the nodes are written (`aoex vvft add node`).
-2. On every node, as the daemons' account: `aoex vcft import platforms --dry-run`, read what it says, then `aoex vcft import platforms`.
+2. On every node, as the daemons' account: `aoex vcft import platforms --dry-run true`, read what it says, then `aoex vcft import platforms`.
 3. The import writes each platform of `$AO_HOME/config/vcft/engines.yaml` into the estate's registry and copies its credentials 0600 into the store's `vcft/credentials`.
-4. On any node: `aoex vcft list platforms`, `aoex vcft verify platform --target <uri>` for each imported platform, `aoex vcft list containers`.
+4. On any node: `aoex vcft list platforms`, `aoex vcft verify platform --platform <uri>` for each imported platform, `aoex vcft list containers`.
 5. The nodes' own files stay; remove them when the estate's registry is checked.
 
 | A node's platform | In the estate's registry |

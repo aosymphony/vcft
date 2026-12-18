@@ -186,11 +186,11 @@ fn a_platform_is_added_with_its_credentials_listed_edited_and_removed() {
 
     // a dry run writes nothing
     let cred = e.docker_cred();
-    let d = e.json(&["add", "platform", "--target", "docker://lab", "--name", "lab", "--credentials", &cred, "--dry-run"]);
+    let d = e.json(&["add", "platform", "--platform", "docker://lab", "--name", "lab", "--credentials", &cred, "--dry-run"]);
     assert_eq!((d["dry_run"].as_bool(), d["changed"].as_bool()), (Some(true), Some(false)));
     assert!(!e.path("home/config/vcft/credentials").exists());
 
-    let a = e.json(&["add", "platform", "--target", "docker://lab", "--name", "lab", "--credentials", &cred]);
+    let a = e.json(&["add", "platform", "--platform", "docker://lab", "--name", "lab", "--credentials", &cred]);
     assert_eq!((a["added"].as_bool(), a["platform"]["state"].as_str(), a["platform"]["transport"].as_str()), (Some(true), Some("configured"), Some("unix")));
     assert_eq!(a["keys"], serde_json::json!(["URL"]));
     let dir = e.path("home/config/vcft/credentials");
@@ -199,19 +199,19 @@ fn a_platform_is_added_with_its_credentials_listed_edited_and_removed() {
     assert_eq!((v["count"].as_u64(), v["platforms"][0]["name"].as_str(), v["platforms"][0]["credentials"].as_bool(), v["platforms"][0]["type"].as_str()), (Some(1), Some("lab"), Some(true), Some("oci")));
 
     // registered already, no credentials given: refused; with credentials: replaced (Edit)
-    assert_eq!(e.run(&["add", "platform", "--target", "docker://lab"]).status.code(), Some(1));
+    assert_eq!(e.run(&["add", "platform", "--platform", "docker://lab"]).status.code(), Some(1));
     std::fs::write(e.path("in/ca.pem"), "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n").unwrap();
     let with_ca = e.cred("docker2.env", &format!("URL=unix://{}\nCA_FILE={}\n", e.path("docker.sock").display(), e.path("in/ca.pem").display()), 0o600);
-    let r = e.json(&["add", "platform", "--target", "docker://lab", "--credentials", &with_ca]);
+    let r = e.json(&["add", "platform", "--platform", "docker://lab", "--credentials", &with_ca]);
     assert_eq!((r["replaced"].as_bool(), r["platform"]["name"].as_str()), (Some(true), Some("lab")));
     assert_eq!(mode(&dir.join("docker_lab.ca.pem")), 0o600, "the CA is copied in");
     assert!(std::fs::read_to_string(dir.join("docker_lab.env")).unwrap().contains(&format!("CA_FILE={}", dir.join("docker_lab.ca.pem").display())));
 
     // removed: off the registry, the credentials and the CA forgotten
-    let r = e.json(&["remove", "platform", "--target", "docker://lab"]);
+    let r = e.json(&["remove", "platform", "--platform", "docker://lab"]);
     assert_eq!(r["credentials_forgotten"], true);
     assert!(!dir.join("docker_lab.env").exists() && !dir.join("docker_lab.ca.pem").exists());
-    assert_eq!(e.run(&["remove", "platform", "--target", "docker://lab"]).status.code(), Some(1));
+    assert_eq!(e.run(&["remove", "platform", "--platform", "docker://lab"]).status.code(), Some(1));
 }
 
 // tests: add platform
@@ -221,22 +221,22 @@ fn credentials_are_refused_by_their_keys_and_never_said() {
     let secret = "s3cr3t-T0ken-value";
     // a file others may read
     let open = e.cred("open.env", &format!("TOKEN_ID=ao@pve!c\nTOKEN={secret}\n"), 0o644);
-    let o = e.run(&["add", "platform", "--target", "proxmox://pve1", "--credentials", &open]);
+    let o = e.run(&["add", "platform", "--platform", "proxmox://pve1", "--credentials", &open]);
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
     assert!(text(&o).contains("chmod 600"), "{}", text(&o));
     // an unknown key, a login that is not complete, a client certificate on Proxmox, a path after the platform
     for (body, target) in [("TOKEN_ID=a\nTOKEN=b\nAPI_KEY=x\n", "proxmox://pve1"), (&*format!("TOKEN_ID=ao@pve!c\nPASSWORD={secret}\n"), "proxmox://pve1"), ("PASSWORD=x\n", "docker://lab"), ("URL=ftp://h\n", "docker://lab")] {
         let f = e.cred("bad.env", body, 0o600);
-        let o = e.run(&["add", "platform", "--target", target, "--credentials", &f]);
+        let o = e.run(&["add", "platform", "--platform", target, "--credentials", &f]);
         assert_eq!(o.status.code(), Some(1), "{body}: {}", text(&o));
         assert!(!text(&o).contains(secret), "{}", text(&o));
     }
     let good = e.cred("pve.env", &format!("TOKEN_ID=ao@pve!c\nTOKEN={secret}\nINSECURE=true\n"), 0o600);
-    assert_eq!(e.run(&["add", "platform", "--target", "proxmox://pve1/pve/200", "--credentials", &good]).status.code(), Some(1), "a container is no platform");
-    assert_eq!(e.run(&["add", "platform", "--target", "podman:///user", "--credentials", &good]).status.code(), Some(1), "Podman takes none");
-    assert_eq!(e.run(&["add", "platform", "--target", "nosuch://x"]).status.code(), Some(1));
+    assert_eq!(e.run(&["add", "platform", "--platform", "proxmox://pve1/pve/200", "--credentials", &good]).status.code(), Some(1), "a container is no platform");
+    assert_eq!(e.run(&["add", "platform", "--platform", "podman:///user", "--credentials", &good]).status.code(), Some(1), "Podman takes none");
+    assert_eq!(e.run(&["add", "platform", "--platform", "nosuch://x"]).status.code(), Some(1));
     // stored: the answer, the messages and the events name the keys, never a value
-    let o = e.run(&["add", "platform", "--target", "proxmox://pve1", "--credentials", &good, "--output", "json"]);
+    let o = e.run(&["add", "platform", "--platform", "proxmox://pve1", "--credentials", &good, "--output", "json"]);
     assert!(o.status.success(), "{}", text(&o));
     assert!(text(&o).contains("TOKEN_ID") && !text(&o).contains(secret), "{}", text(&o));
     let o = e.run(&["list", "platforms", "--output", "json"]);
@@ -244,9 +244,9 @@ fn credentials_are_refused_by_their_keys_and_never_said() {
     assert!(!e.everything_written().contains(secret), "no event, no message file carries the secret");
     assert!(std::fs::read_to_string(e.path("home/config/vcft/credentials/proxmox_pve1.env")).unwrap().contains(secret));
     // a Proxmox platform without credentials is registered and says so
-    let a = e.json(&["add", "platform", "--target", "proxmox://pve2"]);
+    let a = e.json(&["add", "platform", "--platform", "proxmox://pve2"]);
     assert_eq!(a["platform"]["state"], "no credentials");
-    let o = e.run(&["list", "containers", "--target", "proxmox://pve2", "--output", "json"]);
+    let o = e.run(&["list", "containers", "--platform", "proxmox://pve2", "--output", "json"]);
     assert!(text(&o).contains("no credentials are stored"), "{}", text(&o));
 }
 
@@ -255,35 +255,35 @@ fn credentials_are_refused_by_their_keys_and_never_said() {
 fn a_docker_platform_is_verified_and_its_containers_listed_started_and_entered() {
     let e = Estate::new();
     let cred = e.docker_cred();
-    e.json(&["add", "platform", "--target", "docker://lab", "--name", "lab", "--credentials", &cred]);
-    let v = e.json(&["verify", "platform", "--target", "docker://lab"]);
+    e.json(&["add", "platform", "--platform", "docker://lab", "--name", "lab", "--credentials", &cred]);
+    let v = e.json(&["verify", "platform", "--platform", "docker://lab"]);
     assert_eq!((v["reached"].as_bool(), v["version"].as_str(), v["api_version"].as_str(), v["containers"].as_u64(), v["images"].as_u64(), v["transport"].as_str()), (Some(true), Some("27.3.1"), Some("1.47"), Some(2), Some(1), Some("unix")));
 
     let v = e.json(&["list", "containers"]);
     let rows = v["containers"].as_array().unwrap();
     assert_eq!(rows.iter().map(|r| (r["uri"].as_str().unwrap(), r["state"].as_str().unwrap())).collect::<Vec<_>>(), [("docker://lab/web", "running"), ("docker://lab/job", "exited")]);
     assert_eq!(rows[0]["ports"][0], "0.0.0.0:8080->80/tcp");
-    let v = e.json(&["list", "containers", "--target", "docker://lab", "--label", "tier=web"]);
+    let v = e.json(&["list", "containers", "--platform", "docker://lab", "--label", "tier=web"]);
     assert_eq!(v["containers"].as_array().unwrap().len(), 1);
-    let v = e.json(&["list", "images", "--target", "docker://lab"]);
+    let v = e.json(&["list", "images", "--engine", "docker://lab"]);
     assert_eq!((v["images"][0]["names"][0].as_str(), v["images"][0]["size"].as_u64()), (Some("nginx:1.27"), Some(187000000)));
-    assert_eq!(e.json(&["status", "container", "--target", "docker://lab/web"])["state"], "running");
-    assert_eq!(e.json(&["show", "container", "--target", "docker://lab/web"])["image"], "nginx:1.27");
+    assert_eq!(e.json(&["status", "container", "--container", "docker://lab/web"])["state"], "running");
+    assert_eq!(e.json(&["show", "container", "--container", "docker://lab/web"])["image"], "nginx:1.27");
 
     // a dry run names the call and makes none; the run makes it; nothing to do is said
-    let d = e.json(&["start", "container", "--target", "docker://lab/job", "--dry-run"]);
+    let d = e.json(&["start", "container", "--container", "docker://lab/job", "--dry-run"]);
     assert!(d["would_run"][0].as_str().unwrap().ends_with("/containers/job/start"), "{d}");
     assert!(!e.calls().iter().any(|c| c.starts_with("POST ")));
-    assert!(e.run(&["start", "container", "--target", "docker://lab/job"]).status.success());
+    assert!(e.run(&["start", "container", "--container", "docker://lab/job"]).status.success());
     assert!(e.calls().iter().any(|c| c.starts_with("POST /containers/job/start")));
-    let o = e.run(&["start", "container", "--target", "docker://lab/web"]);
+    let o = e.run(&["start", "container", "--container", "docker://lab/web"]);
     assert!(o.status.success() && text(&o).contains("nothing to do"), "{}", text(&o));
 
     // the log: standard output and standard error apart
-    let o = e.run(&["logs", "container", "--target", "docker://lab/web", "--tail", "5"]);
+    let o = e.run(&["logs", "container", "--container", "docker://lab/web", "--tail", "5"]);
     assert_eq!((String::from_utf8_lossy(&o.stdout).as_ref(), String::from_utf8_lossy(&o.stderr).contains("a warning")), ("line one\n", true));
     // a command inside: its output, its exit code, the session recorded
-    let o = e.run(&["exec", "container", "--target", "docker://lab/web", "--command", "echo hello", "--tty", "false"]);
+    let o = e.run(&["exec", "container", "--container", "docker://lab/web", "--command", "echo hello", "--tty", "false"]);
     assert_eq!(o.status.code(), Some(3), "{}", text(&o));
     assert!(String::from_utf8_lossy(&o.stdout).contains("hello from web"));
     assert!(e.calls().iter().any(|c| c.starts_with("POST /containers/web/exec") && c.contains("\"echo hello\"")), "{:?}", e.calls());
@@ -291,15 +291,15 @@ fn a_docker_platform_is_verified_and_its_containers_listed_started_and_entered()
     assert!(events.contains("\"outcome\":\"closed\"") && events.contains("exit 3"), "{events}");
 
     // not there, not offered, not reached
-    let o = e.run(&["show", "container", "--target", "docker://lab/nosuch"]);
+    let o = e.run(&["show", "container", "--container", "docker://lab/nosuch"]);
     assert!(o.status.code() == Some(1) && text(&o).contains("VCFT1013E"), "{}", text(&o));
-    let o = e.run(&["delete", "container", "--target", "docker://lab/web"]);
+    let o = e.run(&["delete", "container", "--container", "docker://lab/web"]);
     assert!(o.status.code() == Some(2) && text(&o).contains("VCFT1077E"), "{}", text(&o));
-    let o = e.run(&["create", "volume", "--target", "docker://lab/volume/data"]);
+    let o = e.run(&["create", "volume", "--volume", "docker://lab/volume/data"]);
     assert!(o.status.code() == Some(2) && text(&o).contains("VCFT1077E"), "{}", text(&o));
     let gone = e.cred("gone.env", "URL=unix:///nonexistent/docker.sock\n", 0o600);
-    e.json(&["add", "platform", "--target", "docker://gone", "--credentials", &gone]);
-    let o = e.run(&["verify", "platform", "--target", "docker://gone"]);
+    e.json(&["add", "platform", "--platform", "docker://gone", "--credentials", &gone]);
+    let o = e.run(&["verify", "platform", "--platform", "docker://gone"]);
     assert!(o.status.code() == Some(1) && text(&o).contains("VCFT1012E"), "{}", text(&o));
     let v = e.json(&["list", "containers"]);
     assert_eq!((v["containers"].as_array().unwrap().len(), v["unreached"][0]["engine"].as_str()), (2, Some("docker://gone")));

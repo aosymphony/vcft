@@ -84,7 +84,7 @@ fn private(file: &Path, what: &str) -> Result<()> {
 /// Read a platform's credentials. A file others may read is refused.
 pub fn read_cred(file: &Path) -> Result<Cred> {
     if !file.exists() {
-        return Err(failed(ErrorKind::Config, format!("the platform has no credentials: {} is not there — `aoex vcft add platform --target <uri> --credentials <file>` stores them (TOKEN, TOKEN_FILE or KUBECONFIG, and CA_FILE; mode 0600)", file.display())));
+        return Err(failed(ErrorKind::Config, format!("the platform has no credentials: {} is not there — `aoex vcft add platform --platform <uri> --credentials <file>` stores them (TOKEN, TOKEN_FILE or KUBECONFIG, and CA_FILE; mode 0600)", file.display())));
     }
     private(file, "the platform's credentials")?;
     let text = std::fs::read_to_string(file).map_err(|e| failed(ErrorKind::Config, format!("{}: {e}", file.display())))?;

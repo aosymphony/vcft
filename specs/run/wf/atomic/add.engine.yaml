@@ -9,11 +9,11 @@ description: |-
   Register an engine vcft manages, by its endpoint URI
 runner: shell
 parameters:
-  TARGET: {required: true}
+  CONTAINER_ENGINE: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1, podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)
+  CONTAINER_ENGINE: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1, podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)
   NAME: ''  # a short name for the engine (empty = its host, or user / system)
   LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
@@ -23,5 +23,5 @@ variables:
 tasks:
 - name: engine
   command: >-
-    aoex vcft add engine --target "${TARGET}" --name "${NAME}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft add engine --engine "${CONTAINER_ENGINE}" --name "${NAME}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

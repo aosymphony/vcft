@@ -69,7 +69,7 @@ impl Estate {
         serde_json::from_slice(&o.stdout).unwrap_or_else(|e| panic!("{args:?}: {e}: {}", text(&o)))
     }
     fn state(&self, target: &str) -> String {
-        self.json(&["status", "container", "--target", target])["state"].as_str().unwrap_or("").to_string()
+        self.json(&["status", "container", "--container", target])["state"].as_str().unwrap_or("").to_string()
     }
 }
 
@@ -80,25 +80,25 @@ fn a_wasm_module_runs_on_the_real_wasmedge() {
         return;
     }
     let e = Estate::new();
-    assert!(e.ok(&["verify", "engine", "--target", "wasmedge:///user"]).contains("wasmedge version"));
-    assert!(e.ok(&["start", "container", "--target", &format!("wasmedge:///user/hello?module={MODULE}")]).contains("absent → running"));
-    let l = e.json(&["list", "containers", "--target", "wasmedge:///user"]);
+    assert!(e.ok(&["verify", "engine", "--engine", "wasmedge:///user"]).contains("wasmedge version"));
+    assert!(e.ok(&["start", "container", "--container", &format!("wasmedge:///user/hello?module={MODULE}")]).contains("absent → running"));
+    let l = e.json(&["list", "containers", "--platform", "wasmedge:///user"]);
     assert_eq!((l["containers"][0]["name"].as_str(), l["containers"][0]["state"].as_str(), l["containers"][0]["type"].as_str()), (Some("hello"), Some("running"), Some("wasm")));
     let mut log = String::new();
     for _ in 0..50 {
-        log = e.ok(&["logs", "container", "--target", "wasmedge:///user/hello"]);
+        log = e.ok(&["logs", "container", "--container", "wasmedge:///user/hello"]);
         if !log.is_empty() {
             break;
         }
         std::thread::sleep(std::time::Duration::from_millis(100));
     }
     assert_eq!(log, "hello from wasmedge\n");
-    assert!(e.refused(&["exec", "container", "--target", "wasmedge:///user/hello", "--command", "sh", "--tty", "false"]).contains("no shell"));
-    assert!(e.ok(&["restart", "container", "--target", "wasmedge:///user/hello"]).contains("running → running"));
-    assert!(e.ok(&["stop", "container", "--target", "wasmedge:///user/hello"]).contains("running → exited"));
+    assert!(e.refused(&["exec", "container", "--container", "wasmedge:///user/hello", "--command", "sh", "--tty", "false"]).contains("no shell"));
+    assert!(e.ok(&["restart", "container", "--container", "wasmedge:///user/hello"]).contains("running → running"));
+    assert!(e.ok(&["stop", "container", "--container", "wasmedge:///user/hello"]).contains("running → exited"));
     assert_eq!(e.state("wasmedge:///user/hello"), "exited");
-    assert!(e.ok(&["start", "container", "--target", "wasmedge:///user/hello"]).contains("exited → running"), "the recorded module again");
-    e.ok(&["stop", "container", "--target", "wasmedge:///user/hello"]);
+    assert!(e.ok(&["start", "container", "--container", "wasmedge:///user/hello"]).contains("exited → running"), "the recorded module again");
+    e.ok(&["stop", "container", "--container", "wasmedge:///user/hello"]);
 }
 
 // tests: verify engine, list containers, show container, restart container, exec container, logs container
@@ -117,18 +117,18 @@ fn a_firecracker_process_is_a_microvm_behind_its_socket() {
             }
             std::thread::sleep(std::time::Duration::from_millis(100));
         }
-        assert!(e.ok(&["add", "platform", "--target", &engine, "--name", "fc"]).contains("Firecracker"));
-        assert!(e.ok(&["verify", "engine", "--target", &engine]).contains("1 socket under"));
-        let l = e.json(&["list", "containers", "--target", &engine]);
+        assert!(e.ok(&["add", "platform", "--platform", &engine, "--name", "fc"]).contains("Firecracker"));
+        assert!(e.ok(&["verify", "engine", "--engine", &engine]).contains("1 socket under"));
+        let l = e.json(&["list", "containers", "--platform", &engine]);
         let c = &l["containers"][0];
         assert_eq!((c["name"].as_str(), c["kind"].as_str(), c["state"].as_str(), c["type"].as_str()), (Some("t1"), Some("microvm"), Some("created"), Some("sandboxed")));
         let target = format!("{engine}/t1");
-        assert!(e.ok(&["show", "container", "--target", &target]).contains("Not started"));
+        assert!(e.ok(&["show", "container", "--container", &target]).contains("Not started"));
         // not configured: Firecracker itself refuses the start, and its words are passed on
-        assert!(e.refused(&["start", "container", "--target", &target]).contains("without kernel configuration"), "no kernel was configured");
-        assert!(e.refused(&["restart", "container", "--target", &target]).contains("no restart"));
-        assert!(e.refused(&["exec", "container", "--target", &target, "--command", "true", "--tty", "false"]).contains("needs it running"));
-        assert!(e.refused(&["logs", "container", "--target", &target]).contains("--log-path"));
+        assert!(e.refused(&["start", "container", "--container", &target]).contains("without kernel configuration"), "no kernel was configured");
+        assert!(e.refused(&["restart", "container", "--container", &target]).contains("no restart"));
+        assert!(e.refused(&["exec", "container", "--container", &target, "--command", "true", "--tty", "false"]).contains("needs it running"));
+        assert!(e.refused(&["logs", "container", "--container", &target]).contains("--log-path"));
     };
     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(check));
     let _ = vmm.kill();
@@ -152,9 +152,9 @@ fn a_spin_application_runs_and_answers() {
     };
     let port = std::env::var("AO_VCFT_SPIN_PORT").unwrap_or_else(|_| "3119".into());
     let e = Estate::new();
-    assert!(e.ok(&["verify", "engine", "--target", "spin:///user"]).contains("spin "));
-    assert!(e.ok(&["start", "container", "--target", &format!("spin:///user/app?from={app}&listen=127.0.0.1:{port}")]).contains("absent → running"));
-    let l = e.json(&["list", "containers", "--target", "spin:///user"]);
+    assert!(e.ok(&["verify", "engine", "--engine", "spin:///user"]).contains("spin "));
+    assert!(e.ok(&["start", "container", "--container", &format!("spin:///user/app?from={app}&listen=127.0.0.1:{port}")]).contains("absent → running"));
+    let l = e.json(&["list", "containers", "--platform", "spin:///user"]);
     assert_eq!(l["containers"][0]["addresses"][0], format!("127.0.0.1:{port}"));
     let mut served = false;
     for _ in 0..100 {
@@ -164,7 +164,7 @@ fn a_spin_application_runs_and_answers() {
         }
         std::thread::sleep(std::time::Duration::from_millis(100));
     }
-    let stopped = e.ok(&["stop", "container", "--target", "spin:///user/app"]);
+    let stopped = e.ok(&["stop", "container", "--container", "spin:///user/app"]);
     assert!(served, "the application listens on its address");
     assert!(stopped.contains("running → exited"));
     assert!(std::net::TcpStream::connect(format!("127.0.0.1:{port}")).is_err(), "stopped: the address is closed");
@@ -183,19 +183,19 @@ fn a_sandbox_runs_on_the_real_gvisor() {
     let e = Estate::new();
     let name = format!("vcft-test-gv-{}", std::process::id());
     let target = format!("gvisor:///user/{name}");
-    assert!(e.ok(&["verify", "engine", "--target", "gvisor:///user"]).contains("runsc version"));
-    let run = e.run(&["start", "container", "--target", &format!("{target}?image={image}&command=sleep+300")]);
+    assert!(e.ok(&["verify", "engine", "--engine", "gvisor:///user"]).contains("runsc version"));
+    let run = e.run(&["start", "container", "--container", &format!("{target}?image={image}&command=sleep+300")]);
     let check = || {
         assert!(run.status.success() && text(&run).contains("absent → running"), "{}", text(&run));
-        let l = e.json(&["list", "containers", "--target", "gvisor:///user"]);
+        let l = e.json(&["list", "containers", "--platform", "gvisor:///user"]);
         let c = l["containers"].as_array().unwrap().iter().find(|c| c["name"] == name.as_str()).expect("the sandbox is listed");
         assert_eq!((c["state"].as_str(), c["type"].as_str()), (Some("running"), Some("sandboxed")));
         assert!(c["labels"]["runtime"].as_str().is_some_and(|r| r.ends_with("runsc")));
-        let x = e.ok(&["exec", "container", "--target", &target, "--command", "cat /proc/version", "--tty", "false"]);
+        let x = e.ok(&["exec", "container", "--container", &target, "--command", "cat /proc/version", "--tty", "false"]);
         assert!(x.contains("gvisor"), "the kernel that answers is gVisor's: {x}");
-        assert!(e.ok(&["stop", "container", "--target", &target, "--timeout", "2"]).contains("running → exited"));
-        assert!(e.ok(&["start", "container", "--target", &target]).contains("exited → running"));
-        e.ok(&["stop", "container", "--target", &target, "--timeout", "2"]);
+        assert!(e.ok(&["stop", "container", "--container", &target, "--timeout", "2"]).contains("running → exited"));
+        assert!(e.ok(&["start", "container", "--container", &target]).contains("exited → running"));
+        e.ok(&["stop", "container", "--container", &target, "--timeout", "2"]);
     };
     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(check));
     // vcft deletes no container here: the test removes its own through Podman

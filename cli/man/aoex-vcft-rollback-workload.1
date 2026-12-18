@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-rollback\-workload \- Return a workload to a former revision
 .SH SYNOPSIS
-\fBaoex\-vcft\-rollback\-workload\fR <\fB\-\-target\fR> [\fB\-\-revision\fR] [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-rollback\-workload\fR <\fB\-\-workload\fR> [\fB\-\-revision\fR] [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Return a workload to a former revision.
 .PP
 A Docker Swarm keeps one former specification of a service: it returns to that. A Nomad job returns to its newest healthy version, or to \-\-revision. Kubernetes: Its whole pod template is the former one\*(Aqs again — images, variables, limits; the controller replaces the pods in its own order. A Deployment keeps its revisions as ReplicaSets, a StatefulSet and a DaemonSet as ControllerRevisions (the credentials must list them).
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-workload\fR \fI<WORKLOAD_OBJECT>\fR
 the workload — <platform\-uri>/<namespace>/deployment/<name> (also statefulset, daemonset), e.g. kubernetes://api.k8s:6443/shop/deployment/web — or a Docker Swarm\*(Aqs service, <swarm>/service/<name>, or a group of a Nomad job, <nomad>/<namespace>/job/<job>/<group>
 .TP
 \fB\-\-revision\fR \fI<WORKLOAD_REVISION>\fR

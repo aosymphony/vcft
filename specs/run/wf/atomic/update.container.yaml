@@ -9,11 +9,11 @@ description: |-
   Change a container: its image, limits, ports, mounts, networks, variables, health check
 runner: shell
 parameters:
-  TARGET: {required: true}
+  CONTAINER: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+  CONTAINER: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
   IMAGE_NEXT: ''  # the image it is made from now on — a reference (docker.io/library/nginx:1.28) or an image id; pulled first when the engine lacks it, verified by its digest; empty = the one it has
   PULL: 'false'  # pull the image it has again and take the newer one — true | false
   CPUS: ''  # the CPU limit (1.5 = one and a half CPUs); empty = unchanged
@@ -36,5 +36,5 @@ variables:
 tasks:
 - name: container
   command: >-
-    aoex vcft update container --target "${TARGET}" --image "${IMAGE_NEXT}" --pull "${PULL}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --secret "${CONTAINER_SECRET}" --label "${LABEL}" --restart "${CONTAINER_RESTART}" --health-cmd "${HEALTH_CMD}" --health-interval "${HEALTH_INTERVAL}" --health-retries "${HEALTH_RETRIES}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft update container --container "${CONTAINER}" --image "${IMAGE_NEXT}" --pull "${PULL}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --secret "${CONTAINER_SECRET}" --label "${LABEL}" --restart "${CONTAINER_RESTART}" --health-cmd "${HEALTH_CMD}" --health-interval "${HEALTH_INTERVAL}" --health-retries "${HEALTH_RETRIES}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

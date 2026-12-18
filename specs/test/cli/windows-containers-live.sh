@@ -26,30 +26,30 @@ p="vcft-win-$$-p"; h="vcft-win-$$-h"
 cleanup() { docker rm -f "$p" "$h" > /dev/null 2>&1 || true; }
 trap cleanup EXIT
 
-"$bin" verify engine --target "$e" > "$work/verify.txt" 2>&1
+"$bin" verify engine --engine "$e" > "$work/verify.txt" 2>&1
 grep -q "$e reached" "$work/verify.txt"
 grep -q 'Docker Engine windows/amd64' "$work/verify.txt"
-"$bin" probe engine --target "$e" --output json > "$work/probe.json" 2> /dev/null
+"$bin" probe engine --engine "$e" --output json > "$work/probe.json" 2> /dev/null
 test "$(jq -r '.engines[0].provider' "$work/probe.json")" = windows-containers
 
-"$bin" start container --target "$e/$p?image=$img&isolation=process&command=ping+-t+localhost" --output json > "$work/start.json" 2> /dev/null
+"$bin" start container --container "$e/$p?image=$img&isolation=process&command=ping+-t+localhost" --output json > "$work/start.json" 2> /dev/null
 test "$(jq -r '"\(.state_before)|\(.state)"' "$work/start.json")" = 'absent|running'
-"$bin" list containers --target "$e" --output json > "$work/list.json" 2> /dev/null
+"$bin" list containers --platform "$e" --output json > "$work/list.json" 2> /dev/null
 jq -e --arg n "$p" '[.containers[]? // .[]? | select(.name == $n) | .status] | .[0] | endswith("(process isolation)")' "$work/list.json" > /dev/null
-"$bin" show container --target "$e/$p" --output json > "$work/show.json" 2> /dev/null
+"$bin" show container --container "$e/$p" --output json > "$work/show.json" 2> /dev/null
 test "$(jq -r '"\(.image)|\(.labels.isolation)"' "$work/show.json")" = "$img|process"
-"$bin" exec container --target "$e/$p" --command 'echo ao-%COMPUTERNAME%' > "$work/exec.txt" 2> /dev/null
+"$bin" exec container --container "$e/$p" --command 'echo ao-%COMPUTERNAME%' > "$work/exec.txt" 2> /dev/null
 grep -q '^ao-' "$work/exec.txt"
-"$bin" logs container --target "$e/$p" --tail 3 > "$work/logs.txt" 2> /dev/null
+"$bin" logs container --container "$e/$p" --tail 3 > "$work/logs.txt" 2> /dev/null
 grep -q 'Reply from' "$work/logs.txt"
-"$bin" restart container --target "$e/$p" > "$work/restart.txt" 2>&1
+"$bin" restart container --container "$e/$p" > "$work/restart.txt" 2>&1
 grep -q 'running → running' "$work/restart.txt"
-"$bin" stop container --target "$e/$p" > "$work/stop.txt" 2>&1
+"$bin" stop container --container "$e/$p" > "$work/stop.txt" 2>&1
 grep -q 'running → exited' "$work/stop.txt"
 
 # Hyper-V isolation: the container's own ?isolation=, a utility VM of its own
-"$bin" start container --target "$e/$h?image=$img&isolation=hyperv&command=ping+-t+localhost" --output json > "$work/start-h.json" 2> /dev/null
+"$bin" start container --container "$e/$h?image=$img&isolation=hyperv&command=ping+-t+localhost" --output json > "$work/start-h.json" 2> /dev/null
 test "$(jq -r '.state' "$work/start-h.json")" = running
-"$bin" list containers --target "$e" --output json > "$work/list-h.json" 2> /dev/null
+"$bin" list containers --platform "$e" --output json > "$work/list-h.json" 2> /dev/null
 jq -e --arg n "$h" '[.containers[]? // .[]? | select(.name == $n) | .status] | .[0] | endswith("(hyperv isolation)")' "$work/list-h.json" > /dev/null
 echo "windows-containers-live: ok"

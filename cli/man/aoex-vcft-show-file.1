@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-show\-file \- Show one file of a container, read only — or copy it out to a file of this host
 .SH SYNOPSIS
-\fBaoex\-vcft\-show\-file\fR <\fB\-\-target\fR> <\fB\-\-path\fR> [\fB\-\-file\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-show\-file\fR <\fB\-\-container\fR> <\fB\-\-path\fR> [\fB\-\-file\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Show one file of a container, read only — or copy it out to a file of this host.
 .PP
 Copied out by the container\*(Aqs engine (podman cp / docker cp <container>:<path> \-) — nothing runs in the container, no exec: a viewer\*(Aqs way to read a configuration or a log file. Text up to 1 MiB is shown; \-\-file copies any file up to 1 GiB to a new file of this host (mode 0600). A directory is listed with `list files`; a link says where it points. Podman and Docker; not a Kubernetes container (its files are copied through exec).
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-container\fR \fI<CONTAINER>\fR
 the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
 .TP
 \fB\-\-path\fR \fI<CONTAINER_PATH>\fR

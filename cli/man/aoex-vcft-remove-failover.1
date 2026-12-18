@@ -4,15 +4,21 @@
 .SH NAME
 aoex\-vcft\-remove\-failover \- Leave a container, pod or stack down when its host fails
 .SH SYNOPSIS
-\fBaoex\-vcft\-remove\-failover\fR <\fB\-\-target\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-remove\-failover\fR [\fB\-\-container\fR] [\fB\-\-pod\fR] [\fB\-\-stack\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Leave a container, pod or stack down when its host fails.
 .PP
 Refused on a node that is not the one the estate has it on: there it would leave a copy that could start beside the one that runs.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
-the container, pod or stack — <engine\-uri>/<name>, <engine\-uri>/pod/<name>, <engine\-uri>/stack/<name> of a node\*(Aqs own Podman (podman+node://<node>/system/web, podman+node://<node>/user?account=<account>/stack/shop)
+\fB\-\-container\fR \fI<CONTAINER>\fR
+the container — <engine\-uri>/<name> of a node\*(Aqs own Podman (podman+node://<node>/system/web); or \-\-pod or \-\-stack
+.TP
+\fB\-\-pod\fR \fI<POD>\fR
+the pod — <engine\-uri>/pod/<name>; or \-\-container or \-\-stack
+.TP
+\fB\-\-stack\fR \fI<STACK>\fR
+the stack — <engine\-uri>/stack/<name> (podman+node://<node>/user?account=<account>/stack/shop); or \-\-container or \-\-pod
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
 true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it

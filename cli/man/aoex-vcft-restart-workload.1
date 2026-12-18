@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-restart\-workload \- Restart a workload of an orchestrator — the rollout restart
 .SH SYNOPSIS
-\fBaoex\-vcft\-restart\-workload\fR <\fB\-\-target\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-restart\-workload\fR <\fB\-\-workload\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Restart a workload of an orchestrator — the rollout restart.
 .PP
 A Docker Swarm\*(Aqs service: a forced rolling update, in the order of its update settings. A Nomad job: its allocations restarted in their place, one after the other. Kubernetes: The pod template\*(Aqs annotation kubectl.kubernetes.io/restartedAt is set (as kubectl rollout restart does); the controller replaces the pods in its own order. Given a pod or a container, its workload is restarted; a bare pod is refused.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-workload\fR \fI<WORKLOAD_OBJECT>\fR
 the workload — <platform\-uri>/<namespace>/deployment/<name> (also statefulset, daemonset) — or a pod or container of it (<platform\-uri>/<namespace>/<pod>[/<container>]): its workload is restarted
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]

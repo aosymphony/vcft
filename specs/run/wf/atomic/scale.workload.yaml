@@ -9,12 +9,12 @@ description: |-
   Scale a Deployment, a StatefulSet, a Docker Swarm's service or a Nomad job's group to a number of replicas
 runner: shell
 parameters:
-  TARGET: {required: true}
+  WORKLOAD_OBJECT: {required: true}
   REPLICAS: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the workload — <platform-uri>/<namespace>/deployment/<name> (also statefulset, daemonset), e.g. kubernetes://api.k8s:6443/shop/deployment/web — or a Docker Swarm's service, <swarm>/service/<name>, or a group of a Nomad job, <nomad>/<namespace>/job/<job>/<group>
+  WORKLOAD_OBJECT: ''  # the workload — <platform-uri>/<namespace>/deployment/<name> (also statefulset, daemonset), e.g. kubernetes://api.k8s:6443/shop/deployment/web — or a Docker Swarm's service, <swarm>/service/<name>, or a group of a Nomad job, <nomad>/<namespace>/job/<job>/<group>
   REPLICAS: ''  # the number of replicas the workload shall have (0 = none running)
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
@@ -23,5 +23,5 @@ variables:
 tasks:
 - name: workload
   command: >-
-    aoex vcft scale workload --target "${TARGET}" --replicas "${REPLICAS}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft scale workload --workload "${WORKLOAD_OBJECT}" --replicas "${REPLICAS}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

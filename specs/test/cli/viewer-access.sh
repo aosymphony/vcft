@@ -26,21 +26,21 @@ mkdir -p "$STUB_DIR/fs.web/etc"; echo 'ID=alpine' > "$STUB_DIR/fs.web/etc/os-rel
 
 # what a viewer reads
 for c in "show container" "status container" "logs container" "top container" "stats container"; do
-    AO_SESSION="$vera" "$bin" $c --target "$e/web" > "$work/read.txt" 2>&1 || { echo "viewer-access.sh: a viewer could not $c" >&2; cat "$work/read.txt" >&2; exit 1; }
+    AO_SESSION="$vera" "$bin" $c --container "$e/web" > "$work/read.txt" 2>&1 || { echo "viewer-access.sh: a viewer could not $c" >&2; cat "$work/read.txt" >&2; exit 1; }
 done
-AO_SESSION="$vera" "$bin" list files --target "$e/web" --path /etc > "$work/files.txt" 2>&1
+AO_SESSION="$vera" "$bin" list files --container "$e/web" --path /etc > "$work/files.txt" 2>&1
 grep -q 'os-release' "$work/files.txt"
-AO_SESSION="$vera" "$bin" show file --target "$e/web" --path /etc/os-release > "$work/file.txt" 2>&1
+AO_SESSION="$vera" "$bin" show file --container "$e/web" --path /etc/os-release > "$work/file.txt" 2>&1
 grep -qx 'ID=alpine' "$work/file.txt"
 # what a viewer never does: exec, attach, a power act — exit 3, the engine not asked
 for c in "exec container --command id" "attach container" "stop container" "kill container"; do
-    rc=0; AO_SESSION="$vera" "$bin" $c --target "$e/web" > "$work/refused.txt" 2>&1 || rc=$?
+    rc=0; AO_SESSION="$vera" "$bin" $c --container "$e/web" > "$work/refused.txt" 2>&1 || rc=$?
     test "$rc" = 3 || { echo "viewer-access.sh: a viewer's $c ended $rc" >&2; cat "$work/refused.txt" >&2; exit 1; }
     grep -q 'operate' "$work/refused.txt"
 done
 if grep -Eq '^(exec|attach|stop|kill)' <<<"$(calls)"; then echo "viewer-access.sh: the engine was asked for a viewer's act" >&2; exit 1; fi
 test "$(cstate web)" = running
 # the operator execs
-AO_SESSION="$olga" "$bin" exec container --target "$e/web" --command id > "$work/exec.txt" 2>&1
+AO_SESSION="$olga" "$bin" exec container --container "$e/web" --command id > "$work/exec.txt" 2>&1
 grep -q 'exec-output' "$work/exec.txt"
 echo "viewer-access: ok"

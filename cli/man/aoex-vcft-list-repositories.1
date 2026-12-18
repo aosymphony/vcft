@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-list\-repositories \- The repositories a registry holds
 .SH SYNOPSIS
-\fBaoex\-vcft\-list\-repositories\fR <\fB\-\-target\fR> [\fB\-\-limit\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-list\-repositories\fR <\fB\-\-registry\fR> [\fB\-\-limit\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 The repositories a registry holds.
 .PP
 The registry\*(Aqs catalogue (GET /v2/_catalog), page by page up to \-\-limit. A registry may keep its catalogue to itself (Docker Hub, Quay, GHCR do): its refusal is the answer. The registry need not be registered.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-registry\fR \fI<REGISTRY>\fR
 the registry — oci://<registry> (oci://quay.io, oci://localhost:5000)
 .TP
 \fB\-\-limit\fR \fI<LIMIT>\fR

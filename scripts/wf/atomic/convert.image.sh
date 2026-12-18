@@ -3,7 +3,7 @@
 # Convert an OCI image of an engine to a file an HPC runtime starts:
 # SIF (Apptainer, SingularityCE) or an Enroot squashfs
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): IMAGE
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --format, --archive, --dry-run, --output, --time-limit, --memory-
 # limit
@@ -11,7 +11,7 @@
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${IMAGE:?required — set the IMAGE environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -40,6 +40,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: image"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft convert image --target "${TARGET}" --format "${FORMAT}" --archive "${ARCHIVE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft convert image --image "${IMAGE}" --format "${FORMAT}" --archive "${ARCHIVE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "convert image complete."

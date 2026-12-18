@@ -2,14 +2,14 @@
 # delete network.sh — standalone shell form of ../../../specs/run/wf/atomic/delete.network.yaml.
 # Delete a network
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): NETWORK
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --force, --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${NETWORK:?required — set the NETWORK environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -36,6 +36,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: network"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft delete network --target "${TARGET}" --force "${FORCE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft delete network --network "${NETWORK}" --force "${FORCE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "delete network complete."

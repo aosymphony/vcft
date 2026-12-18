@@ -9,11 +9,11 @@ description: |-
   Create an image rule: what an image must have — a signature, a scan — before a container starts from it
 runner: shell
 parameters:
-  TARGET: {required: true}
+  IMAGE: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the images the rule is for: a registry (quay.io), a repository (docker.io/library), one image (docker.io/library/nginx), or * = every one
+  IMAGE: ''  # the images the rule is for: a registry (quay.io), a repository (docker.io/library), one image (docker.io/library/nginx), or * = every one
   KEY_REF: ''  # a public key: a PEM file of this host, kept in the rule; repeatable, a signature by one of them is enough; none = no signature counts
   UNSIGNED_IMAGE: 'refuse'  # what happens with an image that is not signed with a key of the rule: refuse = it does not start · warn = it starts and the warning is recorded · allow = nothing is checked (default refuse)
   VULNERABLE_IMAGE: 'allow'  # what happens with an image that is not scanned or has a known vulnerability from --severity on: refuse = it does not start · warn = it starts and the warning is recorded · allow = nothing is checked (default allow)
@@ -26,5 +26,5 @@ variables:
 tasks:
 - name: image-rule
   command: >-
-    aoex vcft create image-rule --target "${TARGET}" --key "${KEY_REF}" --unsigned "${UNSIGNED_IMAGE}" --vulnerable "${VULNERABLE_IMAGE}" --severity "${VULNERABILITY_SEVERITY}" --scan-age "${SCAN_AGE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft create image-rule --image "${IMAGE}" --key "${KEY_REF}" --unsigned "${UNSIGNED_IMAGE}" --vulnerable "${VULNERABLE_IMAGE}" --severity "${VULNERABILITY_SEVERITY}" --scan-age "${SCAN_AGE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

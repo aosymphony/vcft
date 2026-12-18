@@ -40,13 +40,13 @@ export AO_NOTIFY_BIN="$work/notifier"
 "$bin" watch events --duration 40s --output json > "$work/watch.json" 2> "$work/watch.err" &
 watch=$!
 sleep 2
-"$bin" run container --target "$t" --image "$image" --output json > "$work/run.json" 2> /dev/null
+"$bin" run container --container "$t" --image "$image" --output json > "$work/run.json" 2> /dev/null
 test "$(jq -r '.state' "$work/run.json")" = running
 # stopped through vcft: asked
-"$bin" stop container --target "$t" --timeout 1 > "$work/stop.txt" 2>&1
+"$bin" stop container --container "$t" --timeout 1 > "$work/stop.txt" 2>&1
 sleep 5
 # started again, then killed from outside vcft
-"$bin" start container --target "$t" > "$work/start.txt" 2>&1
+"$bin" start container --container "$t" > "$work/start.txt" 2>&1
 sleep 1
 podman kill "$ctr" > /dev/null
 # one that vcft never knew: run by podman itself, ends by itself

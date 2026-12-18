@@ -2,14 +2,14 @@
 # restart workload.sh — standalone shell form of ../../../specs/run/wf/atomic/restart.workload.yaml.
 # Restart a workload of an orchestrator — the rollout restart
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): WORKLOAD_OBJECT
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${WORKLOAD_OBJECT:?required — set the WORKLOAD_OBJECT environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: workload"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft restart workload --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft restart workload --workload "${WORKLOAD_OBJECT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "restart workload complete."

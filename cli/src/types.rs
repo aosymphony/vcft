@@ -144,7 +144,7 @@ pub fn rows(entries: &[Entry], want: &[(String, String)], pods: bool) -> (Vec<Va
     (out, reached, unreached)
 }
 
-/// A container named by --target on one of these engines.
+/// A container named by its object flag on one of these engines.
 pub struct At {
     /// the container's URI (`nspawn:///system/web`)
     pub uri: String,
@@ -155,7 +155,7 @@ pub struct At {
     pub client: Box<dyn Client>,
 }
 
-/// The container a --target names, when it lies on one of these engines:
+/// The container its object flag names, when it lies on one of these engines:
 /// `None` = not theirs (Podman's flow goes on); `Err` = said, the exit code.
 pub fn at(ctx: &Ctx, reg: &Registry, target: Option<&String>) -> Option<Result<At, u8>> {
     let t = target.map(|t| t.trim().trim_end_matches('/').to_string()).filter(|t| !t.is_empty())?;
@@ -273,7 +273,7 @@ fn preview(ctx: &Ctx, target: &str, calls: &[en::Call], state: &str, summary: &s
         say(8121, &[("what", l)]);
     }
     say(8120, &[("command", &format!("aoex vcft {}", ctx.command)), ("summary", summary)]);
-    let mut text = format!("DRY RUN — aoex vcft {} --target {target}\n", ctx.command);
+    let mut text = format!("DRY RUN — aoex vcft {} {} {target}\n", ctx.command, crate::ops::object_flag(&ctx.command));
     if !state.is_empty() {
         text.push_str(&format!("  state now: {state}\n"));
     }
@@ -490,7 +490,7 @@ pub fn container_rows(entries: &[Entry], want: &[(String, String)]) -> (usize, V
     (typed.len(), r, reached, unreached)
 }
 
-/// A COMMAND WHOSE --target LIES ON ONE OF THESE ENGINES: the container
+/// A COMMAND WHOSE its object flag LIES ON ONE OF THESE ENGINES: the container
 /// commands this module carries there, and the refusal of every other one.
 /// `None` = not its call (another engine, a list over every engine).
 pub fn route(ctx: &Ctx, path: &str, target: Option<&String>, one: &dyn Fn(&str) -> Option<String>, follow: bool) -> Option<Done> {

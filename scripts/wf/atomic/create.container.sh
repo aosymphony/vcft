@@ -2,7 +2,7 @@
 # create container.sh — standalone shell form of ../../../specs/run/wf/atomic/create.container.yaml.
 # Create a container from an image, without starting it
 # 1 step(s).
-# Required (export as environment variables): TARGET, IMAGE
+# Required (export as environment variables): CONTAINER, IMAGE
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --command, --args, --tty, --runtime, --cpus, --memory, --volume,
 # --network, --publish, --env, --container-secret, --label,
@@ -17,7 +17,7 @@
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${CONTAINER:?required — set the CONTAINER environment variable}"
 : "${IMAGE:?required — set the IMAGE environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
@@ -117,6 +117,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: container"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create container --target "${TARGET}" --image "${IMAGE}" --command "${COMMAND}" --args "${ARGS}" --tty "${TTY}" --runtime "${RUNTIME}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --secret "${CONTAINER_SECRET}" --label "${LABEL}" --restart "${CONTAINER_RESTART}" --health-cmd "${HEALTH_CMD}" --health-interval "${HEALTH_INTERVAL}" --health-retries "${HEALTH_RETRIES}" --pod "${POD}" --user "${CONTAINER_USER}" --workdir "${WORKDIR}" --hostname "${CONTAINER_HOSTNAME}" --dns "${DNS_SERVER}" --dns-search "${DNS_SEARCH}" --cpu-pin "${CPU_PIN}" --cpu-weight "${CPU_WEIGHT}" --memory-reserve "${CONTAINER_MEMORY_RESERVE}" --swap "${SWAP}" --pids-limit "${PIDS_LIMIT}" --read-only "${CONTAINER_READ_ONLY}" --device "${CONTAINER_DEVICE}" --gpu "${GPU}" --cap-add "${CAP_ADD}" --cap-drop "${CAP_DROP}" --security-opt "${SECURITY_OPT}" --log-driver "${LOG_DRIVER}" --log-opt "${LOG_OPT}" --stop-signal "${STOP_SIGNAL}" --stop-timeout "${STOP_TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create container --container "${CONTAINER}" --image "${IMAGE}" --command "${COMMAND}" --args "${ARGS}" --tty "${TTY}" --runtime "${RUNTIME}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --secret "${CONTAINER_SECRET}" --label "${LABEL}" --restart "${CONTAINER_RESTART}" --health-cmd "${HEALTH_CMD}" --health-interval "${HEALTH_INTERVAL}" --health-retries "${HEALTH_RETRIES}" --pod "${POD}" --user "${CONTAINER_USER}" --workdir "${WORKDIR}" --hostname "${CONTAINER_HOSTNAME}" --dns "${DNS_SERVER}" --dns-search "${DNS_SEARCH}" --cpu-pin "${CPU_PIN}" --cpu-weight "${CPU_WEIGHT}" --memory-reserve "${CONTAINER_MEMORY_RESERVE}" --swap "${SWAP}" --pids-limit "${PIDS_LIMIT}" --read-only "${CONTAINER_READ_ONLY}" --device "${CONTAINER_DEVICE}" --gpu "${GPU}" --cap-add "${CAP_ADD}" --cap-drop "${CAP_DROP}" --security-opt "${SECURITY_OPT}" --log-driver "${LOG_DRIVER}" --log-opt "${LOG_OPT}" --stop-signal "${STOP_SIGNAL}" --stop-timeout "${STOP_TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "create container complete."

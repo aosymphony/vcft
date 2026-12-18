@@ -120,11 +120,11 @@ fn a_nodes_own_registry_moves_into_the_estates_with_its_credentials() {
 fn a_node_that_does_not_answer_is_named_and_a_store_not_there_is_said() {
     let e = Estate::new();
     // ao02's platforms are asked of ao02, which does not answer: named, never left out
-    let o = e.run(&["list", "containers", "--target", "podman+node://ao02/system", "--output", "json"]);
+    let o = e.run(&["list", "containers", "--platform", "podman+node://ao02/system", "--output", "json"]);
     assert_eq!(o.status.code(), Some(1), "{}", String::from_utf8_lossy(&o.stderr));
     assert!(String::from_utf8_lossy(&o.stderr).contains("VCFT1079E"), "{}", String::from_utf8_lossy(&o.stderr));
     // a session on another node is not handed over
-    let o = e.run(&["exec", "container", "--target", "podman+node://ao02/system/keycloak-pg", "--command", "id"]);
+    let o = e.run(&["exec", "container", "--container", "podman+node://ao02/system/keycloak-pg", "--command", "id"]);
     assert_eq!(o.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&o.stderr).contains("VCFT1078E"));
     // the estate store not mounted: said, nothing started on the local disk
@@ -198,7 +198,7 @@ fn the_registry_vcft_kept_before_is_read_until_imported_and_each_row_says_its_en
     assert!(json(&o)["platforms"].as_array().unwrap().iter().any(|p| p["uri"] == "kubernetes://kind-lab:16443"));
     assert!(!e.store().join("invt/platforms.yaml").exists(), "a read writes nothing");
     // the first change carries the old row over; each row carries its engine type
-    let o = e.run(&["add", "engine", "--target", "docker://dk1.example.internal:2376", "--name", "dk1"]);
+    let o = e.run(&["add", "engine", "--engine", "docker://dk1.example.internal:2376", "--name", "dk1"]);
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
     let reg = std::fs::read_to_string(e.store().join("invt/platforms.yaml")).unwrap();
     let r: serde_yaml::Value = serde_yaml::from_str(&reg).unwrap();

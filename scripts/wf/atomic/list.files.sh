@@ -3,14 +3,14 @@
 # List a directory of a container, read only: its entries' names,
 # kinds, sizes, modes, owners and times
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): CONTAINER
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --container-path, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${CONTAINER:?required — set the CONTAINER environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -35,6 +35,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: files"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft list files --target "${TARGET}" --path "${CONTAINER_PATH}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft list files --container "${CONTAINER}" --path "${CONTAINER_PATH}" --output "${OUTPUT}"
 
 log "list files complete."

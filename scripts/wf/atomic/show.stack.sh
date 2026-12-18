@@ -3,14 +3,14 @@
 # One stack: its file, its containers, their state, the former
 # definition it can return to
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): STACK
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${STACK:?required — set the STACK environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -33,6 +33,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: stack"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft show stack --target "${TARGET}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft show stack --stack "${STACK}" --output "${OUTPUT}"
 
 log "show stack complete."

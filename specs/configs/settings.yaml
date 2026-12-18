@@ -76,7 +76,7 @@ settings:
     type: string
     default: podman:///user
     help: >-
-      The container engine a bare name lies on (`--target web` is
+      The container engine a bare name lies on (`--container web` is
       `<default engine>/web`) and the engine a command given none acts on
       (`pull image`, `create volume`): its endpoint URI — podman:///user
       (the caller's own Podman), podman:///system (the host's rootful
@@ -438,7 +438,7 @@ settings:
       DEPRECATED, removed in the next release: vcft keeps no registry of its own (the estate inventory's, invt); the file is where `aoex invt import registry --from vcft` finds a single node's old registry.
       The registry of the container engines vcft manages: every engine
       `aoex vcft add engine` registered, by its endpoint URI, with its short
-      name and its labels. A list with no --target reads every registered
+      name and its labels. A list with no --engine reads every registered
       engine (the caller's own Podman when none is). A relative path is under
       $AO_HOME. Read from the environment (AO_VCFT_ENGINES_FILE), then from
       $AO_HOME/config/vcft/vcft.env.

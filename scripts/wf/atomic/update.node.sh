@@ -3,14 +3,14 @@
 # Set the availability of a Docker Swarm's or a Nomad cluster's node:
 # active, pause or drain
 # 1 step(s).
-# Required (export as environment variables): TARGET, AVAILABILITY
+# Required (export as environment variables): NODE, AVAILABILITY
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${NODE:?required — set the NODE environment variable}"
 : "${AVAILABILITY:?required — set the AVAILABILITY environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
@@ -36,6 +36,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: node"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft update node --target "${TARGET}" --availability "${AVAILABILITY}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft update node --node "${NODE}" --availability "${AVAILABILITY}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "update node complete."

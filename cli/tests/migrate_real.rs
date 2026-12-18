@@ -40,25 +40,25 @@ fn a_container_moves_to_the_other_node_and_one_that_does_not_run_there_comes_bac
     let web = lab.target("ao01", "web");
 
     // AGAINST IT, by name: its volume, its own layer, the host, the place it is in
-    refused(&["migrate", "container", "--target", &web, "--host", "host:ao02"], "the volume web-data is on this host's disk: --copy-storage");
-    refused(&["migrate", "container", "--target", &web, "--host", "host:nosuch"], "no engine of host:nosuch");
-    refused(&["migrate", "container", "--target", &web, "--host", "host:ao01"], "already");
+    refused(&["migrate", "container", "--container", &web, "--host", "host:ao02"], "the volume web-data is on this host's disk: --copy-storage true");
+    refused(&["migrate", "container", "--container", &web, "--host", "host:nosuch"], "no engine of host:nosuch");
+    refused(&["migrate", "container", "--container", &web, "--host", "host:ao01"], "already");
     ran("ao01", &["exec", "web", "touch", "/etc/mine"]);
-    refused(&["migrate", "container", "--target", &web, "--host", "host:ao02", "--copy-storage"], "/etc/mine");
+    refused(&["migrate", "container", "--container", &web, "--host", "host:ao02", "--copy-storage", "true"], "/etc/mine");
     ran("ao01", &["exec", "web", "rm", "/etc/mine"]);
     // … and there: the port
     ran("ao02", &["run", "-d", "--name", "other", "--stop-timeout", "1", "-p", "127.0.0.2:18099:80", IMAGE, "sleep", "3600"]);
-    refused(&["migrate", "container", "--target", &web, "--host", "host:ao02", "--copy-storage", "--discard-changes"], "the port 18099/tcp is taken there by other");
+    refused(&["migrate", "container", "--container", &web, "--host", "host:ao02", "--copy-storage", "true", "--discard-changes", "true"], "the port 18099/tcp is taken there by other");
     ran("ao02", &["rm", "-f", "other"]);
 
     // THE DRY RUN changes nothing
-    let v = lab.ok("ao01", &["migrate", "container", "--target", &web, "--host", "host:ao02", "--copy-storage", "--discard-changes", "--dry-run"]);
+    let v = lab.ok("ao01", &["migrate", "container", "--container", &web, "--host", "host:ao02", "--copy-storage", "true", "--discard-changes", "true", "--dry-run"]);
     assert_eq!(v["dry_run"], true, "{v}");
     assert!(v["would_run"].to_string().contains("volume export"), "{v}");
     assert_eq!((lab.state_of("ao01", "web"), lab.state_of("ao02", "web")), ("running".into(), "gone".into()));
 
     // IT MOVES
-    let v = lab.ok("ao01", &["migrate", "container", "--target", &web, "--host", "host:ao02", "--copy-storage", "--discard-changes"]);
+    let v = lab.ok("ao01", &["migrate", "container", "--container", &web, "--host", "host:ao02", "--copy-storage", "true", "--discard-changes", "true"]);
     assert_eq!((v["ok"].as_bool(), v["state"].as_str()), (Some(true), Some("running")), "{v}");
     assert_eq!(v["moved_to"], lab.target("ao02", "web").as_str());
     assert_eq!(v["copied_volumes"][0], "web-data");
@@ -77,11 +77,11 @@ fn a_container_moves_to_the_other_node_and_one_that_does_not_run_there_comes_bac
     ran("ao01", &["commit", "-q", "--change", "LABEL own=1", &ran("ao01", &["create", IMAGE, "true"]), "localhost/own:1"]);
     ran("ao01", &["run", "-d", "--name", "picky", "--stop-timeout", "1", "-v", "web-data:/data", "localhost/own:1", "sh", "-c", "grep -q twice /data/log && exit 7; echo twice >> /data/log; exec sleep 3600"]);
     let picky = lab.target("ao01", "picky");
-    refused(&["migrate", "container", "--target", &picky, "--host", "host:ao02"], "is on this host only: --copy-storage");
-    refused(&["migrate", "container", "--target", &picky, "--host", "host:ao02", "--copy-storage"], "a volume web-data is there already");
+    refused(&["migrate", "container", "--container", &picky, "--host", "host:ao02"], "is on this host only: --copy-storage true");
+    refused(&["migrate", "container", "--container", &picky, "--host", "host:ao02", "--copy-storage", "true"], "a volume web-data is there already");
     ran("ao02", &["rm", "-f", "web"]);
     ran("ao02", &["volume", "rm", "web-data"]);
-    let o = lab.run("ao01", &["migrate", "container", "--target", &picky, "--host", "host:ao02", "--copy-storage", "--output", "json"], &[]);
+    let o = lab.run("ao01", &["migrate", "container", "--container", &picky, "--host", "host:ao02", "--copy-storage", "true", "--output", "json"], &[]);
     let t = String::from_utf8_lossy(&o.stderr).to_string();
     assert!(o.status.code() == Some(1) && t.contains("exit 7"), "{t}");
     assert_eq!(lab.state_of("ao02", "picky"), "gone");
@@ -89,7 +89,7 @@ fn a_container_moves_to_the_other_node_and_one_that_does_not_run_there_comes_bac
     assert!(t.contains("it runs here again"), "{t}");
     ran("ao01", &["rm", "-f", "picky"]);
     ran("ao01", &["run", "-d", "--name", "own", "--stop-timeout", "1", "localhost/own:1", "sleep", "3600"]);
-    let v = lab.ok("ao01", &["migrate", "container", "--target", &lab.target("ao01", "own"), "--host", "host:ao02", "--copy-storage"]);
+    let v = lab.ok("ao01", &["migrate", "container", "--container", &lab.target("ao01", "own"), "--host", "host:ao02", "--copy-storage", "true"]);
     assert_eq!(v["copied_images"][0], "localhost/own:1", "{v}");
     assert_eq!(ran("ao02", &["container", "inspect", "--format", "{{.Config.Labels.own}}", "own"]), "1");
 
@@ -98,8 +98,8 @@ fn a_container_moves_to_the_other_node_and_one_that_does_not_run_there_comes_bac
     for c in ["app-a", "app-b"] {
         ran("ao01", &["run", "-d", "--pod", "app", "--name", c, "--stop-timeout", "1", IMAGE, "sleep", "3600"]);
     }
-    refused(&["migrate", "container", "--target", &lab.target("ao01", "app-a"), "--host", "host:ao02"], "it is in the pod app");
-    let v = lab.ok("ao01", &["migrate", "pod", "--target", &lab.target("ao01", "pod/app"), "--host", "host:ao02"]);
+    refused(&["migrate", "container", "--container", &lab.target("ao01", "app-a"), "--host", "host:ao02"], "it is in the pod app");
+    let v = lab.ok("ao01", &["migrate", "pod", "--pod", &lab.target("ao01", "pod/app"), "--host", "host:ao02"]);
     assert_eq!(v["state"], "running", "{v}");
     for c in ["app-a", "app-b"] {
         assert_eq!((lab.state_of("ao01", c), lab.state_of("ao02", c)), ("gone".into(), "running".into()));
@@ -110,10 +110,10 @@ fn a_container_moves_to_the_other_node_and_one_that_does_not_run_there_comes_bac
     // ONE THAT FAILS OVER: the estate has it there
     ran("ao01", &["run", "-d", "--name", "db", "--stop-timeout", "1", IMAGE, "sleep", "3600"]);
     let (db, id) = (lab.target("ao01", "db"), lab.id("db"));
-    lab.ok("ao01", &["add", "failover", "--target", &db]);
-    refused(&["migrate", "container", "--target", &db, "--host", "host:ao02"], "the container watch does not run on ao02");
+    lab.ok("ao01", &["add", "failover", "--container", &db]);
+    refused(&["migrate", "container", "--container", &db, "--host", "host:ao02"], "the container watch does not run on ao02");
     lab.round("ao02", 1);
-    lab.ok("ao01", &["migrate", "container", "--target", &db, "--host", "host:ao02"]);
+    lab.ok("ao01", &["migrate", "container", "--container", &db, "--host", "host:ao02"]);
     let st = vvft_failover::read_at(&lab.state()).unwrap();
     assert_eq!((st.containers[&id].host.as_str(), st.containers[&id].to.as_str(), st.containers[&id].moved_why.as_str()), ("ao02", "", "migrated"));
     lab.round("ao01", 1);

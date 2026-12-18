@@ -26,30 +26,30 @@ chmod 755 "$tools"/*
 img=docker.io/library/ubuntu:24.04
 "$bin" pull image --source "$img" > "$work/pull.txt" 2>&1
 
-"$bin" convert image --target "$img" --archive "$work/u.sif" --dry-run true > "$work/dry.txt" 2>&1
+"$bin" convert image --image "$img" --archive "$work/u.sif" --dry-run true > "$work/dry.txt" 2>&1
 grep -q "build $work/u.sif oci-archive:" "$work/dry.txt"
 test ! -e "$work/u.sif"; test ! -e "$TOOL_LOG"
-"$bin" convert image --target "$img" --archive "$work/u.sif" --output json > "$work/sif.json" 2> "$work/sif.txt"
+"$bin" convert image --image "$img" --archive "$work/u.sif" --output json > "$work/sif.json" 2> "$work/sif.txt"
 test "$(jq -r '"\(.format) \(.file)"' "$work/sif.json")" = "sif $work/u.sif"
 test "$(jq -r .bytes "$work/sif.json")" = "$(stat -c %s "$work/u.sif")"
 grep -q "^oci-archive $img " "$work/u.sif"
 test ! -e "$work/u.sif.oci.tar"
 before="$(sha256sum < "$work/u.sif")"
-rc=0; "$bin" convert image --target "$img" --archive "$work/u.sif" > "$work/twice.txt" 2>&1 || rc=$?
+rc=0; "$bin" convert image --image "$img" --archive "$work/u.sif" > "$work/twice.txt" 2>&1 || rc=$?
 test "$rc" = 1; grep -q 'already there' "$work/twice.txt"; test "$(sha256sum < "$work/u.sif")" = "$before"
 
 touch "$TOOL_LOG.fail"
-rc=0; "$bin" convert image --target "$img" --archive "$work/f.sif" > "$work/fail.txt" 2>&1 || rc=$?
+rc=0; "$bin" convert image --image "$img" --archive "$work/f.sif" > "$work/fail.txt" 2>&1 || rc=$?
 rm "$TOOL_LOG.fail"
 test "$rc" = 1; grep -q 'no space left on device' "$work/fail.txt"
 test ! -e "$work/f.sif"; test ! -e "$work/f.sif.oci.tar"
 
-"$bin" convert image --target "$img" --format enroot --archive "$work/u.sqsh" > "$work/enroot.txt" 2>&1
+"$bin" convert image --image "$img" --format enroot --archive "$work/u.sqsh" > "$work/enroot.txt" 2>&1
 grep -qx "enroot import --output $work/u.sqsh podman://$img" "$TOOL_LOG"
 grep -qx "$work/u.sqsh.path/docker" "$TOOL_LOG"
 test "$(cat "$work/u.sqsh")" = SQSH; test ! -e "$work/u.sqsh.path"
 
-rc=0; "$bin" convert image --target "$img" --format incus > "$work/format.txt" 2>&1 || rc=$?
+rc=0; "$bin" convert image --image "$img" --format incus > "$work/format.txt" 2>&1 || rc=$?
 test "$rc" != 0; grep -q 'sif · enroot' "$work/format.txt"
-rc=0; "$bin" convert image --target docker.io/library/none:1 --archive "$work/n.sif" > "$work/none.txt" 2>&1 || rc=$?
+rc=0; "$bin" convert image --image docker.io/library/none:1 --archive "$work/n.sif" > "$work/none.txt" 2>&1 || rc=$?
 test "$rc" = 1; test ! -e "$work/n.sif"

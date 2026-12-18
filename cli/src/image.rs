@@ -269,7 +269,7 @@ pub fn source_of(s: &str) -> Result<Source, String> {
     Err(SOURCE_FORM.to_string())
 }
 
-/// The image `--target` names (`<engine-uri>/image/<ref>` or a reference),
+/// The image its object flag names (`<engine-uri>/image/<ref>` or a reference),
 /// with its engine; `None` = the default name on the default engine.
 fn image_target(target: Option<&String>) -> Result<(Entry, Engine, Option<String>), u8> {
     let reg = registry()?;
@@ -311,7 +311,7 @@ pub fn create_image(ctx: &Ctx, source: Option<&String>, target: Option<&String>,
     }
 }
 
-/// A registry pull for `create image`; `--target` may name the image (the
+/// A registry pull for `create image`; `--image` may name the image (the
 /// tag it gets) or its engine.
 fn pull_into(ctx: &Ctx, reference: &str, target: Option<&String>, digest: &str, base: Option<&str>) -> Done {
     let (e, x, name) = image_target(target)?;

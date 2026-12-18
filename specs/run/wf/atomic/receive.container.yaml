@@ -14,7 +14,7 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
+  CONTAINER_ENGINE: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
   MOVE: ''  # the move — the name the node it comes from gave it (its files in the estate store, vcft/moves/<name>)
   STEP: ''  # check (changes nothing) · make · start · undo
   TIMEOUT: '2m'  # how long it has to run and become healthy on the other host before it is taken back and started here again — 30s, 2m; a bare number = seconds (default 2m)
@@ -25,5 +25,5 @@ variables:
 tasks:
 - name: container
   command: >-
-    aoex vcft receive container --target "${TARGET}" --move "${MOVE}" --step "${STEP}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft receive container --engine "${CONTAINER_ENGINE}" --move "${MOVE}" --step "${STEP}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

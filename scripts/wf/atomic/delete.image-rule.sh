@@ -2,14 +2,14 @@
 # delete image-rule.sh — standalone shell form of ../../../specs/run/wf/atomic/delete.image-rule.yaml.
 # Delete an image rule
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): IMAGE
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${IMAGE:?required — set the IMAGE environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: image-rule"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft delete image-rule --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft delete image-rule --image "${IMAGE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "delete image-rule complete."

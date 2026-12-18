@@ -161,14 +161,14 @@ impl Estate {
 #[test]
 fn verify_reaches_the_cluster_and_names_every_missing_grant() {
     let e = Estate::new(true);
-    let (code, out, err) = e.run(&["verify", "engine", "--target", &e.k]);
+    let (code, out, err) = e.run(&["verify", "engine", "--engine", &e.k]);
     assert_eq!(code, 0, "{out}\n{err}");
     assert!(err.contains("VCFT1090S") && err.contains("reached: Kubernetes v1.37.0, by token, for the cluster; the levels its credentials hold: read"), "{err}");
     assert_eq!(err.matches("VCFT1091W").count(), 8, "{err}");
     assert!(err.contains(r#"may not patch deployments/scale in the cluster — `scale workload (a Deployment)` will be refused; the missing grant: apiGroups: ["apps"], resources: ["deployments/scale"], verbs: ["patch"]"#), "{err}");
     assert!(out.contains("1 node(s), 6 namespace(s), 6 container(s) in 4 pod(s)"), "{out}");
     assert!(!out.contains("recorded-s3cr3t") && !err.contains("recorded-s3cr3t"), "the token is never said");
-    let v = e.json(&["verify", "engine", "--target", &e.k]);
+    let v = e.json(&["verify", "engine", "--engine", &e.k]);
     assert_eq!((v["ok"].as_bool(), v["provider"].as_str(), v["type"].as_str(), v["version"].as_str(), v["missing"].as_u64(), v["auth"].as_str()), (Some(true), Some("kubernetes"), Some("orchestrator"), Some("v1.37.0"), Some(8), Some("token")));
     assert_eq!(v["rights"].as_array().unwrap().len(), 18);
     // every request carried the token as its bearer; the reviews stored nothing else
@@ -176,7 +176,7 @@ fn verify_reaches_the_cluster_and_names_every_missing_grant() {
     assert!(e.changes().is_empty());
     // an operator's credentials hold every level
     let o = Estate::new(false);
-    let v = o.json(&["verify", "engine", "--target", &o.k]);
+    let v = o.json(&["verify", "engine", "--engine", &o.k]);
     assert_eq!((v["levels"].clone(), v["missing"].as_u64()), (serde_json::json!(["read", "operate", "console"]), Some(0)));
 }
 
@@ -184,7 +184,7 @@ fn verify_reaches_the_cluster_and_names_every_missing_grant() {
 #[test]
 fn a_platform_without_credentials_or_not_listening_says_why() {
     let e = Estate::new(true);
-    let (code, _, err) = e.run(&["verify", "engine", "--target", "kubernetes://nowhere.example"]);
+    let (code, _, err) = e.run(&["verify", "engine", "--engine", "kubernetes://nowhere.example"]);
     assert_eq!(code, 1);
     assert!(err.contains("VCFT1012E") && err.contains("the platform has no credentials") && err.contains("nowhere.example.env"), "{err}");
     // credentials that name a port nothing listens on
@@ -192,16 +192,16 @@ fn a_platform_without_credentials_or_not_listening_says_why() {
     let f = e.home().join("config/vcft/credentials/k8s_127.0.0.1_1.env");
     std::fs::write(&f, "URL=http://127.0.0.1:1\nTOKEN=x\n").unwrap();
     std::fs::set_permissions(&f, std::fs::Permissions::from_mode(0o600)).unwrap();
-    let (code, _, err) = e.run(&["verify", "engine", "--target", "k8s://127.0.0.1:1"]);
+    let (code, _, err) = e.run(&["verify", "engine", "--engine", "k8s://127.0.0.1:1"]);
     assert_eq!(code, 1);
     assert!(err.contains("VCFT1012E"), "{err}");
-    let v = e.json(&["list", "containers", "--target", "k8s://127.0.0.1:1"]);
+    let v = e.json(&["list", "containers", "--platform", "k8s://127.0.0.1:1"]);
     assert_eq!((v["containers"].as_array().unwrap().len(), v["unreached"][0]["engine"].as_str()), (0, Some("k8s://127.0.0.1:1")), "an unreached platform is named, nothing is made up");
-    let v = e.json(&["probe", "engine", "--target", "k8s://127.0.0.1:1"]);
+    let v = e.json(&["probe", "engine", "--engine", "k8s://127.0.0.1:1"]);
     assert_eq!(v["engines"][0]["state"], "stopped");
     // credentials others may read are refused
     std::fs::set_permissions(&f, std::fs::Permissions::from_mode(0o644)).unwrap();
-    let (_, _, err) = e.run(&["verify", "engine", "--target", "k8s://127.0.0.1:1"]);
+    let (_, _, err) = e.run(&["verify", "engine", "--engine", "k8s://127.0.0.1:1"]);
     assert!(err.contains("chmod 600"), "{err}");
 }
 
@@ -209,10 +209,10 @@ fn a_platform_without_credentials_or_not_listening_says_why() {
 #[test]
 fn a_registered_cluster_joins_the_lists_of_every_engine() {
     let e = Estate::new(true);
-    let (code, _, err) = e.run(&["add", "engine", "--target", &e.k, "--name", "kind"]);
+    let (code, _, err) = e.run(&["add", "engine", "--engine", &e.k, "--name", "kind"]);
     assert_eq!(code, 0, "{err}");
     assert!(err.contains("added as kind (Kubernetes"), "{err}");
-    let (code, _, err) = e.run(&["add", "engine", "--target", &format!("{}/vcft-test", e.k)]);
+    let (code, _, err) = e.run(&["add", "engine", "--engine", &format!("{}/vcft-test", e.k)]);
     assert_eq!(code, 1, "a namespace is no platform: {err}");
     let v = e.json(&["list", "engines"]);
     assert_eq!((v["engines"][0]["provider"].as_str(), v["engines"][0]["built"].as_bool(), v["engines"][0]["state"].as_str(), v["engines"][0]["reason"].as_str()), (Some("kubernetes"), Some(true), Some("running"), Some("Kubernetes v1.37.0")));
@@ -227,7 +227,7 @@ fn a_registered_cluster_joins_the_lists_of_every_engine() {
     let v = e.json(&["list", "containers", "--label", "app=db"]);
     assert_eq!(v["containers"].as_array().unwrap().iter().map(|r| r["name"].as_str().unwrap()).collect::<Vec<_>>(), ["db-0/db"]);
     // one namespace of the platform
-    let v = e.json(&["list", "pods", "--target", &format!("{}/vcft-test", e.k)]);
+    let v = e.json(&["list", "pods", "--engine", &format!("{}/vcft-test", e.k)]);
     let pods = v["pods"].as_array().unwrap();
     assert!(pods.iter().any(|p| p["name"] == "bare" && p["workload"] == "" && p["status"] == "Running"));
     assert!(pods.iter().any(|p| p["name"] == POD && p["containers"].as_array().unwrap().len() == 2 && p["uri"] == format!("{}/vcft-test/pod/{POD}", e.k)));
@@ -235,9 +235,9 @@ fn a_registered_cluster_joins_the_lists_of_every_engine() {
     let v = e.json(&["list", "workloads"]);
     let ws: Vec<_> = v["workloads"].as_array().unwrap().iter().map(|w| format!("{}/{}/{} {}/{}", w["namespace"].as_str().unwrap(), w["kind"].as_str().unwrap(), w["name"].as_str().unwrap(), w["ready"], w["replicas"])).collect();
     assert_eq!(ws, ["vcft-test/deployment/web 2/2", "vcft-test/statefulset/db 1/1", "kube-system/daemonset/kindnet 1/1", "kube-system/daemonset/kube-proxy 1/1"]);
-    let (code, _, err) = e.run(&["list", "workloads", "--target", "podman:///user"]);
+    let (code, _, err) = e.run(&["list", "workloads", "--platform", "podman:///user"]);
     assert_eq!(code, 1, "the workloads are a cluster's: {err}");
-    assert_eq!(e.run(&["remove", "engine", "--target", &e.k]).0, 0);
+    assert_eq!(e.run(&["remove", "engine", "--engine", &e.k]).0, 0);
     assert!(e.changes().is_empty(), "reading changes nothing");
 }
 
@@ -260,28 +260,28 @@ fn a_cluster_is_a_platform_with_its_credentials_in_the_platforms_store() {
     for text in ["URL=http://127.0.0.1:1\n", "TOKEN=x\nPASSWORD=y\n", "TOKEN_FILE=relative/token\n"] {
         std::fs::write(&bad, text).unwrap();
         std::fs::set_permissions(&bad, std::fs::Permissions::from_mode(0o600)).unwrap();
-        let (code, _, err) = e.run(&["add", "platform", "--target", &e.k, "--credentials", bad.to_str().unwrap()]);
+        let (code, _, err) = e.run(&["add", "platform", "--platform", &e.k, "--credentials", bad.to_str().unwrap()]);
         assert_eq!(code, 1, "{text}: {err}");
         assert!(err.contains("VCFT1029E") && !err.contains("=x"), "{text}: {err}");
     }
-    let (code, _, err) = e.run(&["add", "platform", "--target", &format!("{}/vcft-test", e.k), "--credentials", given.to_str().unwrap()]);
+    let (code, _, err) = e.run(&["add", "platform", "--platform", &format!("{}/vcft-test", e.k), "--credentials", given.to_str().unwrap()]);
     assert_eq!(code, 1, "a namespace is no platform: {err}");
-    let v = e.json(&["add", "platform", "--target", &e.k, "--name", "kind", "--credentials", given.to_str().unwrap()]);
+    let v = e.json(&["add", "platform", "--platform", &e.k, "--name", "kind", "--credentials", given.to_str().unwrap()]);
     assert_eq!((v["added"].as_bool(), v["platform"]["provider"].as_str(), v["platform"]["state"].as_str(), v["platform"]["type"].as_str(), v["platform"]["credentials"].as_bool()), (Some(true), Some("kubernetes"), Some("configured"), Some("orchestrator"), Some(true)));
     assert_eq!(v["keys"], serde_json::json!(["TOKEN", "URL"]));
     assert_eq!(std::fs::metadata(&stored).unwrap().permissions().mode() & 0o777, 0o600);
     assert!(!v.to_string().contains("recorded-s3cr3t"), "the credentials are never answered");
     // verify platform is the cluster's verification: every right asked
-    let v = e.json(&["verify", "platform", "--target", &e.k]);
+    let v = e.json(&["verify", "platform", "--platform", &e.k]);
     assert_eq!((v["reached"].as_bool(), v["provider"].as_str(), v["type"].as_str(), v["missing"].as_u64(), v["rights"].as_array().map(Vec::len)), (Some(true), Some("kubernetes"), Some("orchestrator"), Some(0), Some(18)));
     let v = e.json(&["list", "platforms"]);
     assert_eq!((v["count"].as_u64(), v["platforms"][0]["name"].as_str(), v["platforms"][0]["transport"].as_str()), (Some(1), Some("kind"), Some("https")));
     let v = e.json(&["list", "containers"]);
     assert_eq!(v["containers"].as_array().unwrap().len(), 6);
-    let v = e.json(&["remove", "platform", "--target", &e.k]);
+    let v = e.json(&["remove", "platform", "--platform", &e.k]);
     assert_eq!((v["removed"].as_bool(), v["credentials_forgotten"].as_bool()), (Some(true), Some(true)));
     assert!(!stored.exists());
-    let (code, _, err) = e.run(&["verify", "platform", "--target", &e.k]);
+    let (code, _, err) = e.run(&["verify", "platform", "--platform", &e.k]);
     assert_eq!(code, 1);
     assert!(err.contains("the platform has no credentials"), "{err}");
 }
@@ -292,9 +292,9 @@ fn a_container_that_never_started_is_not_running_and_not_ready() {
     let e = Estate::new(true);
     let c = format!("{}/vcft-test/stuck/app", e.k);
     // show_container: running is false and the health "not ready" where the container waits (its state: created)
-    let v = e.json(&["show", "container", "--target", &c]);
+    let v = e.json(&["show", "container", "--container", &c]);
     assert_eq!((v["running"].as_bool(), v["state"].as_str()), (Some(false), Some("created")), "{v}");
-    let v = e.json(&["status", "container", "--target", &c]);
+    let v = e.json(&["status", "container", "--container", &c]);
     assert_eq!((v["running"].as_bool(), v["health"].as_str()), (Some(false), Some("not ready")), "{v}");
 }
 
@@ -303,31 +303,31 @@ fn a_container_that_never_started_is_not_running_and_not_ready() {
 fn a_container_is_shown_and_its_log_read() {
     let e = Estate::new(true);
     let c = format!("{}/vcft-test/{POD}/app", e.k);
-    let (code, out, _) = e.run(&["show", "container", "--target", &c]);
+    let (code, out, _) = e.run(&["show", "container", "--container", &c]);
     assert_eq!(code, 0);
     assert!(out.starts_with(&format!("app — {c}\nstate: running (Running)\nimage: docker.io/library/alpine:3.20\n")) && out.contains("workload: deployment/web") && out.contains("ports: 8080/TCP"), "{out}");
     // no container named: the pod's first
-    let v = e.json(&["show", "container", "--target", &format!("{}/vcft-test/{POD}", e.k)]);
+    let v = e.json(&["show", "container", "--container", &format!("{}/vcft-test/{POD}", e.k)]);
     assert_eq!((v["uri"].as_str(), v["container"].as_str(), v["running"].as_bool()), (Some(c.as_str()), Some("app"), Some(true)));
-    let (code, out, err) = e.run(&["status", "container", "--target", &format!("{}/vcft-test/{POD}/side", e.k)]);
+    let (code, out, err) = e.run(&["status", "container", "--container", &format!("{}/vcft-test/{POD}/side", e.k)]);
     assert_eq!(code, 0);
     assert!(out.trim().ends_with("/side: running") && err.contains("VCFT1033I"), "{out}{err}");
-    let (code, _, err) = e.run(&["show", "container", "--target", &format!("{}/vcft-test/{POD}/nosuch", e.k)]);
+    let (code, _, err) = e.run(&["show", "container", "--container", &format!("{}/vcft-test/{POD}/nosuch", e.k)]);
     assert_eq!(code, 1);
     assert!(err.contains("VCFT1013E") && err.contains("its containers: app, side"), "{err}");
-    let (code, _, err) = e.run(&["show", "container", "--target", &format!("{}/vcft-test/nosuch", e.k)]);
+    let (code, _, err) = e.run(&["show", "container", "--container", &format!("{}/vcft-test/nosuch", e.k)]);
     assert_eq!(code, 1);
     assert!(err.contains("VCFT1045E") && err.contains("no pod vcft-test/nosuch"), "{err}");
-    let v = e.json(&["show", "pod", "--target", &format!("{}/vcft-test/pod/bare", e.k)]);
+    let v = e.json(&["show", "pod", "--pod", &format!("{}/vcft-test/pod/bare", e.k)]);
     assert_eq!((v["name"].as_str(), v["workload"].as_str(), v["pod"]["containers"][0]["name"].as_str()), (Some("bare"), Some(""), Some("main")));
-    let (code, out, _) = e.run(&["logs", "container", "--target", &c, "--tail", "3"]);
+    let (code, out, _) = e.run(&["logs", "container", "--container", &c, "--tail", "3"]);
     assert_eq!(code, 0);
     assert_eq!(out.lines().count(), 3);
     assert!(out.lines().all(|l| l.starts_with("web line ")));
     assert!(e.seen.lock().unwrap().iter().any(|(_, p, _, _)| *p == format!("/api/v1/namespaces/vcft-test/pods/{POD}/log?container=app&tailLines=3")));
-    let v = e.json(&["logs", "container", "--target", &c]);
+    let v = e.json(&["logs", "container", "--container", &c]);
     assert_eq!(v["lines"].as_array().unwrap().len(), 3);
-    let (code, out, _) = e.run(&["logs", "container", "--target", &c, "--follow", "true", "--tail", "1"]);
+    let (code, out, _) = e.run(&["logs", "container", "--container", &c, "--follow", "true", "--tail", "1"]);
     assert_eq!(code, 0);
     assert!(out.contains("web line "), "{out}");
     assert!(e.seen.lock().unwrap().iter().any(|(_, p, _, _)| p.ends_with("&tailLines=1&follow=true")));
@@ -338,11 +338,11 @@ fn a_container_is_shown_and_its_log_read() {
 fn a_restart_is_the_workloads_rollout_restart() {
     let e = Estate::new(false);
     let w = format!("{}/vcft-test/deployment/web", e.k);
-    let (code, out, _) = e.run(&["restart", "workload", "--target", &w, "--dry-run", "true"]);
+    let (code, out, _) = e.run(&["restart", "workload", "--workload", &w, "--dry-run", "true"]);
     assert_eq!(code, 0, "{out}");
     assert!(out.contains("would call: PATCH http://127.0.0.1:") && out.contains("/apis/apps/v1/namespaces/vcft-test/deployments/web {\"spec\":{\"template\":{\"metadata\":{\"annotations\":{\"kubectl.kubernetes.io/restartedAt\":") && out.contains("state now: 2/2 ready") && out.contains("nothing was changed"), "{out}");
     assert!(e.changes().is_empty(), "a dry run asks, it changes nothing");
-    let v = e.json(&["restart", "workload", "--target", &w]);
+    let v = e.json(&["restart", "workload", "--workload", &w]);
     assert_eq!((v["ok"].as_bool(), v["state_before"].as_str(), v["state"].as_str(), v["target"].as_str()), (Some(true), Some("2/2 ready"), Some("restarting"), Some(w.as_str())));
     let ch = e.changes();
     assert_eq!(ch.len(), 1);
@@ -350,23 +350,23 @@ fn a_restart_is_the_workloads_rollout_restart() {
     let body: serde_json::Value = serde_json::from_str(&ch[0].2).unwrap();
     assert_eq!(body["spec"]["template"]["metadata"]["annotations"]["kubectl.kubernetes.io/restartedAt"], v["restarted_at"]);
     // a container's restart is its workload's (the ReplicaSet names the Deployment)
-    let (code, out, err) = e.run(&["restart", "container", "--target", &format!("{}/vcft-test/{POD}/app", e.k)]);
+    let (code, out, err) = e.run(&["restart", "container", "--container", &format!("{}/vcft-test/{POD}/app", e.k)]);
     assert_eq!(code, 0, "{err}");
     assert!(out.contains(&format!("{w}: 2/2 ready → restarting")) && out.contains("the workload of"), "{out}");
     assert_eq!(e.changes().len(), 2);
     // a bare pod has no workload to start it again
     for verb in ["container", "pod", "workload"] {
-        let (code, _, err) = e.run(&["restart", verb, "--target", &format!("{}/vcft-test/pod/bare", e.k)]);
+        let (code, _, err) = e.run(&["restart", verb, &format!("--{verb}"), &format!("{}/vcft-test/pod/bare", e.k)]);
         assert_eq!(code, 1);
         assert!(err.contains("VCFT1029E") && err.contains("it is a bare pod"), "{err}");
     }
     assert_eq!(e.changes().len(), 2);
     // recorded: two done, the refusals
-    let v = e.json(&["list", "events", "--target", &w]);
+    let v = e.json(&["list", "events", "--container", &w]);
     assert_eq!(v["events"].as_array().unwrap().iter().filter(|x| x["outcome"] == "ok").count(), 2);
     // credentials that lack the right: the API's refusal, in its words
     let r = Estate::new(true);
-    let (code, _, err) = r.run(&["restart", "workload", "--target", &format!("{}/vcft-test/deployment/web", r.k)]);
+    let (code, _, err) = r.run(&["restart", "workload", "--workload", &format!("{}/vcft-test/deployment/web", r.k)]);
     assert_eq!(code, 1);
     assert!(err.contains("VCFT1018E") && err.contains("the credentials lack the right (HTTP 403)"), "{err}");
 }
@@ -376,18 +376,18 @@ fn a_restart_is_the_workloads_rollout_restart() {
 fn a_scale_patches_the_workloads_scale() {
     let e = Estate::new(false);
     let w = format!("{}/vcft-test/deployment/web", e.k);
-    let (code, out, _) = e.run(&["scale", "workload", "--target", &w, "--replicas", "5", "--dry-run", "true"]);
+    let (code, out, _) = e.run(&["scale", "workload", "--workload", &w, "--replicas", "5", "--dry-run", "true"]);
     assert_eq!(code, 0);
     assert!(out.contains("would be scaled from 2 to 5 replica(s)") && out.contains("/deployments/web/scale {\"spec\":{\"replicas\":5}}"), "{out}");
     assert!(e.changes().is_empty());
-    let v = e.json(&["scale", "workload", "--target", &w, "--replicas", "5"]);
+    let v = e.json(&["scale", "workload", "--workload", &w, "--replicas", "5"]);
     assert_eq!((v["state_before"].as_str(), v["state"].as_str(), v["replicas"].as_u64()), (Some("2 replica(s)"), Some("5 replica(s)"), Some(5)));
     assert_eq!(e.changes(), [("PATCH".to_string(), "/apis/apps/v1/namespaces/vcft-test/deployments/web/scale".to_string(), r#"{"spec":{"replicas":5}}"#.to_string())]);
     for (args, want) in [
-        (vec!["--target", "K/kube-system/daemonset/kube-proxy", "--replicas", "2"], "has no replicas to scale"),
-        (vec!["--target", "K/vcft-test/deployment/web", "--replicas", "many"], "VCFT1034E"),
-        (vec!["--target", "K/vcft-test/pod/bare", "--replicas", "1"], "VCFT1014E"),
-        (vec!["--target", "podman:///user/web", "--replicas", "1"], "VCFT1014E"),
+        (vec!["--workload", "K/kube-system/daemonset/kube-proxy", "--replicas", "2"], "has no replicas to scale"),
+        (vec!["--workload", "K/vcft-test/deployment/web", "--replicas", "many"], "VCFT1034E"),
+        (vec!["--workload", "K/vcft-test/pod/bare", "--replicas", "1"], "VCFT1014E"),
+        (vec!["--workload", "podman:///user/web", "--replicas", "1"], "VCFT1014E"),
     ] {
         let args: Vec<String> = ["scale", "workload"].iter().map(|s| s.to_string()).chain(args.iter().map(|a| a.replace("K/", &format!("{}/", e.k)))).collect();
         let (code, _, err) = e.run(&args.iter().map(String::as_str).collect::<Vec<_>>());
@@ -402,17 +402,17 @@ fn a_scale_patches_the_workloads_scale() {
 fn a_pod_is_deleted_and_its_workload_named() {
     let e = Estate::new(false);
     let p = format!("{}/vcft-test/pod/{POD}", e.k);
-    let (code, out, _) = e.run(&["delete", "pod", "--target", &p, "--dry-run", "true"]);
+    let (code, out, _) = e.run(&["delete", "pod", "--pod", &p, "--dry-run", "true"]);
     assert_eq!(code, 0);
     assert!(out.contains(&format!("would call: DELETE http://127.0.0.1:")) && out.contains(&format!("/api/v1/namespaces/vcft-test/pods/{POD}\n")) && out.contains("its deployment/web starts another in its place"), "{out}");
     assert!(e.changes().is_empty());
-    let (code, out, _) = e.run(&["delete", "pod", "--target", &p]);
+    let (code, out, _) = e.run(&["delete", "pod", "--pod", &p]);
     assert_eq!(code, 0);
     assert!(out.contains(&format!("{p}: Running → deleted — its deployment/web starts another in its place")), "{out}");
-    let (code, _, _) = e.run(&["delete", "pod", "--target", &p, "--force", "true"]);
+    let (code, _, _) = e.run(&["delete", "pod", "--pod", &p, "--force", "true"]);
     assert_eq!(code, 0);
     assert_eq!(e.changes().iter().map(|c| format!("{} {}", c.0, c.1)).collect::<Vec<_>>(), [format!("DELETE /api/v1/namespaces/vcft-test/pods/{POD}"), format!("DELETE /api/v1/namespaces/vcft-test/pods/{POD}?gracePeriodSeconds=0")]);
-    let (code, _, err) = e.run(&["delete", "pod", "--target", &format!("{}/vcft-test/pod/nosuch", e.k)]);
+    let (code, _, err) = e.run(&["delete", "pod", "--pod", &format!("{}/vcft-test/pod/nosuch", e.k)]);
     assert_eq!(code, 1);
     assert!(err.contains("VCFT1045E"), "{err}");
 }
@@ -424,14 +424,14 @@ fn an_engines_verb_a_cluster_has_none_of_is_refused_and_asks_nothing() {
     let c = format!("{}/vcft-test/{POD}/app", e.k);
     for args in [vec!["pause", "container"], vec!["stop", "container"], vec!["delete", "container"], vec!["commit", "container"], vec!["top", "container"]] {
         let mut a = args.clone();
-        a.extend(["--target", &c]);
+        a.extend(["--container", &c]);
         let (code, _, err) = e.run(&a);
         assert_eq!(code, 1, "{args:?}");
         assert!(err.contains("VCFT1029E") && err.contains("is not done on a Kubernetes platform"), "{args:?}: {err}");
     }
     assert!(e.seen.lock().unwrap().is_empty(), "nothing was asked of the cluster");
     // a session in a container whose upgrade the stand-in does not speak: said, exit 1, no session recorded as opened
-    let (code, _, err) = e.run(&["exec", "container", "--target", &c, "--command", "id"]);
+    let (code, _, err) = e.run(&["exec", "container", "--container", &c, "--command", "id"]);
     assert_eq!(code, 1, "{err}");
     assert!(!err.contains("VCFT1070I"), "{err}");
 }

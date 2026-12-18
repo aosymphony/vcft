@@ -14,7 +14,7 @@ variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   SOURCE: ''  # the build context — a directory holding a Containerfile or Dockerfile
-  TARGET: ''  # the image built — <engine-uri>/image/<reference>, or a reference on the default engine; empty = localhost/<directory name>:latest
+  IMAGE: ''  # the image built — <engine-uri>/image/<reference>, or a reference on the default engine; empty = localhost/<directory name>:latest
   FILE: ''  # the Containerfile, relative to the context; empty = Containerfile, else Dockerfile
   BUILD_ARG: ''  # a build argument K=V; repeatable
   LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
@@ -25,5 +25,5 @@ variables:
 tasks:
 - name: image
   command: >-
-    aoex vcft build image --source "${SOURCE}" --target "${TARGET}" --file "${FILE}" --build-arg "${BUILD_ARG}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft build image --source "${SOURCE}" --image "${IMAGE}" --file "${FILE}" --build-arg "${BUILD_ARG}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

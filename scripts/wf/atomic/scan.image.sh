@@ -2,14 +2,14 @@
 # scan image.sh — standalone shell form of ../../../specs/run/wf/atomic/scan.image.yaml.
 # Scan an image for known vulnerabilities
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): IMAGE
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${IMAGE:?required — set the IMAGE environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: image"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft scan image --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft scan image --image "${IMAGE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "scan image complete."

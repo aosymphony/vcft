@@ -2,7 +2,7 @@
 # create network.sh — standalone shell form of ../../../specs/run/wf/atomic/create.network.yaml.
 # Create a network
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): NETWORK
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --subnet, --internal, --label, --dry-run, --output, --time-limit,
 # --memory-limit
@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${NETWORK:?required — set the NETWORK environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -41,6 +41,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: network"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create network --target "${TARGET}" --subnet "${SUBNET}" --internal "${INTERNAL}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create network --network "${NETWORK}" --subnet "${SUBNET}" --internal "${INTERNAL}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "create network complete."

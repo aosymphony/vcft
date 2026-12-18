@@ -4,7 +4,7 @@
 .SH NAME
 aoex\-vcft\-pull\-image \- Pull an image into an engine, verified by its digest
 .SH SYNOPSIS
-\fBaoex\-vcft\-pull\-image\fR <\fB\-\-source\fR> [\fB\-\-target\fR] [\fB\-\-digest\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-pull\-image\fR <\fB\-\-source\fR> [\fB\-\-engine\fR] [\fB\-\-digest\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Pull an image into an engine, verified by its digest.
 .PP
@@ -14,7 +14,7 @@ The digest is the one \-\-digest or the reference pins, else the one the registr
 \fB\-\-source\fR \fI<SOURCE>\fR
 the image\*(Aqs reference — docker.io/library/ubuntu:24.04, oci://quay.io/…, with @sha256:… to pin it
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-engine\fR \fI<CONTAINER_ENGINE>\fR
 the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
 .TP
 \fB\-\-digest\fR \fI<DIGEST>\fR

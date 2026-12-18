@@ -2,14 +2,14 @@
 # show snapshot.sh — standalone shell form of ../../../specs/run/wf/atomic/show.snapshot.yaml.
 # One snapshot: its kind, when, what it holds, its owner and retention
 # 1 step(s).
-# Required (export as environment variables): TARGET, NAME
+# Required (export as environment variables): CONTAINER, NAME
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${CONTAINER:?required — set the CONTAINER environment variable}"
 : "${NAME:?required — set the NAME environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
@@ -33,6 +33,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: snapshot"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft show snapshot --target "${TARGET}" --name "${NAME}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft show snapshot --container "${CONTAINER}" --name "${NAME}" --output "${OUTPUT}"
 
 log "show snapshot complete."

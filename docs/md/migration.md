@@ -78,7 +78,7 @@ topic: migration
 ## 6 · Examples
 
 ```sh
-aoex vcft migrate container --target podman+node://ao01/system/web --host host:ao02 --dry-run
-aoex vcft migrate container --target podman+node://ao01/system/web --host host:ao02 --copy-storage
-aoex vcft migrate pod --target podman://kvm1/pod/shop --host podman://kvm2 --timeout 5m
+aoex vcft migrate container --container podman+node://ao01/system/web --host host:ao02 --dry-run true
+aoex vcft migrate container --container podman+node://ao01/system/web --host host:ao02 --copy-storage true
+aoex vcft migrate pod --pod podman://kvm1/pod/shop --host podman://kvm2 --timeout 5m
 ```

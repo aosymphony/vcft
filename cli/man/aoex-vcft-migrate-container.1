@@ -4,24 +4,44 @@
 .SH NAME
 aoex\-vcft\-migrate\-container \- Move a container to another host: made there from its definition, stopped here, started there
 .SH SYNOPSIS
-\fBaoex\-vcft\-migrate\-container\fR <\fB\-\-target\fR> <\fB\-\-host\fR> [\fB\-\-copy\-storage\fR] [\fB\-\-discard\-changes\fR] [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-migrate\-container\fR <\fB\-\-container\fR> <\fB\-\-host\fR> [\fB\-\-copy\-storage\fR] [\fB\-\-discard\-changes\fR] [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Move a container to another host: made there from its definition, stopped here, started there.
 .PP
-docs/md/migration.md. It is made on the other host from its definition (its image by digest, its settings, networks and volumes), stopped here, started there, and removed here once it runs (and is healthy) there; its processes start anew — its memory and open connections are not carried. Every reason against the move is named before anything changes; what fails on the way takes back what was made there and starts it here again. \-\-dry\-run ends after the checks of both hosts.
+docs/md/migration.md. It is made on the other host from its definition (its image by digest, its settings, networks and volumes), stopped here, started there, and removed here once it runs (and is healthy) there; its processes start anew — its memory and open connections are not carried. Every reason against the move is named before anything changes; what fails on the way takes back what was made there and starts it here again. \-\-dry\-run true ends after the checks of both hosts.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-container\fR \fI<CONTAINER>\fR
 the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
 .TP
 \fB\-\-host\fR \fI<HOST>\fR
 the host it moves to — host:<name>: the same engine of that node of the estate, else that host\*(Aqs registered Podman engine; or the engine\*(Aqs endpoint URI there (podman://kvm2)
 .TP
-\fB\-\-copy\-storage\fR
+\fB\-\-copy\-storage\fR \fI<COPY_STORAGE>\fR [default: false]
 copy its volumes of this host\*(Aqs disk, and an image no registry has, with the move; without it such a move is refused
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
-\fB\-\-discard\-changes\fR
+\fB\-\-discard\-changes\fR \fI<DISCARD_CHANGES>\fR [default: false]
 what it wrote into its own layer may go (a move takes its volumes along, never its layer); without it such a move is refused, naming the paths
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
 \fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 2m]
 how long it has to run and become healthy on the other host before it is taken back and started here again — 30s, 2m; a bare number = seconds (default 2m)

@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-watch\-events \- Follow an engine\*(Aqs own events and record them: a container that ended unexpectedly, the engine lost
 .SH SYNOPSIS
-\fBaoex\-vcft\-watch\-events\fR [\fB\-\-target\fR] [\fB\-\-duration\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-watch\-events\fR [\fB\-\-engine\fR] [\fB\-\-duration\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Follow an engine\*(Aqs own events and record them: a container that ended unexpectedly, the engine lost.
 .PP
 A standing command. It follows a Podman engine\*(Aqs event stream (podman events) and writes what happens there into vcft\*(Aqs event record (`list events`), marked source: engine — a container created, started, paused, unpaused, renamed, removed, checkpointed or restored, one that ended as asked through vcft or by itself with exit 0 (outcome event); a container that ended with another exit code and that nobody stopped through vcft, one killed for memory, a health check that turned unhealthy (outcome unexpected); the stream ended before its time, which is the engine not reached (outcome lost, exit 1). An end is asked for where vcft itself was stopping, killing, restarting, deleting, updating, rolling back or reverting the container when it ended; it is recorded ten seconds after it was heard, when vcft\*(Aqs own event had the time to arrive. What the engine does for itself — a command executed in a container, a mount, the cleanup after an end — is not recorded. What is unexpected or lost is told through the notifier (ntfr): the notice vcft.engine.container\-unexpected of the container, vcft.engine.lost of the engine, critical; who gets it is ntfr\*(Aqs routing. Only what happens while the command runs is heard. The other engines are polled; their event streams are not read.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-engine\fR \fI<CONTAINER_ENGINE>\fR
 the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
 .TP
 \fB\-\-duration\fR \fI<DURATION>\fR

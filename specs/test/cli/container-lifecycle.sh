@@ -9,24 +9,24 @@
 e="podman:///user"
 img="docker.io/library/ubuntu:24.04"
 
-rc=0; "$bin" create container --target "$e/c1" > "$work/noimage.txt" 2>&1 || rc=$?
+rc=0; "$bin" create container --container "$e/c1" > "$work/noimage.txt" 2>&1 || rc=$?
 test "$rc" != 0
 grep -q -- '--image' "$work/noimage.txt"
-"$bin" create container --target "$e/c1" --image "$img" --env A=1 --publish 8081:80 --label env=test --command "sleep 60" --dry-run true > "$work/dry.txt" 2>&1
+"$bin" create container --container "$e/c1" --image "$img" --env A=1 --publish 8081:80 --label env=test --command "sleep 60" --dry-run true > "$work/dry.txt" 2>&1
 grep -q 'DRY RUN: nothing changed' "$work/dry.txt"
 test ! -e "$STUB_DIR/c.c1"
 if grep -q '^pull|' <<<"$(calls)"; then echo "container-lifecycle.sh:18: this must not have happened" >&2; exit 1; fi
 
-"$bin" create container --target "$e/c1" --image "$img" --memory 1GiB --label env=test --output json > "$work/create.json" 2> /dev/null
+"$bin" create container --container "$e/c1" --image "$img" --memory 1GiB --label env=test --output json > "$work/create.json" 2> /dev/null
 test "$(jq -r '"\(.state)|\(.pulled.digest)|\(.pulled.verified)|\(.memory)"' "$work/create.json")" = "created|$digest|index|1GiB"
 grep -qx "pull|--quiet|docker.io/library/ubuntu@$digest" <<<"$(calls)"
 grep -qx "tag|docker.io/library/ubuntu@$digest|$img" <<<"$(calls)"
 test "$(cstate c1)" = created
 grep -qx 'env=test' "$STUB_DIR/l.c1"
-rc=0; "$bin" create container --target "$e/c1" --image "$img" > "$work/twice.txt" 2>&1 || rc=$?
+rc=0; "$bin" create container --container "$e/c1" --image "$img" > "$work/twice.txt" 2>&1 || rc=$?
 test "$rc" != 0
 
-"$bin" run container --target "$e/c2" --image "$img" > "$work/run.txt" 2>&1
+"$bin" run container --container "$e/c2" --image "$img" > "$work/run.txt" 2>&1
 grep -q 'podman:///user/c2: created from docker.io/library/ubuntu:24.04; running' "$work/run.txt"
 test "$(cstate c2)" = running
 test "$(calls | grep -c '^pull|')" = 1
@@ -48,25 +48,25 @@ grep -q "$pinned (verified: pinned)" "$work/digest.txt"
 grep -qx "pull|--quiet|docker.io/library/debian@$pinned" <<<"$(calls)"
 ! grep -q 'manifest|inspect|docker.io/library/debian:12$' <<<"$(calls)" || test "$(calls | grep -c 'manifest|inspect|docker.io/library/debian:12$')" = 1
 
-"$bin" commit container --target "$e/c2" --name localhost/c2-image:1 > "$work/commit.txt" 2>&1
+"$bin" commit container --container "$e/c2" --name localhost/c2-image:1 > "$work/commit.txt" 2>&1
 grep -q 'podman:///user/c2: committed as localhost/c2-image:1' "$work/commit.txt"
 "$bin" list images > "$work/images.txt" 2>&1
 grep -q '^localhost/c2-image:1 ' "$work/images.txt"
-rc=0; "$bin" commit container --target "$e/nosuch" --name localhost/x:1 > "$work/commit-none.txt" 2>&1 || rc=$?
+rc=0; "$bin" commit container --container "$e/nosuch" --name localhost/x:1 > "$work/commit-none.txt" 2>&1 || rc=$?
 test "$rc" != 0
 
-rc=0; "$bin" delete container --target "$e/c2" > "$work/delete-running.txt" 2>&1 || rc=$?
+rc=0; "$bin" delete container --container "$e/c2" > "$work/delete-running.txt" 2>&1 || rc=$?
 test "$rc" != 0
 test -e "$STUB_DIR/c.c2"
-"$bin" delete container --target "$e/c2" --force true --dry-run true > "$work/delete-dry.txt" 2>&1
+"$bin" delete container --container "$e/c2" --force true --dry-run true > "$work/delete-dry.txt" 2>&1
 grep -q 'DRY RUN: nothing changed' "$work/delete-dry.txt"
 test -e "$STUB_DIR/c.c2"
-"$bin" delete container --target "$e/c2" --force true > "$work/delete-force.txt" 2>&1
+"$bin" delete container --container "$e/c2" --force true > "$work/delete-force.txt" 2>&1
 test ! -e "$STUB_DIR/c.c2"
-"$bin" delete container --target "$e/c1" > "$work/delete.txt" 2>&1
+"$bin" delete container --container "$e/c1" > "$work/delete.txt" 2>&1
 grep -q 'container podman:///user/c1 deleted' "$work/delete.txt"
 test ! -e "$STUB_DIR/c.c1"
-rc=0; "$bin" delete container --target "$e/c1" > "$work/delete-none.txt" 2>&1 || rc=$?
+rc=0; "$bin" delete container --container "$e/c1" > "$work/delete-none.txt" 2>&1 || rc=$?
 test "$rc" != 0
 "$bin" list events --output json > "$work/events.json" 2> /dev/null
 for c in 'create container' 'run container' 'commit container' 'delete container'; do

@@ -66,15 +66,41 @@ pub fn registry() -> Result<Registry, u8> {
     })
 }
 
-/// `--target` given, or exit 1 naming what it must be.
+/// A value given, or exit 1 naming its flag and what it must be.
 pub fn need<'a>(target: Option<&'a String>, what: &str, hint: &str) -> Result<&'a str, u8> {
     match target.map(|t| t.trim()).filter(|t| !t.is_empty()) {
         Some(t) => Ok(t),
+        None if what.starts_with("--") => {
+            say(msgs::NEEDED, &[("what", what), ("hint", hint)]);
+            Err(1)
+        }
         None => {
-            say(msgs::NEEDED, &[("what", &format!("--target ({what})")), ("hint", hint)]);
+            say(msgs::NEEDED, &[("what", &format!("{} ({what})", flag_of_what(what))), ("hint", hint)]);
             Err(1)
         }
     }
+}
+
+/// The flag that names a value, by what it is (`need`'s words).
+fn flag_of_what(what: &str) -> String {
+    let w = what.to_ascii_lowercase();
+    let flag = if w.contains("container, pod or stack") {
+        "--container, --pod or --stack"
+    } else if w.contains("copied to") {
+        "--target"
+    } else if w.contains("source") && !w.contains("images' source") && !w.contains("rule's source") || w.contains("archive") || w.contains("image copied") {
+        "--source"
+    } else if w.contains("name") || w.contains("snapshot") {
+        "--name"
+    } else {
+        return ["container", "pod", "stack", "workload", "engine", "platform", "registry", "repository", "volume", "network", "node", "image"].iter().find(|k| w.contains(*k)).map(|k| format!("--{k}")).unwrap_or_else(|| "--container".into());
+    };
+    flag.to_string()
+}
+
+/// The flag of a command's object as a call writes it (`--container`, `--engine` …).
+pub fn object_flag(command: &str) -> String {
+    format!("--{}", vcft_lib_core::objects(&vcft_lib_core::surface::FAMILY, command).first().copied().unwrap_or("container"))
 }
 
 /// The refusal for a provider without a client: exit 2, as a command not built yet.
@@ -222,7 +248,7 @@ pub fn podman(reg: &Registry, uri_: &str) -> Result<(Entry, Engine), u8> {
     }
 }
 
-/// The engine a command acts on: --target, else the default engine.
+/// The engine a command acts on: its object flag, else the default engine.
 pub fn engine_of(reg: &Registry, target: Option<&String>) -> Result<(Entry, Engine), u8> {
     let t = target.map(|t| t.trim().trim_end_matches('/').to_string()).filter(|t| !t.is_empty()).unwrap_or_else(registry::default_engine);
     if !t.contains("://") {
@@ -232,7 +258,7 @@ pub fn engine_of(reg: &Registry, target: Option<&String>) -> Result<(Entry, Engi
     podman(reg, &t)
 }
 
-/// The engines a list reads: --target, else every registered one (the
+/// The engines a list reads: its object flag, else every registered one (the
 /// default engine when none is registered).
 pub fn engines_of(reg: &Registry, target: Option<&String>) -> Result<Vec<Entry>, u8> {
     match target.map(|t| t.trim().trim_end_matches('/')).filter(|t| !t.is_empty()) {
@@ -251,7 +277,7 @@ pub fn engines_of(reg: &Registry, target: Option<&String>) -> Result<Vec<Entry>,
     }
 }
 
-/// An object named by --target, on its engine.
+/// An object named by its object flag, on its engine.
 pub struct On {
     /// the object's URI (`podman:///user/web`)
     pub uri: String,
@@ -261,7 +287,7 @@ pub struct On {
     pub name: String,
 }
 
-/// The object of `kind` a --target names: its URI on an engine, or a bare
+/// The object of `kind` its object flag names: its URI on an engine, or a bare
 /// name on the default engine.
 pub fn resolve(reg: &Registry, target: Option<&String>, kind: &str) -> Result<On, u8> {
     let hint = match kind {
@@ -401,7 +427,7 @@ pub fn preview(ctx: &Ctx, engine: &Engine, target: &str, calls: &[Vec<String>], 
         say(8121, &[("what", l)]);
     }
     say(8120, &[("command", &format!("aoex vcft {}", ctx.command)), ("summary", summary)]);
-    let mut text = format!("DRY RUN — aoex vcft {} --target {target}\n", ctx.command);
+    let mut text = format!("DRY RUN — aoex vcft {} {} {target}\n", ctx.command, crate::ops::object_flag(&ctx.command));
     if !state.is_empty() {
         text.push_str(&format!("  state now: {state}\n"));
     }
@@ -1045,7 +1071,7 @@ pub fn pod_act(ctx: &Ctx, target: Option<&String>, verb: &str, force: bool) -> D
         v => Some(pm::plan::pod_act(v, &on.name)),
     };
     if verb == "rm" && (state == "running" || state == "degraded") && !force {
-        return Err(refuse(ctx, &on.uri, "the pod is running — stop it first, or --force"));
+        return Err(refuse(ctx, &on.uri, "the pod is running — stop it first, or --force true"));
     }
     let Some(call) = call else {
         if ctx.dry {
@@ -1102,7 +1128,7 @@ pub fn stats_engine(ctx: &Ctx, target: Option<&String>, follow: bool) -> Done {
     }
 }
 
-/// A container's --target resolved without a word said (the access check's
+/// A container's its object flag resolved without a word said (the access check's
 /// four eyes read its labels): `None` where it is no Podman container.
 pub fn resolve_quiet(reg: &Registry, target: &str) -> Option<On> {
     let t = target.trim().trim_end_matches('/');

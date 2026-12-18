@@ -16,7 +16,7 @@ refused() { # <why> <arguments…>
     grep -q -- "$why" "$work/refused.txt" || { cat "$work/refused.txt"; exit 1; }
 }
 
-"$bin" create container --target "$e/app" --image "$img" --memory 1GiB --user 1000:1000 --workdir /srv/app --hostname app-01 \
+"$bin" create container --container "$e/app" --image "$img" --memory 1GiB --user 1000:1000 --workdir /srv/app --hostname app-01 \
     --dns 192.0.2.53 --dns-search example.net --cpu-pin 0-1 --cpu-weight high --memory-reserve 512MiB --swap 2GiB --pids-limit 256 \
     --read-only on --device /dev/fuse --gpu 0 --cap-drop all --cap-add net_bind_service --security-opt no-new-privileges \
     --log-driver journald --log-opt tag=app --stop-signal int --stop-timeout 30s > "$work/o.txt" 2>&1 || { cat "$work/o.txt"; exit 1; }
@@ -26,13 +26,13 @@ for x in '|--user|1000:1000|' '|--workdir|/srv/app|' '|--hostname|app-01|' '|--d
 done
 
 # a privileged container by another name, or no such setting: refused, nothing made
-refused 'privileged container by another name' create container --target "$e/x" --image "$img" --cap-add all
-refused 'privileged one by another name' create container --target "$e/x" --image "$img" --security-opt seccomp=unconfined
-refused 'privileged container by another name' create container --target "$e/x" --image "$img" --security-opt label=disable
-refused 'a device of the host' create container --target "$e/x" --image "$img" --device /etc/shadow
-refused 'a Linux capability' create container --target "$e/x" --image "$img" --cap-add superuser
-refused 'an absolute path' create container --target "$e/x" --image "$img" --workdir srv
-refused 'a name server' create container --target "$e/x" --image "$img" --dns ns1
-refused 'low, normal, high' create container --target "$e/x" --image "$img" --cpu-weight 1
-refused 'a signal' create container --target "$e/x" --image "$img" --stop-signal STOP
+refused 'privileged container by another name' create container --container "$e/x" --image "$img" --cap-add all
+refused 'privileged one by another name' create container --container "$e/x" --image "$img" --security-opt seccomp=unconfined
+refused 'privileged container by another name' create container --container "$e/x" --image "$img" --security-opt label=disable
+refused 'a device of the host' create container --container "$e/x" --image "$img" --device /etc/shadow
+refused 'a Linux capability' create container --container "$e/x" --image "$img" --cap-add superuser
+refused 'an absolute path' create container --container "$e/x" --image "$img" --workdir srv
+refused 'a name server' create container --container "$e/x" --image "$img" --dns ns1
+refused 'low, normal, high' create container --container "$e/x" --image "$img" --cpu-weight 1
+refused 'a signal' create container --container "$e/x" --image "$img" --stop-signal STOP
 test ! -e "$STUB_DIR/c.x"

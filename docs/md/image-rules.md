@@ -13,15 +13,15 @@ topic: image-rules
 
 | Part | What it says |
 |---|---|
-| `--target` | the images it is for: a registry (`quay.io`), a repository (`docker.io/library`), one image (`docker.io/library/nginx`), or `*` for every one |
+| `--image` | the images it is for: a registry (`quay.io`), a repository (`docker.io/library`), one image (`docker.io/library/nginx`), or `*` for every one |
 | `--key` | a public key (a PEM file); it is kept in the rule, the file is not needed later; repeatable, a signature by one of the keys is enough |
 | `--unsigned` | what happens without such a signature: `refuse` (the default) · `warn` · `allow` |
 
 ```sh
-aoex vcft create image-rule --target quay.io/team --key team.pub
-aoex vcft create image-rule --target docker.io --unsigned warn
+aoex vcft create image-rule --image quay.io/team --key team.pub
+aoex vcft create image-rule --image docker.io --unsigned warn
 aoex vcft list image-rules
-aoex vcft delete image-rule --target docker.io
+aoex vcft delete image-rule --image docker.io
 ```
 
 `--vulnerable`, `--severity` and `--scan-age` say what its scan must show: [`image-scans.md`](image-scans.md).
@@ -58,9 +58,9 @@ aoex vcft delete image-rule --target docker.io
 
 ```sh
 aoex cert create key --file team.pem --algorithm ec-p256 --public-file team.pub
-aoex vcft push image --target localhost/web:1 --name quay.io/team/web:1
+aoex vcft push image --image localhost/web:1 --name quay.io/team/web:1
 aoex vcft pull image --source quay.io/team/web:1
-aoex vcft sign image --target quay.io/team/web:1 --key file:/secure/team.pem
+aoex vcft sign image --image quay.io/team/web:1 --key file:/secure/team.pem
 ```
 
 - `--key` is a reference (`file:`, `safe://…`, `env:`), never the key itself; the key is ECDSA P-256 in PEM (PKCS #8).

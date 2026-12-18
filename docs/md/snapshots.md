@@ -25,11 +25,11 @@ topic: snapshots
 
 | Command | What it does |
 |---|---|
-| `list snapshots --target <container>` | the container's snapshots of both kinds, newest first; empty = every container's |
-| `show snapshot --target <container> --name <n>` | one snapshot: kind, time, owner, retention, size, the image or the archive |
-| `create snapshot --target <container> --name <n>` | takes one (`--snapshot-kind`, `--leave-running`, `--retention`) |
-| `revert snapshot --target <container> --name <n>` | the container made again from the snapshot, same name, same configuration |
-| `delete snapshot --target <container> --name <n>` | the snapshot's image or archive deleted |
+| `list snapshots --container <container>` | the container's snapshots of both kinds, newest first; empty = every container's |
+| `show snapshot --container <container> --name <n>` | one snapshot: kind, time, owner, retention, size, the image or the archive |
+| `create snapshot --container <container> --name <n>` | takes one (`--snapshot-kind`, `--leave-running`, `--retention`) |
+| `revert snapshot --container <container> --name <n>` | the container made again from the snapshot, same name, same configuration |
+| `delete snapshot --container <container> --name <n>` | the snapshot's image or archive deleted |
 
 ## Revert
 

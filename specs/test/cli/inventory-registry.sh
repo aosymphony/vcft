@@ -22,7 +22,7 @@ grep -q 'VCFT1094W' "$work/list.err"
 grep -q 'aoex invt import registry --from vcft' "$work/list.err"
 test "$(jq -r '[.platforms[] | select(.uri == "kubernetes://kind-lab:16443" or .uri == "incus://incus-lab.example.internal:19110")] | length' "$work/list.json")" = 2
 
-"$bin" add engine --target podman://h1.example.internal --name h1 > "$work/add.txt" 2>&1
+"$bin" add engine --engine podman://h1.example.internal --name h1 > "$work/add.txt" 2>&1
 grep -q "podman://h1.example.internal" "$work/add.txt"
 reg="$store/invt/platforms.yaml"
 python3 - "$reg" <<'PY'
@@ -40,7 +40,7 @@ PY
 cmp "$store/vcft/platforms.yaml" "$work/old.yaml"
 "$bin" list platforms > "$work/again.txt" 2>&1
 ! grep -q 'VCFT1094W' "$work/again.txt" || exit 1
-"$bin" remove platform --target podman://h1.example.internal > "$work/remove.txt" 2>&1
+"$bin" remove platform --platform podman://h1.example.internal > "$work/remove.txt" 2>&1
 grep -q "podman://h1.example.internal" "$work/remove.txt"
 ! grep -q 'uri: podman://h1.example.internal' "$reg" || exit 1
 grep -q 'uri: proxmox://pve1.example.internal:8006' "$reg"

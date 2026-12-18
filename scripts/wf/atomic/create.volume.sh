@@ -2,14 +2,14 @@
 # create volume.sh — standalone shell form of ../../../specs/run/wf/atomic/create.volume.yaml.
 # Create a volume
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): VOLUME
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --label, --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${VOLUME:?required — set the VOLUME environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -36,6 +36,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: volume"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create volume --target "${TARGET}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create volume --volume "${VOLUME}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "create volume complete."

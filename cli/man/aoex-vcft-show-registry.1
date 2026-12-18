@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-show\-registry \- One registry: its address, its connection, its kind (Harbor, Quay, else the distribution API)
 .SH SYNOPSIS
-\fBaoex\-vcft\-show\-registry\fR <\fB\-\-target\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-show\-registry\fR <\fB\-\-registry\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 One registry: its address, its connection, its kind (Harbor, Quay, else the distribution API).
 .PP
 What vcft keeps of it (name, where its login is) and what it answers now: whether it is reached, over HTTPS or plain HTTP (a registry on this host only), how it wants to be asked (none, basic, token), whether the login is taken, and what it is — Harbor and Quay say so; every other registry is the distribution API and nothing more is known. Exit 1 where it is not reached.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-registry\fR \fI<REGISTRY>\fR
 the registry — oci://<registry> (oci://quay.io, oci://localhost:5000)
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]

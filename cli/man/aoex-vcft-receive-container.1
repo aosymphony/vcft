@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-receive\-container \- One step of a move to this node, asked by the node the container or pod comes from
 .SH SYNOPSIS
-\fBaoex\-vcft\-receive\-container\fR [\fB\-\-target\fR] <\fB\-\-move\fR> <\fB\-\-step\fR> [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-receive\-container\fR [\fB\-\-engine\fR] <\fB\-\-move\fR> <\fB\-\-step\fR> [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 One step of a move to this node, asked by the node the container or pod comes from.
 .PP
 docs/md/migration.md. `migrate container` runs it on the other node through the node API; a person calls `migrate container`.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-engine\fR \fI<CONTAINER_ENGINE>\fR
 the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
 .TP
 \fB\-\-move\fR \fI<MOVE>\fR

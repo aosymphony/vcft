@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-sign\-image \- Sign an image in its registry
 .SH SYNOPSIS
-\fBaoex\-vcft\-sign\-image\fR <\fB\-\-target\fR> <\fB\-\-key\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-sign\-image\fR <\fB\-\-image\fR> <\fB\-\-key\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Sign an image in its registry.
 .PP
 The image\*(Aqs digest is signed and the signature put beside the image in its registry, where cosign, podman and `verify image` read it. An image of several platforms is signed as a whole. Signatures that are there stay.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-image\fR \fI<IMAGE>\fR
 the image — <engine\-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine
 .TP
 \fB\-\-key\fR \fI<KEY_REF>\fR
