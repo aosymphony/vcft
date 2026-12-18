@@ -202,7 +202,7 @@ impl Client for Wasm {
 
     fn plan_absent(&self, name: &str, options: &BTreeMap<String, String>) -> Result<Vec<Call>> {
         let Some(module) = options.get("module").filter(|m| !m.is_empty() && !m.starts_with('-')) else {
-            return Err(refused(format!("no module {name} is kept: run it from its file — --target wasm:///user/{name}?module=<file.wasm>")));
+            return Err(refused(format!("no module {name} is kept: run it from its file — --container wasm:///user/{name}?module=<file.wasm>")));
         };
         if !std::path::Path::new(module).is_file() {
             return Err(failed(ErrorKind::NotFound, format!("no such module file {module}")));

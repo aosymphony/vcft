@@ -76,7 +76,7 @@ fn err(o: &Output) -> String {
 #[test]
 fn a_community_estate_refuses_it_and_an_orchestrators_container_is_never_doubled() {
     let e = Estate::new("community");
-    let o = e.run("ao01", &["add", "failover", "--target", "podman+node://ao01/system/web"]);
+    let o = e.run("ao01", &["add", "failover", "--container", "podman+node://ao01/system/web"]);
     assert_eq!(o.status.code(), Some(1));
     assert!(err(&o).contains("container failover is an enterprise feature"), "{}", err(&o));
     let o = e.run("ao01", &["watch", "failovers"]);
@@ -84,11 +84,11 @@ fn a_community_estate_refuses_it_and_an_orchestrators_container_is_never_doubled
     assert!(err(&o).contains("enterprise feature"), "{}", err(&o));
     // an orchestrator reschedules by itself — refused before the edition is asked
     let e = Estate::new("enterprise");
-    let o = e.run("ao01", &["add", "failover", "--target", "kubernetes://api.k8s:6443/shop/web"]);
+    let o = e.run("ao01", &["add", "failover", "--container", "kubernetes://api.k8s:6443/shop/web"]);
     assert_eq!(o.status.code(), Some(1));
     assert!(err(&o).contains("vcft never starts a second copy"), "{}", err(&o));
     // a floating address is not built
-    let o = e.run("ao01", &["add", "failover", "--target", "podman+node://ao01/system/web", "--address", "floating:10.0.0.9"]);
+    let o = e.run("ao01", &["add", "failover", "--container", "podman+node://ao01/system/web", "--address", "floating:10.0.0.9"]);
     assert_eq!(o.status.code(), Some(1), "{}", err(&o));
     assert!(err(&o).contains("floating address"), "{}", err(&o));
 }
@@ -114,14 +114,14 @@ fn list_status_and_the_gate_read_the_one_state_of_vms_and_containers() {
     let ao01 = v["hosts"].as_array().unwrap().iter().find(|h| h["host"] == "ao01").unwrap().clone();
     assert_eq!((ao01["containers"].as_u64(), ao01["container_watch"].as_str()), (Some(1), Some("off")), "{v}");
     // the gate: on its host only
-    let ok = e.run("ao01", &["verify", "start", "--target", "podman+node://ao01/system/web", "--output", "json"]);
+    let ok = e.run("ao01", &["verify", "start", "--container", "podman+node://ao01/system/web", "--output", "json"]);
     assert!(ok.status.success(), "{}", err(&ok));
     assert_eq!(json_of(&ok)["allowed"], true);
-    let no = e.run("ao02", &["verify", "start", "--target", "podman+node://ao02/system/web", "--output", "json"]);
+    let no = e.run("ao02", &["verify", "start", "--container", "podman+node://ao02/system/web", "--output", "json"]);
     assert_eq!(no.status.code(), Some(1));
     assert!(json_of(&no)["reason"].as_str().unwrap().contains("ao01"), "{}", String::from_utf8_lossy(&no.stdout));
     // ao01 fencing: nowhere, not even there
     vvft_failover::change_at(&e.state(), "test", "ao03", &|| "2026-12-06T12:00:01Z".into(), &mut |s| vvft_failover::decide::begin_fence(s, "ao01", "ao03", "a1", "now", &Default::default())).unwrap();
-    assert_eq!(e.run("ao01", &["verify", "start", "--target", "podman+node://ao01/system/web"]).status.code(), Some(1));
+    assert_eq!(e.run("ao01", &["verify", "start", "--container", "podman+node://ao01/system/web"]).status.code(), Some(1));
     assert_eq!(json_of(&e.run("ao02", &["list", "failovers", "--output", "json"]))["failovers"][0]["state"], "unfenced");
 }

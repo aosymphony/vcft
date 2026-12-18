@@ -121,45 +121,45 @@ impl Estate {
 fn a_systemd_nspawn_host_through_the_command() {
     let e = Estate::new();
     let engine = "nspawn:///system";
-    e.ok(&["add", "engine", "--target", engine, "--name", "machines"]);
+    e.ok(&["add", "engine", "--engine", engine, "--name", "machines"]);
     let engines = e.ok(&["list", "engines"]);
     assert_eq!((engines["engines"][0]["state"].as_str(), engines["engines"][0]["reason"].as_str(), engines["engines"][0]["built"].as_bool()), (Some("running"), Some("systemd-machined, systemd 257 (stand-in)"), Some(true)));
-    assert_eq!(e.ok(&["verify", "engine", "--target", engine])["ok"], true);
+    assert_eq!(e.ok(&["verify", "engine", "--engine", engine])["ok"], true);
     // the containers of machined, never its VMs, with the images that rest
     let l = e.ok(&["list", "containers"]);
     let rows: Vec<(&str, &str, &str)> = l["containers"].as_array().unwrap().iter().map(|c| (c["name"].as_str().unwrap(), c["state"].as_str().unwrap(), c["uri"].as_str().unwrap())).collect();
     assert_eq!(rows, [("web", "running", "nspawn:///system/web"), ("build", "stopped", "nspawn:///system/build")]);
     let uri = "nspawn:///system/web";
-    assert_eq!(e.ok(&["show", "container", "--target", uri])["ip_addresses"][0], "10.0.0.2");
+    assert_eq!(e.ok(&["show", "container", "--container", uri])["ip_addresses"][0], "10.0.0.2");
     // a dry run shows machinectl's call and makes none
-    let dry = e.ok(&["stop", "container", "--target", uri, "--dry-run"]);
+    let dry = e.ok(&["stop", "container", "--container", uri, "--dry-run"]);
     assert!(dry["would_run"][0].as_str().unwrap().ends_with("machinectl --no-ask-password poweroff web"), "{dry}");
     assert!(!e.asked().contains("poweroff"), "a dry run asks nothing but the state");
-    let stopped = e.ok(&["stop", "container", "--target", uri]);
+    let stopped = e.ok(&["stop", "container", "--container", uri]);
     assert_eq!((stopped["state_before"].as_str(), stopped["state"].as_str()), (Some("running"), Some("stopped")));
-    assert_eq!(e.ok(&["stop", "container", "--target", uri])["detail"], "nothing to do");
-    assert!(e.no(&["exec", "container", "--target", uri, "--command", "id"]).contains("needs it running"));
-    assert_eq!(e.ok(&["start", "container", "--target", uri])["state"], "running");
-    assert_eq!(e.ok(&["restart", "container", "--target", uri])["state"], "running");
+    assert_eq!(e.ok(&["stop", "container", "--container", uri])["detail"], "nothing to do");
+    assert!(e.no(&["exec", "container", "--container", uri, "--command", "id"]).contains("needs it running"));
+    assert_eq!(e.ok(&["start", "container", "--container", uri])["state"], "running");
+    assert_eq!(e.ok(&["restart", "container", "--container", uri])["state"], "running");
     assert!(e.asked().contains("machinectl --no-ask-password reboot web"));
     // no right in polkit: machined's refusal is the answer, recorded as refused
-    let refused = e.no(&["start", "container", "--target", "nspawn:///system/build"]);
+    let refused = e.no(&["start", "container", "--container", "nspawn:///system/build"]);
     assert!(refused.contains("VCFT1029E") && refused.contains("Access denied"), "{refused}");
-    assert_eq!(e.ok(&["logs", "container", "--target", uri, "--tail", "2"])["lines"][1], "web login: ");
+    assert_eq!(e.ok(&["logs", "container", "--container", uri, "--tail", "2"])["lines"][1], "web login: ");
     assert!(e.asked().contains("journalctl --unit systemd-nspawn@web.service --no-pager --output cat --lines 2"));
     // the session: its command's output, opened and closed in the events
-    let x = e.run(&["exec", "container", "--target", uri, "--command", "echo in-the-machine"]);
+    let x = e.run(&["exec", "container", "--container", uri, "--command", "echo in-the-machine"]);
     assert!(x.status.success(), "{}", String::from_utf8_lossy(&x.stderr));
     assert_eq!(String::from_utf8_lossy(&x.stdout), "in-the-machine\n");
     let err = String::from_utf8_lossy(&x.stderr).into_owned();
     assert!(err.contains("VCFT1070I") && err.contains("VCFT1071I") && err.contains("exit 0"), "{err}");
-    let ev = e.ok(&["list", "events", "--target", uri]);
+    let ev = e.ok(&["list", "events", "--engine", uri]);
     let outcomes: Vec<&str> = ev["events"].as_array().unwrap().iter().filter(|x| x["command"] == "exec container").map(|x| x["outcome"].as_str().unwrap()).collect();
     assert!(outcomes.contains(&"opened") && outcomes.contains(&"closed") && outcomes.contains(&"refused"), "{ev}");
     // what vcft does not do on this engine says so
-    assert!(e.no(&["pause", "container", "--target", uri]).contains("kill, pause and unpause are built for Podman engines"));
-    assert!(e.no(&["top", "container", "--target", uri]).contains("built for Podman engines"));
-    assert!(e.no(&["status", "container", "--target", "nspawn:///system/nosuch"]).contains("VCFT1013E"));
+    assert!(e.no(&["pause", "container", "--container", uri]).contains("kill, pause and unpause are built for Podman engines"));
+    assert!(e.no(&["top", "container", "--container", uri]).contains("built for Podman engines"));
+    assert!(e.no(&["status", "container", "--container", "nspawn:///system/nosuch"]).contains("VCFT1013E"));
 }
 
 // tests: list containers, status container, start container, stop container, logs container, exec container, verify engine
@@ -171,29 +171,29 @@ fn an_incus_server_through_the_command() {
     let socket = e.d.path().join("unix.socket");
     std::fs::write(&socket, "").unwrap();
     let engine_uri = format!("{engine}?socket={}", socket.display());
-    e.ok(&["add", "engine", "--target", &engine_uri, "--name", "incus1"]);
-    assert_eq!(e.ok(&["verify", "engine", "--target", &engine_uri])["version"], "incus 6.0.4, API 1.0");
+    e.ok(&["add", "engine", "--engine", &engine_uri, "--name", "incus1"]);
+    assert_eq!(e.ok(&["verify", "engine", "--engine", &engine_uri])["version"], "incus 6.0.4, API 1.0");
     let l = e.ok(&["list", "containers"]);
     let names: Vec<&str> = l["containers"].as_array().unwrap().iter().map(|c| c["name"].as_str().unwrap()).collect();
     assert_eq!(names, ["db1", "held"], "the virtual machine is vvft's");
     assert!(e.asked().contains(&format!("--unix-socket {} http://localhost/1.0/instances?recursion=2&all-projects=true", socket.display())));
     let uri = format!("{engine_uri}/db1");
-    assert_eq!(e.ok(&["status", "container", "--target", &uri])["state"], "running");
-    let dry = e.ok(&["stop", "container", "--target", &uri, "--timeout", "30", "--dry-run"]);
+    assert_eq!(e.ok(&["status", "container", "--container", &uri])["state"], "running");
+    let dry = e.ok(&["stop", "container", "--container", &uri, "--timeout", "30", "--dry-run"]);
     assert!(dry["would_run"][0].as_str().unwrap().contains("-X PUT") && dry["would_run"][0].as_str().unwrap().contains("/1.0/instances/db1/state?project=default"), "{dry}");
     // the state API, its operation waited for, the state read again
-    let stopped = e.ok(&["stop", "container", "--target", &uri, "--timeout", "30"]);
+    let stopped = e.ok(&["stop", "container", "--container", &uri, "--timeout", "30"]);
     assert_eq!((stopped["state_before"].as_str(), stopped["state"].as_str()), (Some("running"), Some("stopped")));
     let asked = e.asked();
     assert!(asked.contains(r#"{"action":"stop","force":false,"timeout":30}"#) && asked.contains("/1.0/operations/op-1/wait?timeout="), "{asked}");
-    assert_eq!(e.ok(&["start", "container", "--target", &uri])["state"], "running");
+    assert_eq!(e.ok(&["start", "container", "--container", &uri])["state"], "running");
     // an AO workload is its owner's
-    assert!(e.no(&["stop", "container", "--target", &format!("{engine_uri}/held")]).contains("prot"));
-    assert_eq!(e.ok(&["logs", "container", "--target", &uri])["lines"][0], "db1 login: ");
-    let x = e.run(&["exec", "container", "--target", &uri, "--command", "echo in-db1"]);
+    assert!(e.no(&["stop", "container", "--container", &format!("{engine_uri}/held")]).contains("prot"));
+    assert_eq!(e.ok(&["logs", "container", "--container", &uri])["lines"][0], "db1 login: ");
+    let x = e.run(&["exec", "container", "--container", &uri, "--command", "echo in-db1"]);
     assert_eq!(String::from_utf8_lossy(&x.stdout), "in-db1\n", "{}", String::from_utf8_lossy(&x.stderr));
     assert!(e.asked().contains("incus exec --project default --force-noninteractive db1 -- sh -c echo in-db1"));
-    assert!(e.no(&["status", "container", "--target", &format!("{engine_uri}/gone")]).contains("VCFT1013E"));
+    assert!(e.no(&["status", "container", "--container", &format!("{engine_uri}/gone")]).contains("VCFT1013E"));
 }
 
 /// MAKE A FILE THIS TEST WROTE RUNNABLE, without "Text file busy": a file

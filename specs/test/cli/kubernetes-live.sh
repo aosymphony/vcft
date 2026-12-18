@@ -25,13 +25,13 @@ step() { echo "== $*"; }
 
 step "add platform: the cluster with its credentials (kept in vcft's store, 0600)"
 install -m 600 "$cred" "$work/given.env"
-"$bin" add platform --target "$k" --name live --credentials "$work/given.env" > "$work/add.txt" 2>&1
+"$bin" add platform --platform "$k" --name live --credentials "$work/given.env" > "$work/add.txt" 2>&1
 grep -q "platform $k registered as live (Kubernetes" "$work/add.txt"
 "$bin" list platforms --output json > "$work/platforms.json" 2> /dev/null
 jq -e --arg k "$k" '.platforms[] | select(.uri == $k) | .provider == "kubernetes" and .type == "orchestrator" and .state == "configured" and .credentials == true' "$work/platforms.json" > /dev/null
 
 step "verify platform: reached, the rights asked"
-vrc=0; "$bin" verify platform --target "$k" --output json > "$work/verify.json" 2> "$work/verify.err" || vrc=$?
+vrc=0; "$bin" verify platform --platform "$k" --output json > "$work/verify.json" 2> "$work/verify.err" || vrc=$?
 jq -e '.reached == true and (.version | startswith("v")) and (.rights | length) == 18 and .type == "orchestrator"' "$work/verify.json" > /dev/null
 jq -r '"   \(.distribution) \(.version), by \(.auth); levels: \(.levels | join(", ") | if . == "" then "none" else . end); \(.missing) right(s) missing; \(.nodes // "?") node(s), \(.namespaces // "?") namespace(s), \(.containers // "?") container(s)"' "$work/verify.json"
 # every missing right names its grant, and is said as a warning
@@ -42,7 +42,7 @@ grep -q VCFT1090S "$work/verify.err"
 if ! jq -e '.levels | index("read") != null' "$work/verify.json" > /dev/null; then
     # credentials without the read level: verify says so (exit 1), a list names the refusal, nothing is made up
     test "$vrc" = 1 && jq -e '.ok == false' "$work/verify.json" > /dev/null
-    "$bin" list pods --target "$k" --output json > "$work/pods.json" 2> "$work/pods.err"
+    "$bin" list pods --engine "$k" --output json > "$work/pods.json" 2> "$work/pods.err"
     jq -e '(.pods | length) == 0 and (.unreached | length) == 1 and (.unreached[0].reason | contains("HTTP 403"))' "$work/pods.json" > /dev/null
     grep -q 'VCFT1047W' "$work/pods.err"
     echo "READ ONLY: the credentials lack the read level — the cluster is reached, $(jq .missing "$work/verify.json") missing grant(s) named, the pods refused (HTTP 403); nothing was changed"
@@ -53,7 +53,7 @@ test "$vrc" = 0 && jq -e '.ok == true' "$work/verify.json" > /dev/null
 step "the registry: list, probe"
 "$bin" list engines --output json > "$work/engines.json" 2> /dev/null
 jq -e --arg k "$k" '.engines[] | select(.uri == $k) | .provider == "kubernetes" and .built == true and .state == "running"' "$work/engines.json" > /dev/null
-rc=0; "$bin" add platform --target "$k/some-namespace" > "$work/add-ns.txt" 2>&1 || rc=$?
+rc=0; "$bin" add platform --platform "$k/some-namespace" > "$work/add-ns.txt" 2>&1 || rc=$?
 test "$rc" = 1
 
 step "list containers, pods, workloads (every registered engine: the cluster)"
@@ -70,17 +70,17 @@ jq -e --arg k "$k" 'all(.containers[]; (.uri | startswith($k + "/")) and .engine
 
 step "show, status, logs of a running container"
 c="$(jq -r '[.containers[] | select(.state == "running")][0].uri' "$work/containers.json")"
-"$bin" show container --target "$c" --output json > "$work/show.json" 2> /dev/null
+"$bin" show container --container "$c" --output json > "$work/show.json" 2> /dev/null
 jq -e --arg c "$c" '.uri == $c and .running == true and (.image | length) > 0' "$work/show.json" > /dev/null
-"$bin" status container --target "$c" > "$work/status.txt" 2>&1
+"$bin" status container --container "$c" > "$work/status.txt" 2>&1
 grep -q "$c: running" "$work/status.txt"
-"$bin" logs container --target "$c" --tail 5 > "$work/logs.txt" 2> "$work/logs.err"
+"$bin" logs container --container "$c" --tail 5 > "$work/logs.txt" 2> "$work/logs.err"
 test "$(wc -l < "$work/logs.txt")" -le 5
-rc=0; "$bin" show container --target "$k/kube-system/no-such-pod-vcft" > "$work/none.txt" 2>&1 || rc=$?
+rc=0; "$bin" show container --container "$k/kube-system/no-such-pod-vcft" > "$work/none.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'VCFT1045E' "$work/none.txt"
 # an engine's verb a cluster has none of is refused, nothing asked
-rc=0; "$bin" pause container --target "$c" > "$work/pause.txt" 2>&1 || rc=$?
+rc=0; "$bin" pause container --container "$c" > "$work/pause.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'is not done on a Kubernetes platform' "$work/pause.txt"
 
@@ -89,10 +89,10 @@ if [ -z "$ns" ]; then
     exit 0
 fi
 n="$k/$ns"
-web_pods() { "$bin" list pods --target "$n" --output json 2> /dev/null | jq -r '.pods[] | select(.workload == "deployment/web" and .status == "Running") | .name'; }
+web_pods() { "$bin" list pods --engine "$n" --output json 2> /dev/null | jq -r '.pods[] | select(.workload == "deployment/web" and .status == "Running") | .name'; }
 wait_ready() { # <replicas>: the Deployment web has that many ready, all updated
     for _ in $(seq 60); do
-        "$bin" list workloads --target "$n" --output json 2> /dev/null | jq -e --argjson r "$1" '.workloads[] | select(.name == "web") | .ready == $r and .updated == $r and .replicas == $r' > /dev/null && [ "$(web_pods | wc -l)" = "$1" ] && return 0
+        "$bin" list workloads --platform "$n" --output json 2> /dev/null | jq -e --argjson r "$1" '.workloads[] | select(.name == "web") | .ready == $r and .updated == $r and .replicas == $r' > /dev/null && [ "$(web_pods | wc -l)" = "$1" ] && return 0
         sleep 1
     done
     return 1
@@ -110,30 +110,30 @@ wait_ready 2
 p="$(web_pods | sed -n 1p)"
 
 step "exec container: a command (its output, its error output, its exit code)"
-rc=0; "$bin" exec container --target "$n/$p/app" --command 'echo out-$((6*7)); echo err >&2; exit 3' > "$work/exec.out" 2> "$work/exec.err" || rc=$?
+rc=0; "$bin" exec container --container "$n/$p/app" --command 'echo out-$((6*7)); echo err >&2; exit 3' > "$work/exec.out" 2> "$work/exec.err" || rc=$?
 test "$rc" = 3
 grep -qx 'out-42' "$work/exec.out"
 grep -qx 'err' "$work/exec.err"
 grep -q 'VCFT1070I' "$work/exec.err" && grep -q 'VCFT1071I.*exit 3' "$work/exec.err"
-_cap=$("$bin" exec container --target "$n/$p/side" --command 'hostname' 2> /dev/null); grep -qx "$p" <<<"$_cap"
+_cap=$("$bin" exec container --container "$n/$p/side" --command 'hostname' 2> /dev/null); grep -qx "$p" <<<"$_cap"
 
 step "exec container --tty true: a terminal session (a shell, typed into)"
-rc=0; printf 'echo typed-$((6*7)); tty; exit 5\n' | "$bin" exec container --target "$n/$p/app" --tty true > "$work/tty.out" 2> "$work/tty.err" || rc=$?
+rc=0; printf 'echo typed-$((6*7)); tty; exit 5\n' | "$bin" exec container --container "$n/$p/app" --tty true > "$work/tty.out" 2> "$work/tty.err" || rc=$?
 test "$rc" = 5
 grep -q 'typed-42' "$work/tty.out"
 grep -q '/dev/pts/' "$work/tty.out"
 # the session's pid file is gone, no shell is left behind
-"$bin" exec container --target "$n/$p/app" --command 'ls -A /tmp; ps -o args' > "$work/after.txt" 2> /dev/null
+"$bin" exec container --container "$n/$p/app" --command 'ls -A /tmp; ps -o args' > "$work/after.txt" 2> /dev/null
 ! grep -q 'vcft-session' "$work/after.txt" || exit 1
-"$bin" list events --target "$n/$p/app" --output json 2> /dev/null | jq -e '[.events[] | select(.command == "exec container")] | length >= 4' > /dev/null
+"$bin" list events --container "$n/$p/app" --output json 2> /dev/null | jq -e '[.events[] | select(.command == "exec container")] | length >= 4' > /dev/null
 
 step "restart workload: dry run changes nothing, the run replaces the pods"
 before="$(web_pods | sort | tr '\n' ' ')"
-"$bin" restart workload --target "$n/deployment/web" --dry-run true > "$work/restart-dry.txt" 2>&1
+"$bin" restart workload --workload "$n/deployment/web" --dry-run true > "$work/restart-dry.txt" 2>&1
 grep -q 'would call: PATCH .*/apis/apps/v1/namespaces/'"$ns"'/deployments/web .*restartedAt' "$work/restart-dry.txt"
 grep -q 'nothing was changed' "$work/restart-dry.txt"
 sleep 2; test "$(web_pods | sort | tr '\n' ' ')" = "$before"
-"$bin" restart workload --target "$n/deployment/web" --output json > "$work/restart.json" 2> /dev/null
+"$bin" restart workload --workload "$n/deployment/web" --output json > "$work/restart.json" 2> /dev/null
 jq -e '.ok == true and .state == "restarting" and (.restarted_at | length) > 0' "$work/restart.json" > /dev/null
 # shellcheck disable=SC2086
 wait_replaced $before || { echo "the pods $before were not replaced"; exit 1; }
@@ -142,38 +142,38 @@ echo "   pods $before→ $after"
 
 step "restart container: the container's workload is restarted; a bare pod's is refused"
 p="$(web_pods | sed -n 1p)"
-"$bin" restart container --target "$n/$p/app" > "$work/restart-ctr.txt" 2>&1
+"$bin" restart container --container "$n/$p/app" > "$work/restart-ctr.txt" 2>&1
 grep -q "$n/deployment/web: 2/2 ready → restarting" "$work/restart-ctr.txt"
 wait_replaced "$p"
-rc=0; "$bin" restart container --target "$n/bare/main" > "$work/restart-bare.txt" 2>&1 || rc=$?
+rc=0; "$bin" restart container --container "$n/bare/main" > "$work/restart-bare.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'it is a bare pod' "$work/restart-bare.txt"
 
 step "scale workload: 2 → 3 → 2; a DaemonSet refused"
-"$bin" scale workload --target "$n/deployment/web" --replicas 3 --dry-run true > "$work/scale-dry.txt" 2>&1
+"$bin" scale workload --workload "$n/deployment/web" --replicas 3 --dry-run true > "$work/scale-dry.txt" 2>&1
 grep -q 'would be scaled from 2 to 3' "$work/scale-dry.txt"
-"$bin" scale workload --target "$n/deployment/web" --replicas 3 > "$work/scale.txt" 2>&1
+"$bin" scale workload --workload "$n/deployment/web" --replicas 3 > "$work/scale.txt" 2>&1
 grep -q "$n/deployment/web: 2 replica(s) → 3 replica(s)" "$work/scale.txt"
 wait_ready 3
-"$bin" scale workload --target "$n/deployment/web" --replicas 2 > /dev/null 2>&1
+"$bin" scale workload --workload "$n/deployment/web" --replicas 2 > /dev/null 2>&1
 wait_ready 2
-"$bin" scale workload --target "$n/statefulset/db" --replicas 1 > "$work/scale-sts.txt" 2>&1
-rc=0; "$bin" scale workload --target "$k/kube-system/daemonset/kube-proxy" --replicas 2 > "$work/scale-ds.txt" 2>&1 || rc=$?
+"$bin" scale workload --workload "$n/statefulset/db" --replicas 1 > "$work/scale-sts.txt" 2>&1
+rc=0; "$bin" scale workload --workload "$k/kube-system/daemonset/kube-proxy" --replicas 2 > "$work/scale-ds.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'has no replicas to scale' "$work/scale-ds.txt"
-rc=0; "$bin" scale workload --target "$n/deployment/web" --replicas many > "$work/scale-bad.txt" 2>&1 || rc=$?
+rc=0; "$bin" scale workload --workload "$n/deployment/web" --replicas many > "$work/scale-bad.txt" 2>&1 || rc=$?
 test "$rc" = 1
 
 step "delete pod: the workload starts another in its place"
 p="$(web_pods | sed -n 1p)"
-"$bin" delete pod --target "$n/pod/$p" --dry-run true > "$work/delete-dry.txt" 2>&1
+"$bin" delete pod --pod "$n/pod/$p" --dry-run true > "$work/delete-dry.txt" 2>&1
 grep -q "would call: DELETE .*/api/v1/namespaces/$ns/pods/$p" "$work/delete-dry.txt"
-"$bin" delete pod --target "$n/pod/$p" > "$work/delete.txt" 2>&1
+"$bin" delete pod --pod "$n/pod/$p" > "$work/delete.txt" 2>&1
 grep -q "$n/pod/$p: Running → deleted — its deployment/web starts another in its place" "$work/delete.txt"
 for _ in $(seq 60); do grep -qx "$p" <<<"$(web_pods)" || break; sleep 1; done
 ! grep -qx "$p" <<<"$(web_pods)" || exit 1
 wait_ready 2
-rc=0; "$bin" delete pod --target "$n/pod/no-such-pod" > "$work/delete-none.txt" 2>&1 || rc=$?
+rc=0; "$bin" delete pod --pod "$n/pod/no-such-pod" > "$work/delete-none.txt" 2>&1 || rc=$?
 test "$rc" = 1
 
 step "the events: every change recorded"
@@ -181,6 +181,6 @@ step "the events: every change recorded"
 for cmd in "restart workload" "restart container" "scale workload" "delete pod" "exec container"; do
     jq -e --arg c "$cmd" '[.events[] | select(.command == $c)] | length > 0' "$work/events.json" > /dev/null || { echo "no event of $cmd"; exit 1; }
 done
-"$bin" remove platform --target "$k" > /dev/null 2>&1
+"$bin" remove platform --platform "$k" > /dev/null 2>&1
 test -z "$(ls "$AO_HOME/config/vcft/credentials/" 2> /dev/null)"
 echo "LIVE: read and changed in namespace $ns only"

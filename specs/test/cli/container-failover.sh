@@ -32,7 +32,7 @@ state="$store/vvft/failover/state"
 
 # 1 the community edition
 edition community
-rc=0; on ao01 "$bin" add failover --target "$web" > "$work/c-add.txt" 2>&1 || rc=$?
+rc=0; on ao01 "$bin" add failover --container "$web" > "$work/c-add.txt" 2>&1 || rc=$?
 test "$rc" = 1; grep -q 'container failover is an enterprise feature' "$work/c-add.txt"
 rc=0; on ao01 "$bin" watch failovers > "$work/c-watch.txt" 2>&1 || rc=$?
 test "$rc" = 1; grep -q 'enterprise feature' "$work/c-watch.txt"
@@ -44,9 +44,9 @@ test "$(jq -r '[.hosts[].host] | join(",")' "$work/c-status.json")" = 'ao01,ao02
 
 # 2 the enterprise edition: what is never built
 edition enterprise
-rc=0; on ao01 "$bin" add failover --target kubernetes://api.k8s:6443/shop/web > "$work/k8s.txt" 2>&1 || rc=$?
+rc=0; on ao01 "$bin" add failover --container kubernetes://api.k8s:6443/shop/web > "$work/k8s.txt" 2>&1 || rc=$?
 test "$rc" = 1; grep -q 'vcft never starts a second copy' "$work/k8s.txt"
-rc=0; on ao01 "$bin" add failover --target "$web" --address floating:10.0.0.9 > "$work/float.txt" 2>&1 || rc=$?
+rc=0; on ao01 "$bin" add failover --container "$web" --address floating:10.0.0.9 > "$work/float.txt" 2>&1 || rc=$?
 test "$rc" = 1; grep -q 'floating address' "$work/float.txt"
 test ! -e "$state"
 
@@ -61,9 +61,9 @@ grep -Eq '^container +web +ao01 +off +5 ' "$work/list.txt"
 on ao02 "$bin" status failover --output json > "$work/status.json"
 test "$(jq -r '.hosts[] | select(.host == "ao01") | "\(.containers)|\(.container_watch)"' "$work/status.json")" = '1|off'
 test "$(jq -r '.containers' "$work/status.json")" = 1
-on ao01 "$bin" verify start --target "$web" --output json > "$work/gate-yes.json"
+on ao01 "$bin" verify start --container "$web" --output json > "$work/gate-yes.json"
 test "$(jq -r '.allowed' "$work/gate-yes.json")" = true
-rc=0; on ao02 "$bin" verify start --target podman+node://ao02/system/web --output json > "$work/gate-no.json" 2> "$work/gate-no.err" || rc=$?
+rc=0; on ao02 "$bin" verify start --container podman+node://ao02/system/web --output json > "$work/gate-no.json" 2> "$work/gate-no.err" || rc=$?
 test "$rc" = 1; reason=$(jq -r '.reason' "$work/gate-no.json"); grep -q ao01 <<<"$reason"
 
 # 5 STRESS (before the removal): three watches at once, the reads beside them
@@ -94,13 +94,13 @@ on ao03 "$bin" list failovers --output json > "$work/after.json"
 test "$(jq -r '.failovers[0].name' "$work/after.json")" = web
 
 # 4 remove failover
-rc=0; on ao01 "$bin" remove failover --target podman+node://ao01/system/other > "$work/rm-none.txt" 2>&1 || rc=$?
+rc=0; on ao01 "$bin" remove failover --container podman+node://ao01/system/other > "$work/rm-none.txt" 2>&1 || rc=$?
 test "$rc" = 1; grep -q 'it does not fail over' "$work/rm-none.txt"
-rc=0; on ao02 "$bin" remove failover --target podman+node://ao02/system/web > "$work/rm-there.txt" 2>&1 || rc=$?
+rc=0; on ao02 "$bin" remove failover --container podman+node://ao02/system/web > "$work/rm-there.txt" 2>&1 || rc=$?
 test "$rc" = 1; grep -q 'the estate has it on ao01' "$work/rm-there.txt"
-on ao01 "$bin" remove failover --target "$web" --dry-run > "$work/rm-dry.txt" 2>&1
+on ao01 "$bin" remove failover --container "$web" --dry-run > "$work/rm-dry.txt" 2>&1
 test "$(on ao01 "$bin" list failovers --output json | jq -r '.failovers | length')" = 1
-on ao01 "$bin" remove failover --target "$web" --output json > "$work/rm.json"
+on ao01 "$bin" remove failover --container "$web" --output json > "$work/rm.json"
 test "$(jq -r '"\(.ok)|\(.id)"' "$work/rm.json")" = 'true|container/system/web'
 test "$(on ao02 "$bin" list failovers --output json | jq -r '.failovers | length')" = 0
 echo "container-failover: ok"

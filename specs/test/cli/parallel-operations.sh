@@ -14,11 +14,11 @@ for i in $(seq "$n"); do container "c$i" exited; done
 
 pids=""
 for i in $(seq "$n"); do
-    "$bin" start container --target "$e/c$i" > "$work/start.$i" 2>&1 &
+    "$bin" start container --container "$e/c$i" > "$work/start.$i" 2>&1 &
     pids="$pids $!"
 done
 for i in $(seq "$engines"); do
-    "$bin" add engine --target "podman://host$i" --name "host$i" > "$work/add.$i" 2>&1 &
+    "$bin" add engine --engine "podman://host$i" --name "host$i" > "$work/add.$i" 2>&1 &
     pids="$pids $!"
 done
 failed=0
@@ -32,15 +32,15 @@ done
 for i in $(seq "$engines"); do test -s "$work/add.$i"; done
 "$bin" list engines --output json > "$work/engines.json" 2> /dev/null
 test "$(jq -r '.engines | length' "$work/engines.json")" = "$engines"
-"$bin" list containers --target "$e" --output json > "$work/containers.json" 2> /dev/null
+"$bin" list containers --platform "$e" --output json > "$work/containers.json" 2> /dev/null
 test "$(jq -r '[.containers[] | select(.state == "running")] | length' "$work/containers.json")" = "$n"
 
 pids=""
 for i in $(seq "$n"); do
     if [ $((i % 2)) = 0 ]; then
-        "$bin" create snapshot --target "$e/c$i" --name s1 > "$work/second.$i" 2>&1 &
+        "$bin" create snapshot --container "$e/c$i" --name s1 > "$work/second.$i" 2>&1 &
     else
-        "$bin" stop container --target "$e/c$i" --timeout 1 > "$work/second.$i" 2>&1 &
+        "$bin" stop container --container "$e/c$i" --timeout 1 > "$work/second.$i" 2>&1 &
     fi
     pids="$pids $!"
 done

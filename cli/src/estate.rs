@@ -303,14 +303,14 @@ pub fn last_line(s: &str) -> String {
 }
 
 /// THE ROWS OF THE OTHER NODES' PLATFORMS for a list: each such platform's
-/// list is asked of its node (`<list> --target <platform> --output json`),
+/// list is asked of its node (`<list> --platform <platform> --output json`),
 /// at once; (rows of `key`, the platforms not reached).
 pub fn gather(entries: &[Entry], reg: &Registry, list: &[&str], key: &str) -> (Vec<Value>, Vec<Value>) {
     let me = this_node();
     let theirs: Vec<(String, String)> = entries.iter().filter_map(|e| owner(reg, &e.uri).filter(|n| *n != me).map(|n| (e.uri.clone(), n))).collect();
     let answers = crate::ops::each(&theirs, |(uri, n)| {
         let mut argv: Vec<String> = list.iter().map(|s| s.to_string()).collect();
-        argv.extend(["--target".to_string(), uri.clone(), "--output".to_string(), "json".to_string()]);
+        argv.extend([crate::ops::object_flag(&list.join(" ")), uri.clone(), "--output".to_string(), "json".to_string()]);
         match forward(n, &argv) {
             Ok(a) if a.code == 0 => serde_json::from_str::<Value>(a.stdout.trim()).map_err(|e| format!("the node {n} answered no JSON: {e}")),
             Ok(a) => Err(format!("on {n}: {}", last_line(&a.stderr))),

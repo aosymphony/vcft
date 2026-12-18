@@ -114,7 +114,7 @@ pub fn rows(entries: &[Entry], want: &[(String, String)], pods: bool) -> (Vec<Va
     (out, reached, unreached)
 }
 
-/// A container named by --target on one of these engines.
+/// A container named by its object flag on one of these engines.
 pub struct At {
     /// the container's URI (`nspawn:///system/web`)
     pub uri: String,
@@ -125,7 +125,7 @@ pub struct At {
     pub client: Box<dyn Client>,
 }
 
-/// The container a --target names, when it lies on one of these engines:
+/// The container its object flag names, when it lies on one of these engines:
 /// `None` = not theirs (Podman's flow goes on); `Err` = said, the exit code.
 pub fn at(ctx: &Ctx, reg: &Registry, target: Option<&String>) -> Option<Result<At, u8>> {
     let t = target.map(|t| t.trim().trim_end_matches('/').to_string()).filter(|t| !t.is_empty())?;
@@ -244,7 +244,7 @@ pub fn preview(ctx: &Ctx, target: &str, calls: &[en::Call], state: &str, summary
         say(8121, &[("what", l)]);
     }
     say(8120, &[("command", &format!("aoex vcft {}", ctx.command)), ("summary", summary)]);
-    let mut text = format!("DRY RUN — aoex vcft {} --target {target}\n", ctx.command);
+    let mut text = format!("DRY RUN — aoex vcft {} {} {target}\n", ctx.command, crate::ops::object_flag(&ctx.command));
     if !state.is_empty() {
         text.push_str(&format!("  state now: {state}\n"));
     }
@@ -338,7 +338,7 @@ pub fn delete(ctx: &Ctx, target: Option<&String>, force: bool) -> Option<Done> {
         ops::not_owned(ctx, &at.uri, &i.labels)?;
         let calls = at.client.plan_delete(&i, force).unwrap_or(Ok(vec![])).map_err(|e| failed(ctx, &at, &e))?;
         if (i.running() || i.state == "paused") && !force {
-            return Err(refuse(ctx, &at.uri, &format!("the container is {} — stop it first, or --force", i.state)));
+            return Err(refuse(ctx, &at.uri, &format!("the container is {} — stop it first, or --force true", i.state)));
         }
         if ctx.dry {
             return preview(ctx, &at.uri, &calls, &i.state, "the container would be deleted");

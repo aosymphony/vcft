@@ -776,7 +776,7 @@ pub fn list_failovers(ctx: &Ctx) -> Done {
         .collect();
     rows.sort_by_key(|r| (-r["priority"].as_i64().unwrap_or(0), r["name"].as_str().unwrap_or("").to_string()));
     let t = |r: &Value, k: &str| r[k].as_str().map(str::to_string).unwrap_or_else(|| r[k].to_string());
-    let text = if rows.is_empty() { "no container fails over (`aoex vcft add failover --target <container>`)".into() } else { out::table(&["KIND", "NAME", "HOST", "STATE", "PRIORITY", "CLASS", "ADDRESS", "FROM", "WHY"], &rows.iter().map(|r| ["kind", "name", "host", "state", "priority", "class", "address", "from", "reason"].iter().map(|k| t(r, k)).collect()).collect::<Vec<_>>()) };
+    let text = if rows.is_empty() { "no container fails over (`aoex vcft add failover --container <container>`)".into() } else { out::table(&["KIND", "NAME", "HOST", "STATE", "PRIORITY", "CLASS", "ADDRESS", "FROM", "WHY"], &rows.iter().map(|r| ["kind", "name", "host", "state", "priority", "class", "address", "from", "reason"].iter().map(|k| t(r, k)).collect()).collect::<Vec<_>>()) };
     summary("estate", &format!("{} failover container(s), pod(s) and stack(s)", rows.len()));
     ctx.report(&json!({ "failovers": rows }), &text);
     Ok(())

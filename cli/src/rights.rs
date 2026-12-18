@@ -37,9 +37,14 @@ pub fn permission(path: &[String]) -> &'static str {
     }
 }
 
-/// `--target`'s value in a call.
-pub fn target_of(args: &[String]) -> Option<String> {
-    args.iter().enumerate().find_map(|(i, a)| if a == "--target" { args.get(i + 1).cloned() } else { a.strip_prefix("--target=").map(str::to_string) })
+/// The object's value in a call (its path, verb first): the flag of the
+/// command's own object word (`--container`, `--pod`, `--engine` …) — and,
+/// while the former form is accepted, `--target`, so that an old call is
+/// judged as its new form is.
+pub fn object_of(path: &[String], args: &[String]) -> Option<String> {
+    let p = path.iter().take(2).map(String::as_str).collect::<Vec<_>>().join(" ");
+    let value = |k: &str| args.iter().enumerate().find_map(|(i, a)| if a == &format!("--{k}") { args.get(i + 1).cloned() } else { a.strip_prefix(&format!("--{k}=")).map(str::to_string) });
+    vcft_lib_core::objects(&surface::FAMILY, &p).into_iter().chain(["target"]).find_map(value)
 }
 
 /// The card the access check reads for a call: `permission:` and
@@ -104,6 +109,9 @@ mod tests {
         assert_eq!(card_with(&v(&["container", "kill"]), &t, &none, Some(kill_only)).unwrap(), "permission: operate\nfour-eyes: true\n");
         assert_eq!(card_with(&v(&["image", "list"]), &t, &none, None).unwrap(), "permission: read\nfour-eyes: false\n");
         assert_eq!(card_with(&v(&["engine", "check"]), &t, &none, None).unwrap(), card_with(&v(&["verify", "engine"]), &t, &none, None).unwrap());
-        assert_eq!(target_of(&v(&["--target=x"])).as_deref(), Some("x"));
+        assert_eq!(object_of(&v(&["kill", "container"]), &v(&["--container=x"])).as_deref(), Some("x"));
+        assert_eq!(object_of(&v(&["kill", "container"]), &v(&["--container", "x"])).as_deref(), Some("x"));
+        assert_eq!(object_of(&v(&["add", "failover"]), &v(&["--pod", "p"])).as_deref(), Some("p"));
+        assert_eq!(object_of(&v(&["kill", "container"]), &v(&["--target", "old"])).as_deref(), Some("old"));
     }
 }

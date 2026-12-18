@@ -24,7 +24,7 @@ kind: reference
 
 | Parameter | Docker | Podman | Proxmox LXC | AO |
 |---|---|---|---|---|
-| Name | `--name` | `--name` | `hostname` (and the VMID) | `--target <engine>/<name>` |
+| Name | `--name` | `--name` | `hostname` (and the VMID) | `--container <engine>/<name>` |
 | Image | the image argument | the image argument | `ostemplate` (`pct create`) | `--image` |
 | Command | the command argument, `--entrypoint` | the command argument, `--entrypoint` | `entrypoint` | `--command`, `--args` |
 | Labels | `--label` | `--label` | `tags` | `--label` |

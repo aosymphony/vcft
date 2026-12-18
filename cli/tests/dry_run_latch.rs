@@ -16,7 +16,7 @@ const READS: &[(&[&str], &str)] = &[
 
 /// Changes, each with what its dry run says.
 const CHANGES: &[(&[&str], &str)] = &[
-    (&["exec", "container", "--target", "x"], "it was not run"),
+    (&["exec", "container", "--container", "x"], "it was not run"),
 ];
 
 fn scratch() -> PathBuf {

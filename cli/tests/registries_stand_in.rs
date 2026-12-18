@@ -108,26 +108,26 @@ fn text(o: &Output) -> String {
 fn an_update_renames_a_known_registry_after_asking_it_again() {
     let mut e = Estate::new();
     let (a, b) = (e.registry("reg-a"), e.registry("reg-b"));
-    e.json(&["add", "registry", "--target", &a, "--name", "rega"]);
-    e.json(&["add", "registry", "--target", &b, "--name", "regb"]);
+    e.json(&["add", "registry", "--registry", &a, "--name", "rega"]);
+    e.json(&["add", "registry", "--registry", &b, "--name", "regb"]);
     let file = e.kept();
     let before = std::fs::read_to_string(&file).unwrap();
 
     // a dry run says what would change and changes nothing
-    let dry = e.json(&["update", "registry", "--target", &a, "--name", "mirror", "--dry-run", "true"]);
+    let dry = e.json(&["update", "registry", "--registry", &a, "--name", "mirror", "--dry-run", "true"]);
     assert_eq!((dry["dry_run"].as_bool(), dry["registry"]["name"].as_str()), (Some(true), Some("mirror")));
     assert_eq!(std::fs::read_to_string(&file).unwrap(), before);
 
     // refused, the file untouched: an unknown registry, nothing to change, another's name
-    e.refused(&["update", "registry", "--target", "oci://127.0.0.1:9", "--name", "x"], "no such registry");
-    e.refused(&["update", "registry", "--target", &a], "nothing to change");
-    e.refused(&["update", "registry", "--target", &a, "--name", "regb"], "the name regb is");
-    e.refused(&["update", "registry", "--target", &format!("{a}/team/web"), "--name", "x"], "a registry is its host alone");
+    e.refused(&["update", "registry", "--registry", "oci://127.0.0.1:9", "--name", "x"], "no such registry");
+    e.refused(&["update", "registry", "--registry", &a], "nothing to change");
+    e.refused(&["update", "registry", "--registry", &a, "--name", "regb"], "the name regb is");
+    e.refused(&["update", "registry", "--registry", &format!("{a}/team/web"), "--name", "x"], "a registry is its host alone");
     assert_eq!(std::fs::read_to_string(&file).unwrap(), before);
 
     // the update: the registry is asked again, the new name kept, the other registry as it was
     let asked = std::fs::read_to_string(e.d.path().join("reg-a/asked")).unwrap_or_default().matches("/v2/").count();
-    let up = e.json(&["update", "registry", "--target", &a, "--name", "mirror"]);
+    let up = e.json(&["update", "registry", "--registry", &a, "--name", "mirror"]);
     assert_eq!((up["ok"].as_bool(), up["changed"].as_bool(), up["registry"]["name"].as_str(), up["now"]["reached"].as_bool()), (Some(true), Some(true), Some("mirror"), Some(true)));
     assert!(std::fs::read_to_string(e.d.path().join("reg-a/asked")).unwrap().matches("/v2/").count() > asked, "asked before it is kept");
     let list = e.json(&["list", "registries"]);
@@ -140,6 +140,6 @@ fn an_update_renames_a_known_registry_after_asking_it_again() {
     let mut c = e.registries.remove(1);
     let _ = c.kill();
     let _ = c.wait();
-    e.refused(&["update", "registry", "--target", &b, "--name", "gone"], "failed");
+    e.refused(&["update", "registry", "--registry", &b, "--name", "gone"], "failed");
     assert!(std::fs::read_to_string(&file).unwrap().contains("regb"));
 }

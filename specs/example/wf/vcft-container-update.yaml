@@ -10,20 +10,20 @@ description: |-
   Make the container ao-example-ctr again from a newer image, read which software it has, and roll back.
 runner: shell
 variables:
-  CONTAINER: 'podman:///user/ao-example-ctr'      # --target: the container
+  CONTAINER: 'podman:///user/ao-example-ctr'      # --container: the container
   IMAGE: 'docker.io/library/ubuntu:26.04'         # --image: what it is made from now on
 tasks:
 - name: update-container
   # the former one is kept, stopped; one that does not start is taken back
   command: >-
-    aoex vcft update container --target "${CONTAINER}" --image "${IMAGE}"
+    aoex vcft update container --container "${CONTAINER}" --image "${IMAGE}"
 - name: detect-software
   # read from its own files; nothing runs in it
   command: >-
-    aoex vcft detect software --target "${CONTAINER}"
+    aoex vcft detect software --container "${CONTAINER}"
 - name: rollback-container
   command: >-
-    aoex vcft rollback container --target "${CONTAINER}"
+    aoex vcft rollback container --container "${CONTAINER}"
 edges:
 - from: update-container
   to: detect-software

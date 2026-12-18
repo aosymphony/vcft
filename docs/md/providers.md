@@ -75,9 +75,9 @@ topic: providers
 ## Platforms — the engines under management
 
 - A platform is a container engine vcft manages: an entry of the engine registry and, for an engine reached over its API, its credentials.
-- `aoex vcft add platform --target <uri> [--name <name>] [--credentials <file>]` registers it; on a registered platform `--credentials` replaces its credentials.
-- `aoex vcft verify platform --target <uri>` is the connection test, read-only: the version, the nodes of a Proxmox cluster, the count of its containers and images.
-- `aoex vcft remove platform --target <uri>` takes it off the registry and forgets its credentials; its containers keep running.
+- `aoex vcft add platform --platform <uri> [--name <name>] [--credentials <file>]` registers it; on a registered platform `--credentials` replaces its credentials.
+- `aoex vcft verify platform --platform <uri>` is the connection test, read-only: the version, the nodes of a Proxmox cluster, the count of its containers and images.
+- `aoex vcft remove platform --platform <uri>` takes it off the registry and forgets its credentials; its containers keep running.
 - `aoex vcft list platforms` lists the registered platforms and the whole provider table: every engine is offered, one whose client is not built yet with its phase.
 - The credentials file is `KEY=value` lines, mode 0600; vcft checks its keys, copies the TLS files it names and writes `<vcft's directory>/credentials/<platform>.env` (0600, the directory 0700): in an estate the estate store's `vcft/credentials`, on a single node `$AO_HOME/config/vcft/credentials`.
 - The registry is the estate inventory's (family invt: `<estate store>/invt/platforms.yaml`, rows of kind `container`; a single node's `$AO_DATA/invt/platforms.yaml`), the same on every node; each node's own Podman is a platform by itself (`podman+node://<node>/system`, `podman+node://<node>/user?account=<account>`); a platform one node reaches carries `reach: <node>` ([estate.md](estate.md)).
@@ -136,7 +136,7 @@ topic: providers
 - What an engine does not have is refused with the engine's reason, never imitated.
 - The client programs are looked up in the directories of `vcft.engines.path` first, then on PATH; a call has the time limit `vcft.podman.timeout`.
 - Every call runs with `LC_ALL=C` and stdin closed; `--dry-run` shows the calls a power act would make.
-- `logs container --follow` is the engine's own stream: `nerdctl logs --follow`, `crictl logs --follow`, `journalctl --follow`, `tail -F` of an Apptainer instance's or a Wasm module's log until its process ends; the console log of Incus and LXD is read, not followed (the answer says so).
+- `logs container --follow true` is the engine's own stream: `nerdctl logs --follow`, `crictl logs --follow`, `journalctl --follow`, `tail -F` of an Apptainer instance's or a Wasm module's log until its process ends; the console log of Incus and LXD is read, not followed (the answer says so).
 - A session is audited as on Podman (`VCFT1070I` opened, `VCFT1071I` closed, both in the events); its shell notes its pid in `/tmp/.vcft-session-<id>` of the container, and a terminal that hangs up ends that shell (HUP, then KILL) before the session is recorded as closed.
 - An AO workload (label `ao.owner`; on Incus and LXD the instance's `user.ao.owner`) is changed by its owner only, as on Podman.
 
@@ -192,7 +192,7 @@ topic: providers
 | `list nodes` | role, availability, state, running containers, engine version | `GET /nodes`, `/tasks` |
 | `list workloads` | the services: mode, replicas wanted and running, image; the stack is the namespace | `GET /services?status=true` |
 | `list containers`, `show container`, `status container` | the services' tasks, of each slot the newest, of a job every one | `GET /tasks` |
-| `logs container` | a task's log, its last `--tail` lines, `--follow` as it comes | `GET /tasks/<id>/logs` |
+| `logs container` | a task's log, its last `--tail` lines, `--follow true` as it comes | `GET /tasks/<id>/logs` |
 | `list stacks` | the services of one `com.docker.stack.namespace` label | `GET /services` |
 | `list networks` | the swarm's networks | `GET /networks` |
 | `list secrets`, `list configs` | their names, never a content | `GET /secrets`, `/configs` |
@@ -210,13 +210,13 @@ topic: providers
 - `list secrets` and `list configs` are a swarm's alone; `list nodes`, `update node` and `delete workload` a swarm's and a Nomad cluster's.
 
 ```
-aoex vcft add platform --target swarm://manager1 --credentials /etc/ao/manager1.cred
-aoex vcft verify platform --target swarm://manager1
-aoex vcft list nodes --target swarm://manager1
-aoex vcft scale workload --target swarm://manager1/service/shop_web --replicas 3
-aoex vcft update workload --target swarm://manager1/service/shop_web --image registry.example/shop/web:2.1
-aoex vcft rollback workload --target swarm://manager1/service/shop_web
-aoex vcft update node --target swarm://manager1/node/worker3 --availability drain
+aoex vcft add platform --platform swarm://manager1 --credentials /etc/ao/manager1.cred
+aoex vcft verify platform --platform swarm://manager1
+aoex vcft list nodes --platform swarm://manager1
+aoex vcft scale workload --workload swarm://manager1/service/shop_web --replicas 3
+aoex vcft update workload --workload swarm://manager1/service/shop_web --image registry.example/shop/web:2.1
+aoex vcft rollback workload --workload swarm://manager1/service/shop_web
+aoex vcft update node --node swarm://manager1/node/worker3 --availability drain
 ```
 
 ## Nomad
@@ -241,7 +241,7 @@ aoex vcft update node --target swarm://manager1/node/worker3 --availability drai
 | `list nodes` | availability, state, running containers, version | `GET /v1/nodes` |
 | `list workloads` | the jobs of every namespace by task group | `GET /v1/jobs`, `/v1/job/<id>` |
 | `list containers`, `show container`, `status container` | the tasks of the allocations; one another took the place of is left out | `GET /v1/allocations` |
-| `logs container` | the last `--tail` lines of both streams; `--follow`: the standard output as it comes | `GET /v1/client/fs/logs/<allocation>` |
+| `logs container` | the last `--tail` lines of both streams; `--follow true`: the standard output as it comes | `GET /v1/client/fs/logs/<allocation>` |
 | `restart workload` | its allocations restarted in their place, one after the other, the next when the last runs again | `POST /v1/client/allocation/<id>/restart` |
 | `scale workload` | the group's count; a system job is refused, and Nomad refuses it during a deployment | `POST /v1/job/<id>/scale` |
 | `update workload` | another image (`<task>=<image>` where the group has several); waits for the deployment | `POST /v1/job/<id>` with the job's index: one changed meanwhile is refused |
@@ -253,10 +253,10 @@ aoex vcft update node --target swarm://manager1/node/worker3 --availability drai
 - The default region of the agent is read and changed, no other one.
 
 ```
-aoex vcft add platform --target nomad://server1 --credentials /etc/ao/nomad.cred
-aoex vcft list workloads --target nomad://server1
-aoex vcft update workload --target nomad://server1/default/job/web --image registry.example/shop/web:2.1
-aoex vcft rollback workload --target nomad://server1/default/job/web
+aoex vcft add platform --platform nomad://server1 --credentials /etc/ao/nomad.cred
+aoex vcft list workloads --platform nomad://server1
+aoex vcft update workload --workload nomad://server1/default/job/web --image registry.example/shop/web:2.1
+aoex vcft rollback workload --workload nomad://server1/default/job/web
 ```
 
 ## Kubernetes — the built orchestrator provider
@@ -267,14 +267,14 @@ aoex vcft rollback workload --target nomad://server1/default/job/web
 | `openshift://<api-server>[:6443]` | an OpenShift cluster's Kubernetes API (`okd://` for OKD) |
 | `k3s://<api-server>[:6443]` | a K3s cluster's API |
 
-- A cluster is a container platform of the type `orchestrator`: `add platform` registers it with its credentials, `verify platform` (and `verify engine`) reaches it, `list platforms`, `list engines` and `probe engine` show its state, and a list with no `--target` reads it with every other registered engine.
+- A cluster is a container platform of the type `orchestrator`: `add platform` registers it with its credentials, `verify platform` (and `verify engine`) reaches it, `list platforms`, `list engines` and `probe engine` show its state, and a list with no `--engine` reads it with every other registered engine.
 - The objects on a cluster: `<platform>/<namespace>/<pod>[/<container>]` (a container; no container named = the pod's first), `<platform>/<namespace>/pod/<name>` (a pod), `<platform>/<namespace>/deployment/<name>` (a workload; also `statefulset`, `daemonset`), `<platform>/<namespace>` (a list narrowed to one namespace).
 - The words `pod`, `deployment`, `statefulset` and `daemonset` are reserved in the second place of a three-part path.
 - The scheme names the distribution a person reads (Kubernetes, OpenShift, OKD, K3s); the client and the API are the same.
 
 ### The credentials
 
-- A cluster's credentials are given with `add platform --target <platform-uri> --credentials <file>` and kept in the platforms' store as every platform's are (mode 0600, the CA and a client certificate copied beside them); a file others may read is refused.
+- A cluster's credentials are given with `add platform --platform <platform-uri> --credentials <file>` and kept in the platforms' store as every platform's are (mode 0600, the CA and a client certificate copied beside them); a file others may read is refused.
 - `TOKEN_FILE` and `KUBECONFIG` name absolute paths and are read where they lie, never copied.
 
 | Key | What |
@@ -302,7 +302,7 @@ aoex vcft rollback workload --target nomad://server1/default/job/web
 | `list pods` | the pods with their containers, their node and their workload | the same |
 | `list workloads` | Deployments, StatefulSets and DaemonSets: replicas wanted, ready, updated, available; images | `GET /apis/apps/v1/deployments`, `statefulsets`, `daemonsets` |
 | `show container`, `status container`, `show pod` | one container or pod, live | `GET /api/v1/namespaces/<ns>/pods/<pod>` |
-| `logs container` | the container's log, its last `--tail` lines, `--follow` as it comes | `GET …/pods/<pod>/log?container=…&tailLines=…[&follow=true]` |
+| `logs container` | the container's log, its last `--tail` lines, `--follow true` as it comes | `GET …/pods/<pod>/log?container=…&tailLines=…[&follow=true]` |
 | `exec container` | a command (its output, its error output, its exit code) or a terminal session — the console | `GET …/pods/<pod>/exec`, upgraded to a websocket (`console.md`) |
 | `restart workload` | the rollout restart: the controller replaces the pods in its own order | `PATCH` the pod template's annotation `kubectl.kubernetes.io/restartedAt` |
 | `restart container`, `restart pod` | the rollout restart of the workload that owns the pod; a bare pod is refused | the pod's ReplicaSet names its Deployment, then the same `PATCH` |

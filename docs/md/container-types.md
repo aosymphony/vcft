@@ -62,7 +62,7 @@ topic: container-types
 
 ## The rules
 
-- An engine of a built provider is added as a platform (`aoex vcft add platform --target <uri>`), tested (`verify platform`) and listed with its type (`list platforms`); its containers join `list containers` with `type` and `kind` in the JSON answer.
+- An engine of a built provider is added as a platform (`aoex vcft add platform --platform <uri>`), tested (`verify platform`) and listed with its type (`list platforms`); its containers join `list containers` with `type` and `kind` in the JSON answer.
 - `show`, `status`, `start`, `stop`, `restart`, `logs` and `exec container` take a container on such an engine; `delete container` one of Enroot's and podman-hpc's; every other command is refused there and does nothing.
 - What an engine does not have is refused with the engine's reason and what does it instead; nothing is listed that the engine did not answer.
 - A change shows its calls with `--dry-run` and makes exactly those calls in the run.
@@ -124,7 +124,7 @@ topic: container-types
 - The jobs themselves are the workload manager's.
 - An Enroot container is a process of its job too, but Enroot lists it: a root filesystem is `running` while a container runs on it and `stopped` at rest.
 - A container Enroot started straight from a squashfs file has no name there: vcft lists it as `pid-<its first process>`.
-- `delete container` on Enroot removes a root filesystem at rest; one with a running container is refused, `--force` too.
+- `delete container` on Enroot removes a root filesystem at rest; one with a running container is refused, `--force true` too.
 
 ### Jobs in containers
 
@@ -137,7 +137,7 @@ topic: container-types
 
 ### An image converted
 
-- `aoex vcft convert image --target podman:///user/image/<reference> --format sif` saves the image as an OCI archive and has `apptainer build` (else `singularity build`) make the SIF, unprivileged; any Podman engine's image.
+- `aoex vcft convert image --image podman:///user/image/<reference> --format sif` saves the image as an OCI archive and has `apptainer build` (else `singularity build`) make the SIF, unprivileged; any Podman engine's image.
 - `--format enroot` has `enroot import` make the squashfs from the calling account's own Podman; an image of another engine is refused with that reason.
 - The file is `--archive <path>`, else `$AO_DATA/vcft/exports/<name>-<time>.sif` or `.sqsh`; one that is there is never overwritten, half a file is removed.
 - Enroot's import from a registry (`docker://`) needs the file capabilities of its package `enroot+caps`; the import from Podman needs none.

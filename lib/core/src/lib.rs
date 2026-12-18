@@ -138,7 +138,9 @@ fn arg_of(f: &Flag) -> Arg {
             .default_missing_value("true")
             .default_value("false")
             .value_parser(clap::value_parser!(bool)),
-        Takes::Switch => a.action(ArgAction::SetTrue),
+        // A BOOLEAN IS WRITTEN WITH ITS VALUE (`--force true`, `--force false`):
+        // false where the call does not name it
+        Takes::Switch => a.value_name(f.value).num_args(1).default_value("false").value_parser(clap::value_parser!(bool)),
         Takes::Many => a.value_name(f.value).action(ArgAction::Append),
         Takes::One if f.long == "output" => a.value_name(f.value).value_parser(["text", "json"]).default_value("text"),
         Takes::One => a.value_name(f.value),
@@ -152,8 +154,13 @@ fn command_of(c: &Cmd) -> Command {
     if !c.long.is_empty() {
         cmd = cmd.long_about(format!("{}.\n\n{}", c.about, c.long));
     }
+    // A COMMAND OF SEVERAL OBJECTS (a container, a pod or a stack): one of
+    // them, a must where any is — judged by the command ([`either_must`]):
+    // an empty value is none (a card passes every flag)
+    let either = c.flags.iter().filter(|f| surface::is_object(f)).count() > 1;
     for f in c.flags {
-        cmd = cmd.arg(arg_of(f));
+        let a = arg_of(f);
+        cmd = cmd.arg(if either && surface::is_object(f) { a.required(false) } else { a });
     }
     if !c.subs.is_empty() {
         cmd = cmd.subcommand_required(true).arg_required_else_help(true);
@@ -195,6 +202,18 @@ pub fn leaves(f: &Family) -> Vec<(String, &'static Cmd)> {
     let mut out = Vec::new();
     walk("", f.commands, &mut out);
     out
+}
+
+/// The object flags of a command (its path, verb first): the one flag that
+/// names what it acts on, or those of a command of several objects
+/// (`add failover`: --container, --pod, --stack).
+pub fn objects(f: &Family, path: &str) -> Vec<&'static str> {
+    leaves(f).into_iter().find(|(p, _)| p == path).map(|(_, c)| c.flags.iter().filter(|x| surface::is_object(x)).map(|x| x.long).collect()).unwrap_or_default()
+}
+
+/// A command of several objects: whether one of them is a must.
+pub fn either_must(f: &Family, path: &str) -> bool {
+    leaves(f).into_iter().find(|(p, _)| p == path).is_some_and(|(_, c)| c.flags.iter().filter(|x| surface::is_object(x)).count() > 1 && c.flags.iter().any(|x| surface::is_object(x) && x.takes == Takes::Must))
 }
 
 /// The command a call names, when it is not built yet: the leaf whose path

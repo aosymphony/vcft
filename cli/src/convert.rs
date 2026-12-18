@@ -72,7 +72,7 @@ pub fn image(ctx: &Ctx, target: Option<&String>, format: Option<&String>, to: Op
     let on = resolve(&reg, target, "image")?;
     let img = on.engine.image(&on.name).map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "image", &on.name, &e))?;
     if format == Format::Enroot && on.entry.uri != "podman:///user" {
-        return Err(refuse(ctx, &on.uri, "Enroot imports from the Podman of the account that runs it: pull the image there (aoex vcft pull image --target podman:///user) and convert that one"));
+        return Err(refuse(ctx, &on.uri, "Enroot imports from the Podman of the account that runs it: pull the image there (aoex vcft pull image --engine podman:///user) and convert that one"));
     }
     let set: en::Settings = crate::engines::settings();
     let Some(program) = found(&set.path, format.programs()) else {

@@ -294,39 +294,39 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 
 | Command | Musts | Defaults of the others |
 |---|---|---|
-| `create container`, `run container` | `--target` (the container: `<engine-uri>/<name>`), `--image` | `--cpus 1`, `--memory 1GiB`, `--tty true` (a shell image keeps running), `--command` (a shell line) empty = the image's own, `--args` (the words of the image's own entrypoint, not with `--command`) empty = the image's own, `--runtime` empty = the engine's |
-| `start`, `stop`, `restart`, `pause`, `unpause`, `kill`, `delete`, `show`, `status`, `top`, `logs`, `stats`, `exec`, `attach`, `commit` `container` | `--target` | `stop --timeout 10`, `kill --signal KILL`, `logs --tail 200`, `exec --command` empty = a shell, `commit --name` empty = `localhost/vcft/<container>:<time>` |
-| `update container` | `--target` | every other one empty = unchanged; a list (`--publish`, `--volume`, `--network`, `--secret`) replaces the one it has, `none` empties it; `--timeout 2m` |
-| `update pod` | `--target` and `--image <container>=<image>` or `--pull` | `--timeout 2m` |
-| `update workload` | `--target`, `--image` (`<container>=<image>` where it has several) | `--timeout 2m` |
-| `migrate container`, `migrate pod` | `--target`, `--host` | `--copy-storage`, `--discard-changes` ([migration.md](migration.md)) |
-| `rollback container`, `rollback pod`, `rollback stack`, `rollback workload` | `--target` | `rollback workload --revision` empty = the one before |
-| `apply stack` | `--source` (a compose file, a quadlet directory, a Kubernetes YAML) | `--target` empty = the default engine, `--name` empty = the one its file says, else its directory's or its file's |
-| `update`, `show`, `down`, `delete` `stack` | `--target` (`<engine-uri>/stack/<name>`) | `delete stack --force` false = only one that is down |
-| `detect software` | `--target` (a container or an image) | — |
-| `restart workload`, `scale workload` | `--target` (the workload: `<platform-uri>/<namespace>/deployment/<name>` `<swarm>/service/<name>` or `<nomad>/<namespace>/job/<job>[/<group>]`; a restart also takes a pod or a container of it), `scale`: `--replicas` | — |
-| `delete workload` | `--target` (`<swarm>/service/<name>`, `<nomad>/<namespace>/job/<job>`) | — |
-| `update node` | `--target` (`<platform>/node/<name or id>`), `--availability` | — |
-| `list workloads` | — | `--target` empty = every registered orchestrator |
-| `list nodes` | — | `--target` empty = every registered Docker Swarm and Nomad cluster |
-| `list secrets`, `list configs` | — | `--target` empty = every registered Docker Swarm |
-| `add registry`, `update registry`, `remove registry`, `show registry`, `list repositories` | `--target` (`oci://<registry>`) | `--name` empty = the first word of its host, `--credentials` empty = the engine's own login, `--limit` empty = 1000 |
-| `list tags` | `--target` (`oci://<registry>/<repository>`) | `--limit` empty = 1000 |
+| `create container`, `run container` | `--container` (the container: `<engine-uri>/<name>`), `--image` | `--cpus 1`, `--memory 1GiB`, `--tty true` (a shell image keeps running), `--command` (a shell line) empty = the image's own, `--args` (the words of the image's own entrypoint, not with `--command`) empty = the image's own, `--runtime` empty = the engine's |
+| `start`, `stop`, `restart`, `pause`, `unpause`, `kill`, `delete`, `show`, `status`, `top`, `logs`, `stats`, `exec`, `attach`, `commit` `container` | `--container` | `stop --timeout 10`, `kill --signal KILL`, `logs --tail 200`, `exec --command` empty = a shell, `commit --name` empty = `localhost/vcft/<container>:<time>` |
+| `update container` | `--container` | every other one empty = unchanged; a list (`--publish`, `--volume`, `--network`, `--secret`) replaces the one it has, `none` empties it; `--timeout 2m` |
+| `update pod` | `--pod` and `--image <container>=<image>` or `--pull true` | `--timeout 2m` |
+| `update workload` | `--workload`, `--image` (`<container>=<image>` where it has several) | `--timeout 2m` |
+| `migrate container`, `migrate pod` | `--container` or `--pod`, `--host` | `--copy-storage true`, `--discard-changes true` ([migration.md](migration.md)) |
+| `rollback container`, `rollback pod`, `rollback stack`, `rollback workload` | `--container`, `--pod`, `--stack`, `--workload` (each its own) | `rollback workload --revision` empty = the one before |
+| `apply stack` | `--source` (a compose file, a quadlet directory, a Kubernetes YAML) | `--engine` empty = the default engine, `--name` empty = the one its file says, else its directory's or its file's |
+| `update`, `show`, `down`, `delete` `stack` | `--stack` (`<engine-uri>/stack/<name>`) | `delete stack --force` false = only one that is down |
+| `detect software` | `--container` or `--image` | — |
+| `restart workload`, `scale workload` | `--workload` (the workload: `<platform-uri>/<namespace>/deployment/<name>` `<swarm>/service/<name>` or `<nomad>/<namespace>/job/<job>[/<group>]`; a restart also takes a pod or a container of it), `scale`: `--replicas` | — |
+| `delete workload` | `--workload` (`<swarm>/service/<name>`, `<nomad>/<namespace>/job/<job>`) | — |
+| `update node` | `--node` (`<platform>/node/<name or id>`), `--availability` | — |
+| `list workloads` | — | `--platform` empty = every registered orchestrator |
+| `list nodes` | — | `--platform` empty = every registered Docker Swarm and Nomad cluster |
+| `list secrets`, `list configs` | — | `--platform` empty = every registered Docker Swarm |
+| `add registry`, `update registry`, `remove registry`, `show registry`, `list repositories` | `--registry` (`oci://<registry>`) | `--name` empty = the first word of its host, `--credentials` empty = the engine's own login, `--limit` empty = 1000 |
+| `list tags` | `--repository` (`oci://<registry>/<repository>`) | `--limit` empty = 1000 |
 | `copy image` | `--source` (`oci://<registry>/<repository>:<tag>` or `…@sha256:<digest>`), `--target` (`oci://<registry>[/<repository>[:<tag>]]`) | the target's repository and tag empty = the source's |
-| `watch events` | — | `--target` empty = the default engine (a Podman engine), `--duration` empty = until the command is stopped |
-| `pull image` | `--source` (the reference) | `--target` empty = the default engine, `--digest` empty = the digest the registry's index names for this host's platform |
-| `create image` | `--source` (`base:<name>`, a registry reference, `dir:<path>`, `container:<uri>`, `archive:<path>`) | `--target` empty = the source's own name (base and registry), `localhost/<dir>:latest` (build), `localhost/vcft/<container>:<time>` (commit), the archive's name (load) |
-| `create snapshot` | `--target` (the container), `--name` | `--snapshot-kind commit`, `--leave-running true` (checkpoint), `--retention` empty = until deleted |
-| `revert snapshot`, `show snapshot`, `delete snapshot` | `--target`, `--name` | — |
-| `list …` | — | `--target` empty = every platform: in an estate every node's own Podman and the registered ones (the local Podman when there is none) |
+| `watch events` | — | `--engine` empty = the default engine (a Podman engine), `--duration` empty = until the command is stopped |
+| `pull image` | `--source` (the reference) | `--engine` empty = the default engine, `--digest` empty = the digest the registry's index names for this host's platform |
+| `create image` | `--source` (`base:<name>`, a registry reference, `dir:<path>`, `container:<uri>`, `archive:<path>`) | `--image` empty = the source's own name (base and registry), `localhost/<dir>:latest` (build), `localhost/vcft/<container>:<time>` (commit), the archive's name (load) |
+| `create snapshot` | `--container` (the container), `--name` | `--snapshot-kind commit`, `--leave-running true` (checkpoint), `--retention` empty = until deleted |
+| `revert snapshot`, `show snapshot`, `delete snapshot` | `--container`, `--name` | — |
+| `list …` | — | `--engine` (`list containers`, `list workloads`, `list nodes`, `list secrets`, `list configs`: `--platform`) empty = every platform: in an estate every node's own Podman and the registered ones (the local Podman when there is none) |
 | `list containers` | — | `--node`, `--class`, `--engine`, `--state`, `--owner` empty = every row (`--class none`, `--owner none`: the rows without one; `--state stopped`: every state but running and paused) |
-| `add platform` | `--target` | `--name` empty = its host, `--credentials` empty = none given, `--class` empty = none, `--reach` empty = every node reaches it |
+| `add platform` | `--platform` | `--name` empty = its host, `--credentials` empty = none given, `--class` empty = none, `--reach` empty = every node reaches it |
 | `import platforms` | — | `--node` empty = this node (another node is refused: its files are that node's), `--reach` empty = this node for a platform on its loopback, else every node |
-| `create volume`, `create network`, `create pod` | `--target` | `--label` none, `create network --subnet` empty = the engine's choice |
-| `export volume` | `--target` | `--archive` empty = `$AO_DATA/vcft/exports/<volume>-<time>.tar` |
-| `import volume`, `load image` | `--target` / `--source` | — |
-| `save image` | `--target` | `--archive` empty = `$AO_DATA/vcft/exports/<image>-<time>.tar` |
-| `add engine`, `remove engine` | `--target` | `add engine --name` empty = its host, or `user` / `system` |
+| `create volume`, `create network`, `create pod` | `--volume`, `--network`, `--pod` (each its own) | `--label` none, `create network --subnet` empty = the engine's choice |
+| `export volume` | `--volume` | `--archive` empty = `$AO_DATA/vcft/exports/<volume>-<time>.tar` |
+| `import volume`, `load image` | `import volume`: `--volume`, `--source`; `load image`: `--source` | — |
+| `save image` | `--image` | `--archive` empty = `$AO_DATA/vcft/exports/<image>-<time>.tar` |
+| `add engine`, `remove engine` | `--engine` | `add engine --name` empty = its host, or `user` / `system` |
 
 ## What a new container is like
 
@@ -346,7 +346,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 
 ## Updates and the way back
 
-- `update container --image <reference>` (or `--pull`: the newer image of the same name) makes the container again with everything it was made with. The new one starts in its place; one that ends, or does not become healthy within `--timeout`, is taken back and the former one runs again.
+- `update container --image <reference>` (or `--pull true`: the newer image of the same name) makes the container again with everything it was made with. The new one starts in its place; one that ends, or does not become healthy within `--timeout`, is taken back and the former one runs again.
 - Ports, volumes, networks, variables, labels, secrets and the health check change the same way. CPU, memory and the restart policy change at once, without a new container.
 - The former container stays, stopped, as `<name>-vcft-previous`; `rollback container` puts it back, a second rollback goes forward again. `delete container` deletes both.
 - A container another program made (a compose program, a Kubernetes YAML) is refused where what made it is not known to the engine; the message says what updates it.
@@ -381,20 +381,20 @@ aoex vcft list containers
 aoex vcft list containers --node ao02 --class infra
 aoex vcft list containers --class service --state stopped --output json
 aoex vcft pull image --source docker.io/library/ubuntu:24.04
-aoex vcft create container --target podman:///user/ao-example-ctr --image docker.io/library/ubuntu:24.04
-aoex vcft start container --target podman:///user/ao-example-ctr
-aoex vcft exec container --target podman:///user/ao-example-ctr --command 'cat /etc/os-release'
-aoex vcft list files --target podman:///user/ao-example-ctr --path /etc                  # read only: copied out, never exec (a viewer's)
-aoex vcft show file --target podman:///user/ao-example-ctr --path /etc/os-release
-aoex vcft show file --target podman:///user/ao-example-ctr --path /var/log/app.log --file ./app.log   # copied out, a new file 0600
-aoex vcft create snapshot --target podman:///user/ao-example-ctr --name before-patch
-aoex vcft update container --target podman:///user/web --image docker.io/library/nginx:1.28 --dry-run
-aoex vcft rollback container --target podman:///user/web
-aoex vcft migrate container --target podman+node://ao01/system/web --host host:ao02 --copy-storage
-aoex vcft detect software --target podman:///user/web
+aoex vcft create container --container podman:///user/ao-example-ctr --image docker.io/library/ubuntu:24.04
+aoex vcft start container --container podman:///user/ao-example-ctr
+aoex vcft exec container --container podman:///user/ao-example-ctr --command 'cat /etc/os-release'
+aoex vcft list files --container podman:///user/ao-example-ctr --path /etc                  # read only: copied out, never exec (a viewer's)
+aoex vcft show file --container podman:///user/ao-example-ctr --path /etc/os-release
+aoex vcft show file --container podman:///user/ao-example-ctr --path /var/log/app.log --file ./app.log   # copied out, a new file 0600
+aoex vcft create snapshot --container podman:///user/ao-example-ctr --name before-patch
+aoex vcft update container --container podman:///user/web --image docker.io/library/nginx:1.28 --dry-run true
+aoex vcft rollback container --container podman:///user/web
+aoex vcft migrate container --container podman+node://ao01/system/web --host host:ao02 --copy-storage true
+aoex vcft detect software --container podman:///user/web
 aoex vcft apply stack --source ./shop/compose.yaml
-aoex vcft rollback stack --target podman:///user/stack/shop
-aoex vcft container stop --target podman:///user/ao-example-ctr     # the other order: stop container
+aoex vcft rollback stack --stack podman:///user/stack/shop
+aoex vcft container stop --container podman:///user/ao-example-ctr     # the other order: stop container
 aoex vcft set policy --command "pull image" --name trusted --label trust=signed
 ```
 

@@ -22,36 +22,36 @@ export PATH="$work/bin:$(dirname "$bin"):$PATH"   # the case's ssh, then the bui
 host="${AO_VCFT_JAIL_TARGET#jail://}"
 e="$AO_VCFT_JAIL_TARGET"; j="$AO_VCFT_JAIL_NAME"; t="$e/$j"
 # the engine verified first: a host that does not answer is no test (its reason in verify.txt)
-"$bin" verify engine --target "$e" > "$work/verify.txt" 2>&1 || { echo "SKIP: the FreeBSD host $host does not answer: $(aoex util show file --file "$work/verify.txt" --tail 1)"; exit 77; }
+"$bin" verify engine --engine "$e" > "$work/verify.txt" 2>&1 || { echo "SKIP: the FreeBSD host $host does not answer: $(aoex util show file --file "$work/verify.txt" --tail 1)"; exit 77; }
 # the named jail stopped before and after, by the command itself (stopping a stopped jail is no call)
-cleanup() { "$bin" stop container --target "$t" > /dev/null 2>&1 || true; }
+cleanup() { "$bin" stop container --container "$t" > /dev/null 2>&1 || true; }
 trap cleanup EXIT
 cleanup
 
 grep -Eq 'FreeBSD [0-9]+\.[0-9]+-RELEASE[^,]*, jails' "$work/verify.txt"
-"$bin" list containers --target "$e" --output json > "$work/list1.json" 2> /dev/null
+"$bin" list containers --platform "$e" --output json > "$work/list1.json" 2> /dev/null
 test "$(jq -r --arg j "$j" '[.containers[] | select(.name == $j)][0].state' "$work/list1.json")" = stopped
-"$bin" start container --target "$t" > "$work/start.txt" 2>&1
+"$bin" start container --container "$t" > "$work/start.txt" 2>&1
 grep -q 'stopped → running' "$work/start.txt"
-"$bin" list containers --target "$e" --output json > "$work/list2.json" 2> /dev/null
+"$bin" list containers --platform "$e" --output json > "$work/list2.json" 2> /dev/null
 jid1="$(jq -r --arg j "$j" '[.containers[] | select(.name == $j)][0].id' "$work/list2.json")"
 test "$(jq -r --arg j "$j" '[.containers[] | select(.name == $j)][0].state' "$work/list2.json")" = running
 [ -n "$jid1" ] && [ "$jid1" != null ]
 test "$(jq -r --arg j "$j" '[.containers[] | select(.name == $j)][0].labels.hostname' "$work/list2.json")" = "$j"
 # a command in the jail: its own hostname and userland
-"$bin" exec container --target "$t" --command 'hostname; freebsd-version -u' --tty false > "$work/exec.txt" 2>&1
+"$bin" exec container --container "$t" --command 'hostname; freebsd-version -u' --tty false > "$work/exec.txt" 2>&1
 grep -qx "$j" "$work/exec.txt"
 grep -Eq '^[0-9]+\.[0-9]+-RELEASE' "$work/exec.txt"
-"$bin" logs container --target "$t" --tail 50 > "$work/logs.txt" 2>&1
+"$bin" logs container --container "$t" --tail 50 > "$work/logs.txt" 2>&1
 test -s "$work/logs.txt"
-"$bin" restart container --target "$t" > "$work/restart.txt" 2>&1
-"$bin" list containers --target "$e" --output json > "$work/list3.json" 2> /dev/null
+"$bin" restart container --container "$t" > "$work/restart.txt" 2>&1
+"$bin" list containers --platform "$e" --output json > "$work/list3.json" 2> /dev/null
 jid2="$(jq -r --arg j "$j" '[.containers[] | select(.name == $j)][0].id' "$work/list3.json")"
 test "$(jq -r --arg j "$j" '[.containers[] | select(.name == $j)][0].state' "$work/list3.json")" = running
 if [ "$jid2" = "$jid1" ]; then echo "jail-live.sh: the restart kept jid $jid1 — no new jail was made" >&2; exit 1; fi
-"$bin" stop container --target "$t" > "$work/stop.txt" 2>&1
+"$bin" stop container --container "$t" > "$work/stop.txt" 2>&1
 grep -q 'running → stopped' "$work/stop.txt"
-"$bin" list containers --target "$e" --output json > "$work/list4.json" 2> /dev/null
+"$bin" list containers --platform "$e" --output json > "$work/list4.json" 2> /dev/null
 test "$(jq -r --arg j "$j" '[.containers[] | select(.name == $j)][0].state' "$work/list4.json")" = stopped
-"$bin" status container --target "$t" --output json > "$work/status4.json" 2> /dev/null
+"$bin" status container --container "$t" --output json > "$work/status4.json" 2> /dev/null
 aoex util assert --file "$work/status4.json" --path running --eq false

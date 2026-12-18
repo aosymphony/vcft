@@ -224,7 +224,7 @@ impl Client for Kept {
 
     fn plan_absent(&self, name: &str, options: &BTreeMap<String, String>) -> Result<Vec<Call>> {
         if !options.get(self.kind.option).is_some_and(|m| !m.is_empty() && !m.starts_with('-')) {
-            return Err(refused(format!("no {} {name} is kept: run it — --target {}:///user/{name}?{}=<…>", self.kind.what, self.kind.scheme, self.kind.option)));
+            return Err(refused(format!("no {} {name} is kept: run it — --container {}:///user/{name}?{}=<…>", self.kind.what, self.kind.scheme, self.kind.option)));
         }
         let mut r = (self.kind.record)(name, options)?;
         r.name = name.to_string();

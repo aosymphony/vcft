@@ -70,7 +70,7 @@ test "$(jq -r '.containers[] | select(.name == "web") | .class' "$work/all.json"
 test "$(jq -r '[.unreached[] | select(.node == "ao03")] | length' "$work/all.json")" = 2
 grep -q 'VCFT1047W' "$work/all.err"
 # ao02 was called as a node of the estate, signed, by the account that asked
-test "$(jq -rs '[.[] | select(.refused == null and (.argv | index("--target")))] | length' "$work/node-api.log")" = 2
+test "$(jq -rs '[.[] | select(.refused == null and (.argv | index("--platform")))] | length' "$work/node-api.log")" = 2
 "$bin" list containers > "$work/all.txt" 2>&1
 grep -Eq '^NODE +ENGINE +CONTAINER +IMAGE +DIGEST +STATE +UPTIME +PORTS +CPU +MEM +POD/WORKLOAD +CLASS +OWNER +LABELS$' "$work/all.txt"
 grep -Eq '^ao01 +ao01-system +keycloak-pg +library/postgres:18 +- +running +[0-9dhms ]+ +- +1.0% +977 KiB/1 GiB +- +infra +- +env=prod$' "$work/all.txt"
@@ -93,34 +93,34 @@ rc=0; "$bin" list containers --class nope > "$work/f-bad.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'infra · service · lab · test · none' "$work/f-bad.txt"
 # one node's platform asked by its URI: ao02's, handed to ao02
-"$bin" list containers --target "podman+node://ao02/system" --output json > "$work/one.json" 2> /dev/null
+"$bin" list containers --platform "podman+node://ao02/system" --output json > "$work/one.json" 2> /dev/null
 test "$(jq -r '[.containers[].name] | join(",")' "$work/one.json")" = keycloak-pooler
 
 # THE CLASSES' ACTS: the infrastructure is read only
-rc=0; "$bin" stop container --target podman+node://ao01/system/keycloak-pg > "$work/stop-infra.txt" 2>&1 || rc=$?
+rc=0; "$bin" stop container --container podman+node://ao01/system/keycloak-pg > "$work/stop-infra.txt" 2>&1 || rc=$?
 test "$rc" = 3
 grep -q 'VCFT1082E' "$work/stop-infra.txt"
 test "$(cat "$STUB_DIR/system/c.keycloak-pg")" = running
 calls_before="$(grep -c '^--remote|--url|unix:///run/podman/podman.sock|stop' "$STUB_DIR/system/calls" || true)"
 test "$calls_before" = 0
 # the old name vcft.class.infra.acts is read one release as invt.class.infra.acts, and said
-AO_VCFT_CLASS_INFRA_ACTS=restart "$bin" restart container --target podman+node://ao01/system/keycloak-pg > "$work/restart-infra.txt" 2>&1
+AO_VCFT_CLASS_INFRA_ACTS=restart "$bin" restart container --container podman+node://ao01/system/keycloak-pg > "$work/restart-infra.txt" 2>&1
 grep -q 'VCFT1093W.*vcft.class.infra.acts.*invt.class.infra.acts = restart' "$work/restart-infra.txt"
-rc=0; AO_INVT_CLASS_INFRA_ACTS=restart "$bin" stop container --target podman+node://ao01/system/keycloak-pg > /dev/null 2>&1 || rc=$?
+rc=0; AO_INVT_CLASS_INFRA_ACTS=restart "$bin" stop container --container podman+node://ao01/system/keycloak-pg > /dev/null 2>&1 || rc=$?
 test "$rc" = 3
 "$bin" list events --output json > "$work/events.json" 2> /dev/null
 jq -e '[.events[] | select(.outcome == "refused" and (.detail | test("class infra")))] | length >= 2' "$work/events.json" > /dev/null
 
 # AN ACT ON ANOTHER NODE'S CONTAINER: handed to that node; a session is not
-"$bin" stop container --target "podman+node://ao02/user?account=$me/ao-greptime" > "$work/stop-peer.txt" 2>&1
+"$bin" stop container --container "podman+node://ao02/user?account=$me/ao-greptime" > "$work/stop-peer.txt" 2>&1
 test "$(cat "$stub2/c.ao-greptime")" = exited
 jq -rs '.[-1].argv | join(" ")' "$work/node-api.log" > "$work/peer-argv.txt"
-grep -q '^stop container --target podman+node://ao02/user' "$work/peer-argv.txt"
-rc=0; "$bin" exec container --target "podman+node://ao02/user?account=$me/ao-greptime" --command id > "$work/exec-peer.txt" 2>&1 || rc=$?
+grep -q '^stop container --container podman+node://ao02/user' "$work/peer-argv.txt"
+rc=0; "$bin" exec container --container "podman+node://ao02/user?account=$me/ao-greptime" --command id > "$work/exec-peer.txt" 2>&1 || rc=$?
 test "$rc" = 2
 grep -q 'VCFT1078E' "$work/exec-peer.txt"
 # another account's own Podman is never reached
-rc=0; "$bin" list containers --target "podman+node://ao01/user?account=nosuchaccount" > "$work/other.txt" 2>&1 || rc=$?
+rc=0; "$bin" list containers --platform "podman+node://ao01/user?account=nosuchaccount" > "$work/other.txt" 2>&1 || rc=$?
 test "$rc" = 2
 grep -q 'VCFT1080E' "$work/other.txt"
 

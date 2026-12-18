@@ -44,7 +44,7 @@ ev db oom
 ev db health_status ',"HealthStatus":"unhealthy"'
 ev db health_status ',"HealthStatus":"healthy"'
 # one that vcft itself stops: the engine says it ended, then vcft writes its own event
-"$bin" stop container --target "$e/db" > /dev/null 2>&1
+"$bin" stop container --container "$e/db" > /dev/null 2>&1
 ev db died ',"ContainerExitCode":143'
 ev job remove
 wait "$watch"
@@ -80,7 +80,7 @@ grep -q 'events|--format|json|--filter|type=container' "$STUB_DIR/calls"
 
 # the engine goes away while it is followed: lost, exit 1, and recorded
 : > "$STUB_DIR/events"
-"$bin" watch events --target "$e" --duration 30s --output json > "$work/lost.json" 2> "$work/lost.err" &
+"$bin" watch events --engine "$e" --duration 30s --output json > "$work/lost.json" 2> "$work/lost.err" &
 watch=$!
 sleep 1
 ev web start
@@ -91,14 +91,14 @@ test "$rc" = 1
 test "$(jq -r '"\(.ok)|\(.events)|\(.notified)|\(.lost)"' "$work/lost.json")" = 'false|1|1|true'
 grep -q -- "--event vcft.engine.lost --severity critical --title engine $e lost .*--dedup-key vcft.engine:$e:lost" "$work/notices"
 grep -q "the engine's event stream ended after .* s: the engine is not reached — unable to connect to Podman socket" "$work/lost.err"
-test "$("$bin" list events --target "$e" --output json 2> /dev/null | jq -r '[.events[] | select(.outcome == "lost" and .target == "podman:///user")] | length')" = 1
+test "$("$bin" list events --engine "$e" --output json 2> /dev/null | jq -r '[.events[] | select(.outcome == "lost" and .target == "podman:///user")] | length')" = 1
 rm "$STUB_DIR/events-lost"
 
 # refused before anything is followed
 n="$(grep -c '^events|' "$STUB_DIR/calls")"
 rc=0; "$bin" watch events --duration soon > "$work/bad.txt" 2>&1 || rc=$?
 test "$rc" = 1; grep -q 'a number and its unit' "$work/bad.txt"
-rc=0; "$bin" watch events --target docker://h1 --duration 5s > "$work/docker.txt" 2>&1 || rc=$?
+rc=0; "$bin" watch events --engine docker://h1 --duration 5s > "$work/docker.txt" 2>&1 || rc=$?
 test "$rc" != 0
 test "$(grep -c '^events|' "$STUB_DIR/calls")" = "$n"
 echo "engine-events: ok"

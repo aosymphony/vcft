@@ -13,29 +13,29 @@ description: |-
   Pull the official Ubuntu 24.04 image (verified by its digest), create the container ao-example-ctr from it, start it and look inside.
 runner: shell
 variables:
-  ENGINE: 'podman:///user'                        # --target of the pull: the engine (the caller's own Podman)
+  ENGINE: 'podman:///user'                        # --engine of the pull: the engine (the caller's own Podman)
   IMAGE: 'docker.io/library/ubuntu:24.04'         # --source / --image: Docker's official Ubuntu 24.04
   CONTAINER: 'ao-example-ctr'                     # the container's name on the engine
 tasks:
 - name: pull-image
   # verified by the digest the registry's index names for this platform; held = not pulled again
   command: >-
-    aoex vcft pull image --source "${IMAGE}" --target "${ENGINE}"
+    aoex vcft pull image --source "${IMAGE}" --engine "${ENGINE}"
 - name: create-container
   # made once: a container of that name is kept as it is
   command: >-
-    if aoex vcft show container --target "${ENGINE}/${CONTAINER}" >/dev/null 2>&1;
+    if aoex vcft show container --container "${ENGINE}/${CONTAINER}" >/dev/null 2>&1;
     then echo "${ENGINE}/${CONTAINER} is there already";
-    else aoex vcft create container --target "${ENGINE}/${CONTAINER}" --image "${IMAGE}";
+    else aoex vcft create container --container "${ENGINE}/${CONTAINER}" --image "${IMAGE}";
     fi
 - name: start-container
   # a running one: nothing to do
   command: >-
-    aoex vcft start container --target "${ENGINE}/${CONTAINER}"
+    aoex vcft start container --container "${ENGINE}/${CONTAINER}"
 - name: look-inside
   # a command inside — an audited session, recorded in vcft's events
   command: >-
-    aoex vcft exec container --target "${ENGINE}/${CONTAINER}" --command 'grep PRETTY_NAME /etc/os-release'
+    aoex vcft exec container --container "${ENGINE}/${CONTAINER}" --command 'grep PRETTY_NAME /etc/os-release'
 edges:
 - from: pull-image
   to: create-container

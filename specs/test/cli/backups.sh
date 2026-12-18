@@ -8,8 +8,8 @@
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 export AOEX_AO_BIN="$here/fixtures/prot-stand-in.sh"
 chains="$AO_DATA/prot/chains/container"
-"$bin" create volume --target data > /dev/null 2>&1
-"$bin" run container --target web --image docker.io/library/ubuntu:24.04 --volume data:/data --volume /srv/www:/www > /dev/null 2>&1
+"$bin" create volume --volume data > /dev/null 2>&1
+"$bin" run container --container web --image docker.io/library/ubuntu:24.04 --volume data:/data --volume /srv/www:/www > /dev/null 2>&1
 echo content-1 > "$STUB_DIR/vd.data"
 
 rc=0; "$bin" backup container --source web --dry-run true > "$work/o.txt" 2>&1 || rc=$?
@@ -49,8 +49,8 @@ test "$(cstate web)" = running
 rc=0; "$bin" restore container --target web2 --source "$chains/web" > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0; test "$(cstate web2)" = created; test "$(cat "$STUB_DIR/vd.web2-data")" = content-1
 # lost, and brought back
-"$bin" delete container --target web --force > /dev/null 2>&1
-"$bin" delete volume --target data --force > /dev/null 2>&1
+"$bin" delete container --container web --force true > /dev/null 2>&1
+"$bin" delete volume --volume data --force true > /dev/null 2>&1
 rc=0; "$bin" restore container --target web --dry-run true > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0; grep -q 'DRY RUN' "$work/o.txt"; test ! -e "$STUB_DIR/c.web"
 rc=0; "$bin" restore container --target web > "$work/o.txt" 2>&1 || rc=$?
@@ -63,8 +63,8 @@ rc=0; "$bin" restore volume --target data4 --source "$chains/web" > "$work/o.txt
 test "$rc" = 1; grep -q 'is a backup of a container' "$work/o.txt"
 
 # a pod and its container
-"$bin" create pod --target shop > /dev/null 2>&1
-"$bin" create container --target member --image docker.io/library/ubuntu:24.04 --pod shop > /dev/null 2>&1
+"$bin" create pod --pod shop > /dev/null 2>&1
+"$bin" create container --container member --image docker.io/library/ubuntu:24.04 --pod shop > /dev/null 2>&1
 rc=0; "$bin" backup pod --source shop > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0; grep -q '1 container(s), 0 volume(s)' "$work/o.txt"
 rc=0; "$bin" restore pod --target shop2 --source "$chains/pod-shop" > "$work/o.txt" 2>&1 || rc=$?

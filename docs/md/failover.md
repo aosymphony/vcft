@@ -63,7 +63,7 @@ topic: failover
 
 ## 4 · Which containers
 
-- Off by default: a container, pod or stack is added with `add failover --target <uri> --priority <n>`.
+- Off by default: a container, pod or stack is added with `add failover --container <uri> --priority <n>`.
 - `add failover` runs on the node that runs it (it reads the container there); the target is that node's own Podman: `podman+node://<node>/system/<name>`, `podman+node://<node>/user?account=<account>/<name>`, `…/pod/<name>`, `…/stack/<name>`.
 - Its name in the estate is `<kind>/<engine part>/<name>`: `container/system/web`, `pod/user?account=aoadm/app`, `stack/system/shop`. The same name on every node.
 - A refused one is refused with every reason, each by name:

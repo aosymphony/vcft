@@ -14,14 +14,14 @@ container db exited
 
 # the engine refuses the start
 echo 'unable to start container "db": crun: executable file `/bin/app` not found: No such file or directory' > "$STUB_DIR/fail.start"
-rc=0; "$bin" start container --target "$e/db" > "$work/start.txt" 2>&1 || rc=$?
+rc=0; "$bin" start container --container "$e/db" > "$work/start.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'executable file `/bin/app` not found' "$work/start.txt"
 test "$(cstate db)" = exited
-"$bin" list events --target "$e/db" --output json > "$work/events.json" 2> /dev/null
+"$bin" list events --container "$e/db" --output json > "$work/events.json" 2> /dev/null
 test "$(jq -r '.events[0] | "\(.command)|\(.outcome)"' "$work/events.json")" = 'start container|failed'
 rm "$STUB_DIR/fail.start"
-"$bin" start container --target "$e/db" > "$work/start-ok.txt" 2>&1
+"$bin" start container --container "$e/db" > "$work/start-ok.txt" 2>&1
 test "$(cstate db)" = running
 
 # the engine does not answer: given up at the time limit
@@ -45,16 +45,16 @@ rm "$STUB_DIR/fail.pull"
 
 # the commit of a snapshot fails: no snapshot afterwards
 echo 'committing container: no space left on device' > "$STUB_DIR/fail.commit"
-rc=0; "$bin" create snapshot --target "$e/web" --name s1 > "$work/snapshot.txt" 2>&1 || rc=$?
+rc=0; "$bin" create snapshot --container "$e/web" --name s1 > "$work/snapshot.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'no space left on device' "$work/snapshot.txt"
 rm "$STUB_DIR/fail.commit"
-"$bin" list snapshots --target "$e/web" > "$work/snapshots.txt" 2>&1
+"$bin" list snapshots --container "$e/web" > "$work/snapshots.txt" 2>&1
 grep -qx 'no snapshot' "$work/snapshots.txt"
 
 # the socket is gone: every command names the engine and its reason
 touch "$STUB_DIR/unreachable"
-rc=0; "$bin" stop container --target "$e/web" > "$work/gone-stop.txt" 2>&1 || rc=$?
+rc=0; "$bin" stop container --container "$e/web" > "$work/gone-stop.txt" 2>&1 || rc=$?
 test "$rc" != 0
 grep -q 'unable to connect to Podman socket' "$work/gone-stop.txt"
 rc=0; "$bin" list images > "$work/gone-images.txt" 2>&1 || rc=$?
@@ -64,19 +64,19 @@ test "$(cstate web)" = running
 
 # an events file that cannot be written: said, and the command still succeeds
 mkdir "$work/ro"; chmod 0555 "$work/ro"
-AO_VCFT_EVENTS_FILE="$work/ro/sub/events.jsonl" "$bin" stop container --target "$e/web" --timeout 1 > "$work/noevents.txt" 2>&1
+AO_VCFT_EVENTS_FILE="$work/ro/sub/events.jsonl" "$bin" stop container --container "$e/web" --timeout 1 > "$work/noevents.txt" 2>&1
 test "$(cstate web)" = exited
 grep -q "$work/ro/sub/events.jsonl" "$work/noevents.txt"
 chmod 0755 "$work/ro"
 
 # a registry that does not parse: named, refused, the file as it was
-"$bin" add engine --target podman://h1 --name h1 > /dev/null 2>&1
+"$bin" add engine --engine podman://h1 --name h1 > /dev/null 2>&1
 reg="$AO_DATA/invt/platforms.yaml"
 printf 'engines: [this is: not: yaml\n' > "$reg"
 cp "$reg" "$work/broken.yaml"
 rc=0; "$bin" list engines > "$work/broken.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'does not parse' "$work/broken.txt"
-rc=0; "$bin" add engine --target podman://h2 > "$work/broken-add.txt" 2>&1 || rc=$?
+rc=0; "$bin" add engine --engine podman://h2 > "$work/broken-add.txt" 2>&1 || rc=$?
 test "$rc" = 1
 cmp "$reg" "$work/broken.yaml"

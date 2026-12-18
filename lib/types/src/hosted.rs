@@ -216,7 +216,7 @@ impl Client for Hosted {
 
     fn plan_absent(&self, name: &str, options: &BTreeMap<String, String>) -> Result<Vec<Call>> {
         let Some(image) = options.get("image").filter(|m| !m.is_empty() && !m.starts_with('-')) else {
-            return Err(refused(format!("no {} {name}: run one from its image — --target {}/{name}?image=<reference>", self.what, self.base.conn.uri)));
+            return Err(refused(format!("no {} {name}: run one from its image — --container {}/{name}?image=<reference>", self.what, self.base.conn.uri)));
         };
         let mut words = vec!["run", "-d", "--name", name];
         words.extend(self.run_flags.iter().map(String::as_str));

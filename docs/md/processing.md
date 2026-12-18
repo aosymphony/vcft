@@ -25,7 +25,7 @@ kind: architecture
 ## A console session (built)
 
 1. The GUI's vcft worker takes a websocket whose first message names the container and carries the session's token; the session must hold `operate` (where the estate has accounts) and the container must run.
-2. It runs `aoex vcft exec container --target <uri> --tty true` in a pseudo-terminal, with the session's token (`AO_SESSION`): the access check sees the account.
+2. It runs `aoex vcft exec container --container <uri> --tty true` in a pseudo-terminal, with the session's token (`AO_SESSION`): the access check sees the account.
 3. vcft records the session opened (`VCFT1070I`, an event), runs `podman exec -it <container> <shell>`, and records it closed with its exit and its length (`VCFT1071I`) — also when the browser closed it (SIGHUP).
 4. The worker writes its own audit line of the family's messages (who, when, the container, closed).
 

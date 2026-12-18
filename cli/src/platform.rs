@@ -226,7 +226,7 @@ pub fn client(engine_uri: &str) -> Result<Api, String> {
         }
         Some("proxmox") => {
             let p = vr::platform_of(engine_uri)?;
-            let cred = cred.ok_or_else(|| format!("no credentials are stored for {engine_uri} — `aoex vcft add platform --target {engine_uri} --credentials <file>` (TOKEN_ID and TOKEN, or USER and PASSWORD)"))?;
+            let cred = cred.ok_or_else(|| format!("no credentials are stored for {engine_uri} — `aoex vcft add platform --platform {engine_uri} --credentials <file>` (TOKEN_ID and TOKEN, or USER and PASSWORD)"))?;
             Ok(Api::Lxc(p, cred))
         }
         _ => Err(format!("{engine_uri}: no engine reached over its API")),
@@ -399,7 +399,7 @@ pub fn list(ctx: &Ctx) -> Done {
     let provs = provider_rows();
     let built: Vec<String> = provs.iter().filter(|p| p["built"] == true).map(|p| s(p, "title")).collect();
     let mut text = if rows.is_empty() {
-        "no platform is registered — `aoex vcft add platform --target <uri>`".to_string()
+        "no platform is registered — `aoex vcft add platform --platform <uri>`".to_string()
     } else {
         out::table(
             &["NAME", "PROVIDER", "STATE", "REACHED BY", "CLASS", "URI", "CREDENTIALS"],
@@ -604,7 +604,7 @@ pub fn not_offered(target: &str, command: &str) -> u8 {
     2
 }
 
-/// The container a --target names on an API platform.
+/// The container its object flag names on an API platform.
 struct OnApi {
     uri: String,
     engine: String,
@@ -791,7 +791,7 @@ fn preview(ctx: &Ctx, target: &str, calls: &[String], state: &str, summary: &str
         say(8121, &[("what", l)]);
     }
     say(8120, &[("command", &format!("aoex vcft {}", ctx.command)), ("summary", summary)]);
-    let mut text = format!("DRY RUN — aoex vcft {} --target {target}\n  state now: {state}\n", ctx.command);
+    let mut text = format!("DRY RUN — aoex vcft {} {} {target}\n  state now: {state}\n", ctx.command, crate::ops::object_flag(&ctx.command));
     for l in calls {
         text.push_str(&format!("  would call: {l}\n"));
     }
@@ -860,7 +860,7 @@ pub fn exec(ctx: &Ctx, target: &str, command: Option<&String>, tty: Option<&Stri
     }
 }
 
-/// A COMMAND WHOSE --target LIES ON AN API PLATFORM: the container commands
+/// A COMMAND WHOSE its object flag LIES ON AN API PLATFORM: the container commands
 /// this module carries there, and the refusal of every other one. `None` =
 /// not its call (another engine, a list over every engine, a platform verb).
 pub fn route(ctx: &Ctx, path: &str, target: Option<&String>, one: &dyn Fn(&str) -> Option<String>, many: &dyn Fn(&str) -> Vec<String>, follow: bool) -> Option<Done> {

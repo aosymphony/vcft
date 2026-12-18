@@ -85,7 +85,7 @@ fn a_command_not_built_yet_is_refused_with_its_message() {
 fn a_released_form_whose_words_changed_says_its_new_name() {
     let e = Estate::new();
     // an address nothing answers at: the new form runs and says so
-    let o = e.run(&["registry", "catalog", "--target", "oci://127.0.0.1:9"]);
+    let o = e.run(&["registry", "catalog", "--registry", "oci://127.0.0.1:9"]);
     let t = text(&o);
     assert!(t.contains("VCFT1010W") && t.contains("list repositories"), "{t}");
     assert_eq!(o.status.code(), Some(1), "and the new form ran — no registry answers there: {t}");

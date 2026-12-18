@@ -10,11 +10,11 @@ topic: image-scans
 *Consumers: operators, security*
 
 ```sh
-aoex vcft scan image --target docker.io/library/nginx:1.27
+aoex vcft scan image --image docker.io/library/nginx:1.27
 aoex vcft scan images                      # every named image of the engine
 aoex vcft list scans
-aoex vcft show scan --target docker.io/library/nginx:1.27
-aoex vcft show sbom --target docker.io/library/nginx:1.27       # enterprise edition
+aoex vcft show scan --image docker.io/library/nginx:1.27
+aoex vcft show sbom --image docker.io/library/nginx:1.27       # enterprise edition
 ```
 
 ## What a result says
@@ -35,7 +35,7 @@ aoex vcft show sbom --target docker.io/library/nginx:1.27       # enterprise edi
 The image rules ([`image-rules.md`](image-rules.md)) hold an image to its scan:
 
 ```sh
-aoex vcft create image-rule --target docker.io --unsigned allow --vulnerable refuse --severity critical --scan-age 7d
+aoex vcft create image-rule --image docker.io --unsigned allow --vulnerable refuse --severity critical --scan-age 7d
 ```
 
 - `--vulnerable refuse` (or `warn`): an image that is not scanned, whose scan used an older database than `--scan-age`, or that has a vulnerability from `--severity` on.

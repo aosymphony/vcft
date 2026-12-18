@@ -394,7 +394,7 @@ fn logs(ctx: &Ctx, target: &str, follow: bool, tail: Option<&String>) -> Done {
     Ok(())
 }
 
-/// The service a `--target` names, as the manager has it.
+/// The service a its object flag names, as the manager has it.
 fn service(ctx: &Ctx, target: &str) -> Result<(At, String, Value, Service), u8> {
     let a = at(ctx, target, "workload", sw::SERVICE_FORM)?;
     let name = match &a.obj {

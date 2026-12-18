@@ -34,7 +34,7 @@ kind: architecture
 ## The engine registry and the events
 
 - The engines vcft manages are registered by their endpoint URI (`add engine`, `remove engine`) as rows of kind `container` of the estate inventory's platform registry (family invt, `invt/platforms.yaml`, read and written through `invt-lib` — vcft keeps no registry of its own), each with a short name, labels and its engine type.
-- A list with no `--target` reads every registered engine; with none registered, the caller's own Podman (`podman:///user`).
+- A list with no `--engine` reads every registered engine; with none registered, the caller's own Podman (`podman:///user`).
 - An engine not registered is still reached when a command names it (ad hoc), named after its URI.
 - vcft's events are the append-only record of what it changed, refused or failed, and of every console session: `$AO_DATA/vcft/events.jsonl` (`vcft.events.file`), read by `list events`; a dry run records nothing.
 - What happens at a Podman engine without vcft is written there too while `watch events` follows its event stream (`podman events --format json --filter type=container`), marked `source: engine`: a container's end is `unexpected` unless vcft itself was ending the container, or it ended by itself with exit 0; one killed for memory and a health check turned unhealthy are `unexpected`; the stream's end before its time is the engine `lost`.
@@ -58,7 +58,7 @@ kind: architecture
 | stack | its compose file, quadlet directory or kube YAML on an engine | the containers it brings up |
 | network, volume | `<engine-uri>/network/<name>`, `<engine-uri>/volume/<name>` | engine networks and volumes |
 
-- An object command takes `--target <uri>`; the URI's scheme is the platform's or engine's kind, so no command has a `--kind`.
+- An object command names its object by its own word (`--container <uri>`, `--engine <uri>`, `--pod <uri>` …); the URI's scheme is the platform's or engine's kind, so no command has a `--kind`.
 - A bare name (`web`) is the object on the default engine (`vcft.engine.default`).
 - The commands are verb first (`start container`); the other order (`container start`) is the same command, normalized before the access check reads it.
 - `--source` appears only where a command has a direction (a template from a VM, an image copy).

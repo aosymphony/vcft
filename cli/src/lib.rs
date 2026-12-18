@@ -293,7 +293,21 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
     use container::Power;
     let (path, sm) = chosen(m);
     let ctx = ops::Ctx { output: output(sm), dry: switch(sm, "dry-run"), command: path.clone() };
-    let t = one(sm, "target");
+    // THE OBJECT: the flag of the command's own word (--container, --engine,
+    // --pod …); backup …, restore …, verify backup and copy image keep the
+    // prot endpoint pair (--source, --target)
+    let objects = core::objects(&FAMILY, &path);
+    let named: Vec<(&str, &String)> = objects.iter().filter_map(|k| one(sm, k).filter(|v| !v.trim().is_empty()).map(|v| (*k, v))).collect();
+    // a command of several objects (a container, a pod or a stack): one of them
+    if let [(a, _), (b, v), ..] = named.as_slice() {
+        ops::say(msgs::BAD_VALUE, &[("flag", b), ("value", v), ("reason", &format!("name one object: --{a} or --{b}, not both"))]);
+        return Err(2);
+    }
+    if named.is_empty() && core::either_must(&FAMILY, &path) {
+        ops::say(msgs::NEEDED, &[("what", &objects.iter().map(|k| format!("--{k}")).collect::<Vec<_>>().join(" or ")), ("hint", "the object's endpoint URI")]);
+        return Err(2);
+    }
+    let t = if objects.is_empty() { one(sm, "target") } else { named.first().map(|(_, v)| *v).or_else(|| objects.iter().find_map(|k| one(sm, k))) };
     // the registries: their addresses are no engine's (oci://)
     match path.as_str() {
         "list registries" => return registries::list(&ctx),
@@ -636,5 +650,39 @@ mod access_shape_tests {
         assert!(command_spec::command_path::Shape::node(&shape, &["list", "containers"]), "list containers is a command of the tree");
         assert_eq!(command_spec::access::split_shaped(&v(&["start", "container", "--name", "web1"]), &shape).map(|(w, _)| w), Ok(v(&["start", "container"])));
         assert_eq!(command_spec::access::split_shaped(&v(&["list", "containers"]), &shape).map(|(w, _)| w), Ok(v(&["list", "containers"])));
+    }
+}
+
+
+/// THE FORMER FORMS (specs/run/cli/former.yaml, the shared layer
+/// command_spec::former): an old call runs as its new form with a warning
+/// until its release, then it is refused.
+#[cfg(test)]
+mod former_forms {
+    use command_spec::former::{rewrite, Table};
+
+    fn v(line: &str) -> Vec<String> {
+        std::iter::once("aoex-vcft").chain(line.split(' ')).map(str::to_string).collect()
+    }
+
+    // tests: former forms
+    #[test]
+    fn the_former_forms_run_with_a_warning_until_their_release() {
+        let table = Table::from_yaml(include_str!("../../specs/run/cli/former.yaml")).unwrap();
+        let tree = super::tree();
+        let shape = command_spec::command_path::ClapShape(&tree);
+        let now = |line: &str| rewrite(&v(line), "vcft", Some(&table), &shape, Some("1.1.68"));
+        // the object's former --target and a bare boolean: rewritten, each said
+        let r = now("delete container --target podman:///user/web --force").unwrap(); // former-form: keep
+        assert_eq!(r.argv, v("delete container --container podman:///user/web --force true"));
+        assert!(r.warnings.iter().any(|w| w.contains("--target is an old form — write --container (the old one is refused from v1.1.69)")), "{:?}", r.warnings);
+        assert!(r.warnings.iter().any(|w| w.contains("--force without a value is an old form — write --force true")), "{:?}", r.warnings);
+        // a command of several objects: the former --target is the container
+        assert_eq!(now("add failover --target podman:///user/web").unwrap().argv, v("add failover --container podman:///user/web")); // former-form: keep
+        // the new form: nothing to say
+        assert!(now("delete container --container podman:///user/web --force true").unwrap().warnings.is_empty());
+        // from its release on: refused, naming the new form
+        let e = rewrite(&v("delete container --target podman:///user/web --force"), "vcft", Some(&table), &shape, Some("1.1.69")).unwrap_err(); // former-form: keep
+        assert!(e.contains("refused since v1.1.69") && e.contains("--container"), "{e}");
     }
 }

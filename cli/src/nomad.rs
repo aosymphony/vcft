@@ -281,7 +281,7 @@ fn logs(ctx: &Ctx, target: &str, follow: bool, tail: Option<&String>) -> Done {
     Ok(())
 }
 
-/// The workload a `--target` names: the cluster, the job as it is, its group.
+/// The workload a its object flag names: the cluster, the job as it is, its group.
 struct Work {
     a: At,
     uri: String,

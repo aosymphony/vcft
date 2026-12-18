@@ -26,7 +26,7 @@ pub struct Lack {
 /// a warning.
 pub type ImageGate = fn(&[Lack]) -> Option<String>;
 
-/// A command's implementation: its context and its `--target`.
+/// A command's implementation: its context and its its object flag.
 pub type Act = fn(&Ctx, Option<&String>) -> Done;
 
 static EXT: OnceLock<Ext> = OnceLock::new();

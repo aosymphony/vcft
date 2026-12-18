@@ -71,7 +71,7 @@ impl Client for Apptainer {
     fn plan_absent(&self, name: &str, options: &BTreeMap<String, String>) -> Result<Vec<Call>> {
         match options.get("image").filter(|i| !i.is_empty()) {
             Some(image) if !image.starts_with('-') => Ok(vec![self.argv(&["instance", "start", image, name])]),
-            _ => Err(refused(format!("no instance {name} runs, and an Apptainer instance exists only while it runs: start it from its image — --target {}/{name}?image=<file.sif | docker://…>", self.0.conn.uri))),
+            _ => Err(refused(format!("no instance {name} runs, and an Apptainer instance exists only while it runs: start it from its image — --container {}/{name}?image=<file.sif | docker://…>", self.0.conn.uri))),
         }
     }
 

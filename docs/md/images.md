@@ -11,7 +11,7 @@ topic: images
 
 ## The five sources of `create image`
 
-| `--source` | What is made | The engine's calls | `--target` empty = |
+| `--source` | What is made | The engine's calls | `--image` empty = |
 |---|---|---|---|
 | `base:<name>` | an official base image of the catalogue (`aoex vcft list base-images`) | the pull of its reference, verified by digest | the reference (`docker.io/library/ubuntu:24.04`) |
 | a registry reference (`docker.io/library/ubuntu:24.04`, `oci://quay.io/…`, with `@sha256:…` to pin it) | the image pulled from its registry | the same pull | the reference |
@@ -20,7 +20,7 @@ topic: images
 | `archive:<path>` | the image in an OCI or docker archive | `podman load` | the name the archive carries |
 
 - `create image` is the one command behind the wizard; `pull image`, `build image`, `commit container` and `load image` are the same operations with their own words.
-- The image is created on the engine its `--target` names (`<engine-uri>/image/<reference>`), else on the default engine.
+- The image is created on the engine its `--engine` names (`<engine-uri>/image/<reference>`), else on the default engine.
 - Every create is one event of vcft (`list events`), with the digest of what was made.
 - `sign image` and `verify image` are about its signature: [`image-rules.md`](image-rules.md).
 - `scan image` and `show sbom` are about its packages: [`image-scans.md`](image-scans.md).
@@ -55,13 +55,13 @@ A registry is `oci://<host>[:<port>]`, a repository `oci://<host>/<repository>`,
 
 | command | what it does |
 |---|---|
-| `add registry --target oci://<registry> [--name] [--credentials safe://…]` | asks the registry (`GET /v2/`) and keeps it: an address no registry answers at is refused |
+| `add registry --registry oci://<registry> [--name] [--credentials safe://…]` | asks the registry (`GET /v2/`) and keeps it: an address no registry answers at is refused |
 | `update registry` | its short name, or where its login is |
 | `remove registry` | takes it off the list; the registry, its images and the secret of its login are untouched |
 | `list registries` | the list: name, address, where the login is — never a login |
 | `show registry` | what is kept and what it answers now: reached, HTTPS or plain HTTP, how it wants to be asked (`none`, `basic`, `token`), whether the login is taken, what it is |
-| `list repositories --target oci://<registry>` | its catalogue (`GET /v2/_catalog`), page by page up to `--limit` (1000) |
-| `list tags --target oci://<registry>/<repository>` | the repository's tags (`GET /v2/<repository>/tags/list`), page by page |
+| `list repositories --registry oci://<registry>` | its catalogue (`GET /v2/_catalog`), page by page up to `--limit` (1000) |
+| `list tags --repository oci://<registry>/<repository>` | the repository's tags (`GET /v2/<repository>/tags/list`), page by page |
 | `copy image --source oci://…:<tag> --target oci://<registry>[/<repository>[:<tag>]]` | the image from one registry into another |
 
 - The registries vcft knows are rows of `registries.yaml` in vcft's directory (the estate store's `vcft/`, else `$AO_HOME/config/vcft`).
@@ -87,7 +87,7 @@ A registry is `oci://<host>[:<port>]`, a repository `oci://<host>/<repository>`,
 
 - A window of vcft's Images view: **Create image**; the wizard frame vvft's image wizard uses (three steps, a step bar, Back · Next · Create).
 - Step 1 — Source: one of the five sources; the catalogue shows its rows with a tick where the engine holds the image; a reference, a directory, a container (picked from the list) or an archive path is typed.
-- Step 2 — Build options: the image's name (`--target`, prefilled with the default the command would take; `<engine-uri>/image/<reference>` puts it on another engine than the default), for a pull the digest to pin (empty = the index's), for a build the Containerfile's name.
+- Step 2 — Build options: the image's name (`--image`, prefilled with the default the command would take; `<engine-uri>/image/<reference>` puts it on another engine than the default), for a pull the digest to pin (empty = the index's), for a build the Containerfile's name.
 - Step 3 — Review: the command line the wizard runs (`aoex vcft create image …`), its dry run's calls (`--dry-run`), Create.
 - Create runs the command under the caller's session (the `change` permission); the answer — the image, its digest, how it was verified — is shown, and the Images list shows the new row.
 

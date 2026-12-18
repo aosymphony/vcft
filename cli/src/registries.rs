@@ -348,7 +348,7 @@ pub fn repositories(ctx: &Ctx, target: Option<&String>, limit: Option<&String>) 
     let http = fndn_http::Http::blocking();
     let (names, more) = Client::of_registry(&http, &a.registry, login).catalog(limit).map_err(|e| {
         // the large public registries give no catalogue: that is theirs to decide
-        failed(ctx, &uri, &format!("{e} — a registry may keep its catalogue to itself (Docker Hub, Quay, GHCR do): name the repository (`list tags --target {uri}/<repository>`)"))
+        failed(ctx, &uri, &format!("{e} — a registry may keep its catalogue to itself (Docker Hub, Quay, GHCR do): name the repository (`list tags --repository {uri}/<repository>`)"))
     })?;
     let text = out::table(&["REPOSITORY", "URI"], &names.iter().map(|n| vec![n.clone(), format!("{uri}/{n}")]).collect::<Vec<_>>());
     say(msgs::SUMMARY, &[("target", &uri), ("summary", &format!("{} repositor{}{}", names.len(), if names.len() == 1 { "y" } else { "ies" }, if more { format!(" — more are there (--limit {limit})") } else { String::new() }))]);

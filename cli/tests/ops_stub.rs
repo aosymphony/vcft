@@ -113,7 +113,7 @@ fn text(o: &Output) -> String {
 #[test]
 fn a_container_from_an_image_the_engine_lacks_pulls_it_verified() {
     let e = Estate::new();
-    let v = e.json(&["create", "container", "--target", "podman:///user/ao-example-ctr", "--image", "docker.io/library/ubuntu:24.04"]);
+    let v = e.json(&["create", "container", "--container", "podman:///user/ao-example-ctr", "--image", "docker.io/library/ubuntu:24.04"]);
     assert_eq!(v["state"], "created");
     assert_eq!(v["pulled"]["digest"], DIGEST, "{v}");
     assert_eq!(v["pulled"]["verified"], "index");
@@ -159,24 +159,24 @@ fn a_registry_whose_content_differs_is_refused() {
 fn the_power_acts_from_each_state() {
     let e = Estate::new();
     e.container("web", "created", &[]);
-    let v = e.json(&["start", "container", "--target", "web"]);
+    let v = e.json(&["start", "container", "--container", "web"]);
     assert_eq!((v["state_before"].as_str(), v["state"].as_str()), (Some("created"), Some("running")));
     assert!(e.calls().contains("start|web"));
     // the other order is the same command
-    let v = e.json(&["container", "pause", "--target", "podman:///user/web"]);
+    let v = e.json(&["container", "pause", "--container", "podman:///user/web"]);
     assert_eq!(v["state"], "paused");
-    let o = e.run(&["start", "container", "--target", "web"]);
+    let o = e.run(&["start", "container", "--container", "web"]);
     assert_eq!(o.status.code(), Some(1), "a paused one is not started: {}", text(&o));
     assert!(text(&o).contains("VCFT1029E"), "{}", text(&o));
-    e.json(&["resume", "container", "--target", "web"]);
-    let v = e.json(&["start", "container", "--target", "web"]);
+    e.json(&["resume", "container", "--container", "web"]);
+    let v = e.json(&["start", "container", "--container", "web"]);
     assert_eq!(v["detail"], "nothing to do");
-    let v = e.json(&["stop", "container", "--target", "web", "--timeout", "3"]);
+    let v = e.json(&["stop", "container", "--container", "web", "--timeout", "3"]);
     assert_eq!(v["state"], "exited");
     assert!(e.calls().contains("stop|--time|3|web"), "{}", e.calls());
-    let o = e.run(&["kill", "container", "--target", "web"]);
+    let o = e.run(&["kill", "container", "--container", "web"]);
     assert_eq!(o.status.code(), Some(1), "an exited one is not signalled: {}", text(&o));
-    let o = e.run(&["delete", "container", "--target", "web"]);
+    let o = e.run(&["delete", "container", "--container", "web"]);
     assert!(o.status.success(), "an exited one is deleted without --force: {}", text(&o));
     assert_eq!(e.state("web"), "");
     let ev = e.events();
@@ -195,7 +195,7 @@ fn an_act_under_a_session_is_recorded_under_the_sessions_account() {
     std::fs::write(&who, "#!/bin/sh\n[ \"$1\" = whoami ] || exit 2\n[ -e \"$AO_SESSION_FILE\" ] && exit 2\ncase \"$AO_SESSION\" in\n  tok-adm) echo '{\"user\":\"adm\",\"roles\":[\"administrator\"]}' ;;\n  *) echo 'the session is not valid' >&2; exit 1 ;;\nesac\n").unwrap();
     make_executable(&who);
     let act = |verb: &str, session: Option<&str>, user: Option<&str>| {
-        let mut c = e.cmd(&[verb, "container", "--target", "web"]);
+        let mut c = e.cmd(&[verb, "container", "--container", "web"]);
         c.env_remove("AO_USER").env_remove("USER").env_remove("LOGNAME");
         if let Some(s) = session {
             c.env("AO_SESSION", s);
@@ -223,18 +223,18 @@ fn an_act_under_a_session_is_recorded_under_the_sessions_account() {
 fn an_ao_workload_is_refused_and_a_dry_run_changes_nothing() {
     let e = Estate::new();
     e.container("drill1", "running", &[("ao.owner", "prot")]);
-    let o = e.run(&["stop", "container", "--target", "drill1"]);
+    let o = e.run(&["stop", "container", "--container", "drill1"]);
     assert_eq!(o.status.code(), Some(1));
     assert!(text(&o).contains("VCFT1028E") && text(&o).contains("prot"), "{}", text(&o));
     assert_eq!(e.state("drill1"), "running");
     e.container("web", "running", &[]);
     e.forget_calls();
-    let v = e.json(&["delete", "container", "--target", "web", "--force", "--dry-run"]);
+    let v = e.json(&["delete", "container", "--container", "web", "--force", "true", "--dry-run"]);
     assert_eq!(v["dry_run"], true);
     assert!(v["would_run"][0].as_str().unwrap().ends_with("rm --force --time 0 web"), "{v}");
     assert_eq!(e.state("web"), "running");
     assert!(!e.calls().contains("rm|"), "{}", e.calls());
-    let o = e.run(&["delete", "container", "--target", "web"]);
+    let o = e.run(&["delete", "container", "--container", "web"]);
     assert_eq!(o.status.code(), Some(1), "a running one needs --force: {}", text(&o));
 }
 
@@ -242,29 +242,29 @@ fn an_ao_workload_is_refused_and_a_dry_run_changes_nothing() {
 fn snapshots_commit_and_revert_and_a_rootless_checkpoint_is_refused() {
     let e = Estate::new();
     e.container("web", "running", &[]);
-    let v = e.json(&["create", "snapshot", "--target", "web", "--name", "before-patch"]);
+    let v = e.json(&["create", "snapshot", "--container", "web", "--name", "before-patch"]);
     assert_eq!((v["kind"].as_str(), v["image"].as_str()), (Some("commit"), Some("localhost/vcft-snapshot/web:before-patch")));
     assert!(e.calls().contains("commit|--quiet|--change|LABEL ao.vcft.snapshot=before-patch|--change|LABEL ao.vcft.snapshot.of=podman:///user/web"), "{}", e.calls());
     e.forget_calls();
-    let v = e.json(&["revert", "snapshot", "--target", "web", "--name", "before-patch"]);
+    let v = e.json(&["revert", "snapshot", "--container", "web", "--name", "before-patch"]);
     assert_eq!(v["state"], "running", "{v}");
     let c = e.calls();
     let order: Vec<&str> = c.lines().filter(|l| ["tag|", "container|clone|", "rm|", "rename|", "start|"].iter().any(|p| l.starts_with(p))).collect();
     assert_eq!(order, vec!["tag|localhost/vcft-snapshot/web:before-patch|localhost/vcft/web:reverted-before-patch", "container|clone|web|web-vcft-revert|localhost/vcft/web:reverted-before-patch", "rm|--force|--time|0|web", "rename|web-vcft-revert|web", "start|web"], "{c}");
     e.forget_calls();
-    let o = e.run(&["create", "snapshot", "--target", "web", "--name", "cp1", "--snapshot-kind", "checkpoint"]);
+    let o = e.run(&["create", "snapshot", "--container", "web", "--name", "cp1", "--snapshot-kind", "checkpoint"]);
     assert_eq!(o.status.code(), Some(1));
     assert!(text(&o).contains("VCFT1052E"), "{}", text(&o));
     assert!(!e.calls().contains("checkpoint"), "the engine is not asked: {}", e.calls());
     // the released form of a checkpoint runs as its new form
-    let o = e.run(&["container", "checkpoint", "--target", "web", "--name", "cp2"]);
+    let o = e.run(&["container", "checkpoint", "--container", "web", "--name", "cp2"]);
     assert!(text(&o).contains("VCFT1010W") && text(&o).contains("create snapshot --snapshot-kind checkpoint") && text(&o).contains("VCFT1052E"), "{}", text(&o));
     // rootful: the checkpoint is taken
     std::fs::write(e.stub().join("rootful"), "").unwrap();
-    let v = e.json(&["create", "snapshot", "--target", "web", "--name", "cp3", "--snapshot-kind", "checkpoint"]);
+    let v = e.json(&["create", "snapshot", "--container", "web", "--name", "cp3", "--snapshot-kind", "checkpoint"]);
     assert_eq!(v["kind"], "checkpoint");
     assert!(e.calls().contains("container|checkpoint|--export|"), "{}", e.calls());
-    let l = e.json(&["list", "snapshots", "--target", "web"]);
+    let l = e.json(&["list", "snapshots", "--container", "web"]);
     assert!(l["snapshots"].as_array().unwrap().iter().any(|s| s["name"] == "cp3" && s["kind"] == "checkpoint"), "{l}");
 }
 
@@ -277,12 +277,12 @@ fn snapshots_commit_and_revert_and_a_rootless_checkpoint_is_refused() {
 fn an_attach_ends_with_the_engines_exit_code() {
     let e = Estate::new();
     e.container("web", "running", &[]);
-    let o = e.run(&["attach", "container", "--target", "web"]);
+    let o = e.run(&["attach", "container", "--container", "web"]);
     assert!(o.status.success(), "{}", text(&o));
     assert!(e.calls().contains("attach|web"), "{}", e.calls());
     for (rc, want) in [("125", 125), ("3", 3)] {
         std::fs::write(e.stub().join("attach-exit"), rc).unwrap();
-        let o = e.run(&["attach", "container", "--target", "web"]);
+        let o = e.run(&["attach", "container", "--container", "web"]);
         assert_eq!(o.status.code(), Some(want), "podman attach ended {rc}: {}", text(&o));
         assert!(text(&o).contains(&format!("exit {rc}")), "the session's end names it: {}", text(&o));
     }
@@ -290,7 +290,7 @@ fn an_attach_ends_with_the_engines_exit_code() {
     assert_eq!(closed, ["exit 0", "exit 125", "exit 3"], "every session is recorded closed");
     // a container that is not running is refused before the engine is asked
     e.container("off", "exited", &[]);
-    let o = e.run(&["attach", "container", "--target", "off"]);
+    let o = e.run(&["attach", "container", "--container", "off"]);
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
 }
 
@@ -301,18 +301,18 @@ fn an_unreachable_engine_and_a_provider_not_built() {
     let v = e.json(&["list", "containers"]);
     assert_eq!(v["containers"].as_array().unwrap().len(), 0);
     assert!(v["unreached"][0]["reason"].as_str().unwrap().contains("unable to connect to Podman"), "{v}");
-    let o = e.run(&["start", "container", "--target", "web"]);
+    let o = e.run(&["start", "container", "--container", "web"]);
     assert_eq!(o.status.code(), Some(1));
     assert!(text(&o).contains("VCFT1012E"), "{}", text(&o));
-    let o = e.run(&["start", "container", "--target", "openvz://n1/101"]);
+    let o = e.run(&["start", "container", "--container", "openvz://n1/101"]);
     // every provider of the table has a client or is declared: a declared one is refused with its reason
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
     assert!(text(&o).contains("VCFT1029E") && text(&o).contains("declared only"), "{}", text(&o));
     // verify engine on it: no client to reach — the provider is not built, exit 2 (not "not reached")
-    let o = e.run(&["verify", "engine", "--target", "openvz://n1"]);
+    let o = e.run(&["verify", "engine", "--engine", "openvz://n1"]);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o));
     assert!(text(&o).contains("VCFT1015E") && text(&o).contains("Enterprise edition") && !text(&o).contains("VCFT1012E"), "{}", text(&o));
-    let o = e.run(&["start", "container", "--target", "web; rm -rf /"]);
+    let o = e.run(&["start", "container", "--container", "web; rm -rf /"]);
     assert_eq!(o.status.code(), Some(1), "a name is a name: {}", text(&o));
     assert!(text(&o).contains("VCFT1014E"), "{}", text(&o));
 }
@@ -323,17 +323,17 @@ fn the_engine_registry() {
     let v = e.json(&["list", "engines"]);
     assert_eq!(v["engines"][0]["uri"], "podman:///user", "none registered: the default engine");
     assert_eq!(v["engines"][0]["registered"], false);
-    e.json(&["add", "engine", "--target", "podman://h1", "--name", "h1"]);
-    let o = e.run(&["add", "engine", "--target", "podman://h1"]);
+    e.json(&["add", "engine", "--engine", "podman://h1", "--name", "h1"]);
+    let o = e.run(&["add", "engine", "--engine", "podman://h1"]);
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
     let v = e.json(&["list", "engines"]);
     assert_eq!(v["engines"].as_array().unwrap().len(), 1, "{v}");
     assert_eq!(v["engines"][0]["name"], "h1");
     assert!(v["engines"][0]["connection"].as_str().unwrap().contains("ssh://h1/run/podman/podman.sock"), "{v}");
-    let v = e.json(&["add", "engine", "--target", "openvz://n2"]);
+    let v = e.json(&["add", "engine", "--engine", "openvz://n2"]);
     assert_eq!(v["built"], false);
-    e.json(&["remove", "engine", "--target", "podman://h1"]);
-    let o = e.run(&["remove", "engine", "--target", "podman://h1"]);
+    e.json(&["remove", "engine", "--engine", "podman://h1"]);
+    let o = e.run(&["remove", "engine", "--engine", "podman://h1"]);
     assert_eq!(o.status.code(), Some(1));
 }
 
