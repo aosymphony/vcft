@@ -13,12 +13,12 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | suite | where | tests |
 |---|---|---|
-| CLI scenarios | `specs/test/cli/scenarios.tab` | 37 cases in 37 scenario files |
-| CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 6 |
+| CLI scenarios | `specs/test/cli/scenarios.tab` | 38 cases in 38 scenario files |
+| CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 7 |
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 29 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 253 |
+| unit tests | `#[test]` in the crates' `src/` | 254 |
 | integration tests | `#[test]` in the crates' `tests/` | 99 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
@@ -36,7 +36,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | `vcft-nomad` | 5 | 0 | 0 |
 | `vcft-podman` | 27 | 1 | 0 |
 | `vcft-proxmox` | 3 | 0 | 0 |
-| `vcft-types` | 32 | 0 | 0 |
+| `vcft-types` | 33 | 0 | 0 |
 | `vcft-wire` | 3 | 0 | 0 |
 
 ## 2. The commands and their tests
@@ -280,6 +280,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `exec container` | integration | `aoex-vcft` `podman_hpc_s_containers_are_powered_read_and_deleted` | test | podman hpc s containers are powered read and deleted |
 | `exec container` | integration | 13 more in `aoex-vcft` | test | |
 | `exec container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
+| `exec container` | cli, integration | `windows-containers-live` | live-unverified | kinds: integration needs: the Windows lab (op/disc specs/test/cli/fixtures/live/windows-lab/make.sh: Windows Server 2025 with Containers, Hyper-V and the Docker Engine, the image nanoserver:ltsc2025 loaded) named by AO_… |
 | `exec container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `exec container` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
 | `export volume` | cli | `volumes` | asserted | A volume is created, listed, shown, exported to an archive, imported from one (the bytes that come back are the bytes that went in) and deleted |
@@ -336,6 +337,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list containers` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `list containers` | stress | policy many-containers (volume, load) | policy | 500 containers on one engine, 300 of them labelled — the list names exactly the labelled ones, within the time limit |
 | `list containers` | failure | policy engine-gone (failure) | policy | the engine's socket is gone — the list is empty, the engine is named with its reason |
+| `list containers` | cli, integration | `windows-containers-live` | live-unverified | kinds: integration needs: the Windows lab (op/disc specs/test/cli/fixtures/live/windows-lab/make.sh: Windows Server 2025 with Containers, Hyper-V and the Docker Engine, the image nanoserver:ltsc2025 loaded) named by AO_… |
 | `list containers` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `list containers` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
 | `list engines` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
@@ -496,6 +498,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `logs container` | integration | `aoex-vcft` `a_docker_engine_over_its_socket` | test | a docker engine over its socket |
 | `logs container` | integration | 11 more in `aoex-vcft` | test | |
 | `logs container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
+| `logs container` | cli, integration | `windows-containers-live` | live-unverified | kinds: integration needs: the Windows lab (op/disc specs/test/cli/fixtures/live/windows-lab/make.sh: Windows Server 2025 with Containers, Hyper-V and the Docker Engine, the image nanoserver:ltsc2025 loaded) named by AO_… |
 | `logs container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `logs container` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
 | `migrate container` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
@@ -526,6 +529,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `probe engine` | integration | `aoex-vcft` `a_platform_without_credentials_or_not_listening_says_why` | test | a platform without credentials or not listening says why |
 | `probe engine` | integration | `aoex-vcft` `the_engine_is_shown_probed_verified_and_its_containers_measured` | test | the engine is shown probed verified and its containers measured |
 | `probe engine` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
+| `probe engine` | cli, integration | `windows-containers-live` | live-unverified | kinds: integration needs: the Windows lab (op/disc specs/test/cli/fixtures/live/windows-lab/make.sh: Windows Server 2025 with Containers, Hyper-V and the Docker Engine, the image nanoserver:ltsc2025 loaded) named by AO_… |
 | `prune images` | cli | `images` | asserted | The images of an engine: built from a Containerfile (build image, and create image from a directory, a reference and a container), listed, shown, given a second name, saved to an archive and loaded back, pushed under an… |
 | `prune images` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
 | `prune images` | integration | `aoex-vcft` `an_image_is_built_committed_named_saved_loaded_pushed_and_deleted` | test | an image is built committed named saved loaded pushed and deleted |
@@ -597,6 +601,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `restart container` | integration | 6 more in `aoex-vcft` | test | |
 | `restart container` | failure | `migr:converge-actuate` (converge-actuate) | exit | aoex migr actuate turns converge's calls into vvft and vcft commands, takes the estate's own rows first, refuses a call no row answers |
 | `restart container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
+| `restart container` | cli, integration | `windows-containers-live` | live-unverified | kinds: integration needs: the Windows lab (op/disc specs/test/cli/fixtures/live/windows-lab/make.sh: Windows Server 2025 with Containers, Hyper-V and the Docker Engine, the image nanoserver:ltsc2025 loaded) named by AO_… |
 | `restart container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `restart container` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
 | `restart pod` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted |
@@ -659,6 +664,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `run container` | unit | `aoex-vcft` `a_containers_settings_are_podmans_options` | test | a containers settings are podmans options |
 | `run container` | unit | `aoex-vcft` `what_a_container_is_given` | test | what a container is given |
 | `run container` | unit | `vcft-podman` `a_container_to_create` | test | a container to create |
+| `run container` | unit | `vcft-types` `a_containers_own_isolation_is_the_one_it_runs_with` | test | a containers own isolation is the one it runs with |
 | `run container` | integration | `prvd:delivery-provision` (delivery-provision) | exit | aoex prvd provision a container (the recipe run by aoex sdlc provider install through aoex vcft run container, a stand-in podman |
 | `run container` | integration | `sdlc:provider-recipe` (provider-recipe) | asserted | aoex sdlc provider install runs a container recipe through aoex vcft (a stand-in podman) — the dry run, the settings' precedence (recipe, settings.yaml, AO_PROVIDER_<P>_<S>, --set), a secret made once and mounted read-o… |
 | `run container` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
@@ -700,6 +706,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `show container` | integration | `aoex-vcft` `a_cluster_is_read_with_its_token` | test | a cluster is read with its token |
 | `show container` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
 | `show container` | integration | 4 more in `aoex-vcft` | test | |
+| `show container` | cli, integration | `windows-containers-live` | live-unverified | kinds: integration needs: the Windows lab (op/disc specs/test/cli/fixtures/live/windows-lab/make.sh: Windows Server 2025 with Containers, Hyper-V and the Docker Engine, the image nanoserver:ltsc2025 loaded) named by AO_… |
 | `show container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `show engine` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
 | `show engine` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
@@ -769,6 +776,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `start container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `start container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `start container` | failure | policy refused-by-engine (failure) | policy | the engine refuses the start — exit 1 with its reason, the container stays exited, the event says failed |
+| `start container` | cli, integration | `windows-containers-live` | live-unverified | kinds: integration needs: the Windows lab (op/disc specs/test/cli/fixtures/live/windows-lab/make.sh: Windows Server 2025 with Containers, Hyper-V and the Docker Engine, the image nanoserver:ltsc2025 loaded) named by AO_… |
 | `start container` | cli, integration | `engine-events-live` | live-unverified | kinds: integration tests: watch events, list events needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) that holds or reaches docker.io/library/alpine, and AO_VCFT… |
 | `start container` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
 | `start pod` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
@@ -833,6 +841,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `stop container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `stop container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `stop container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
+| `stop container` | cli, integration | `windows-containers-live` | live-unverified | kinds: integration needs: the Windows lab (op/disc specs/test/cli/fixtures/live/windows-lab/make.sh: Windows Server 2025 with Containers, Hyper-V and the Docker Engine, the image nanoserver:ltsc2025 loaded) named by AO_… |
 | `stop container` | cli, integration | `engine-events-live` | live-unverified | kinds: integration tests: watch events, list events needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) that holds or reaches docker.io/library/alpine, and AO_VCFT… |
 | `stop container` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
 | `stop pod` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted |
@@ -904,6 +913,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `verify engine` | integration | 14 more in `aoex-vcft` | test | |
 | `verify engine` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `verify engine` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
+| `verify engine` | cli, integration | `windows-containers-live` | live-unverified | kinds: integration needs: the Windows lab (op/disc specs/test/cli/fixtures/live/windows-lab/make.sh: Windows Server 2025 with Containers, Hyper-V and the Docker Engine, the image nanoserver:ltsc2025 loaded) named by AO_… |
 | `verify engine` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
 | `verify image` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
 | `verify image` | unit | `aoex-vcft` `an_image_made_here_has_no_signature_anywhere` | test | an image made here has no signature anywhere |
