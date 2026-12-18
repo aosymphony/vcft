@@ -79,7 +79,24 @@ impl Client for Windows {
     }
 
     fn plan_absent(&self, name: &str, options: &std::collections::BTreeMap<String, String>) -> Result<Vec<crate::Call>> {
-        self.0.plan_absent(name, options)
+        // the container's own ?isolation= (…/<name>?image=…&isolation=hyperv)
+        // wins over the engine's; it was dropped without a word before — a
+        // container asked for as hyperv ran process-isolated (Windows Server
+        // 2025, Docker Engine 29.10)
+        match options.get("isolation").map(String::as_str) {
+            None => self.0.plan_absent(name, options),
+            Some(i @ ("process" | "hyperv")) => {
+                let mut calls = self.0.plan_absent(name, options)?;
+                for c in &mut calls {
+                    c.retain(|w| !w.starts_with("--isolation="));
+                    if let Some(at) = c.iter().position(|w| w == "--name") {
+                        c.insert((at + 2).min(c.len()), format!("--isolation={i}"));
+                    }
+                }
+                Ok(calls)
+            }
+            Some(i) => Err(refused(format!("isolation={i}: a Windows container is isolated as process or hyperv"))),
+        }
     }
 
     fn logs(&self, i: &Instance, tail: u64) -> Result<String> {
@@ -131,5 +148,17 @@ mod tests {
         assert_eq!(c.plan_absent("n1", &opts).unwrap()[0].join(" "), "docker --tlsverify -H tcp://win1:2376 run -d --name n1 --isolation=hyperv mcr.microsoft.com/windows/nanoserver:ltsc2022");
         let (c, _) = replay("windows://admin@win2?via=ssh", "[]");
         assert_eq!(c.plan_absent("n1", &opts).unwrap()[0][..3].join(" "), "docker -H ssh://admin@win2");
+    }
+
+    #[test]
+    fn a_containers_own_isolation_is_the_one_it_runs_with() {
+        // asked for in the target (…/n1?image=…&isolation=hyperv): it was
+        // dropped and the container ran process-isolated
+        let o = |iso: &str| -> std::collections::BTreeMap<String, String> { [("image", "mcr.microsoft.com/windows/nanoserver:ltsc2025"), ("isolation", iso)].into_iter().map(|(k, v)| (k.to_string(), v.to_string())).collect() };
+        let (c, _) = replay("windows://win1", "[]");
+        assert_eq!(c.plan_absent("n1", &o("hyperv")).unwrap()[0].join(" "), "docker -H tcp://win1:2375 run -d --name n1 --isolation=hyperv mcr.microsoft.com/windows/nanoserver:ltsc2025");
+        let (c, _) = replay("windows://win1?isolation=hyperv", "[]");
+        assert_eq!(c.plan_absent("n1", &o("process")).unwrap()[0].join(" "), "docker -H tcp://win1:2375 run -d --name n1 --isolation=process mcr.microsoft.com/windows/nanoserver:ltsc2025");
+        assert!(c.plan_absent("n1", &o("chroot")).is_err());
     }
 }
