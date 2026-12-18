@@ -25,7 +25,7 @@ kind: reference
 
 ## Which of them are assets
 
-- Hosts, VMs, system containers and registries are assets in uasm, written through icas on create and delete and reconciled by disc sweeps.
+- Hosts, VMs, system containers and registries are assets in uasm, written through icam on create and delete and reconciled by disc sweeps.
 - OCI containers and pods are not assets: they are ephemeral; the image and the stack are recorded instead, the running containers are a live view.
 
 ## What it reads and writes

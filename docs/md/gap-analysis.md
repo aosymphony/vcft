@@ -85,7 +85,7 @@ kind: analysis
 | N19 | SNMP trap | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N20 | ServiceNow incident | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N21 | Jira issue | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N22 | Own incident record (AO: an ifsv incident; elsewhere: the product's own incident or ITSM module) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N22 | Own incident record (AO: an icsf incident; elsewhere: the product's own incident or ITSM module) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N23 | Routing per family or area, event, severity and job | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N24 | Escalation and on-call (time-based levels, on-call rotas) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N25 | Acknowledge / resolve back (two-way with the target) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |

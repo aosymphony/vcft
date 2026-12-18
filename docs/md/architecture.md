@@ -91,10 +91,10 @@ kind: architecture
 | VM and container backup, restore, recovery, archive, restore drills (vcft's backup and restore commands call prot, `backups.md`) | prot |
 | storage-consistency snapshots held during a pack | snap |
 | discovery sweeps of unknown estates | disc |
-| the asset register (hosts, VMs, system containers, registries as assets) | uasm, written through icas |
+| the asset register (hosts, VMs, system containers, registries as assets) | uasm, written through icam |
 | cross-platform migration (V2V), container re-platforming | migr |
 | running AO's own workloads, batch HPC jobs | wlen |
-| guest patching and configuration | iclc |
+| guest patching and configuration | iclm |
 | health checks, triggers, SLA | moni |
 | metrics, logs, dashboards | obsv |
 | delivery of notices | ntfr |
