@@ -4,15 +4,21 @@
 .SH NAME
 aoex\-vcft\-list\-backups \- List the backups prot holds of the containers, volumes and pods
 .SH SYNOPSIS
-\fBaoex\-vcft\-list\-backups\fR [\fB\-\-target\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-list\-backups\fR [\fB\-\-container\fR] [\fB\-\-volume\fR] [\fB\-\-pod\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 List the backups prot holds of the containers, volumes and pods.
 .PP
 docs/md/backups.md
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
-the container, volume or pod whose backups — its endpoint URI; empty = every one\*(Aqs
+\fB\-\-container\fR \fI<CONTAINER>\fR
+the container whose backups — its endpoint URI; empty = every one\*(Aqs; or \-\-volume or \-\-pod
+.TP
+\fB\-\-volume\fR \fI<VOLUME>\fR
+the volume whose backups — its endpoint URI; empty = every one\*(Aqs; or \-\-container or \-\-pod
+.TP
+\fB\-\-pod\fR \fI<POD>\fR
+the pod whose backups — its endpoint URI; empty = every one\*(Aqs; or \-\-container or \-\-volume
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program

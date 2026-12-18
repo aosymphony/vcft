@@ -2,7 +2,7 @@
 # update workload.sh — standalone shell form of ../../../specs/run/wf/atomic/update.workload.yaml.
 # Give a workload another image — the rolling update
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): WORKLOAD_OBJECT
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --image-next, --timeout, --dry-run, --output, --time-limit,
 # --memory-limit
@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${WORKLOAD_OBJECT:?required — set the WORKLOAD_OBJECT environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -39,6 +39,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: workload"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft update workload --target "${TARGET}" --image "${IMAGE_NEXT}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft update workload --workload "${WORKLOAD_OBJECT}" --image "${IMAGE_NEXT}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "update workload complete."

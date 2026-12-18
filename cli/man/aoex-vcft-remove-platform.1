@@ -4,12 +4,12 @@
 .SH NAME
 aoex\-vcft\-remove\-platform \- Take a platform off vcft\*(Aqs registry and forget its credentials (its containers keep running)
 .SH SYNOPSIS
-\fBaoex\-vcft\-remove\-platform\fR <\fB\-\-target\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-remove\-platform\fR <\fB\-\-platform\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Take a platform off vcft\*(Aqs registry and forget its credentials (its containers keep running)
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-platform\fR \fI<PLATFORM>\fR
 the platform — its endpoint URI (podman:///user, docker:///system, docker://h1:2376, docker+ssh://app@h1, proxmox://pve1:8006)
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]

@@ -2,7 +2,7 @@
 # update pod.sh — standalone shell form of ../../../specs/run/wf/atomic/update.pod.yaml.
 # Give a pod's containers a newer image
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): POD
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --image-next, --pull, --timeout, --dry-run, --output, --time-limit,
 # --memory-limit
@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${POD:?required — set the POD environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -41,6 +41,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: pod"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft update pod --target "${TARGET}" --image "${IMAGE_NEXT}" --pull "${PULL}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft update pod --pod "${POD}" --image "${IMAGE_NEXT}" --pull "${PULL}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "update pod complete."

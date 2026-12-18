@@ -11,12 +11,12 @@ runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the platform — a Docker Swarm (swarm://<manager>) or a Nomad cluster (nomad://<server>); empty = every registered one
+  PLATFORM: ''  # the platform — a Docker Swarm (swarm://<manager>) or a Nomad cluster (nomad://<server>); empty = every registered one
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: nodes
   command: >-
-    aoex vcft list nodes --target "${TARGET}" --output "${OUTPUT}"
+    aoex vcft list nodes --platform "${PLATFORM}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

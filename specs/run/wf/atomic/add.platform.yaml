@@ -9,11 +9,11 @@ description: |-
   Put a container engine under management: register it, with its credentials
 runner: shell
 parameters:
-  TARGET: {required: true}
+  PLATFORM: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the platform — its endpoint URI (podman:///user, docker:///system, docker://h1:2376, docker+ssh://app@h1, proxmox://pve1:8006)
+  PLATFORM: ''  # the platform — its endpoint URI (podman:///user, docker:///system, docker://h1:2376, docker+ssh://app@h1, proxmox://pve1:8006)
   NAME: ''  # a short name for the platform (empty = its host, or user / system)
   PLATFORM_CREDENTIALS: ''  # a file of the platform's credentials (KEY=value lines, mode 0600 — Docker Engine: URL, CA_FILE, CERT_FILE, KEY_FILE, INSECURE, SSH_DIAL; Proxmox LXC: URL, USER, PASSWORD, TOKEN_ID, TOKEN, CA_FILE, INSECURE) — vcft checks them and writes them to $AO_HOME/config/vcft/credentials/<platform>.env (0600), the TLS files copied beside it; on a registered platform they replace its credentials; empty = none given (Podman, a Docker socket of this node, or credentials already there)
   LABEL: ''  # a label k=v (env=prod, owner=team-a); repeatable
@@ -26,5 +26,5 @@ variables:
 tasks:
 - name: platform
   command: >-
-    aoex vcft add platform --target "${TARGET}" --name "${NAME}" --credentials "${PLATFORM_CREDENTIALS}" --label "${LABEL}" --class "${CONTAINER_CLASS}" --reach "${REACH}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft add platform --platform "${PLATFORM}" --name "${NAME}" --credentials "${PLATFORM_CREDENTIALS}" --label "${LABEL}" --class "${CONTAINER_CLASS}" --reach "${REACH}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

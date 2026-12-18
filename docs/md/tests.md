@@ -18,7 +18,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 29 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 254 |
+| unit tests | `#[test]` in the crates' `src/` | 255 |
 | integration tests | `#[test]` in the crates' `tests/` | 99 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
@@ -26,7 +26,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 89 | 84 | 0 |
+| `aoex-vcft` | 90 | 84 | 0 |
 | `aoex-vcft-enterprise` | 1 | 1 | 0 |
 | `vcft-docker` | 12 | 0 | 0 |
 | `vcft-engines` | 31 | 0 | 0 |
@@ -41,7 +41,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 ## 2. The commands and their tests
 
-138 commands; 120 have every test kind their class requires.
+138 commands; 123 have every test kind their class requires.
 One row per command and test: the kind, the test, what it proves.
 A scenario with cases names them; `exit` in the check column means only the exit code is checked, `asserted` that the outcome is.
 `<family>:<scenario>` is a scenario of another family that calls the command.
@@ -65,6 +65,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `add failover` | cli | `container-failover` | asserted | kinds: functional, stress tests: add failover, remove failover, list failovers, status failover, verify start, watch failovers CONTAINER FAILOVER THROUGH THE COMMAND (docs/md/failover.md) — three simulated nodes (AO_NOD… |
 | `add failover` | unit | `aoex-vcft` `a_container_from_a_registry_with_its_data_on_shared_storage_may_fail_over` | test | a container from a registry with its data on shared storage may fail over |
 | `add failover` | unit | `aoex-vcft` `a_workload_has_one_name_in_the_estate_whatever_its_node` | test | a workload has one name in the estate whatever its node |
+| `add failover` | unit | `aoex-vcft` `four_eyes_are_the_editions_rule_and_the_other_order_is_the_command` | test | four eyes are the editions rule and the other order is the command |
 | `add failover` | integration | `aoex-vcft` `a_community_estate_refuses_it_and_an_orchestrators_container_is_never_doubled` | test | a community estate refuses it and an orchestrators container is never doubled |
 | `add failover` | integration | `aoex-vcft` `a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_twice` | test | a container starts on the next host only after its host is fenced and never twice |
 | `add failover` | integration | `aoex-vcft` `what_a_cluster_does_not_do_is_refused_with_the_reason` | test | what a cluster does not do is refused with the reason |
@@ -978,11 +979,8 @@ A required kind without a test, and the rule that requires it.
 | command | missing | required because |
 |---|---|---|
 | `copy image` | integration | the endpoint parameter --source, --target |
-| `list files` | integration | the endpoint parameter --target |
-| `list repositories` | integration | the endpoint parameter --target |
-| `list tags` | integration | the endpoint parameter --target |
-| `show file` | integration | the endpoint parameter --target |
-| `show registry` | integration | the endpoint parameter --target |
+| `list repositories` | integration | the endpoint parameter --registry |
+| `show registry` | integration | the endpoint parameter --registry |
 
 ## 5. Called, the result not checked
 

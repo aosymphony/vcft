@@ -4,7 +4,7 @@
 .SH NAME
 aoex\-vcft\-load\-image \- Load an image from an archive (OCI or docker archive)
 .SH SYNOPSIS
-\fBaoex\-vcft\-load\-image\fR <\fB\-\-source\fR> [\fB\-\-target\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-load\-image\fR <\fB\-\-source\fR> [\fB\-\-engine\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Load an image from an archive (OCI or docker archive)
 .SH OPTIONS
@@ -12,7 +12,7 @@ Load an image from an archive (OCI or docker archive)
 \fB\-\-source\fR \fI<SOURCE>\fR
 the archive read — an OCI or docker archive (.tar) of this host
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-engine\fR \fI<CONTAINER_ENGINE>\fR
 the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]

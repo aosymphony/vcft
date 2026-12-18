@@ -9,11 +9,11 @@ description: |-
   Delete an image rule
 runner: shell
 parameters:
-  TARGET: {required: true}
+  IMAGE: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the images the rule is for: a registry (quay.io), a repository (docker.io/library), one image (docker.io/library/nginx), or * = every one
+  IMAGE: ''  # the images the rule is for: a registry (quay.io), a repository (docker.io/library), one image (docker.io/library/nginx), or * = every one
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
@@ -21,5 +21,5 @@ variables:
 tasks:
 - name: image-rule
   command: >-
-    aoex vcft delete image-rule --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft delete image-rule --image "${IMAGE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

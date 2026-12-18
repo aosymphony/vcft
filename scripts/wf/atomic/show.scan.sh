@@ -3,14 +3,14 @@
 # The last scan of an image: its known vulnerabilities and the
 # database's date
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): IMAGE
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${IMAGE:?required — set the IMAGE environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -33,6 +33,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: scan"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft show scan --target "${TARGET}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft show scan --image "${IMAGE}" --output "${OUTPUT}"
 
 log "show scan complete."

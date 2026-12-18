@@ -9,12 +9,12 @@ description: |-
   Create a container from an image, without starting it
 runner: shell
 parameters:
-  TARGET: {required: true}
+  CONTAINER: {required: true}
   IMAGE: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+  CONTAINER: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
   IMAGE: ''  # the image the container is made from — a reference (docker.io/library/ubuntu:24.04) or an image id; a reference the engine does not hold is pulled first, verified by its digest
   COMMAND: ''  # the command the container runs, as a shell line; empty = the image's own
   ARGS: ''  # the arguments handed to the image's own entrypoint, as words (quotes group: standalone start --http-addr 0.0.0.0:4000) — for an image whose entrypoint is its program, where --command (a shell line) cannot be used; empty = the image's own; not with --command
@@ -60,5 +60,5 @@ variables:
 tasks:
 - name: container
   command: >-
-    aoex vcft create container --target "${TARGET}" --image "${IMAGE}" --command "${COMMAND}" --args "${ARGS}" --tty "${TTY}" --runtime "${RUNTIME}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --secret "${CONTAINER_SECRET}" --label "${LABEL}" --restart "${CONTAINER_RESTART}" --health-cmd "${HEALTH_CMD}" --health-interval "${HEALTH_INTERVAL}" --health-retries "${HEALTH_RETRIES}" --pod "${POD}" --user "${CONTAINER_USER}" --workdir "${WORKDIR}" --hostname "${CONTAINER_HOSTNAME}" --dns "${DNS_SERVER}" --dns-search "${DNS_SEARCH}" --cpu-pin "${CPU_PIN}" --cpu-weight "${CPU_WEIGHT}" --memory-reserve "${CONTAINER_MEMORY_RESERVE}" --swap "${SWAP}" --pids-limit "${PIDS_LIMIT}" --read-only "${CONTAINER_READ_ONLY}" --device "${CONTAINER_DEVICE}" --gpu "${GPU}" --cap-add "${CAP_ADD}" --cap-drop "${CAP_DROP}" --security-opt "${SECURITY_OPT}" --log-driver "${LOG_DRIVER}" --log-opt "${LOG_OPT}" --stop-signal "${STOP_SIGNAL}" --stop-timeout "${STOP_TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft create container --container "${CONTAINER}" --image "${IMAGE}" --command "${COMMAND}" --args "${ARGS}" --tty "${TTY}" --runtime "${RUNTIME}" --cpus "${CPUS}" --memory "${MEMORY}" --volume "${VOLUME}" --network "${NETWORK}" --publish "${PUBLISH}" --env "${ENV}" --secret "${CONTAINER_SECRET}" --label "${LABEL}" --restart "${CONTAINER_RESTART}" --health-cmd "${HEALTH_CMD}" --health-interval "${HEALTH_INTERVAL}" --health-retries "${HEALTH_RETRIES}" --pod "${POD}" --user "${CONTAINER_USER}" --workdir "${WORKDIR}" --hostname "${CONTAINER_HOSTNAME}" --dns "${DNS_SERVER}" --dns-search "${DNS_SEARCH}" --cpu-pin "${CPU_PIN}" --cpu-weight "${CPU_WEIGHT}" --memory-reserve "${CONTAINER_MEMORY_RESERVE}" --swap "${SWAP}" --pids-limit "${PIDS_LIMIT}" --read-only "${CONTAINER_READ_ONLY}" --device "${CONTAINER_DEVICE}" --gpu "${GPU}" --cap-add "${CAP_ADD}" --cap-drop "${CAP_DROP}" --security-opt "${SECURITY_OPT}" --log-driver "${LOG_DRIVER}" --log-opt "${LOG_OPT}" --stop-signal "${STOP_SIGNAL}" --stop-timeout "${STOP_TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

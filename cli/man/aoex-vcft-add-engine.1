@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-add\-engine \- Register an engine vcft manages, by its endpoint URI
 .SH SYNOPSIS
-\fBaoex\-vcft\-add\-engine\fR <\fB\-\-target\fR> [\fB\-\-name\fR] [\fB\-\-label\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-add\-engine\fR <\fB\-\-engine\fR> [\fB\-\-name\fR] [\fB\-\-label\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Register an engine vcft manages, by its endpoint URI.
 .PP
 The engine is a row of the estate inventory (family invt: invt/platforms.yaml in the estate store, else $AO_DATA/invt/platforms.yaml — kind container, with its engine type); vcft keeps no registry of its own. An engine whose provider has no client yet is registered and listed as not built, with no containers.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-engine\fR \fI<CONTAINER_ENGINE>\fR
 the engine — its endpoint URI (podman:///user, podman:///system, podman://h1, podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)
 .TP
 \fB\-\-name\fR \fI<NAME>\fR

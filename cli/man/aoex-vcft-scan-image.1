@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-scan\-image \- Scan an image for known vulnerabilities
 .SH SYNOPSIS
-\fBaoex\-vcft\-scan\-image\fR <\fB\-\-target\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-scan\-image\fR <\fB\-\-image\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Scan an image for known vulnerabilities.
 .PP
 docs/md/image\-scans.md. Trivy, run as a container, compares the image\*(Aqs packages with its vulnerability database, which is updated first. The database\*(Aqs date is part of the result; without a database the image is not scanned, exit 1. The result is kept (list scans, show scan), and the image rules read it.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-image\fR \fI<IMAGE>\fR
 the image — <engine\-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]

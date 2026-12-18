@@ -5,7 +5,7 @@
 # 1 step(s).
 # Required (export as environment variables): SOURCE
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --target, --digest, --file, --build-arg, --label, --dry-run,
+# --image, --digest, --file, --build-arg, --label, --dry-run,
 # --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
@@ -15,7 +15,7 @@ set -euo pipefail
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
-TARGET="${TARGET:-}"
+IMAGE="${IMAGE:-}"
 DIGEST="${DIGEST:-}"
 FILE="${FILE:-}"
 BUILD_ARG="${BUILD_ARG:-}"
@@ -29,7 +29,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
-    --target) TARGET="$2"; shift 2 ;;
+    --image) IMAGE="$2"; shift 2 ;;
     --digest) DIGEST="$2"; shift 2 ;;
     --file) FILE="$2"; shift 2 ;;
     --build-arg) BUILD_ARG="$2"; shift 2 ;;
@@ -46,6 +46,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: image"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create image --source "${SOURCE}" --target "${TARGET}" --digest "${DIGEST}" --file "${FILE}" --build-arg "${BUILD_ARG}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft create image --source "${SOURCE}" --image "${IMAGE}" --digest "${DIGEST}" --file "${FILE}" --build-arg "${BUILD_ARG}" --label "${LABEL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "create image complete."

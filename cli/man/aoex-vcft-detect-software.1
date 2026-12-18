@@ -4,15 +4,18 @@
 .SH NAME
 aoex\-vcft\-detect\-software \- Read which operating system, application and packages a container or an image has, in their exact versions
 .SH SYNOPSIS
-\fBaoex\-vcft\-detect\-software\fR <\fB\-\-target\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-detect\-software\fR [\fB\-\-container\fR] [\fB\-\-image\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Read which operating system, application and packages a container or an image has, in their exact versions.
 .PP
 Read from its own files, copied out by the engine (os\-release; the databases of dpkg, apk and rpm) — nothing runs in it. The application is the program it starts: the version is that of the package that owns the program, else what the image declares of itself (its variable <PROGRAM>_VERSION, its label org.opencontainers.image.version). The answer names the source of each; what no source says is unknown, with the reason. An image is read through a container of it that never starts and is removed. It is kept for `show container`, `show image` and `list software`. Podman\*(Aqs and Docker\*(Aqs containers.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
-the container — <engine\-uri>/<name> — or the image — <engine\-uri>/image/<reference>
+\fB\-\-container\fR \fI<CONTAINER>\fR
+the container — <engine\-uri>/<name>; or \-\-image
+.TP
+\fB\-\-image\fR \fI<IMAGE>\fR
+the image — <engine\-uri>/image/<reference>; or \-\-container
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
 true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it

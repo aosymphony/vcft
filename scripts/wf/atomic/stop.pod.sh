@@ -2,14 +2,14 @@
 # stop pod.sh — standalone shell form of ../../../specs/run/wf/atomic/stop.pod.yaml.
 # Stop a pod's containers
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): POD
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${POD:?required — set the POD environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: pod"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft stop pod --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft stop pod --pod "${POD}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "stop pod complete."

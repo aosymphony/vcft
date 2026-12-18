@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-scale\-workload \- Scale a Deployment, a StatefulSet, a Docker Swarm\*(Aqs service or a Nomad job\*(Aqs group to a number of replicas
 .SH SYNOPSIS
-\fBaoex\-vcft\-scale\-workload\fR <\fB\-\-target\fR> <\fB\-\-replicas\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-scale\-workload\fR <\fB\-\-workload\fR> <\fB\-\-replicas\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Scale a Deployment, a StatefulSet, a Docker Swarm\*(Aqs service or a Nomad job\*(Aqs group to a number of replicas.
 .PP
 Kubernetes: the workload\*(Aqs scale subresource is patched. What runs one on every node (a DaemonSet, a global service, a system job) has no replicas and is refused.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-workload\fR \fI<WORKLOAD_OBJECT>\fR
 the workload — <platform\-uri>/<namespace>/deployment/<name> (also statefulset, daemonset), e.g. kubernetes://api.k8s:6443/shop/deployment/web — or a Docker Swarm\*(Aqs service, <swarm>/service/<name>, or a group of a Nomad job, <nomad>/<namespace>/job/<job>/<group>
 .TP
 \fB\-\-replicas\fR \fI<REPLICAS>\fR

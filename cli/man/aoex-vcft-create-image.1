@@ -4,7 +4,7 @@
 .SH NAME
 aoex\-vcft\-create\-image \- Create an image: from the base\-image catalogue, a registry, a Containerfile, a container or an archive
 .SH SYNOPSIS
-\fBaoex\-vcft\-create\-image\fR <\fB\-\-source\fR> [\fB\-\-target\fR] [\fB\-\-digest\fR] [\fB\-\-file\fR] [\fB\-\-build\-arg\fR] [\fB\-\-label\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-create\-image\fR <\fB\-\-source\fR> [\fB\-\-image\fR] [\fB\-\-digest\fR] [\fB\-\-file\fR] [\fB\-\-build\-arg\fR] [\fB\-\-label\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Create an image: from the base\-image catalogue, a registry, a Containerfile, a container or an archive.
 .PP
@@ -14,7 +14,7 @@ Create an image: from the base\-image catalogue, a registry, a Containerfile, a 
 \fB\-\-source\fR \fI<SOURCE>\fR
 what the image is made from: base:<name> (the catalogue, `list base\-images`), a registry reference (docker.io/library/ubuntu:24.04), dir:<path> (a Containerfile directory), container:<container\-uri> (commit), archive:<path> (load)
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-image\fR \fI<IMAGE>\fR
 the image made — <engine\-uri>/image/<reference>, or a reference on the default engine; empty = the source\*(Aqs own name (base, registry), localhost/<directory>:latest (build), localhost/vcft/<container>:<time> (commit), the archive\*(Aqs name (load)
 .TP
 \fB\-\-digest\fR \fI<DIGEST>\fR

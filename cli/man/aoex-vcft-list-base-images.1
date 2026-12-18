@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-list\-base\-images \- List the catalogue of official base images (ubuntu, debian, alpine, fedora, rockylinux, almalinux, opensuse)
 .SH SYNOPSIS
-\fBaoex\-vcft\-list\-base\-images\fR [\fB\-\-target\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-list\-base\-images\fR [\fB\-\-engine\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 List the catalogue of official base images (ubuntu, debian, alpine, fedora, rockylinux, almalinux, opensuse).
 .PP
 Each with its registry reference and whether the engine holds it. `create image \-\-source base:<name>` pulls one, verified by the digest its registry\*(Aqs index names.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-engine\fR \fI<CONTAINER_ENGINE>\fR
 the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]

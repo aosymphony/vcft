@@ -6,13 +6,13 @@ name: prune images
 kind: atomic
 group: execute
 description: |-
-  Delete the images no container uses (the untagged ones; --all every unused one; a snapshot's never)
+  Delete the images no container uses (the untagged ones; --all true every unused one; a snapshot's never)
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
-  ALL: 'false'  # every image no container uses, not only the untagged ones (a snapshot's image never) — true | false
+  CONTAINER_ENGINE: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
+  ALL: 'false'  # every image no container uses, not only the untagged ones (a snapshot's image never)
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
@@ -20,5 +20,5 @@ variables:
 tasks:
 - name: images
   command: >-
-    aoex vcft prune images --target "${TARGET}" --all "${ALL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft prune images --engine "${CONTAINER_ENGINE}" --all "${ALL}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

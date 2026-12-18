@@ -3,7 +3,7 @@
 # Move a container to another host: made there from its definition,
 # stopped here, started there
 # 1 step(s).
-# Required (export as environment variables): TARGET, HOST
+# Required (export as environment variables): CONTAINER, HOST
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --copy-storage, --discard-changes, --timeout, --dry-run, --output,
 # --time-limit, --memory-limit
@@ -11,7 +11,7 @@
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${CONTAINER:?required — set the CONTAINER environment variable}"
 : "${HOST:?required — set the HOST environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
@@ -43,6 +43,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: container"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft migrate container --target "${TARGET}" --host "${HOST}" --copy-storage "${COPY_STORAGE}" --discard-changes "${DISCARD_CHANGES}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft migrate container --container "${CONTAINER}" --host "${HOST}" --copy-storage "${COPY_STORAGE}" --discard-changes "${DISCARD_CHANGES}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "migrate container complete."

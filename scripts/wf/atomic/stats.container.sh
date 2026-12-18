@@ -2,14 +2,14 @@
 # stats container.sh — standalone shell form of ../../../specs/run/wf/atomic/stats.container.yaml.
 # A container's CPU, memory, I/O and network use
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): CONTAINER
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --follow, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${CONTAINER:?required — set the CONTAINER environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: container"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft stats container --target "${TARGET}" --follow "${FOLLOW}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft stats container --container "${CONTAINER}" --follow "${FOLLOW}" --output "${OUTPUT}"
 
 log "stats container complete."

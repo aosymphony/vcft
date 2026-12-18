@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # delete container.sh — standalone shell form of ../../../specs/run/wf/atomic/delete.container.yaml.
-# Delete a container (--force: a running one too)
+# Delete a container (--force true: a running one too)
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): CONTAINER
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --force, --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${CONTAINER:?required — set the CONTAINER environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -36,6 +36,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: container"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft delete container --target "${TARGET}" --force "${FORCE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft delete container --container "${CONTAINER}" --force "${FORCE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "delete container complete."

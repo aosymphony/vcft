@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-rollback\-container \- Put the former container back — the one the last update kept
 .SH SYNOPSIS
-\fBaoex\-vcft\-rollback\-container\fR <\fB\-\-target\fR> [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-rollback\-container\fR <\fB\-\-container\fR> [\fB\-\-timeout\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Put the former container back — the one the last update kept.
 .PP
 The two change over: the container of now is kept as <name>\-vcft\-previous, so a second rollback goes forward again. Its volumes are not touched.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-container\fR \fI<CONTAINER>\fR
 the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
 .TP
 \fB\-\-timeout\fR \fI<TIMEOUT>\fR [default: 2m]

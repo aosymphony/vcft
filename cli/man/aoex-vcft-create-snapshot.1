@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-create\-snapshot \- Take a snapshot of a container: its filesystem as an image (commit) or its whole state (checkpoint, CRIU)
 .SH SYNOPSIS
-\fBaoex\-vcft\-create\-snapshot\fR <\fB\-\-target\fR> <\fB\-\-name\fR> [\fB\-\-snapshot\-kind\fR] [\fB\-\-leave\-running\fR] [\fB\-\-retention\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-create\-snapshot\fR <\fB\-\-container\fR> <\fB\-\-name\fR> [\fB\-\-snapshot\-kind\fR] [\fB\-\-leave\-running\fR] [\fB\-\-retention\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Take a snapshot of a container: its filesystem as an image (commit) or its whole state (checkpoint, CRIU).
 .PP
 commit (the default) keeps the container\*(Aqs own filesystem as the image localhost/vcft\-snapshot/<container>:<name> — any engine, rootless too; its volumes are not part of it. checkpoint keeps the running state through CRIU as an archive under $AO_DATA/vcft/checkpoints — a rootful engine only (Podman refuses it rootless). The snapshot is recorded as the operator\*(Aqs, with its retention.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-container\fR \fI<CONTAINER>\fR
 the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
 .TP
 \fB\-\-name\fR \fI<NAME>\fR

@@ -11,7 +11,7 @@ runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
+  CONTAINER_ENGINE: ''  # the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
   DURATION: ''  # how long the engine is followed (30s, 10m, 8h); empty = until the command is stopped
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
@@ -19,5 +19,5 @@ variables:
 tasks:
 - name: events
   command: >-
-    aoex vcft watch events --target "${TARGET}" --duration "${DURATION}" --output "${OUTPUT}"
+    aoex vcft watch events --engine "${CONTAINER_ENGINE}" --duration "${DURATION}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

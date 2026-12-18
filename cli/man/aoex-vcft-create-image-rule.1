@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-create\-image\-rule \- Create an image rule: what an image must have — a signature, a scan — before a container starts from it
 .SH SYNOPSIS
-\fBaoex\-vcft\-create\-image\-rule\fR <\fB\-\-target\fR> [\fB\-\-key\fR] [\fB\-\-unsigned\fR] [\fB\-\-vulnerable\fR] [\fB\-\-severity\fR] [\fB\-\-scan\-age\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-create\-image\-rule\fR <\fB\-\-image\fR> [\fB\-\-key\fR] [\fB\-\-unsigned\fR] [\fB\-\-vulnerable\fR] [\fB\-\-severity\fR] [\fB\-\-scan\-age\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Create an image rule: what an image must have — a signature, a scan — before a container starts from it.
 .PP
 docs/md/image\-rules.md. The most exact rule is in force; a second rule for the same source replaces the first. Checked are the starts through vcft (run, start, restart, update, stacks, pods) on Podman and Docker. Images no rule is for start as before.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-image\fR \fI<IMAGE>\fR
 the images the rule is for: a registry (quay.io), a repository (docker.io/library), one image (docker.io/library/nginx), or * = every one
 .TP
 \fB\-\-key\fR \fI<KEY_REF>\fR

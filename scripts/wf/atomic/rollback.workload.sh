@@ -2,7 +2,7 @@
 # rollback workload.sh — standalone shell form of ../../../specs/run/wf/atomic/rollback.workload.yaml.
 # Return a workload to a former revision
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): WORKLOAD_OBJECT
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --workload-revision, --timeout, --dry-run, --output, --time-limit,
 # --memory-limit
@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${WORKLOAD_OBJECT:?required — set the WORKLOAD_OBJECT environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -39,6 +39,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: workload"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft rollback workload --target "${TARGET}" --revision "${WORKLOAD_REVISION}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft rollback workload --workload "${WORKLOAD_OBJECT}" --revision "${WORKLOAD_REVISION}" --timeout "${TIMEOUT}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "rollback workload complete."

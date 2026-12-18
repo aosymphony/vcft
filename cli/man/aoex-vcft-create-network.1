@@ -4,19 +4,29 @@
 .SH NAME
 aoex\-vcft\-create\-network \- Create a network
 .SH SYNOPSIS
-\fBaoex\-vcft\-create\-network\fR <\fB\-\-target\fR> [\fB\-\-subnet\fR] [\fB\-\-internal\fR] [\fB\-\-label\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-create\-network\fR <\fB\-\-network\fR> [\fB\-\-subnet\fR] [\fB\-\-internal\fR] [\fB\-\-label\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Create a network
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-network\fR \fI<NETWORK>\fR
 the network — <engine\-uri>/network/<name> (podman:///user/network/backend), or its name on the default engine
 .TP
 \fB\-\-subnet\fR \fI<SUBNET>\fR
 the network\*(Aqs subnet in CIDR (10.89.7.0/24); empty = the engine\*(Aqs choice
 .TP
-\fB\-\-internal\fR
+\fB\-\-internal\fR \fI<INTERNAL>\fR [default: false]
 a network with no route out of the host
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
 \fB\-\-label\fR \fI<LABEL>\fR
 a label k=v (env=prod, owner=team\-a); repeatable

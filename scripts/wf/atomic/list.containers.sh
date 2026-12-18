@@ -5,7 +5,7 @@
 # pod or workload, class, owner, labels
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --target, --label, --node, --container-class-filter, --engine-
+# --platform, --label, --node, --container-class-filter, --engine-
 # filter, --state-filter, --owner-filter, --output, --time-limit,
 # --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
@@ -14,7 +14,7 @@ set -euo pipefail
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
-TARGET="${TARGET:-}"
+PLATFORM="${PLATFORM:-}"
 LABEL="${LABEL:-}"
 NODE="${NODE:-}"
 CONTAINER_CLASS_FILTER="${CONTAINER_CLASS_FILTER:-}"
@@ -29,7 +29,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
-    --target) TARGET="$2"; shift 2 ;;
+    --platform) PLATFORM="$2"; shift 2 ;;
     --label) LABEL="$2"; shift 2 ;;
     --node) NODE="$2"; shift 2 ;;
     --container-class-filter) CONTAINER_CLASS_FILTER="$2"; shift 2 ;;
@@ -47,6 +47,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: containers"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft list containers --target "${TARGET}" --label "${LABEL}" --node "${NODE}" --class "${CONTAINER_CLASS_FILTER}" --engine "${ENGINE_FILTER}" --state "${STATE_FILTER}" --owner "${OWNER_FILTER}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft list containers --platform "${PLATFORM}" --label "${LABEL}" --node "${NODE}" --class "${CONTAINER_CLASS_FILTER}" --engine "${ENGINE_FILTER}" --state "${STATE_FILTER}" --owner "${OWNER_FILTER}" --output "${OUTPUT}"
 
 log "list containers complete."

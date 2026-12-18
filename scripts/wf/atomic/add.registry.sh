@@ -2,7 +2,7 @@
 # add registry.sh — standalone shell form of ../../../specs/run/wf/atomic/add.registry.yaml.
 # Add a registry with its connection (credentials by reference)
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): REGISTRY
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --name, --credentials, --dry-run, --output, --time-limit, --memory-
 # limit
@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${REGISTRY:?required — set the REGISTRY environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -39,6 +39,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: registry"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft add registry --target "${TARGET}" --name "${NAME}" --credentials "${CREDENTIALS}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft add registry --registry "${REGISTRY}" --name "${NAME}" --credentials "${CREDENTIALS}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "add registry complete."

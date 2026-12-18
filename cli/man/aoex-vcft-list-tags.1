@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-list\-tags \- The tags of one repository
 .SH SYNOPSIS
-\fBaoex\-vcft\-list\-tags\fR <\fB\-\-target\fR> [\fB\-\-limit\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-list\-tags\fR <\fB\-\-repository\fR> [\fB\-\-limit\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 The tags of one repository.
 .PP
 GET /v2/<repository>/tags/list, page by page up to \-\-limit. The registry need not be registered: the engine\*(Aqs own login is used where it has one.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-repository\fR \fI<REPOSITORY>\fR
 the repository — oci://<registry>/<repository> (oci://quay.io/team/web)
 .TP
 \fB\-\-limit\fR \fI<LIMIT>\fR

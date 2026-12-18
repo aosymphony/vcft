@@ -45,13 +45,13 @@ commands:
           provider has no client yet is registered and listed as not
           built, with no containers.
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1,
               podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
             required: true
           name:
             help: |-
@@ -101,22 +101,33 @@ commands:
           [Install], a kube YAML with restartPolicy Always (podman or
           systemd would start it at a boot beside the copy elsewhere); a
           directory of this host's disk; a volume of this host's disk
-          (unless --starts-empty); an image no registry has; a device of
-          the host; a container an orchestrator runs (it reschedules by
+          (unless --starts-empty true); an image no registry has; a device
+          of the host; a container an orchestrator runs (it reschedules by
           itself). Its host is fenced before it starts elsewhere (the host
           watch, aoex vvft watch hosts): it never runs twice. The node's
           container watch (watch failovers) starts it where the estate
           places it.
         parameters:
-          target:
+          container:
             help: |-
-              the container, pod or stack — <engine-uri>/<name>,
-              <engine-uri>/pod/<name>, <engine-uri>/stack/<name> of a
-              node's own Podman (podman+node://<node>/system/web,
-              podman+node://<node>/user?account=<account>/stack/shop)
+              the container — <engine-uri>/<name> of a node's own
+              Podman (podman+node://<node>/system/web); or --pod or
+              --stack
             type: string
-            value: TARGET
-            required: true
+            value: CONTAINER
+          pod:
+            help: |-
+              the pod — <engine-uri>/pod/<name>; or --container or
+              --stack
+            type: string
+            value: POD
+          stack:
+            help: |-
+              the stack — <engine-uri>/stack/<name>
+              (podman+node://<node>/user?account=<account>/stack/shop);
+              or --container or --pod
+            type: string
+            value: STACK
           priority:
             help: |-
               its start priority, -1000 to 1000: the higher, the
@@ -154,6 +165,12 @@ commands:
               a volume on this host's disk starts empty on another
               host (said in the answer); without it such a volume
               refuses the failover
+            type: enum
+            value: STARTS_EMPTY
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -200,13 +217,13 @@ commands:
           (podman+node://<node>/system) is a platform by itself: added, it
           gets its labels and class.
         parameters:
-          target:
+          platform:
             help: |-
               the platform — its endpoint URI (podman:///user,
               docker:///system, docker://h1:2376, docker+ssh://app@h1,
               proxmox://pve1:8006)
             type: string
-            value: TARGET
+            value: PLATFORM
             required: true
           name:
             help: |-
@@ -281,12 +298,12 @@ commands:
           has none. The registry is asked before it is kept: an address no
           registry answers at is refused. Added again, it is replaced.
         parameters:
-          target:
+          registry:
             help: |-
               the registry — oci://<registry> (oci://quay.io,
               oci://localhost:5000)
             type: string
-            value: TARGET
+            value: REGISTRY
             required: true
           name:
             help: |-
@@ -324,13 +341,13 @@ commands:
       runtime:
         about: Add a runtime class to an engine
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = the default
               engine (vcft.engine.default)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           name:
             help: |-
               the name of the runtime class
@@ -375,13 +392,13 @@ commands:
             type: path
             value: SOURCE
             required: true
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = the default
               engine (vcft.engine.default)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           name:
             help: |-
               the stack's name; empty = the one its file says, else
@@ -392,6 +409,12 @@ commands:
             help: |-
               also pull the newer images of the references it holds
               already
+            type: enum
+            value: PULL
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           timeout:
             help: |-
               how long the new one has to run and become healthy
@@ -428,13 +451,13 @@ commands:
           Attach to a container's console — its main process (an audited
           session; Ctrl-P Ctrl-Q detaches)
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
   backup:
     about: 'Back up through prot: container, volume, pod'
@@ -609,13 +632,13 @@ commands:
             type: path
             value: SOURCE
             required: true
-          target:
+          image:
             help: |-
               the image built — <engine-uri>/image/<reference>, or a
               reference on the default engine; empty =
               localhost/<directory name>:latest
             type: string
-            value: TARGET
+            value: IMAGE
           file:
             help: |-
               the Containerfile, relative to the context; empty =
@@ -686,13 +709,13 @@ commands:
       container:
         about: Make an image of a container's filesystem
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           name:
             help: |-
@@ -752,13 +775,13 @@ commands:
           --oci-runtime apptainer | singularity | enroot --oci-image
           <file>` runs a job in it.
         parameters:
-          target:
+          image:
             help: |-
               the image — <engine-uri>/image/<reference>
               (podman:///user/image/docker.io/library/ubuntu:24.04),
               or its reference or id on the default engine
             type: string
-            value: TARGET
+            value: IMAGE
             required: true
           format:
             help: |-
@@ -853,7 +876,7 @@ commands:
         about_long: |-
           Create a container from an image, without starting it.
 
-          The container is made on the engine its --target names
+          The container is made on the engine its --container names
           (<engine-uri>/<name>), stopped. --image is pulled first when the
           engine does not hold it, verified by its digest. With --tty true
           (the default) a terminal and stdin are kept open, so a shell
@@ -870,13 +893,13 @@ commands:
           podman, its words said. A Podman engine's container; Docker
           Engine and Proxmox LXC containers are not created here.
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           image:
             help: |-
@@ -1173,7 +1196,7 @@ commands:
             type: string
             value: SOURCE
             required: true
-          target:
+          image:
             help: |-
               the image made — <engine-uri>/image/<reference>, or a
               reference on the default engine; empty = the source's
@@ -1181,7 +1204,7 @@ commands:
               (build), localhost/vcft/<container>:<time> (commit), the
               archive's name (load)
             type: string
-            value: TARGET
+            value: IMAGE
           digest:
             help: |-
               the digest the image must have (sha256:…); empty = the
@@ -1239,13 +1262,13 @@ commands:
           pods) on Podman and Docker. Images no rule is for start as
           before.
         parameters:
-          target:
+          image:
             help: |-
               the images the rule is for: a registry (quay.io), a
               repository (docker.io/library), one image
               (docker.io/library/nginx), or * = every one
             type: string
-            value: TARGET
+            value: IMAGE
             required: true
           key:
             help: |-
@@ -1309,13 +1332,13 @@ commands:
       network:
         about: Create a network
         parameters:
-          target:
+          network:
             help: |-
               the network — <engine-uri>/network/<name>
               (podman:///user/network/backend), or its name on the
               default engine
             type: string
-            value: TARGET
+            value: NETWORK
             required: true
           subnet:
             help: |-
@@ -1326,6 +1349,12 @@ commands:
           internal:
             help: |-
               a network with no route out of the host
+            type: enum
+            value: INTERNAL
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           label:
             help: |-
               a label k=v (env=prod, owner=team-a); repeatable
@@ -1354,13 +1383,13 @@ commands:
       pod:
         about: Create a pod
         parameters:
-          target:
+          pod:
             help: |-
               the pod — <engine-uri>/pod/<name>
               (podman:///user/pod/web), or its name on the default
               engine
             type: string
-            value: TARGET
+            value: POD
             required: true
           publish:
             help: |-
@@ -1411,13 +1440,13 @@ commands:
           refuses it rootless). The snapshot is recorded as the
           operator's, with its retention.
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           name:
             help: |-
@@ -1468,13 +1497,13 @@ commands:
       volume:
         about: Create a volume
         parameters:
-          target:
+          volume:
             help: |-
               the volume — <engine-uri>/volume/<name>
               (podman:///user/volume/data), or its name on the default
               engine
             type: string
-            value: TARGET
+            value: VOLUME
             required: true
           label:
             help: |-
@@ -1508,25 +1537,31 @@ commands:
     compiled: true
     commands:
       container:
-        about: 'Delete a container (--force: a running one too)'
+        about: 'Delete a container (--force true: a running one too)'
         about_long: |-
-          Delete a container (--force: a running one too).
+          Delete a container (--force true: a running one too).
 
           The former container an update set aside (<name>-vcft-previous)
           is deleted with it; its volumes and snapshots stay.
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           force:
             help: |-
               also a running one (stopped first; on env=prod with an
               approval)
+            type: enum
+            value: FORCE
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -1549,18 +1584,24 @@ commands:
       image:
         about: Delete an image from an engine
         parameters:
-          target:
+          image:
             help: |-
               the image — <engine-uri>/image/<reference>
               (podman:///user/image/docker.io/library/ubuntu:24.04),
               or its reference or id on the default engine
             type: string
-            value: TARGET
+            value: IMAGE
             required: true
           force:
             help: |-
               also an image containers are made from (they are deleted
               with it)
+            type: enum
+            value: FORCE
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -1583,13 +1624,13 @@ commands:
       image-rule:
         about: Delete an image rule
         parameters:
-          target:
+          image:
             help: |-
               the images the rule is for: a registry (quay.io), a
               repository (docker.io/library), one image
               (docker.io/library/nginx), or * = every one
             type: string
-            value: TARGET
+            value: IMAGE
             required: true
           dry-run:
             help: |-
@@ -1613,18 +1654,24 @@ commands:
       network:
         about: Delete a network
         parameters:
-          target:
+          network:
             help: |-
               the network — <engine-uri>/network/<name>
               (podman:///user/network/backend), or its name on the
               default engine
             type: string
-            value: TARGET
+            value: NETWORK
             required: true
           force:
             help: |-
               also a running one (stopped first; on env=prod with an
               approval)
+            type: enum
+            value: FORCE
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -1647,18 +1694,24 @@ commands:
       pod:
         about: Delete a pod and its containers
         parameters:
-          target:
+          pod:
             help: |-
               the pod — <engine-uri>/pod/<name>
               (podman:///user/pod/web), or its name on the default
               engine
             type: string
-            value: TARGET
+            value: POD
             required: true
           force:
             help: |-
               also a running one (stopped first; on env=prod with an
               approval)
+            type: enum
+            value: FORCE
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -1720,13 +1773,13 @@ commands:
       snapshot:
         about: Delete a snapshot
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           name:
             help: |-
@@ -1756,16 +1809,22 @@ commands:
       stack:
         about: Delete a stack with its volumes
         parameters:
-          target:
+          stack:
             help: |-
               the stack — <engine-uri>/stack/<name>
             type: string
-            value: TARGET
+            value: STACK
             required: true
           force:
             help: |-
               also a running one (stopped first; on env=prod with an
               approval)
+            type: enum
+            value: FORCE
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -1788,18 +1847,24 @@ commands:
       volume:
         about: Delete a volume (its data is lost)
         parameters:
-          target:
+          volume:
             help: |-
               the volume — <engine-uri>/volume/<name>
               (podman:///user/volume/data), or its name on the default
               engine
             type: string
-            value: TARGET
+            value: VOLUME
             required: true
           force:
             help: |-
               also a running one (stopped first; on env=prod with an
               approval)
+            type: enum
+            value: FORCE
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -1830,13 +1895,13 @@ commands:
           Its volumes, networks, secrets and configs stay. A Kubernetes
           workload is not deleted through vcft.
         parameters:
-          target:
+          workload:
             help: |-
               the workload — a Docker Swarm's service,
               swarm://manager1/service/shop_web, or a Nomad job,
               nomad://server1/default/job/web
             type: string
-            value: TARGET
+            value: WORKLOAD_OBJECT
             required: true
           dry-run:
             help: |-
@@ -1880,13 +1945,17 @@ commands:
           removed. It is kept for `show container`, `show image` and `list
           software`. Podman's and Docker's containers.
         parameters:
-          target:
+          container:
             help: |-
-              the container — <engine-uri>/<name> — or the image
-              — <engine-uri>/image/<reference>
+              the container — <engine-uri>/<name>; or --image
             type: string
-            value: TARGET
-            required: true
+            value: CONTAINER
+          image:
+            help: |-
+              the image — <engine-uri>/image/<reference>; or
+              --container
+            type: string
+            value: IMAGE
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -1941,13 +2010,13 @@ commands:
           session is recorded in vcft's events when it opens and when it
           closes (who, when, how it ended); what is typed is not recorded.
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           command:
             help: |-
@@ -1969,13 +2038,13 @@ commands:
       volume:
         about: Export a volume's content to an archive
         parameters:
-          target:
+          volume:
             help: |-
               the volume — <engine-uri>/volume/<name>
               (podman:///user/volume/data), or its name on the default
               engine
             type: string
-            value: TARGET
+            value: VOLUME
             required: true
           archive:
             help: |-
@@ -2032,12 +2101,22 @@ commands:
             value: COMMAND
           json:
             help: |-
-              Machine-readable: one JSON object (`{family, policies:
-              […]}`)
+              `--output json` in its former spelling (still taken)
             value: JSON
+            hidden: true
             possible_values:
             - 'true'
             - 'false'
+          output:
+            help: |-
+              The form of the answer: text, or json — one JSON
+              object (`{family, policies: […]}`)
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   import:
     about: 'Import: volume, platforms'
     compiled: true
@@ -2062,7 +2141,7 @@ commands:
           files are copied 0600 into the estate store. A platform already
           there is skipped; the same address reached from two nodes is a
           conflict (exit 1, nothing of it written). The node's own files
-          stay; --dry-run shows what would happen.
+          stay; --dry-run true shows what would happen.
         parameters:
           node:
             help: |-
@@ -2100,13 +2179,13 @@ commands:
       volume:
         about: Import an archive into a volume (made when it is not there)
         parameters:
-          target:
+          volume:
             help: |-
               the volume — <engine-uri>/volume/<name>
               (podman:///user/volume/data), or its name on the default
               engine
             type: string
-            value: TARGET
+            value: VOLUME
             required: true
           source:
             help: |-
@@ -2155,13 +2234,13 @@ commands:
           Send a signal to a container's processes (KILL by default; on
           env=prod with an approval)
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           signal:
             help: |-
@@ -2204,12 +2283,24 @@ commands:
 
           docs/md/backups.md
         parameters:
-          target:
+          container:
             help: |-
-              the container, volume or pod whose backups — its
-              endpoint URI; empty = every one's
+              the container whose backups — its endpoint URI; empty
+              = every one's; or --volume or --pod
             type: string
-            value: TARGET
+            value: CONTAINER
+          volume:
+            help: |-
+              the volume whose backups — its endpoint URI; empty =
+              every one's; or --container or --pod
+            type: string
+            value: VOLUME
+          pod:
+            help: |-
+              the pod whose backups — its endpoint URI; empty =
+              every one's; or --container or --volume
+            type: string
+            value: POD
           output:
             help: |-
               text for a person, json for a program
@@ -2231,13 +2322,13 @@ commands:
           it. `create image --source base:<name>` pulls one, verified by
           the digest its registry's index names.
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = the default
               engine (vcft.engine.default)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           output:
             help: |-
               text for a person, json for a program
@@ -2255,13 +2346,13 @@ commands:
           Their names, their stack and when they were made; a config's
           content is not shown.
         parameters:
-          target:
+          platform:
             help: |-
               the Docker Swarm — swarm://<manager>[:2376],
               swarm+ssh://[<user>@]<manager>, swarm:///system (this
               node's engine); empty = every registered one
             type: string
-            value: TARGET
+            value: PLATFORM
           output:
             help: |-
               text for a person, json for a program
@@ -2281,7 +2372,7 @@ commands:
           container, image and digest, state, uptime, ports, CPU and
           memory, pod or workload, class, owner, labels.
 
-          Every container of every platform (or of the one --target
+          Every container of every platform (or of the one --platform
           names), running or not, live from its engine — in an estate
           the platforms of every node, each node's own Podman
           (podman+node://<node>/system, the daemons' account's
@@ -2297,13 +2388,13 @@ commands:
           (invt.class.<class>.match). A container labelled ao.owner
           belongs to an AO family and is shown with its owner.
         parameters:
-          target:
+          platform:
             help: |-
-              the engine — its endpoint URI (podman:///user,
-              podman:///system, podman://h1); empty = every registered
-              engine (the local Podman when none is registered)
+              the platform — its endpoint URI (podman:///user,
+              podman:///system, podman://h1, kubernetes://…); empty
+              = every registered one
             type: string
-            value: TARGET
+            value: PLATFORM
           label:
             help: |-
               a label k=v (env=prod, owner=team-a); repeatable
@@ -2386,12 +2477,30 @@ commands:
           ($AO_DATA/vcft/events.jsonl). No event is ever changed or
           deleted.
         parameters:
-          target:
+          container:
             help: |-
-              a container, an engine or another object — its
-              endpoint URI; empty = every event
+              a container — its endpoint URI; empty = every event;
+              or --pod or --stack or --engine
             type: string
-            value: TARGET
+            value: CONTAINER
+          pod:
+            help: |-
+              a pod — its endpoint URI; empty = every event; or
+              --container or --stack or --engine
+            type: string
+            value: POD
+          stack:
+            help: |-
+              a stack — its endpoint URI; empty = every event; or
+              --container or --pod or --engine
+            type: string
+            value: STACK
+          engine:
+            help: |-
+              an engine — its endpoint URI; empty = every event; or
+              --container or --pod or --stack
+            type: string
+            value: CONTAINER_ENGINE
           limit:
             help: |-
               at most this many events, the newest first; empty = 100
@@ -2446,13 +2555,13 @@ commands:
           Kubernetes container's files are copied through exec, so they
           are not offered there.
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           path:
             help: |-
@@ -2492,13 +2601,13 @@ commands:
       images:
         about: List the images of the registered engines
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = every registered
               engine (the local Podman when none is registered)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           output:
             help: |-
               text for a person, json for a program
@@ -2511,13 +2620,13 @@ commands:
       networks:
         about: List the networks of the registered engines
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = every registered
               engine (the local Podman when none is registered)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           output:
             help: |-
               text for a person, json for a program
@@ -2532,13 +2641,13 @@ commands:
           List the nodes of the Docker Swarms and the Nomad clusters:
           role, availability, state, the containers that run on them
         parameters:
-          target:
+          platform:
             help: |-
               the platform — a Docker Swarm (swarm://<manager>) or a
               Nomad cluster (nomad://<server>); empty = every
               registered one
             type: string
-            value: TARGET
+            value: PLATFORM
           output:
             help: |-
               text for a person, json for a program
@@ -2574,13 +2683,13 @@ commands:
       pods:
         about: List the pods of the registered engines
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = every registered
               engine (the local Podman when none is registered)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           output:
             help: |-
               text for a person, json for a program
@@ -2618,12 +2727,12 @@ commands:
           Hub, Quay, GHCR do): its refusal is the answer. The registry
           need not be registered.
         parameters:
-          target:
+          registry:
             help: |-
               the registry — oci://<registry> (oci://quay.io,
               oci://localhost:5000)
             type: string
-            value: TARGET
+            value: REGISTRY
             required: true
           limit:
             help: |-
@@ -2644,13 +2753,13 @@ commands:
           List the runtime classes registered in an engine (crun, runc,
           kata, gvisor, wasm shims)
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = every registered
               engine (the local Podman when none is registered)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           output:
             help: |-
               text for a person, json for a program
@@ -2687,13 +2796,13 @@ commands:
           Their names, their stack and when they were made; a secret's
           content is never read.
         parameters:
-          target:
+          platform:
             help: |-
               the Docker Swarm — swarm://<manager>[:2376],
               swarm+ssh://[<user>@]<manager>, swarm:///system (this
               node's engine); empty = every registered one
             type: string
-            value: TARGET
+            value: PLATFORM
           output:
             help: |-
               text for a person, json for a program
@@ -2708,12 +2817,12 @@ commands:
           List a container's snapshots (commit and checkpoint), with their
           owner
         parameters:
-          target:
+          container:
             help: |-
               the container whose snapshots — <engine-uri>/<name>;
               empty = every container's on the registered engines
             type: string
-            value: TARGET
+            value: CONTAINER
           output:
             help: |-
               text for a person, json for a program
@@ -2736,13 +2845,17 @@ commands:
           `detect software` reads it. A container that was not read itself
           shows what its image has.
         parameters:
-          target:
+          container:
             help: |-
-              the container — <engine-uri>/<name> — or the image
-              — <engine-uri>/image/<reference>
+              the container — <engine-uri>/<name>; or --image
             type: string
-            value: TARGET
-            required: true
+            value: CONTAINER
+          image:
+            help: |-
+              the image — <engine-uri>/image/<reference>; or
+              --container
+            type: string
+            value: IMAGE
           output:
             help: |-
               text for a person, json for a program
@@ -2764,13 +2877,13 @@ commands:
           others made: compose projects and systemd units, by their
           labels.
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = every registered
               engine (the local Podman when none is registered)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           output:
             help: |-
               text for a person, json for a program
@@ -2789,12 +2902,12 @@ commands:
           registry need not be registered: the engine's own login is used
           where it has one.
         parameters:
-          target:
+          repository:
             help: |-
               the repository — oci://<registry>/<repository>
               (oci://quay.io/team/web)
             type: string
-            value: TARGET
+            value: REPOSITORY
             required: true
           limit:
             help: |-
@@ -2813,13 +2926,13 @@ commands:
       volumes:
         about: List the volumes of the registered engines
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = every registered
               engine (the local Podman when none is registered)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           output:
             help: |-
               text for a person, json for a program
@@ -2836,7 +2949,7 @@ commands:
           services, a Nomad cluster's jobs by group; their replicas wanted
           and ready, their images
         parameters:
-          target:
+          platform:
             help: |-
               the platform — a Docker Swarm (swarm://<manager>),
               Nomad (nomad://<server>) or Kubernetes:
@@ -2845,7 +2958,7 @@ commands:
               (<platform-uri>/<namespace>); empty = every registered
               one
             type: string
-            value: TARGET
+            value: PLATFORM
           output:
             help: |-
               text for a person, json for a program
@@ -2869,13 +2982,13 @@ commands:
             type: path
             value: SOURCE
             required: true
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = the default
               engine (vcft.engine.default)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -2900,19 +3013,25 @@ commands:
     compiled: true
     commands:
       container:
-        about: 'A container''s log (--follow: as it comes)'
+        about: 'A container''s log (--follow true: as it comes)'
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           follow:
             help: |-
               keep printing as it comes, until stopped
+            type: enum
+            value: FOLLOW
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           tail:
             help: |-
               the last this many lines (0 = the whole log; default
@@ -2948,15 +3067,15 @@ commands:
           memory and open connections are not carried. Every reason
           against the move is named before anything changes; what fails on
           the way takes back what was made there and starts it here again.
-          --dry-run ends after the checks of both hosts.
+          --dry-run true ends after the checks of both hosts.
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           host:
             help: |-
@@ -2972,11 +3091,23 @@ commands:
               copy its volumes of this host's disk, and an image no
               registry has, with the move; without it such a move is
               refused
+            type: enum
+            value: COPY_STORAGE
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           discard-changes:
             help: |-
               what it wrote into its own layer may go (a move takes
               its volumes along, never its layer); without it such a
               move is refused, naming the paths
+            type: enum
+            value: DISCARD_CHANGES
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           timeout:
             help: |-
               how long it has to run and become healthy on the other
@@ -3019,15 +3150,15 @@ commands:
           memory and open connections are not carried. Every reason
           against the move is named before anything changes; what fails on
           the way takes back what was made there and starts it here again.
-          --dry-run ends after the checks of both hosts.
+          --dry-run true ends after the checks of both hosts.
         parameters:
-          target:
+          pod:
             help: |-
               the pod — <engine-uri>/pod/<name>
               (podman:///user/pod/web), or its name on the default
               engine
             type: string
-            value: TARGET
+            value: POD
             required: true
           host:
             help: |-
@@ -3043,11 +3174,23 @@ commands:
               copy its volumes of this host's disk, and an image no
               registry has, with the move; without it such a move is
               refused
+            type: enum
+            value: COPY_STORAGE
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           discard-changes:
             help: |-
               what it wrote into its own layer may go (a move takes
               its volumes along, never its layer); without it such a
               move is refused, naming the paths
+            type: enum
+            value: DISCARD_CHANGES
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           timeout:
             help: |-
               how long it has to run and become healthy on the other
@@ -3082,13 +3225,13 @@ commands:
       container:
         about: Pause a container's processes (they stay in memory)
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           dry-run:
             help: |-
@@ -3118,13 +3261,13 @@ commands:
           Ask an engine whether it runs (running, stopped, not installed,
           unknown)
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = every registered
               engine (the local Podman when none is registered)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           output:
             help: |-
               text for a person, json for a program
@@ -3141,19 +3284,25 @@ commands:
       images:
         about: |-
           Delete the images no container uses (the untagged ones; --all
-          every unused one; a snapshot's never)
+          true every unused one; a snapshot's never)
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = the default
               engine (vcft.engine.default)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           all:
             help: |-
               every image no container uses, not only the untagged
               ones (a snapshot's image never)
+            type: enum
+            value: ALL
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -3196,13 +3345,13 @@ commands:
             type: string
             value: SOURCE
             required: true
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = the default
               engine (vcft.engine.default)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           digest:
             help: |-
               the digest the image must have (sha256:…); empty = the
@@ -3235,13 +3384,13 @@ commands:
       image:
         about: Push an image to a registry (its credentials are the engine's)
         parameters:
-          target:
+          image:
             help: |-
               the image — <engine-uri>/image/<reference>
               (podman:///user/image/docker.io/library/ubuntu:24.04),
               or its reference or id on the default engine
             type: string
-            value: TARGET
+            value: IMAGE
             required: true
           name:
             help: |-
@@ -3283,13 +3432,13 @@ commands:
           docs/md/migration.md. `migrate container` runs it on the other
           node through the node API; a person calls `migrate container`.
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = the default
               engine (vcft.engine.default)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           move:
             help: |-
               the move — the name the node it comes from gave it
@@ -3337,13 +3486,13 @@ commands:
       engine:
         about: Take an engine off vcft's registry (its containers keep running)
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1,
               podman://h1?url=ssh://app@h1/run/user/1001/podman/podman.sock)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
             required: true
           dry-run:
             help: |-
@@ -3373,15 +3522,26 @@ commands:
           there it would leave a copy that could start beside the one that
           runs.
         parameters:
-          target:
+          container:
             help: |-
-              the container, pod or stack — <engine-uri>/<name>,
-              <engine-uri>/pod/<name>, <engine-uri>/stack/<name> of a
-              node's own Podman (podman+node://<node>/system/web,
-              podman+node://<node>/user?account=<account>/stack/shop)
+              the container — <engine-uri>/<name> of a node's own
+              Podman (podman+node://<node>/system/web); or --pod or
+              --stack
             type: string
-            value: TARGET
-            required: true
+            value: CONTAINER
+          pod:
+            help: |-
+              the pod — <engine-uri>/pod/<name>; or --container or
+              --stack
+            type: string
+            value: POD
+          stack:
+            help: |-
+              the stack — <engine-uri>/stack/<name>
+              (podman+node://<node>/user?account=<account>/stack/shop);
+              or --container or --pod
+            type: string
+            value: STACK
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -3406,13 +3566,13 @@ commands:
           Take a platform off vcft's registry and forget its credentials
           (its containers keep running)
         parameters:
-          target:
+          platform:
             help: |-
               the platform — its endpoint URI (podman:///user,
               docker:///system, docker://h1:2376, docker+ssh://app@h1,
               proxmox://pve1:8006)
             type: string
-            value: TARGET
+            value: PLATFORM
             required: true
           dry-run:
             help: |-
@@ -3441,12 +3601,12 @@ commands:
           It is taken off vcft's registries; the registry itself, its
           images and the secret its login is in are untouched.
         parameters:
-          target:
+          registry:
             help: |-
               the registry — oci://<registry> (oci://quay.io,
               oci://localhost:5000)
             type: string
-            value: TARGET
+            value: REGISTRY
             required: true
           dry-run:
             help: |-
@@ -3470,13 +3630,13 @@ commands:
       runtime:
         about: Remove a runtime class from an engine
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = the default
               engine (vcft.engine.default)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           name:
             help: |-
               the name of the runtime class
@@ -3499,13 +3659,13 @@ commands:
       container:
         about: Restart a container
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           timeout:
             help: |-
@@ -3537,13 +3697,13 @@ commands:
       pod:
         about: Restart a pod's containers
         parameters:
-          target:
+          pod:
             help: |-
               the pod — <engine-uri>/pod/<name>
               (podman:///user/pod/web), or its name on the default
               engine
             type: string
-            value: TARGET
+            value: POD
             required: true
           dry-run:
             help: |-
@@ -3577,7 +3737,7 @@ commands:
           pods in its own order. Given a pod or a container, its workload
           is restarted; a bare pod is refused.
         parameters:
-          target:
+          workload:
             help: |-
               the workload —
               <platform-uri>/<namespace>/deployment/<name> (also
@@ -3585,7 +3745,7 @@ commands:
               (<platform-uri>/<namespace>/<pod>[/<container>]): its
               workload is restarted
             type: string
-            value: TARGET
+            value: WORKLOAD_OBJECT
             required: true
           dry-run:
             help: |-
@@ -3763,13 +3923,13 @@ commands:
       container:
         about: Resume a paused container
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           dry-run:
             help: |-
@@ -3804,13 +3964,13 @@ commands:
           running; checkpoint: restored from the archive, running where it
           was (a rootful engine). Its volumes are not touched.
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           name:
             help: |-
@@ -3852,13 +4012,13 @@ commands:
           <name>-vcft-previous, so a second rollback goes forward again.
           Its volumes are not touched.
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           timeout:
             help: |-
@@ -3892,13 +4052,13 @@ commands:
           Make a pod's containers again from the images they had before
           the last update
         parameters:
-          target:
+          pod:
             help: |-
               the pod — <engine-uri>/pod/<name>
               (podman:///user/pod/web), or its name on the default
               engine
             type: string
-            value: TARGET
+            value: POD
             required: true
           timeout:
             help: |-
@@ -3935,11 +4095,11 @@ commands:
           The two change over, so a second rollback goes forward again.
           Its volumes are not touched.
         parameters:
-          target:
+          stack:
             help: |-
               the stack — <engine-uri>/stack/<name>
             type: string
-            value: TARGET
+            value: STACK
             required: true
           timeout:
             help: |-
@@ -3982,7 +4142,7 @@ commands:
           DaemonSet as ControllerRevisions (the credentials must list
           them).
         parameters:
-          target:
+          workload:
             help: |-
               the workload —
               <platform-uri>/<namespace>/deployment/<name> (also
@@ -3992,7 +4152,7 @@ commands:
               group of a Nomad job,
               <nomad>/<namespace>/job/<job>/<group>
             type: string
-            value: TARGET
+            value: WORKLOAD_OBJECT
             required: true
           revision:
             help: |-
@@ -4038,13 +4198,13 @@ commands:
 
           create container, then start container — the same flags.
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           image:
             help: |-
@@ -4325,13 +4485,13 @@ commands:
       image:
         about: Save an image to an archive (OCI archive)
         parameters:
-          target:
+          image:
             help: |-
               the image — <engine-uri>/image/<reference>
               (podman:///user/image/docker.io/library/ubuntu:24.04),
               or its reference or id on the default engine
             type: string
-            value: TARGET
+            value: IMAGE
             required: true
           archive:
             help: |-
@@ -4374,7 +4534,7 @@ commands:
           runs one on every node (a DaemonSet, a global service, a system
           job) has no replicas and is refused.
         parameters:
-          target:
+          workload:
             help: |-
               the workload —
               <platform-uri>/<namespace>/deployment/<name> (also
@@ -4384,7 +4544,7 @@ commands:
               group of a Nomad job,
               <nomad>/<namespace>/job/<job>/<group>
             type: string
-            value: TARGET
+            value: WORKLOAD_OBJECT
             required: true
           replicas:
             help: |-
@@ -4427,13 +4587,13 @@ commands:
           without a database the image is not scanned, exit 1. The result
           is kept (list scans, show scan), and the image rules read it.
         parameters:
-          target:
+          image:
             help: |-
               the image — <engine-uri>/image/<reference>
               (podman:///user/image/docker.io/library/ubuntu:24.04),
               or its reference or id on the default engine
             type: string
-            value: TARGET
+            value: IMAGE
             required: true
           dry-run:
             help: |-
@@ -4462,13 +4622,13 @@ commands:
           As `scan image`, with one update of the database. An image that
           could not be scanned is named, exit 1.
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = the default
               engine (vcft.engine.default)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           dry-run:
             help: |-
               true = change nothing: say what would be done (the
@@ -4680,6 +4840,7 @@ commands:
           add engine:
             about: Register an engine vcft manages, by its endpoint URI
             parameters:
+            - engine
             - label
             - output
           add failover:
@@ -4687,6 +4848,9 @@ commands:
               Start a container, pod or stack on another host when its host
               fails — from its definition, never twice
             parameters:
+            - container
+            - pod
+            - stack
             - priority
             - ready
             - ready-within
@@ -4698,6 +4862,7 @@ commands:
               Put a container engine under management: register it, with its
               credentials
             parameters:
+            - platform
             - credentials
             - label
             - class
@@ -4706,17 +4871,20 @@ commands:
           add registry:
             about: Add a registry with its connection (credentials by reference)
             parameters:
+            - registry
             - credentials
             - output
           add runtime:
             about: Add a runtime class to an engine
             parameters:
+            - engine
             - output
           apply stack:
             about: |-
               Bring a stack up, or change it, from its compose file, quadlet
               directory or kube YAML
             parameters:
+            - engine
             - pull
             - timeout
             - output
@@ -4724,6 +4892,8 @@ commands:
             about: |-
               Attach to a container's console — its main process (an audited
               session; Ctrl-P Ctrl-Q detaches)
+            parameters:
+            - container
           backup container:
             about: |-
               Back up a container: its definition, its image by digest and its
@@ -4744,6 +4914,7 @@ commands:
           build image:
             about: Build an image from a Containerfile directory
             parameters:
+            - image
             - file
             - build-arg
             - label
@@ -4758,6 +4929,7 @@ commands:
           commit container:
             about: Make an image of a container's filesystem
             parameters:
+            - container
             - output
           config:
             about: The settings of vcft and the value each has here
@@ -4768,6 +4940,7 @@ commands:
               Convert an OCI image of an engine to a file an HPC runtime
               starts: SIF (Apptainer, SingularityCE) or an Enroot squashfs
             parameters:
+            - image
             - format
             - archive
             - output
@@ -4778,6 +4951,7 @@ commands:
           create container:
             about: Create a container from an image, without starting it
             parameters:
+            - container
             - image
             - args
             - tty
@@ -4821,6 +4995,7 @@ commands:
               Create an image: from the base-image catalogue, a registry, a
               Containerfile, a container or an archive
             parameters:
+            - image
             - digest
             - file
             - build-arg
@@ -4831,6 +5006,7 @@ commands:
               Create an image rule: what an image must have — a signature, a
               scan — before a container starts from it
             parameters:
+            - image
             - key
             - unsigned
             - vulnerable
@@ -4840,6 +5016,7 @@ commands:
           create network:
             about: Create a network
             parameters:
+            - network
             - subnet
             - internal
             - label
@@ -4847,6 +5024,7 @@ commands:
           create pod:
             about: Create a pod
             parameters:
+            - pod
             - publish
             - label
             - output
@@ -4855,6 +5033,7 @@ commands:
               Take a snapshot of a container: its filesystem as an image
               (commit) or its whole state (checkpoint, CRIU)
             parameters:
+            - container
             - snapshot-kind
             - leave-running
             - retention
@@ -4862,30 +5041,36 @@ commands:
           create volume:
             about: Create a volume
             parameters:
+            - volume
             - label
             - output
           delete container:
-            about: 'Delete a container (--force: a running one too)'
+            about: 'Delete a container (--force true: a running one too)'
             parameters:
+            - container
             - force
             - output
           delete image:
             about: Delete an image from an engine
             parameters:
+            - image
             - force
             - output
           delete image-rule:
             about: Delete an image rule
             parameters:
+            - image
             - output
           delete network:
             about: Delete a network
             parameters:
+            - network
             - force
             - output
           delete pod:
             about: Delete a pod and its containers
             parameters:
+            - pod
             - force
             - output
           delete policy:
@@ -4897,15 +5082,18 @@ commands:
           delete snapshot:
             about: Delete a snapshot
             parameters:
+            - container
             - output
           delete stack:
             about: Delete a stack with its volumes
             parameters:
+            - stack
             - force
             - output
           delete volume:
             about: Delete a volume (its data is lost)
             parameters:
+            - volume
             - force
             - output
           delete workload:
@@ -4913,12 +5101,15 @@ commands:
               Delete a service of a Docker Swarm or stop a Nomad job, with its
               tasks
             parameters:
+            - workload
             - output
           detect software:
             about: |-
               Read which operating system, application and packages a
               container or an image has, in their exact versions
             parameters:
+            - container
+            - image
             - output
           docs:
             about: The documents of vcft, or one of them
@@ -4929,10 +5120,12 @@ commands:
               Run a command inside a container — a shell by default (an
               audited session)
             parameters:
+            - container
             - tty
           export volume:
             about: Export a volume's content to an archive
             parameters:
+            - volume
             - archive
             - output
           import platforms:
@@ -4946,6 +5139,7 @@ commands:
           import volume:
             about: Import an archive into a volume (made when it is not there)
             parameters:
+            - volume
             - output
           info:
             about: What vcft is, and which of its commands are built
@@ -4956,22 +5150,28 @@ commands:
               Send a signal to a container's processes (KILL by default; on
               env=prod with an approval)
             parameters:
+            - container
             - signal
             - output
           list backups:
             about: |-
               List the backups prot holds of the containers, volumes and pods
             parameters:
+            - container
+            - volume
+            - pod
             - output
           list base-images:
             about: |-
               List the catalogue of official base images (ubuntu, debian,
               alpine, fedora, rockylinux, almalinux, opensuse)
             parameters:
+            - engine
             - output
           list configs:
             about: List the names of the Docker Swarms' configs
             parameters:
+            - platform
             - output
           list containers:
             about: |-
@@ -4979,6 +5179,7 @@ commands:
               container, image and digest, state, uptime, ports, CPU and
               memory, pod or workload, class, owner, labels
             parameters:
+            - platform
             - label
             - node
             - class
@@ -4995,6 +5196,10 @@ commands:
               List vcft's own events: every change it made or refused, every
               console session, who asked, how it ended
             parameters:
+            - container
+            - pod
+            - stack
+            - engine
             - limit
             - output
           list failovers:
@@ -5008,6 +5213,7 @@ commands:
               List a directory of a container, read only: its entries' names,
               kinds, sizes, modes, owners and times
             parameters:
+            - container
             - path
             - output
           list image-rules:
@@ -5019,16 +5225,19 @@ commands:
           list images:
             about: List the images of the registered engines
             parameters:
+            - engine
             - output
           list networks:
             about: List the networks of the registered engines
             parameters:
+            - engine
             - output
           list nodes:
             about: |-
               List the nodes of the Docker Swarms and the Nomad clusters:
               role, availability, state, the containers that run on them
             parameters:
+            - platform
             - output
           list platforms:
             about: |-
@@ -5039,6 +5248,7 @@ commands:
           list pods:
             about: List the pods of the registered engines
             parameters:
+            - engine
             - output
           list registries:
             about: List the registries vcft knows
@@ -5047,6 +5257,7 @@ commands:
           list repositories:
             about: The repositories a registry holds
             parameters:
+            - registry
             - limit
             - output
           list runtimes:
@@ -5054,6 +5265,7 @@ commands:
               List the runtime classes registered in an engine (crun, runc,
               kata, gvisor, wasm shims)
             parameters:
+            - engine
             - output
           list scans:
             about: |-
@@ -5064,12 +5276,14 @@ commands:
           list secrets:
             about: List the names of the Docker Swarms' secrets
             parameters:
+            - platform
             - output
           list snapshots:
             about: |-
               List a container's snapshots (commit and checkpoint), with their
               owner
             parameters:
+            - container
             - output
           list software:
             about: |-
@@ -5077,21 +5291,26 @@ commands:
               read: its operating system, its application, its packages, each
               with where its version was read
             parameters:
+            - container
+            - image
             - output
           list stacks:
             about: |-
               List the stacks an engine runs (compose projects, quadlet units,
               kube plays)
             parameters:
+            - engine
             - output
           list tags:
             about: The tags of one repository
             parameters:
+            - repository
             - limit
             - output
           list volumes:
             about: List the volumes of the registered engines
             parameters:
+            - engine
             - output
           list workloads:
             about: |-
@@ -5100,14 +5319,17 @@ commands:
               services, a Nomad cluster's jobs by group; their replicas wanted
               and ready, their images
             parameters:
+            - platform
             - output
           load image:
             about: Load an image from an archive (OCI or docker archive)
             parameters:
+            - engine
             - output
           logs container:
-            about: 'A container''s log (--follow: as it comes)'
+            about: 'A container''s log (--follow true: as it comes)'
             parameters:
+            - container
             - follow
             - tail
             - output
@@ -5116,6 +5338,7 @@ commands:
               Move a container to another host: made there from its
               definition, stopped here, started there
             parameters:
+            - container
             - host
             - copy-storage
             - discard-changes
@@ -5126,6 +5349,7 @@ commands:
               Move a pod with its containers to another host: made there from
               its definition, stopped here, started there
             parameters:
+            - pod
             - host
             - copy-storage
             - discard-changes
@@ -5134,35 +5358,41 @@ commands:
           pause container:
             about: Pause a container's processes (they stay in memory)
             parameters:
+            - container
             - output
           probe engine:
             about: |-
               Ask an engine whether it runs (running, stopped, not installed,
               unknown)
             parameters:
+            - engine
             - output
           prune images:
             about: |-
               Delete the images no container uses (the untagged ones; --all
-              every unused one; a snapshot's never)
+              true every unused one; a snapshot's never)
             parameters:
+            - engine
             - all
             - output
           pull image:
             about: Pull an image into an engine, verified by its digest
             parameters:
+            - engine
             - digest
             - output
           push image:
             about: |-
               Push an image to a registry (its credentials are the engine's)
             parameters:
+            - image
             - output
           receive container:
             about: |-
               One step of a move to this node, asked by the node the container
               or pod comes from
             parameters:
+            - engine
             - move
             - step
             - timeout
@@ -5171,37 +5401,47 @@ commands:
             about: |-
               Take an engine off vcft's registry (its containers keep running)
             parameters:
+            - engine
             - output
           remove failover:
             about: Leave a container, pod or stack down when its host fails
             parameters:
+            - container
+            - pod
+            - stack
             - output
           remove platform:
             about: |-
               Take a platform off vcft's registry and forget its credentials
               (its containers keep running)
             parameters:
+            - platform
             - output
           remove registry:
             about: Remove a registry
             parameters:
+            - registry
             - output
           remove runtime:
             about: Remove a runtime class from an engine
             parameters:
+            - engine
             - output
           restart container:
             about: Restart a container
             parameters:
+            - container
             - timeout
             - output
           restart pod:
             about: Restart a pod's containers
             parameters:
+            - pod
             - output
           restart workload:
             about: Restart a workload of an orchestrator — the rollout restart
             parameters:
+            - workload
             - output
           restore container:
             about: Restore a container from its backup
@@ -5223,16 +5463,19 @@ commands:
           resume container:
             about: Resume a paused container
             parameters:
+            - container
             - output
           revert snapshot:
             about: |-
               Revert a container to a snapshot (on env=prod with an approval)
             parameters:
+            - container
             - output
           rollback container:
             about: |-
               Put the former container back — the one the last update kept
             parameters:
+            - container
             - timeout
             - output
           rollback pod:
@@ -5240,23 +5483,27 @@ commands:
               Make a pod's containers again from the images they had before
               the last update
             parameters:
+            - pod
             - timeout
             - output
           rollback stack:
             about: |-
               Return a stack to its former definition, with the images it ran
             parameters:
+            - stack
             - timeout
             - output
           rollback workload:
             about: Return a workload to a former revision
             parameters:
+            - workload
             - revision
             - timeout
             - output
           run container:
             about: Create a container from an image and start it
             parameters:
+            - container
             - image
             - args
             - tty
@@ -5298,6 +5545,7 @@ commands:
           save image:
             about: Save an image to an archive (OCI archive)
             parameters:
+            - image
             - archive
             - output
           scale workload:
@@ -5305,33 +5553,39 @@ commands:
               Scale a Deployment, a StatefulSet, a Docker Swarm's service or a
               Nomad job's group to a number of replicas
             parameters:
+            - workload
             - replicas
             - output
           scan image:
             about: Scan an image for known vulnerabilities
             parameters:
+            - image
             - output
           scan images:
             about: Scan every named image of an engine for known vulnerabilities
             parameters:
+            - engine
             - output
           show container:
             about: |-
               One container: its image, state, command, limits, mounts, ports,
               networks, labels and owner
             parameters:
+            - container
             - output
           show engine:
             about: |-
               One engine: its provider, its connection, its version, rootful
               or rootless, its store
             parameters:
+            - engine
             - output
           show file:
             about: |-
               Show one file of a container, read only — or copy it out to a
               file of this host
             parameters:
+            - container
             - path
             - file
             - output
@@ -5340,69 +5594,83 @@ commands:
               One image: its digest, size, layers, labels, history, the
               containers made from it
             parameters:
+            - image
             - output
           show network:
             about: 'One network: its driver, subnet and the containers on it'
             parameters:
+            - network
             - output
           show pod:
             about: 'One pod: its containers, its network, its state'
             parameters:
+            - pod
             - output
           show registry:
             about: |-
               One registry: its address, its connection, its kind (Harbor,
               Quay, else the distribution API)
             parameters:
+            - registry
             - output
           show runtime:
             about: 'One runtime class: its binary, its isolation, its checks'
             parameters:
+            - engine
             - output
           show sbom:
             about: The packages of an image (a CycloneDX bill of materials)
             parameters:
+            - image
             - output
           show scan:
             about: |-
               The last scan of an image: its known vulnerabilities and the
               database's date
             parameters:
+            - image
             - output
           show snapshot:
             about: |-
               One snapshot: its kind, when, what it holds, its owner and
               retention
             parameters:
+            - container
             - output
           show stack:
             about: |-
               One stack: its file, its containers, their state, the former
               definition it can return to
             parameters:
+            - stack
             - output
           show volume:
             about: |-
               One volume: its driver, its mount point, the containers that
               mount it
             parameters:
+            - volume
             - output
           sign image:
             about: Sign an image in its registry
             parameters:
+            - image
             - key
             - output
           start container:
             about: Start a container
             parameters:
+            - container
             - output
           start pod:
             about: Start a pod's containers
             parameters:
+            - pod
             - output
           stats container:
             about: A container's CPU, memory, I/O and network use
             parameters:
+            - container
             - follow
             - output
           stats engine:
@@ -5410,11 +5678,13 @@ commands:
               The CPU, memory, I/O and network use of an engine's running
               containers
             parameters:
+            - engine
             - follow
             - output
           status container:
             about: A container's state, its exit code and its health check
             parameters:
+            - container
             - output
           status failover:
             about: |-
@@ -5425,31 +5695,37 @@ commands:
           stop container:
             about: Stop a container (SIGTERM, then SIGKILL after --timeout)
             parameters:
+            - container
             - timeout
             - output
           stop pod:
             about: Stop a pod's containers
             parameters:
+            - pod
             - output
           stop stack:
             about: |-
               Stop a stack: its containers stopped and removed, its volumes
               and its definition kept
             parameters:
+            - stack
             - output
           tag image:
             about: Give an image another name
             parameters:
+            - image
             - output
           top container:
             about: The processes inside a container
             parameters:
+            - container
             - output
           update container:
             about: |-
               Change a container: its image, limits, ports, mounts, networks,
               variables, health check
             parameters:
+            - container
             - image
             - pull
             - cpus
@@ -5471,11 +5747,13 @@ commands:
               Set the availability of a Docker Swarm's or a Nomad cluster's
               node: active, pause or drain
             parameters:
+            - node
             - availability
             - output
           update pod:
             about: Give a pod's containers a newer image
             parameters:
+            - pod
             - image
             - pull
             - timeout
@@ -5483,16 +5761,19 @@ commands:
           update registry:
             about: Change a registry's connection
             parameters:
+            - registry
             - credentials
             - output
           update stack:
             about: Pull the newer images of a stack and make what changed again
             parameters:
+            - stack
             - timeout
             - output
           update workload:
             about: Give a workload another image — the rolling update
             parameters:
+            - workload
             - image
             - timeout
             - output
@@ -5507,10 +5788,12 @@ commands:
           verify engine:
             about: Check that vcft reaches an engine with its connection
             parameters:
+            - engine
             - output
           verify image:
             about: Check that an image is signed with a key
             parameters:
+            - image
             - key
             - output
           verify platform:
@@ -5518,18 +5801,23 @@ commands:
               Test a platform's connection: its version, its nodes, its
               containers and images (read-only)
             parameters:
+            - platform
             - output
           verify start:
             about: |-
               May this failover container, pod or stack start on this node now
               — the gate's answer, by hand
             parameters:
+            - container
+            - pod
+            - stack
             - output
           watch events:
             about: |-
               Follow an engine's own events and record them: a container that
               ended unexpectedly, the engine lost
             parameters:
+            - engine
             - duration
             - output
           watch failovers:
@@ -5550,13 +5838,13 @@ commands:
           One container: its image, state, command, limits, mounts, ports,
           networks, labels and owner
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           output:
             help: |-
@@ -5572,13 +5860,13 @@ commands:
           One engine: its provider, its connection, its version, rootful
           or rootless, its store
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = the default
               engine (vcft.engine.default)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           output:
             help: |-
               text for a person, json for a program
@@ -5604,13 +5892,13 @@ commands:
           `list files`; a link says where it points. Podman and Docker;
           not a Kubernetes container (its files are copied through exec).
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           path:
             help: |-
@@ -5639,13 +5927,13 @@ commands:
           One image: its digest, size, layers, labels, history, the
           containers made from it
         parameters:
-          target:
+          image:
             help: |-
               the image — <engine-uri>/image/<reference>
               (podman:///user/image/docker.io/library/ubuntu:24.04),
               or its reference or id on the default engine
             type: string
-            value: TARGET
+            value: IMAGE
             required: true
           output:
             help: |-
@@ -5659,13 +5947,13 @@ commands:
       network:
         about: 'One network: its driver, subnet and the containers on it'
         parameters:
-          target:
+          network:
             help: |-
               the network — <engine-uri>/network/<name>
               (podman:///user/network/backend), or its name on the
               default engine
             type: string
-            value: TARGET
+            value: NETWORK
             required: true
           output:
             help: |-
@@ -5679,13 +5967,13 @@ commands:
       pod:
         about: 'One pod: its containers, its network, its state'
         parameters:
-          target:
+          pod:
             help: |-
               the pod — <engine-uri>/pod/<name>
               (podman:///user/pod/web), or its name on the default
               engine
             type: string
-            value: TARGET
+            value: POD
             required: true
           output:
             help: |-
@@ -5711,12 +5999,12 @@ commands:
           Harbor and Quay say so; every other registry is the distribution
           API and nothing more is known. Exit 1 where it is not reached.
         parameters:
-          target:
+          registry:
             help: |-
               the registry — oci://<registry> (oci://quay.io,
               oci://localhost:5000)
             type: string
-            value: TARGET
+            value: REGISTRY
             required: true
           output:
             help: |-
@@ -5730,13 +6018,13 @@ commands:
       runtime:
         about: 'One runtime class: its binary, its isolation, its checks'
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = the default
               engine (vcft.engine.default)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           name:
             help: |-
               the name of the runtime class
@@ -5760,13 +6048,13 @@ commands:
           docs/md/image-scans.md. Made by Trivy, run as a container
           without a network.
         parameters:
-          target:
+          image:
             help: |-
               the image — <engine-uri>/image/<reference>
               (podman:///user/image/docker.io/library/ubuntu:24.04),
               or its reference or id on the default engine
             type: string
-            value: TARGET
+            value: IMAGE
             required: true
           output:
             help: |-
@@ -5782,13 +6070,13 @@ commands:
           The last scan of an image: its known vulnerabilities and the
           database's date
         parameters:
-          target:
+          image:
             help: |-
               the image — <engine-uri>/image/<reference>
               (podman:///user/image/docker.io/library/ubuntu:24.04),
               or its reference or id on the default engine
             type: string
-            value: TARGET
+            value: IMAGE
             required: true
           output:
             help: |-
@@ -5804,13 +6092,13 @@ commands:
           One snapshot: its kind, when, what it holds, its owner and
           retention
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           name:
             help: |-
@@ -5832,11 +6120,11 @@ commands:
           One stack: its file, its containers, their state, the former
           definition it can return to
         parameters:
-          target:
+          stack:
             help: |-
               the stack — <engine-uri>/stack/<name>
             type: string
-            value: TARGET
+            value: STACK
             required: true
           output:
             help: |-
@@ -5852,13 +6140,13 @@ commands:
           One volume: its driver, its mount point, the containers that
           mount it
         parameters:
-          target:
+          volume:
             help: |-
               the volume — <engine-uri>/volume/<name>
               (podman:///user/volume/data), or its name on the default
               engine
             type: string
-            value: TARGET
+            value: VOLUME
             required: true
           output:
             help: |-
@@ -5883,13 +6171,13 @@ commands:
           read it. An image of several platforms is signed as a whole.
           Signatures that are there stay.
         parameters:
-          target:
+          image:
             help: |-
               the image — <engine-uri>/image/<reference>
               (podman:///user/image/docker.io/library/ubuntu:24.04),
               or its reference or id on the default engine
             type: string
-            value: TARGET
+            value: IMAGE
             required: true
           key:
             help: |-
@@ -5925,13 +6213,13 @@ commands:
       container:
         about: Start a container
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           dry-run:
             help: |-
@@ -5955,13 +6243,13 @@ commands:
       pod:
         about: Start a pod's containers
         parameters:
-          target:
+          pod:
             help: |-
               the pod — <engine-uri>/pod/<name>
               (podman:///user/pod/web), or its name on the default
               engine
             type: string
-            value: TARGET
+            value: POD
             required: true
           dry-run:
             help: |-
@@ -5989,17 +6277,23 @@ commands:
       container:
         about: A container's CPU, memory, I/O and network use
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           follow:
             help: |-
               keep printing as it comes, until stopped
+            type: enum
+            value: FOLLOW
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -6014,16 +6308,22 @@ commands:
           The CPU, memory, I/O and network use of an engine's running
           containers
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = every registered
               engine (the local Podman when none is registered)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           follow:
             help: |-
               keep printing as it comes, until stopped
+            type: enum
+            value: FOLLOW
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -6040,13 +6340,13 @@ commands:
       container:
         about: A container's state, its exit code and its health check
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           output:
             help: |-
@@ -6090,13 +6390,13 @@ commands:
       container:
         about: Stop a container (SIGTERM, then SIGKILL after --timeout)
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           timeout:
             help: |-
@@ -6128,13 +6428,13 @@ commands:
       pod:
         about: Stop a pod's containers
         parameters:
-          target:
+          pod:
             help: |-
               the pod — <engine-uri>/pod/<name>
               (podman:///user/pod/web), or its name on the default
               engine
             type: string
-            value: TARGET
+            value: POD
             required: true
           dry-run:
             help: |-
@@ -6160,11 +6460,11 @@ commands:
           Stop a stack: its containers stopped and removed, its volumes
           and its definition kept
         parameters:
-          target:
+          stack:
             help: |-
               the stack — <engine-uri>/stack/<name>
             type: string
-            value: TARGET
+            value: STACK
             required: true
           dry-run:
             help: |-
@@ -6192,13 +6492,13 @@ commands:
       image:
         about: Give an image another name
         parameters:
-          target:
+          image:
             help: |-
               the image — <engine-uri>/image/<reference>
               (podman:///user/image/docker.io/library/ubuntu:24.04),
               or its reference or id on the default engine
             type: string
-            value: TARGET
+            value: IMAGE
             required: true
           name:
             help: |-
@@ -6233,13 +6533,13 @@ commands:
       container:
         about: The processes inside a container
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           output:
             help: |-
@@ -6269,17 +6569,17 @@ commands:
           --timeout, else the former one is put back. The former one is
           kept, stopped, as <name>-vcft-previous (`rollback container`). A
           pull is verified by its digest. A container of a systemd unit (a
-          quadlet) is made by its unit: --pull takes the newer image and
-          restarts the unit. The label io.containers.autoupdate (registry,
-          local) says what an update without --image does.
+          quadlet) is made by its unit: --pull true takes the newer image
+          and restarts the unit. The label io.containers.autoupdate
+          (registry, local) says what an update without --image does.
         parameters:
-          target:
+          container:
             help: |-
               the container — <engine-uri>/<name>
               (podman:///user/web, podman://h1/web), or its name on
               the default engine
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           image:
             help: |-
@@ -6292,6 +6592,12 @@ commands:
           pull:
             help: |-
               pull the image it has again and take the newer one
+            type: enum
+            value: PULL
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           cpus:
             help: |-
               the CPU limit (1.5 = one and a half CPUs); empty =
@@ -6412,13 +6718,13 @@ commands:
           ends them there; pause: it gets no new task; active: it takes
           tasks again. It moves nothing back by itself.
         parameters:
-          target:
+          node:
             help: |-
               the node of a Docker Swarm or a Nomad cluster —
               <platform>/node/<name or id>, e.g.
               swarm://manager1/node/worker3
             type: string
-            value: TARGET
+            value: NODE
             required: true
           availability:
             help: |-
@@ -6452,17 +6758,17 @@ commands:
           Give a pod's containers a newer image.
 
           Each container is made again from the image --image names for
-          it, or with --pull from the newest of the image it has; one that
-          does not become healthy puts the ones before it back. `rollback
-          pod` returns to the former images.
+          it, or with --pull true from the newest of the image it has; one
+          that does not become healthy puts the ones before it back.
+          `rollback pod` returns to the former images.
         parameters:
-          target:
+          pod:
             help: |-
               the pod — <engine-uri>/pod/<name>
               (podman:///user/pod/web), or its name on the default
               engine
             type: string
-            value: TARGET
+            value: POD
             required: true
           image:
             help: |-
@@ -6474,6 +6780,12 @@ commands:
           pull:
             help: |-
               pull the image it has again and take the newer one
+            type: enum
+            value: PULL
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           timeout:
             help: |-
               how long the new one has to run and become healthy
@@ -6510,12 +6822,12 @@ commands:
           reference; given empty: the engine's own login again). The
           registry is asked with it before the change is kept.
         parameters:
-          target:
+          registry:
             help: |-
               the registry — oci://<registry> (oci://quay.io,
               oci://localhost:5000)
             type: string
-            value: TARGET
+            value: REGISTRY
             required: true
           name:
             help: |-
@@ -6557,11 +6869,11 @@ commands:
 
           A container whose image is the same keeps running.
         parameters:
-          target:
+          stack:
             help: |-
               the stack — <engine-uri>/stack/<name>
             type: string
-            value: TARGET
+            value: STACK
             required: true
           timeout:
             help: |-
@@ -6605,7 +6917,7 @@ commands:
           when that is not so within --timeout (the former pods keep
           serving until then). `rollback workload` returns.
         parameters:
-          target:
+          workload:
             help: |-
               the workload —
               <platform-uri>/<namespace>/deployment/<name> (also
@@ -6615,7 +6927,7 @@ commands:
               group of a Nomad job,
               <nomad>/<namespace>/job/<job>/<group>
             type: string
-            value: TARGET
+            value: WORKLOAD_OBJECT
             required: true
           image:
             help: |-
@@ -6721,13 +7033,13 @@ commands:
           It asks the engine for its version and its store; exit 1 when
           the engine is not reached, with the reason.
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = the default
               engine (vcft.engine.default)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           output:
             help: |-
               text for a person, json for a program
@@ -6747,13 +7059,13 @@ commands:
           key. Exit 1 with the reason when no signature of this image was
           made with one of the keys.
         parameters:
-          target:
+          image:
             help: |-
               the image — <engine-uri>/image/<reference>
               (podman:///user/image/docker.io/library/ubuntu:24.04),
               or its reference or id on the default engine
             type: string
-            value: TARGET
+            value: IMAGE
             required: true
           key:
             help: |-
@@ -6783,13 +7095,13 @@ commands:
           cluster, the count of its containers and images; exit 1 when it
           is not reached, with the reason. Nothing is changed.
         parameters:
-          target:
+          platform:
             help: |-
               the platform — its endpoint URI (podman:///user,
               docker:///system, docker://h1:2376, docker+ssh://app@h1,
               proxmox://pve1:8006)
             type: string
-            value: TARGET
+            value: PLATFORM
             required: true
           output:
             help: |-
@@ -6813,15 +7125,26 @@ commands:
           in; one the state does not know starts as any other. Exit 1 when
           it may not, with the reason. Nothing is changed.
         parameters:
-          target:
+          container:
             help: |-
-              the container, pod or stack — <engine-uri>/<name>,
-              <engine-uri>/pod/<name>, <engine-uri>/stack/<name> of a
-              node's own Podman (podman+node://<node>/system/web,
-              podman+node://<node>/user?account=<account>/stack/shop)
+              the container — <engine-uri>/<name> of a node's own
+              Podman (podman+node://<node>/system/web); or --pod or
+              --stack
             type: string
-            value: TARGET
-            required: true
+            value: CONTAINER
+          pod:
+            help: |-
+              the pod — <engine-uri>/pod/<name>; or --container or
+              --stack
+            type: string
+            value: POD
+          stack:
+            help: |-
+              the stack — <engine-uri>/stack/<name>
+              (podman+node://<node>/user?account=<account>/stack/shop);
+              or --container or --pod
+            type: string
+            value: STACK
           output:
             help: |-
               text for a person, json for a program
@@ -6865,13 +7188,13 @@ commands:
           routing. Only what happens while the command runs is heard. The
           other engines are polled; their event streams are not read.
         parameters:
-          target:
+          engine:
             help: |-
               the engine — its endpoint URI (podman:///user,
               podman:///system, podman://h1); empty = the default
               engine (vcft.engine.default)
             type: string
-            value: TARGET
+            value: CONTAINER_ENGINE
           duration:
             help: |-
               how long the engine is followed (30s, 10m, 8h); empty =

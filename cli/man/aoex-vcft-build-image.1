@@ -4,7 +4,7 @@
 .SH NAME
 aoex\-vcft\-build\-image \- Build an image from a Containerfile directory
 .SH SYNOPSIS
-\fBaoex\-vcft\-build\-image\fR <\fB\-\-source\fR> [\fB\-\-target\fR] [\fB\-\-file\fR] [\fB\-\-build\-arg\fR] [\fB\-\-label\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-build\-image\fR <\fB\-\-source\fR> [\fB\-\-image\fR] [\fB\-\-file\fR] [\fB\-\-build\-arg\fR] [\fB\-\-label\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Build an image from a Containerfile directory
 .SH OPTIONS
@@ -12,7 +12,7 @@ Build an image from a Containerfile directory
 \fB\-\-source\fR \fI<SOURCE>\fR
 the build context — a directory holding a Containerfile or Dockerfile
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-image\fR \fI<IMAGE>\fR
 the image built — <engine\-uri>/image/<reference>, or a reference on the default engine; empty = localhost/<directory name>:latest
 .TP
 \fB\-\-file\fR \fI<FILE>\fR

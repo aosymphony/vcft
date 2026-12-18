@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-scan\-images \- Scan every named image of an engine for known vulnerabilities
 .SH SYNOPSIS
-\fBaoex\-vcft\-scan\-images\fR [\fB\-\-target\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-scan\-images\fR [\fB\-\-engine\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Scan every named image of an engine for known vulnerabilities.
 .PP
 As `scan image`, with one update of the database. An image that could not be scanned is named, exit 1.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-engine\fR \fI<CONTAINER_ENGINE>\fR
 the engine — its endpoint URI (podman:///user, podman:///system, podman://h1); empty = the default engine (vcft.engine.default)
 .TP
 \fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]

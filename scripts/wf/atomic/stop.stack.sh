@@ -3,14 +3,14 @@
 # Stop a stack: its containers stopped and removed, its volumes and
 # its definition kept
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): STACK
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --dry-run, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${STACK:?required — set the STACK environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -35,6 +35,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: stack"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft stop stack --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft stop stack --stack "${STACK}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "stop stack complete."

@@ -9,11 +9,11 @@ description: |-
   List a directory of a container, read only: its entries' names, kinds, sizes, modes, owners and times
 runner: shell
 parameters:
-  TARGET: {required: true}
+  CONTAINER: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
+  CONTAINER: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
   CONTAINER_PATH: '/'  # the directory in the container, absolute (default /): its entries — name, kind, size, mode, owner, changed
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
@@ -21,5 +21,5 @@ variables:
 tasks:
 - name: files
   command: >-
-    aoex vcft list files --target "${TARGET}" --path "${CONTAINER_PATH}" --output "${OUTPUT}"
+    aoex vcft list files --container "${CONTAINER}" --path "${CONTAINER_PATH}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

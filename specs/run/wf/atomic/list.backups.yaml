@@ -11,12 +11,14 @@ runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the container, volume or pod whose backups — its endpoint URI; empty = every one's
+  CONTAINER: ''  # the container whose backups — its endpoint URI; empty = every one's; or --volume or --pod
+  VOLUME: ''  # the volume whose backups — its endpoint URI; empty = every one's; or --container or --pod
+  POD: ''  # the pod whose backups — its endpoint URI; empty = every one's; or --container or --volume
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: backups
   command: >-
-    aoex vcft list backups --target "${TARGET}" --output "${OUTPUT}"
+    aoex vcft list backups --container "${CONTAINER}" --volume "${VOLUME}" --pod "${POD}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

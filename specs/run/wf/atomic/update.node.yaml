@@ -9,12 +9,12 @@ description: |-
   Set the availability of a Docker Swarm's or a Nomad cluster's node: active, pause or drain
 runner: shell
 parameters:
-  TARGET: {required: true}
+  NODE: {required: true}
   AVAILABILITY: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # the node of a Docker Swarm or a Nomad cluster — <platform>/node/<name or id>, e.g. swarm://manager1/node/worker3
+  NODE: ''  # the node of a Docker Swarm or a Nomad cluster — <platform>/node/<name or id>, e.g. swarm://manager1/node/worker3
   AVAILABILITY: ''  # active (takes tasks) · pause (takes no new one, keeps its own) · drain (its tasks move to other nodes)
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
@@ -23,5 +23,5 @@ variables:
 tasks:
 - name: node
   command: >-
-    aoex vcft update node --target "${TARGET}" --availability "${AVAILABILITY}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vcft update node --node "${NODE}" --availability "${AVAILABILITY}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

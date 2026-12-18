@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-revert\-snapshot \- Revert a container to a snapshot (on env=prod with an approval)
 .SH SYNOPSIS
-\fBaoex\-vcft\-revert\-snapshot\fR <\fB\-\-target\fR> <\fB\-\-name\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-revert\-snapshot\fR <\fB\-\-container\fR> <\fB\-\-name\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Revert a container to a snapshot (on env=prod with an approval).
 .PP
 commit: the container made again from the snapshot\*(Aqs image with its own configuration, under its name, started when it was running; checkpoint: restored from the archive, running where it was (a rootful engine). Its volumes are not touched.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-container\fR \fI<CONTAINER>\fR
 the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
 .TP
 \fB\-\-name\fR \fI<NAME>\fR

@@ -4,14 +4,14 @@
 .SH NAME
 aoex\-vcft\-verify\-image \- Check that an image is signed with a key
 .SH SYNOPSIS
-\fBaoex\-vcft\-verify\-image\fR <\fB\-\-target\fR> [\fB\-\-key\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-verify\-image\fR <\fB\-\-image\fR> [\fB\-\-key\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Check that an image is signed with a key.
 .PP
 The signatures are read from the image\*(Aqs registry and checked here: cosign\*(Aqs attachments and sigstore bundles, made with a key. Exit 1 with the reason when no signature of this image was made with one of the keys.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
+\fB\-\-image\fR \fI<IMAGE>\fR
 the image — <engine\-uri>/image/<reference> (podman:///user/image/docker.io/library/ubuntu:24.04), or its reference or id on the default engine
 .TP
 \fB\-\-key\fR \fI<KEY_REF>\fR

@@ -3,7 +3,7 @@
 # Put a container engine under management: register it, with its
 # credentials
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): PLATFORM
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --name, --platform-credentials, --label, --container-class, --reach,
 # --dry-run, --output, --time-limit, --memory-limit
@@ -11,7 +11,7 @@
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${PLATFORM:?required — set the PLATFORM environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -46,6 +46,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: platform"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft add platform --target "${TARGET}" --name "${NAME}" --credentials "${PLATFORM_CREDENTIALS}" --label "${LABEL}" --class "${CONTAINER_CLASS}" --reach "${REACH}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft add platform --platform "${PLATFORM}" --name "${NAME}" --credentials "${PLATFORM_CREDENTIALS}" --label "${LABEL}" --class "${CONTAINER_CLASS}" --reach "${REACH}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
 log "add platform complete."
