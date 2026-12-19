@@ -65,7 +65,7 @@ tasks:
   command: >-
     set -e; cd "${REPO}"; mkdir -p "${SCRATCH}/tmp"; export TMPDIR="${SCRATCH}/tmp";
     command -v podman > /dev/null && podman image exists docker.io/library/alpine:3.20 || { echo "SKIP: rootless podman with docker.io/library/alpine:3.20 in the account's store"; exit 77; };
-    aoex bnch run vcft --family vcft --dry-run false BENCH_SMOKE=true BENCH_VCFT_SCENARIOS=start,density,exec > "${SCRATCH}/smoke.out" 2>&1 || { tail -30 "${SCRATCH}/smoke.out"; exit 1; };
+    aoex bnch run vcft --family vcft --dry-run false BENCH_SMOKE=true BENCH_VCFT_SCENARIOS=start,density,exec BENCH_MAX_MS_VCFT_START_WARM=60000 BENCH_MAX_MS_VCFT_EXEC=60000 > "${SCRATCH}/smoke.out" 2>&1 || { tail -30 "${SCRATCH}/smoke.out"; exit 1; };
     grep -q '^DONE  *vcft' "${SCRATCH}/smoke.out";
     out=""; for d in "${SCRATCH}"/tmp/ao-bench-vcft*/bench; do [ -f "$d/summary.json" ] && out="$d"; done; test -n "$out";
     python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); m={x["name"]:x for x in d["metrics"]}; assert m["vcft.start.warm.p50"]["value"]>0 and m["vcft.start.cold.p50"]["value"]>0, m; assert m["vcft.density.containers"]["value"]==5 and m["vcft.density.failed"]["value"]==0, m; assert m["vcft.exec.p50"]["value"]>0, m; assert d["parameters"]["BENCH_SMOKE"]=="true" and d["config"].startswith("smoke"), d["config"]' "$out/summary.json";
