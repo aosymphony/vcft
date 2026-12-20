@@ -3,7 +3,7 @@
 # THE VCFT BENCHMARK (docs/md/benchmarks.md) on this host, small:
 #
 # * `aoex bnch list --family vcft`: the card vcft;
-# * `aoex bnch run vcft --family vcft` (a dry run by default): the plan — the run's own store, the warm
+# * `aoex bnch run --benchmark vcft --family vcft` (a dry run by default): the plan — the run's own store, the warm
 #   and cold starts, the pulls, the density, the execs, the record with its gates — nothing
 #   measured, nothing written;
 # * the self-tests: vcft-bench-test.sh (the script in the card's steps against a stand-in podman: the
@@ -43,7 +43,7 @@ tasks:
   depends_on: [the-card-listed]
   command: >-
     set -e; cd "${REPO}"; mkdir -p "${SCRATCH}/tmp"; export TMPDIR="${SCRATCH}/tmp";
-    aoex bnch run vcft --family vcft BENCH_VCFT_DENSITY=7 BENCH_VCFT_ARTI_IMAGE=127.0.0.1:7490/containers/library/alpine:3.20 > "${SCRATCH}/vcft.plan" 2>&1;
+    aoex bnch run --benchmark vcft --family vcft --param BENCH_VCFT_DENSITY=7 --param BENCH_VCFT_ARTI_IMAGE=127.0.0.1:7490/containers/library/alpine:3.20 > "${SCRATCH}/vcft.plan" 2>&1;
     grep -q 'vcft-lat.sh start-warm 20' "${SCRATCH}/vcft.plan";
     grep -q 'vcft-lat.sh start-cold 20' "${SCRATCH}/vcft.plan";
     test "$(grep -c 'vcft-lat.sh run1 1' "${SCRATCH}/vcft.plan")" = 7;
@@ -65,7 +65,7 @@ tasks:
   command: >-
     set -e; cd "${REPO}"; mkdir -p "${SCRATCH}/tmp"; export TMPDIR="${SCRATCH}/tmp";
     command -v podman > /dev/null && podman image exists docker.io/library/alpine:3.20 || { echo "SKIP: rootless podman with docker.io/library/alpine:3.20 in the account's store"; exit 77; };
-    aoex bnch run vcft --family vcft --dry-run false BENCH_SMOKE=true BENCH_VCFT_SCENARIOS=start,density,exec BENCH_MAX_MS_VCFT_START_WARM=60000 BENCH_MAX_MS_VCFT_EXEC=60000 > "${SCRATCH}/smoke.out" 2>&1 || { tail -30 "${SCRATCH}/smoke.out"; exit 1; };
+    aoex bnch run --benchmark vcft --family vcft --dry-run false --param BENCH_SMOKE=true --param BENCH_VCFT_SCENARIOS=start,density,exec --param BENCH_MAX_MS_VCFT_START_WARM=60000 --param BENCH_MAX_MS_VCFT_EXEC=60000 > "${SCRATCH}/smoke.out" 2>&1 || { tail -30 "${SCRATCH}/smoke.out"; exit 1; };
     grep -q '^DONE  *vcft' "${SCRATCH}/smoke.out";
     out=""; for d in "${SCRATCH}"/tmp/ao-bench-vcft*/bench; do [ -f "$d/summary.json" ] && out="$d"; done; test -n "$out";
     python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); m={x["name"]:x for x in d["metrics"]}; assert m["vcft.start.warm.p50"]["value"]>0 and m["vcft.start.cold.p50"]["value"]>0, m; assert m["vcft.density.containers"]["value"]==5 and m["vcft.density.failed"]["value"]==0, m; assert m["vcft.exec.p50"]["value"]>0, m; assert d["parameters"]["BENCH_SMOKE"]=="true" and d["config"].startswith("smoke"), d["config"]' "$out/summary.json";
@@ -76,7 +76,7 @@ tasks:
   depends_on: [a-smoke-run-in-steps]
   command: >-
     set -e; cd "${REPO}"; mkdir -p "${SCRATCH}/tmp"; export TMPDIR="${SCRATCH}/tmp";
-    aoex bnch run vcft --family vcft --dry-run false BENCH_VCFT_SCENARIOS=start,exec BENCH_VCFT_REPEAT=2 BENCH_VCFT_EXECS=2 BENCH_MAX_MS_VCFT_START_WARM=60000 BENCH_MAX_MS_VCFT_EXEC=60000 BENCH_RELEASE=v0.0.1 > "${SCRATCH}/run.out" 2>&1 || { tail -30 "${SCRATCH}/run.out"; exit 1; };
+    aoex bnch run --benchmark vcft --family vcft --dry-run false --param BENCH_VCFT_SCENARIOS=start,exec --param BENCH_VCFT_REPEAT=2 --param BENCH_VCFT_EXECS=2 --param BENCH_MAX_MS_VCFT_START_WARM=60000 --param BENCH_MAX_MS_VCFT_EXEC=60000 --param BENCH_RELEASE=v0.0.1 > "${SCRATCH}/run.out" 2>&1 || { tail -30 "${SCRATCH}/run.out"; exit 1; };
     grep -q '^DONE  *vcft' "${SCRATCH}/run.out";
     python3 -c 'import glob,json,sys; f=glob.glob(sys.argv[1]+"/*.json"); assert len(f)==1, f; r=json.load(open(f[0])); assert (r["kind"],r["name"],r["family"],r["release"])==("bench","vcft","vcft","v0.0.1"), r; m={x["name"]:x for x in r["metrics"]}; g=m["vcft.start.warm.p50"]; assert g["unit"]=="ms" and g["direction"]=="max" and g["pass"] is True, g; e=r["environment"]; assert e["vcft.repeat"]==2 and e["vcft.storage_driver"]=="overlay", e; assert r["verdict"]["vcft"]["pass"], r["verdict"]' "$AO_DATA/bench/vcft"
 edges:

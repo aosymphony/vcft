@@ -22,7 +22,7 @@ settings:
     values:
       - { value: default, meaning: "the fleet default — wfen's setting wfen.runs.wl-launch-default (daemon unless it says spawn)" }
       - { value: daemon, meaning: "the resident wlen scheduler places the steps of vcft's runs; when none holds the plane's tick, wlen is spawned instead (said once, recorded as wl_fallback)" }
-      - { value: spawn, meaning: "wlen is spawned for every step (aoex-wlen run --spawn): it places and runs the job itself, under the plane's partitions" }
+      - { value: spawn, meaning: "wlen is spawned for every step (aoex-wlen run --spawn true): it places and runs the job itself, under the plane's partitions" }
     default: default
     help: >-
       How every run of the family vcft — a command typed at a shell, a card
@@ -48,7 +48,7 @@ settings:
     type: enum
     values:
       - { value: default, meaning: "the fleet default — wfen's setting wfen.runs.wl-fast-default (auto unless it says yes or no)" }
-      - { value: "yes", meaning: "every step of vcft's runs that wlen can run fast is a fast run (aoex-wlen run --fast): admission against the node's overload and soft limits, no job record, no slot" }
+      - { value: "yes", meaning: "every step of vcft's runs that wlen can run fast is a fast run (aoex-wlen run --fast true): admission against the node's overload and soft limits, no job record, no slot" }
       - { value: "no", meaning: "every step of vcft's runs is a full wlen job: a record, an id, a slot of a partition" }
     default: default
     help: >-

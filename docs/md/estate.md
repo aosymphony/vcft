@@ -160,8 +160,8 @@ topic: estate
 
 The estate's registry is the estate inventory's (family invt). An estate whose store holds the registry vcft kept there (`vcft/platforms.yaml`) takes it over once:
 
-1. As the daemons' account on any node: `aoex invt import registry --from vcft --dry-run`, read what it says, then `aoex invt import registry --from vcft`.
-2. Check: `aoex vcft list platforms` names the same platforms as before, without `VCFT1094W`; `aoex invt list platforms --kind container` lists them; a second `aoex invt import registry --from vcft --dry-run` adds nothing.
+1. As the daemons' account on any node: `aoex invt import registry --from vcft --dry-run true`, read what it says, then `aoex invt import registry --from vcft`.
+2. Check: `aoex vcft list platforms` names the same platforms as before, without `VCFT1094W`; `aoex invt list platforms --kind container` lists them; a second `aoex invt import registry --from vcft --dry-run true` adds nothing.
 3. The old file stays as it was; remove `vcft/platforms.yaml` once the check holds (the credentials under `vcft/credentials/` stay).
 
 A node's own registry from before the estate store:

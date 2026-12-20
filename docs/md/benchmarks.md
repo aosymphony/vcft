@@ -57,7 +57,7 @@ The card is `specs/bench/vcft.yaml`; its steps call `scripts/bench/vcft-bench.sh
 
 - Every step declares `dry_run: forwards`; the run id is kept in `$SCRATCH/bench/runid`; the measure's exit goes to `status.tsv`.
 - The frame is the family bnch's `lib.sh`, `phase.sh` and `report.py` (found as pkmg's and prot's are).
-- Installed: `aoex install vcft host bench` (the component `bench`, not in the default install); the frame comes with the family bnch (`aoex install bnch` and its component `bench`: `aoex install bnch host bench`, which puts `scripts/nodes` in place).
+- Installed: `aoex install --family vcft --category host --component bench` (the component `bench`, not in the default install); the frame comes with the family bnch (`aoex install --family bnch` and its component `bench`: `aoex install --family bnch --category host --component bench`, which puts `scripts/nodes` in place).
 
 ## The parameters
 
@@ -149,11 +149,11 @@ The card is `specs/bench/vcft.yaml`; its steps call `scripts/bench/vcft-bench.sh
 
 ```bash
 aoex bnch list --family vcft                                    # the card
-aoex bnch run vcft --family vcft                                 # the plan (the default): every command
-aoex bnch run vcft --family vcft --dry-run false BENCH_SMOKE=true   # the smoke run: the plumbing only, nothing recorded
-aoex bnch run vcft --family vcft --dry-run false BENCH_VCFT_ARTI_IMAGE=127.0.0.1:7490/containers/library/alpine:3.20
-aoex bnch run vcft --family vcft --dry-run false --variant vcft-full
-aoex bnch history vcft                                        # the runs across the releases
+aoex bnch run --benchmark vcft --family vcft                                 # the plan (the default): every command
+aoex bnch run --benchmark vcft --family vcft --dry-run false --param BENCH_SMOKE=true   # the smoke run: the plumbing only, nothing recorded
+aoex bnch run --benchmark vcft --family vcft --dry-run false --param BENCH_VCFT_ARTI_IMAGE=127.0.0.1:7490/containers/library/alpine:3.20
+aoex bnch run --benchmark vcft --family vcft --dry-run false --variant vcft-full
+aoex bnch history --benchmark vcft                                        # the runs across the releases
 ```
 
 - The script the card runs is `scripts/bench/vcft-bench.sh`; for a developer it has `--self-test` (its self-tests, no container).
@@ -166,10 +166,10 @@ aoex bnch history vcft                                        # the runs across 
 | Need | What |
 |---|---|
 | rootless podman | the estate's account (aoadm) with its sub-ids; the run makes its own store, the account's containers are not touched |
-| the cards and scripts | `aoex install vcft host bench` and the family bnch with its node scripts (`aoex install bnch`, `aoex install bnch host bench`) on the node |
+| the cards and scripts | `aoex install --family vcft --category host --component bench` and the family bnch with its node scripts (`aoex install --family bnch`, `aoex install --family bnch --category host --component bench`) on the node |
 | arti | the node's arti on 127.0.0.1:7490 and its read token (`fleet/nodes/install/arti-node.sh token`) readable by the account; the image in an arti repository (a remote of docker.io caches it at the first pull) |
 | the store | `BENCH_VCFT_STORE` on the storage to measure (local `/srv/local`, or CephFS) — the store's file system is in the record |
 | the image | in the account's store (no network) or reachable upstream |
 
-- The node steps: install the component, take a quiet window, run as aoadm `aoex bnch run vcft --family vcft --dry-run false BENCH_VCFT_ARTI_IMAGE=127.0.0.1:7490/<repo>/library/alpine:3.20` on each node; compare the nodes in the window; set the thresholds from the first real run.
+- The node steps: install the component, take a quiet window, run as aoadm `aoex bnch run --benchmark vcft --family vcft --dry-run false --param BENCH_VCFT_ARTI_IMAGE=127.0.0.1:7490/<repo>/library/alpine:3.20` on each node; compare the nodes in the window; set the thresholds from the first real run.
 - Docker Hub limits anonymous pulls: the upstream pulls of a run (`BENCH_VCFT_PULLS`, 3) count against them; a node that pulls through arti's remote repository pulls upstream once.

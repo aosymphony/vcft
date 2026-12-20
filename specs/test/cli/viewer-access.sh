@@ -13,12 +13,12 @@ export AO_USERS_FILE="$tmp/ao/users.toml" AO_ACCESS_CLI=enforce
 mkdir -p "$tmp/ao"
 unset AO_SESSION
 aoex usrm define login-policy --factors 1 > /dev/null
-printf 'Admin-pass-1\n' | aoex usrm add local-account --user admin --password-stdin > /dev/null
-admin=$(printf 'Admin-pass-1\n' | aoex usrm login --user admin --password-stdin --print-token 2> /dev/null | sed -n 's/^export AO_SESSION=//p')
-printf 'Viewer-pass-1\n' | AO_SESSION="$admin" aoex usrm add local-account --user vera --account-role viewer --password-stdin > /dev/null
-printf 'Operator-pass-1\n' | AO_SESSION="$admin" aoex usrm add local-account --user olga --account-role operator --password-stdin > /dev/null
-vera=$(printf 'Viewer-pass-1\n' | aoex usrm login --user vera --password-stdin --print-token 2> /dev/null | sed -n 's/^export AO_SESSION=//p')
-olga=$(printf 'Operator-pass-1\n' | aoex usrm login --user olga --password-stdin --print-token 2> /dev/null | sed -n 's/^export AO_SESSION=//p')
+printf 'Admin-pass-1\n' | aoex usrm add local-account --user admin --password-stdin true > /dev/null
+admin=$(printf 'Admin-pass-1\n' | aoex usrm login --user admin --password-stdin true --print-token true 2> /dev/null | sed -n 's/^export AO_SESSION=//p')
+printf 'Viewer-pass-1\n' | AO_SESSION="$admin" aoex usrm add local-account --user vera --account-role viewer --password-stdin true > /dev/null
+printf 'Operator-pass-1\n' | AO_SESSION="$admin" aoex usrm add local-account --user olga --account-role operator --password-stdin true > /dev/null
+vera=$(printf 'Viewer-pass-1\n' | aoex usrm login --user vera --password-stdin true --print-token true 2> /dev/null | sed -n 's/^export AO_SESSION=//p')
+olga=$(printf 'Operator-pass-1\n' | aoex usrm login --user olga --password-stdin true --print-token true 2> /dev/null | sed -n 's/^export AO_SESSION=//p')
 test -n "$vera" && test -n "$olga"
 e="podman:///user"
 container web running
