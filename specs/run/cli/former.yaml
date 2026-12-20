@@ -1,6 +1,6 @@
 # specs/run/cli/former.yaml — the former forms of this family's commands (accepted with a warning until `until`, then refused).
 family: vcft
-until: v1.1.69
+until: v1.1.70
 commands: []
 flags:
   - {old: --target, new: --container, commands: ["add failover", "attach container", "commit container", "create container", "create snapshot", "delete container", "delete snapshot", "detect software", "exec container", "kill container", "list backups", "list events", "list files", "list snapshots", "list software", "logs container", "migrate container", "pause container", "remove failover", "restart container", "resume container", "revert snapshot", "rollback container", "run container", "show container", "show file", "show snapshot", "start container", "stats container", "status container", "stop container", "top container", "update container", "verify start"]}

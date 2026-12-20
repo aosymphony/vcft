@@ -675,14 +675,14 @@ mod former_forms {
         // the object's former --target and a bare boolean: rewritten, each said
         let r = now("delete container --target podman:///user/web --force").unwrap(); // former-form: keep
         assert_eq!(r.argv, v("delete container --container podman:///user/web --force true"));
-        assert!(r.warnings.iter().any(|w| w.contains("--target is an old form — write --container (the old one is refused from v1.1.69)")), "{:?}", r.warnings);
+        assert!(r.warnings.iter().any(|w| w.contains("--target is an old form — write --container (the old one is refused from v1.1.70)")), "{:?}", r.warnings);
         assert!(r.warnings.iter().any(|w| w.contains("--force without a value is an old form — write --force true")), "{:?}", r.warnings);
         // a command of several objects: the former --target is the container
         assert_eq!(now("add failover --target podman:///user/web").unwrap().argv, v("add failover --container podman:///user/web")); // former-form: keep
         // the new form: nothing to say
         assert!(now("delete container --container podman:///user/web --force true").unwrap().warnings.is_empty());
         // from its release on: refused, naming the new form
-        let e = rewrite(&v("delete container --target podman:///user/web --force"), "vcft", Some(&table), &shape, Some("1.1.69")).unwrap_err(); // former-form: keep
-        assert!(e.contains("refused since v1.1.69") && e.contains("--container"), "{e}");
+        let e = rewrite(&v("delete container --target podman:///user/web --force"), "vcft", Some(&table), &shape, Some("1.1.70")).unwrap_err(); // former-form: keep
+        assert!(e.contains("refused since v1.1.70") && e.contains("--container"), "{e}");
     }
 }
