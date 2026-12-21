@@ -38,9 +38,9 @@ commands:
         about_long: |-
           Register an engine vcft manages, by its endpoint URI.
 
-          The engine is a row of the estate inventory (family invt:
-          invt/platforms.yaml in the estate store, else
-          $AO_DATA/invt/platforms.yaml — kind container, with its engine
+          The engine is a row of the estate inventory (family estm:
+          estm/platforms.yaml in the estate store, else
+          $AO_DATA/estm/platforms.yaml — kind container, with its engine
           type); vcft keeps no registry of its own. An engine whose
           provider has no client yet is registered and listed as not
           built, with no containers.
@@ -207,8 +207,8 @@ commands:
           the TLS files it names) and writes to its own credentials
           directory, mode 0600; on a registered platform they replace its
           credentials (Edit). `verify platform` then reaches it. The
-          platform is a row of the estate inventory (family invt: <estate
-          store>/invt/platforms.yaml, kind container, with its engine
+          platform is a row of the estate inventory (family estm: <estate
+          store>/estm/platforms.yaml, kind container, with its engine
           type; vcft keeps no registry of its own) and in an estate the
           credentials are written to its vcft/credentials; --reach names
           the one node that reaches the platform (a lab on that node's
@@ -687,7 +687,7 @@ commands:
       rules.
 
       The self-test, then every container vcft reaches held to its
-      class's rules (invt.class.<class>.*): a lab or test container
+      class's rules (estm.class.<class>.*): a lab or test container
       without an owner, a container on a node its class may not run
       on, an infrastructure container that is not running — each a
       finding (VCFT1083W; `container_findings` in the answer), never a
@@ -2099,14 +2099,6 @@ commands:
               the command
             type: string
             value: COMMAND
-          json:
-            help: |-
-              `--output json` in its former spelling (still taken)
-            value: JSON
-            hidden: true
-            possible_values:
-            - 'true'
-            - 'false'
           output:
             help: |-
               The form of the answer: text, or json — one JSON
@@ -2385,7 +2377,7 @@ commands:
           keep the rows of their column. A container's class is its label
           class=, else its platform's, else lab for a lab container, else
           what its name or image is recognised as
-          (invt.class.<class>.match). A container labelled ao.owner
+          (estm.class.<class>.match). A container labelled ao.owner
           belongs to an AO family and is shown with its owner.
         parameters:
           platform:
