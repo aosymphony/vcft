@@ -65,7 +65,7 @@ topic: migration
 | a container of a compose project | `apply stack` on the other host, `delete stack` here |
 | a container systemd makes (a quadlet) | its quadlet goes to the other host |
 | one started with `--rm`, one podman has no record of, one with a device of this host, a paused one | named with the reason |
-| a container whose class does not allow it (`invt.class.<class>.acts`, `invt.class.<class>.nodes`) | the estate's rule |
+| a container whose class does not allow it (`estm.class.<class>.acts`, `estm.class.<class>.nodes`) | the estate's rule |
 | an AO family's own container | its family moves it |
 | a container of Kubernetes, OpenShift or Docker | its orchestrator reschedules it; Docker engines are not built |
 

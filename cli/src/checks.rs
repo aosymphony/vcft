@@ -238,7 +238,7 @@ fn change(ctx: &Ctx, what: &str, f: impl FnOnce(&mut Vec<Rule>) -> Result<(), u8
         if let Some(d) = p.parent() {
             std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
         }
-        invt_lib::store::write_atomic(&p, &serde_yaml::to_string(&Rules { rules: all }).map_err(|e| e.to_string())?)
+        estm_lib::store::write_atomic(&p, &serde_yaml::to_string(&Rules { rules: all }).map_err(|e| e.to_string())?)
     };
     write().map_err(no)
 }

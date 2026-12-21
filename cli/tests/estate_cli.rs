@@ -51,7 +51,7 @@ impl Estate {
             .env("AO_NODE", "ao01")
             .env("AO_VCFT_ESTATE_ACCOUNT", "aoadm")
             .env("AO_VCFT_ESTATE_TIMEOUT", "5")
-            .env("AO_INVT_COLLECT_SYSTEM_PODMAN", "socket")
+            .env("AO_ESTM_COLLECT_SYSTEM_PODMAN", "socket")
             .env("PATH", "/usr/bin:/bin")
             .env_remove("AO_SESSION")
             .env_remove("AO_VCFT_ESTATE_STORE")
@@ -83,7 +83,7 @@ fn a_nodes_own_registry_moves_into_the_estates_with_its_credentials() {
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
     let v = json(&o);
     assert_eq!(v["written"].as_array().unwrap().len(), 3);
-    assert!(!e.store().join("invt/platforms.yaml").exists());
+    assert!(!e.store().join("estm/platforms.yaml").exists());
     assert!(v["copied"].as_array().unwrap().len() >= 2);
     // the import
     let v = json(&e.run(&["import", "platforms", "--output", "json"]));
@@ -163,11 +163,11 @@ fn the_nodes_own_estate_tree_is_the_store_before_a_shared_filesystems() {
             .env("AO_NODE", "ao01")
             .env("AO_VCFT_ESTATE_ACCOUNT", "aoadm")
             .env("AO_VCFT_ESTATE_TIMEOUT", "5")
-            .env("AO_INVT_COLLECT_SYSTEM_PODMAN", "socket")
+            .env("AO_ESTM_COLLECT_SYSTEM_PODMAN", "socket")
             .env("PATH", "/usr/bin:/bin")
             .env_remove("AO_SESSION")
             .env_remove("AO_ESTATE_STORE")
-            .env_remove("AO_INVT_ESTATE_STORE")
+            .env_remove("AO_ESTM_ESTATE_STORE")
             .env_remove("AO_VCFT_ESTATE_STORE")
             .env_remove("AO_VCFT_ENGINE_DEFAULT")
             .env_remove("AO_VCFT_ENGINES_FILE")
@@ -194,13 +194,13 @@ fn the_registry_vcft_kept_before_is_read_until_imported_and_each_row_says_its_en
     let o = e.run(&["list", "platforms", "--output", "json"]);
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
     let err = String::from_utf8_lossy(&o.stderr).to_string();
-    assert!(err.contains("VCFT1094W") && err.contains("aoex invt import registry --from vcft"), "{err}");
+    assert!(err.contains("VCFT1094W") && err.contains("aoex estm import registry --from vcft"), "{err}");
     assert!(json(&o)["platforms"].as_array().unwrap().iter().any(|p| p["uri"] == "kubernetes://kind-lab:16443"));
-    assert!(!e.store().join("invt/platforms.yaml").exists(), "a read writes nothing");
+    assert!(!e.store().join("estm/platforms.yaml").exists(), "a read writes nothing");
     // the first change carries the old row over; each row carries its engine type
     let o = e.run(&["add", "engine", "--engine", "docker://dk1.example.internal:2376", "--name", "dk1"]);
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-    let reg = std::fs::read_to_string(e.store().join("invt/platforms.yaml")).unwrap();
+    let reg = std::fs::read_to_string(e.store().join("estm/platforms.yaml")).unwrap();
     let r: serde_yaml::Value = serde_yaml::from_str(&reg).unwrap();
     let row = |uri: &str| r["platforms"].as_sequence().unwrap().iter().find(|p| p["uri"] == uri).cloned().unwrap_or_else(|| panic!("{uri}: {reg}"));
     assert_eq!((row("kubernetes://kind-lab:16443")["engine"].as_str(), row("kubernetes://kind-lab:16443")["kind"].as_str()), (Some("orchestrator"), Some("container")));

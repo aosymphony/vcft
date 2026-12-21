@@ -234,7 +234,7 @@ impl Scanner {
         estate::store_there()?;
         let d = dir();
         std::fs::create_dir_all(&d).map_err(|e| format!("{}: {e}", d.display()))?;
-        invt_lib::store::write_atomic(&d.join(format!("{}.json", s.id.replace(':', "-"))), &serde_json::to_string(&s).map_err(|e| e.to_string())?)?;
+        estm_lib::store::write_atomic(&d.join(format!("{}.json", s.id.replace(':', "-"))), &serde_json::to_string(&s).map_err(|e| e.to_string())?)?;
         Ok(s)
     }
 }

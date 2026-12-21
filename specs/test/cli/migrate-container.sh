@@ -19,7 +19,7 @@ command -v jq > /dev/null || { echo "SKIP: jq is needed"; exit 77; }
 me="$(id -un)"
 store="$tmp/estate"; stub2="$tmp/engine-ao02"
 mkdir -p "$store/nodes" "$stub2" "$AO_DATA/vcft"
-export AO_INVT_COLLECT_SYSTEM_PODMAN=socket AO_ESTATE_STORE="$store" AO_NODE=ao01
+export AO_ESTM_COLLECT_SYSTEM_PODMAN=socket AO_ESTATE_STORE="$store" AO_NODE=ao01
 (umask 077; printf '%s' 0123456789abcdef0123456789abcdef0123456789abcdef > "$store/node.key")
 echo "$digest" > "$stub2/index-digest"
 python3 "$here/fixtures/node-api-stand-in.py" "$work/port" "$work/node-api.log" "$store" ao02 "$bin" "$stub2" &

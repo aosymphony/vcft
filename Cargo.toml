@@ -28,7 +28,7 @@ vvft-remote  = { git = "https://github.com/aosymphony/vvft.git", tag = "v1.1.69"
 # THE ESTATE'S FAILOVER CORE (vvft's lib/failover): the one failover state of
 # VMs and containers, its store and its rules — container failover is built on it
 vvft-failover = { git = "https://github.com/aosymphony/vvft.git", tag = "v1.1.69" }
-invt-lib     = { git = "https://github.com/aosymphony/invt.git", tag = "v1.1.69" }
+estm-lib     = { git = "https://github.com/aosymphony/invt.git", tag = "v1.1.69" }
 # THE HTTP LEG (fndn-http, open): the node API's signature and transport
 fndn-http    = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.69" }
 # the fleet's value kinds: a size carries its unit (Bytes), tools get their own form

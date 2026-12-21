@@ -1,12 +1,12 @@
 //! THE ENGINE REGISTRY — the container engines vcft manages, by their
 //! endpoint URI, with a short name and labels (`add engine`, `remove
 //! engine`, `add platform`). THEY ARE THE ESTATE INVENTORY'S ROWS of kind
-//! container (family invt, `invt/platforms.yaml` in the estate store, else
-//! this node's `$AO_DATA/invt`; each row carries its engine type): vcft
-//! keeps no registry of its own and reads and writes them through invt's
+//! container (family estm, `estm/platforms.yaml` in the estate store, else
+//! this node's `$AO_DATA/estm`; each row carries its engine type): vcft
+//! keeps no registry of its own and reads and writes them through estm's
 //! library — one estate inventory, no two truths. The registry vcft kept
 //! before (`<estate>/vcft/platforms.yaml`, a single node's vcft.engines.file)
-//! is read as it stands until `aoex invt import registry --from vcft` takes
+//! is read as it stands until `aoex estm import registry --from vcft` takes
 //! it over (or vcft's first change carries it over). Every node's own
 //! Podman is a platform by itself (`podman+node://<node>/system`, the
 //! daemons' account's `podman+node://<node>/user?account=<account>`). A
@@ -49,10 +49,10 @@ pub struct Registry {
     pub auto: Vec<Entry>,
 }
 
-/// The registry's file: invt's `platforms.yaml` (the estate store's
-/// `invt/`, else this node's `$AO_DATA/invt`).
+/// The registry's file: estm's `platforms.yaml` (the estate store's
+/// `estm/`, else this node's `$AO_DATA/estm`).
 pub fn path() -> PathBuf {
-    crate::estate::invt_store().map(|s| s.platforms_file()).unwrap_or_else(|_| PathBuf::from("invt/platforms.yaml"))
+    crate::estate::estm_store().map(|s| s.platforms_file()).unwrap_or_else(|_| PathBuf::from("estm/platforms.yaml"))
 }
 
 /// The default engine: the setting vcft.engine.default.
@@ -61,14 +61,14 @@ pub fn default_engine() -> String {
 }
 
 /// An inventory row of kind container as vcft's entry.
-pub fn from_platform(p: invt_lib::model::Platform) -> Entry {
+pub fn from_platform(p: estm_lib::model::Platform) -> Entry {
     Entry { uri: p.uri, name: p.name, labels: p.labels, added: p.added, by: p.by, reach: p.reach, auto: false }
 }
 
 /// vcft's entry as an inventory row of kind container, with its engine
 /// type (oci · orchestrator · system · hpc · sandboxed · wasm · non-linux).
-pub fn to_platform(e: &Entry) -> invt_lib::model::Platform {
-    invt_lib::model::Platform {
+pub fn to_platform(e: &Entry) -> estm_lib::model::Platform {
+    estm_lib::model::Platform {
         uri: e.uri.clone(),
         name: e.name.clone(),
         kind: "container".into(),
@@ -77,7 +77,7 @@ pub fn to_platform(e: &Entry) -> invt_lib::model::Platform {
         reach: e.reach.clone(),
         added: e.added.clone(),
         by: e.by.clone(),
-        ..invt_lib::model::Platform::default()
+        ..estm_lib::model::Platform::default()
     }
 }
 
@@ -88,7 +88,7 @@ pub fn to_platform(e: &Entry) -> invt_lib::model::Platform {
 /// on the local disk.
 pub fn load() -> Result<Registry, String> {
     crate::estate::store_there()?;
-    let k = crate::estate::invt_store()?.platforms_of("container")?;
+    let k = crate::estate::estm_store()?.platforms_of("container")?;
     if let Some(f) = &k.legacy {
         static SAID: std::sync::Once = std::sync::Once::new();
         SAID.call_once(|| crate::ops::say(crate::msgs::OLD_REGISTRY, &[("file", &f.display().to_string())]));
@@ -103,18 +103,18 @@ pub fn load() -> Result<Registry, String> {
 pub fn save(r: &Registry) -> Result<(), String> {
     crate::estate::store_there()?;
     let rows = r.engines.iter().filter(|e| !e.auto).map(to_platform).collect();
-    crate::estate::invt_store()?.put_platforms("container", rows, &crate::events::caller())
+    crate::estate::estm_store()?.put_platforms("container", rows, &crate::events::caller())
 }
 
-/// The registry held for one change (read, change, write): invt's lock on
+/// The registry held for one change (read, change, write): estm's lock on
 /// the estate's registry, kept until the value is dropped — two `add
 /// engine` at once (on two nodes, or vcft beside vvft) would else each
 /// write the registry they read, and one change would be lost.
-pub struct Held(#[allow(dead_code)] invt_lib::registry::Held);
+pub struct Held(#[allow(dead_code)] estm_lib::registry::Held);
 
 pub fn hold() -> Result<Held, String> {
     crate::estate::store_there()?;
-    Ok(Held(crate::estate::invt_store()?.hold()?))
+    Ok(Held(crate::estate::estm_store()?.hold()?))
 }
 
 /// The short name an engine is known by when none was given: its host, or

@@ -126,7 +126,7 @@ topic: failover
 
 - The host watch hands the workload manager the VMs and the containers of the failed host together: cores and memory (a container's limits), what they need, their class's rules, their priority, the room of each host.
 - A container goes only to a host whose container watch runs (the feature `vcft`: its beat moved within `vcft.failover.after`); a VM only to a host whose libvirt asks the gate (`gate`).
-- The classes' rules are the estate's (family invt): `invt.class.<class>.nodes`, `invt.class.<class>.spread: nodes` — the same for VMs and containers; a service-class workload is never placed so that all of the class is on one host.
+- The classes' rules are the estate's (family estm): `estm.class.<class>.nodes`, `estm.class.<class>.spread: nodes` — the same for VMs and containers; a service-class workload is never placed so that all of the class is on one host.
 - A container without a CPU or memory limit asks for no room: said at `add failover`.
 - The host watch writes the answer into the state: the container's `host` is the new one, `from` the old one, `moved_why` why (`ao01 was fenced`).
 - The named host's container watch makes it from the definition and starts it:

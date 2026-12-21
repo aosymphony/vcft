@@ -33,7 +33,7 @@ kind: architecture
 
 ## The engine registry and the events
 
-- The engines vcft manages are registered by their endpoint URI (`add engine`, `remove engine`) as rows of kind `container` of the estate inventory's platform registry (family invt, `invt/platforms.yaml`, read and written through `invt-lib` — vcft keeps no registry of its own), each with a short name, labels and its engine type.
+- The engines vcft manages are registered by their endpoint URI (`add engine`, `remove engine`) as rows of kind `container` of the estate inventory's platform registry (family estm, `estm/platforms.yaml`, read and written through `estm-lib` — vcft keeps no registry of its own), each with a short name, labels and its engine type.
 - A list with no `--engine` reads every registered engine; with none registered, the caller's own Podman (`podman:///user`).
 - An engine not registered is still reached when a command names it (ad hoc), named after its URI.
 - vcft's events are the append-only record of what it changed, refused or failed, and of every console session: `$AO_DATA/vcft/events.jsonl` (`vcft.events.file`), read by `list events`; a dry run records nothing.
@@ -91,7 +91,7 @@ kind: architecture
 | VM and container backup, restore, recovery, archive, restore drills (vcft's backup and restore commands call prot, `backups.md`) | prot |
 | storage-consistency snapshots held during a pack | snap |
 | discovery sweeps of unknown estates | disc |
-| the asset register (hosts, VMs, system containers, registries as assets) | uasm, written through icam |
+| the asset register (hosts, VMs, system containers, registries as assets) | asum, written through asim |
 | cross-platform migration (V2V), container re-platforming | migr |
 | running AO's own workloads, batch HPC jobs | wlen |
 | guest patching and configuration | iclm |

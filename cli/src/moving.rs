@@ -123,7 +123,7 @@ fn host_of(uri: &str) -> String {
 /// it), else this node's own data.
 fn moves_dir(shared: bool) -> Result<PathBuf, String> {
     match shared {
-        true => estate::store_there()?.map(|s| s.join("vcft/moves")).ok_or_else(|| "this estate has no store (the setting invt.estate.store): another node's engine is reached through it".into()),
+        true => estate::store_there()?.map(|s| s.join("vcft/moves")).ok_or_else(|| "this estate has no store (the setting estm.estate.store): another node's engine is reached through it".into()),
         false => Ok(ops::data_dir("", "vcft").join("moves")),
     }
 }
@@ -445,7 +445,7 @@ pub fn migrate(ctx: &Ctx, kind: &str, g: &Given) -> Done {
         if let Some(class) = class.filter(|_| !node.is_empty()) {
             let rule = crate::classes::nodes_rule(&class);
             if !crate::classes::node_allowed(&rule, &node) {
-                against.push(format!("{}: invt.class.{class}.nodes ({rule}) does not allow {node}", name_of(c)));
+                against.push(format!("{}: estm.class.{class}.nodes ({rule}) does not allow {node}", name_of(c)));
             }
         }
         if !g.discard {

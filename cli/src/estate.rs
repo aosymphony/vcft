@@ -3,20 +3,20 @@
 //! the same containers, whichever node a command runs on and whichever node
 //! serves the GUI (docs/md/estate.md).
 //!
-//! THE ESTATE STORE is the estate inventory's (family invt): a directory on
+//! THE ESTATE STORE is the estate inventory's (family estm): a directory on
 //! the estate's shared plane (on ao01–ao03 CephFS, `$AO_DATA/cephfs/estate`)
-//! — the setting invt.estate.store, else `AO_ESTATE_STORE` (the old names
+//! — the setting estm.estate.store, else `AO_ESTATE_STORE` (the old names
 //! vcft.estate.store and vvft.estate.store are read one release), else the
-//! store this node was written into (`$AO_DATA/invt/estate-store`), else
+//! store this node was written into (`$AO_DATA/estm/estate-store`), else
 //! `$AO_DATA/cephfs/estate` where that directory is there, else none: a
-//! single node's inventory is `$AO_DATA/invt`. vcft never makes the store's
+//! single node's inventory is `$AO_DATA/estm`. vcft never makes the store's
 //! directory and never writes a node: THE NODES, THEIR ADDRESSES AND THE
 //! NODE KEY are written by `aoex vvft add node` (the node records are
-//! invt's), read here. In the store:
+//! estm's), read here. In the store:
 //!
 //! | file | what |
 //! |---|---|
-//! | `invt/platforms.yaml` | THE platform registry, one for the estate — invt's; vcft's platforms are its rows of kind container, written through invt's library (registry.rs) |
+//! | `estm/platforms.yaml` | THE platform registry, one for the estate — estm's; vcft's platforms are its rows of kind container, written through estm's library (registry.rs) |
 //! | `vcft/credentials/…` (0600) | the API platforms' credentials |
 //!
 //! EVERY NODE'S OWN PODMAN IS A PLATFORM, automatically: the rootful one
@@ -64,18 +64,18 @@ pub fn this_node() -> String {
     }
 }
 
-/// THE ESTATE IS invt's (family invt, the estate inventory): the store, the
-/// nodes and the platform registry are read and written through invt's
+/// THE ESTATE IS estm's (family estm, the estate inventory): the store, the
+/// nodes and the platform registry are read and written through estm's
 /// library; vcft keeps no registry of its own.
-pub fn invt_roots() -> invt_lib::Roots {
-    invt_lib::Roots::new(core::ao_home_dir(), command_spec::access_token::ao_data_here(), &this_node())
+pub fn estm_roots() -> estm_lib::Roots {
+    estm_lib::Roots::new(core::ao_home_dir(), command_spec::access_token::ao_data_here(), &this_node())
 }
 
-/// invt's settings in force (the store, the classes, the rootful Podman);
+/// estm's settings in force (the store, the classes, the rootful Podman);
 /// an old vcft name of one still read is said once (VCFT1093W, one release).
-pub fn invt_settings() -> invt_lib::settings::Settings {
+pub fn estm_settings() -> estm_lib::settings::Settings {
     static SAID: std::sync::Once = std::sync::Once::new();
-    let s = invt_lib::settings::Settings::load(&core::ao_home_dir());
+    let s = estm_lib::settings::Settings::load(&core::ao_home_dir());
     SAID.call_once(|| {
         for l in s.deprecation_lines().iter().filter(|l| l.contains("setting vcft.")) {
             crate::ops::say(crate::msgs::DEPRECATED, &[("line", l)]);
@@ -84,17 +84,17 @@ pub fn invt_settings() -> invt_lib::settings::Settings {
     s
 }
 
-/// The estate store, when the estate has one: invt's (the setting
-/// invt.estate.store, AO_ESTATE_STORE, the old names vvft.estate.store and
+/// The estate store, when the estate has one: estm's (the setting
+/// estm.estate.store, AO_ESTATE_STORE, the old names vvft.estate.store and
 /// vcft.estate.store one release, this node's note, `$AO_DATA/cephfs/estate`).
 pub fn store() -> Option<PathBuf> {
-    invt_lib::store::estate_store(&invt_roots(), &invt_settings())
+    estm_lib::store::estate_store(&estm_roots(), &estm_settings())
 }
 
-/// The inventory's store (the estate's `invt/`, else this node's
-/// `$AO_DATA/invt`) — where the platform registry is.
-pub fn invt_store() -> Result<invt_lib::store::Store, String> {
-    invt_lib::store::Store::resolve(&invt_roots(), &invt_settings())
+/// The inventory's store (the estate's `estm/`, else this node's
+/// `$AO_DATA/estm`) — where the platform registry is.
+pub fn estm_store() -> Result<estm_lib::store::Store, String> {
+    estm_lib::store::Store::resolve(&estm_roots(), &estm_settings())
 }
 
 /// The store, there — or why not (its directory is the operator's to make).
@@ -115,18 +115,18 @@ pub fn vcft_dir() -> PathBuf {
     }
 }
 
-/// A node of the estate, as it is written in the store (invt's record;
+/// A node of the estate, as it is written in the store (estm's record;
 /// vvft's `add node` writes it).
-pub type Node = invt_lib::estate::EstateNode;
+pub type Node = estm_lib::estate::EstateNode;
 
 pub fn name_ok(n: &str) -> bool {
-    invt_lib::estate::name_ok(n)
+    estm_lib::estate::name_ok(n)
 }
 
 /// The nodes written in the store, by name (none without a store).
 pub fn nodes() -> Vec<Node> {
     let Ok(Some(s)) = store_there() else { return Vec::new() };
-    invt_lib::estate::nodes(&s)
+    estm_lib::estate::nodes(&s)
 }
 
 pub fn node(name: &str) -> Option<Node> {

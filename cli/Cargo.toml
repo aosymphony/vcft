@@ -45,10 +45,10 @@ vcft-engines  = { path = "../lib/engines" }
 vcft-kube     = { path = "../lib/kube" }
 # the image checks: signatures in a registry
 vcft-images   = { path = "../lib/images" }
-# THE ESTATE INVENTORY (family invt): the estate store, the nodes, the one
+# THE ESTATE INVENTORY (family estm): the estate store, the nodes, the one
 # platform registry (vcft's platforms are its rows of kind container) and
 # the classes' settings — vcft keeps no registry of its own
-invt-lib = { workspace = true }
+estm-lib = { workspace = true }
 # THE HTTP LEG: the estate node API (signature, transport)
 fndn-http = { workspace = true }
 # THE FLEET POLICY (set | get policy, --policy P) and the REST API
