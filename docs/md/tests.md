@@ -50,12 +50,12 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | command | kind | test | check | what it proves |
 |---|---|---|---|---|
 | `add engine` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
-| `add engine` | cli | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family invt): vcft keeps no registry of its own. |
+| `add engine` | cli | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family estm): vcft keeps no registry of its own. |
 | `add engine` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `add engine` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `add engine` | unit | `aoex-vcft` `the_registry_is_found_by_uri_and_reads_back_as_written` | test | the registry is found by uri and reads back as written |
 | `add engine` | unit | `aoex-vcft` `default_names_are_the_host_or_the_mode` | test | default names are the host or the mode |
-| `add engine` | integration | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family invt): vcft keeps no registry of its own. |
+| `add engine` | integration | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family estm): vcft keeps no registry of its own. |
 | `add engine` | integration | `aoex-vcft` `declared_and_absent_engines_answer_what_they_are` | test | declared and absent engines answer what they are |
 | `add engine` | integration | `aoex-vcft` `the_registry_vcft_kept_before_is_read_until_imported_and_each_row_says_its_engine_type` | test | the registry vcft kept before is read until imported and each row says its engine type |
 | `add engine` | integration | `aoex-vcft` `a_registered_cluster_joins_the_lists_of_every_engine` | test | a registered cluster joins the lists of every engine |
@@ -410,12 +410,12 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list platforms` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `list platforms` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `list platforms` | cli | `estate` | asserted | THE ESTATE: one container table over the nodes (docs/md/estate.md). |
-| `list platforms` | cli | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family invt): vcft keeps no registry of its own. |
+| `list platforms` | cli | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family estm): vcft keeps no registry of its own. |
 | `list platforms` | unit | `aoex-vcft` `a_nodes_podman_is_read_from_its_uri` | test | a nodes podman is read from its uri |
 | `list platforms` | unit | `aoex-vcft` `a_platform_is_an_api_engine_split_from_its_container` | test | a platform is an api engine split from its container |
 | `list platforms` | unit | `aoex-vcft` `every_provider_is_offered_built_or_with_its_phase` | test | every provider is offered built or with its phase |
 | `list platforms` | unit | `vcft-podman` `a_call_through_sudo_gets_the_accounts_own_home_runtime_dir_and_working_dir` | test | a call through sudo gets the accounts own home runtime dir and working dir |
-| `list platforms` | integration | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family invt): vcft keeps no registry of its own. |
+| `list platforms` | integration | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family estm): vcft keeps no registry of its own. |
 | `list platforms` | integration | `aoex-vcft` `a_nodes_own_registry_moves_into_the_estates_with_its_credentials` | test | a nodes own registry moves into the estates with its credentials |
 | `list platforms` | integration | `aoex-vcft` `the_nodes_own_estate_tree_is_the_store_before_a_shared_filesystems` | test | the nodes own estate tree is the store before a shared filesystems |
 | `list platforms` | integration | `aoex-vcft` `the_registry_vcft_kept_before_is_read_until_imported_and_each_row_says_its_engine_type` | test | the registry vcft kept before is read until imported and each row says its engine type |
@@ -566,9 +566,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `remove failover` | stress | `container-failover` | asserted | kinds: functional, stress tests: add failover, remove failover, list failovers, status failover, verify start, watch failovers CONTAINER FAILOVER THROUGH THE COMMAND (docs/md/failover.md) — three simulated nodes (AO_NOD… |
 | `remove platform` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `remove platform` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
-| `remove platform` | cli | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family invt): vcft keeps no registry of its own. |
+| `remove platform` | cli | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family estm): vcft keeps no registry of its own. |
 | `remove platform` | unit | `aoex-vcft` `a_platform_is_an_api_engine_split_from_its_container` | test | a platform is an api engine split from its container |
-| `remove platform` | integration | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family invt): vcft keeps no registry of its own. |
+| `remove platform` | integration | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family estm): vcft keeps no registry of its own. |
 | `remove platform` | integration | `aoex-vcft` `the_registry_vcft_kept_before_is_read_until_imported_and_each_row_says_its_engine_type` | test | the registry vcft kept before is read until imported and each row says its engine type |
 | `remove platform` | integration | `aoex-vcft` `a_cluster_is_a_platform_with_its_credentials_in_the_platforms_store` | test | a cluster is a platform with its credentials in the platforms store |
 | `remove platform` | integration | `aoex-vcft` `a_platform_is_added_with_its_credentials_listed_edited_and_removed` | test | a platform is added with its credentials listed edited and removed |
