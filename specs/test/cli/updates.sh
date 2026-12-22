@@ -11,7 +11,7 @@ command -v jq > /dev/null || { echo "SKIP: jq is needed"; exit 77; }
 grep -q -- '--secret|db,type=env,target=PASS' <<<"$(calls)"
 "$bin" pull image --source docker.io/library/nginx:1.28 > "$work/pull.txt" 2>&1
 
-"$bin" update container --container "$t" --image docker.io/library/nginx:1.28 --dry-run > "$work/dry.txt" 2>&1
+"$bin" update container --container "$t" --image docker.io/library/nginx:1.28 --dry-run true > "$work/dry.txt" 2>&1
 grep -q 'would run: [^ ]* create .*--publish 8080:80.*docker.io/library/nginx:1.28' <<<"$(tr '=' ' ' < "$work/dry.txt")"
 test "$(grep -c '^create|' <<<"$(calls)")" = 1
 "$bin" update container --container "$t" --image docker.io/library/nginx:1.28 > "$work/update.txt" 2>&1
@@ -57,7 +57,7 @@ test "$(jq -r '.software.os' "$work/none.json")" = unknown
 printf "%064d" 5 > "$STUB_DIR/id.web"; fs="$STUB_DIR/fs.web"; mkdir -p "$fs/usr/lib" "$fs/etc" "$fs/lib/apk/db"
 printf 'NAME="Alpine Linux"\nVERSION_ID=3.21.3\nPRETTY_NAME="Alpine Linux v3.21"\n' > "$fs/usr/lib/os-release"
 printf 'P:busybox\nV:1.37.0-r12\nA:x86_64\nF:bin\nR:busybox\n\nP:bash\nV:5.2.37-r0\nA:x86_64\nF:bin\nR:bash\n\n' > "$fs/lib/apk/db/installed"
-"$bin" detect software --container "$t" --dry-run > "$work/software-dry.txt" 2>&1
+"$bin" detect software --container "$t" --dry-run true > "$work/software-dry.txt" 2>&1
 ! grep -q '^cp|' <<<"$(calls)" || exit 1
 "$bin" detect software --container "$t" --output json > "$work/software.json" 2> "$work/software.err"
 test "$(jq -r '[.software.os, .software.os_source, .software.packages_source, .software.application] | join("|")' "$work/software.json")" = 'Alpine Linux v3.21|os-release|apk|unknown'

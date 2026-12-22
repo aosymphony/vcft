@@ -129,7 +129,7 @@ esac"#,
     assert_eq!(e.json(&["status", "container", "--container", "zone:///system/db"])["state"], "stopped");
 
     // the dry run names the call and makes none
-    let dry = e.ok(&["start", "container", "--container", "zone:///system/db", "--dry-run"]);
+    let dry = e.ok(&["start", "container", "--container", "zone:///system/db", "--dry-run", "true"]);
     assert!(dry.contains("zoneadm -z db boot") && !e.calls().contains("zoneadm -z db boot"), "{dry}");
     assert!(e.ok(&["start", "container", "--container", "zone:///system/db"]).contains("stopped → running"));
     assert!(e.ok(&["start", "container", "--container", "zone:///system/db"]).contains("nothing to do"));
@@ -222,7 +222,7 @@ esac"#,
     let l = e.json(&["list", "containers", "--platform", "kata:///system"]);
     assert_eq!(rows(&l, "type"), [("web-kata", "sandboxed")], "the runc container is containerd's, not Kata's");
     assert_eq!(l["containers"][0]["labels"]["runtime"], "io.containerd.kata.v2");
-    assert!(e.ok(&["stop", "container", "--container", "kata:///system/web-kata", "--timeout", "5", "--dry-run"]).contains("nerdctl stop -t 5 web-kata"));
+    assert!(e.ok(&["stop", "container", "--container", "kata:///system/web-kata", "--timeout", "5", "--dry-run", "true"]).contains("nerdctl stop -t 5 web-kata"));
 
     // a Windows engine, asked with the docker client
     e.tool(

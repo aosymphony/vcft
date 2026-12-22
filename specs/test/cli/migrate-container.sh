@@ -56,7 +56,7 @@ no 'a container web is there already' container --container "$a/web" --host host
 rm "$stub2/c.web" "$stub2/img.web" "$stub2/l.web"
 
 # 2 the dry run
-"$bin" migrate container --container "$a/web" --host host:ao02 --copy-storage true --discard-changes true --dry-run --output json > "$work/dry.json" 2> /dev/null
+"$bin" migrate container --container "$a/web" --host host:ao02 --copy-storage true --discard-changes true --dry-run true --output json > "$work/dry.json" 2> /dev/null
 test "$(jq -r '"\(.dry_run)|\(.changed)"' "$work/dry.json")" = 'true|false'
 grep -q 'volume export' "$work/dry.json"
 test "$(changed "$STUB_DIR")" = "$before"

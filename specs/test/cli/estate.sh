@@ -138,7 +138,7 @@ mkdir -p "$AO_HOME/config/vcft/credentials/incus"
 printf 'engines:\n- uri: incus://127.0.0.1:19110\n  name: incus-lab\n- uri: podman:///user\n  name: user\n- uri: kubernetes://kubevirt-lab:16443\n  name: kubevirt-lab\n  labels:\n    class: test\n' > "$AO_HOME/config/vcft/engines.yaml"
 printf 'TOKEN=x\n' > "$AO_HOME/config/vcft/credentials/kubernetes_kubevirt-lab_16443.env"
 printf 'cert\n' > "$AO_HOME/config/vcft/credentials/incus/client.crt"
-"$bin" import platforms --dry-run --output json > "$work/import-dry.json" 2> /dev/null
+"$bin" import platforms --dry-run true --output json > "$work/import-dry.json" 2> /dev/null
 test "$(jq -r '[.written[].uri] | join(" ")' "$work/import-dry.json")" = 'incus://127.0.0.1:19110 kubernetes://kubevirt-lab:16443'
 test ! -e "$store/estm/platforms.yaml"
 "$bin" import platforms --output json > "$work/import.json" 2> /dev/null

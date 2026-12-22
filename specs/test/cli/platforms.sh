@@ -29,7 +29,7 @@ grep -Eq 'OpenVZ / Virtuozzo +not built \(phase P3\)' "$work/none.txt"
 
 umask 077
 printf 'URL=unix://%s\n' "$sock" > "$work/docker.env"
-"$bin" add platform --platform docker://lab --name lab --credentials "$work/docker.env" --dry-run > "$work/dry.txt" 2>&1
+"$bin" add platform --platform docker://lab --name lab --credentials "$work/docker.env" --dry-run true > "$work/dry.txt" 2>&1
 grep -q 'DRY RUN' "$work/dry.txt"
 test ! -e "$AO_HOME/config/vcft/credentials"
 "$bin" add platform --platform docker://lab --name lab --credentials "$work/docker.env" --output json > "$work/add.json" 2> /dev/null
@@ -67,7 +67,7 @@ test "$(jq -r '.state' "$work/status.json")" = exited
 test "$(jq -r '.image' "$work/show.json")" = 'nginx:1.27'
 
 # the power acts are the engine's calls; a dry run makes none
-"$bin" start container --container docker://lab/job --dry-run > "$work/start-dry.txt" 2>&1
+"$bin" start container --container docker://lab/job --dry-run true > "$work/start-dry.txt" 2>&1
 grep -q 'would call: POST .*/containers/job/start' "$work/start-dry.txt"
 ! grep -q '^POST' "$work/api.log" || exit 1
 "$bin" start container --container docker://lab/job > "$work/start.txt" 2>&1

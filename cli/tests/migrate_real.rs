@@ -52,7 +52,7 @@ fn a_container_moves_to_the_other_node_and_one_that_does_not_run_there_comes_bac
     ran("ao02", &["rm", "-f", "other"]);
 
     // THE DRY RUN changes nothing
-    let v = lab.ok("ao01", &["migrate", "container", "--container", &web, "--host", "host:ao02", "--copy-storage", "true", "--discard-changes", "true", "--dry-run"]);
+    let v = lab.ok("ao01", &["migrate", "container", "--container", &web, "--host", "host:ao02", "--copy-storage", "true", "--discard-changes", "true", "--dry-run", "true"]);
     assert_eq!(v["dry_run"], true, "{v}");
     assert!(v["would_run"].to_string().contains("volume export"), "{v}");
     assert_eq!((lab.state_of("ao01", "web"), lab.state_of("ao02", "web")), ("running".into(), "gone".into()));
