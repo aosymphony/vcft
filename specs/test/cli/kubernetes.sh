@@ -115,7 +115,7 @@ test "$rc" != 0
 
 # the rolling update to another image, and the way back to a former revision
 l="$k/lane"; before="$(changes | wc -l)"
-"$bin" update workload --workload "$l/deployment/web" --image app=docker.io/library/nginx:1.29 --dry-run > "$work/update-dry.txt" 2>&1
+"$bin" update workload --workload "$l/deployment/web" --image app=docker.io/library/nginx:1.29 --dry-run true > "$work/update-dry.txt" 2>&1
 grep -q 'would call: PATCH .*"image":"docker.io/library/nginx:1.29","name":"app"' "$work/update-dry.txt"
 test "$(changes | wc -l)" = "$before"
 "$bin" update workload --workload "$l/deployment/web" --image app=docker.io/library/nginx:1.29 > "$work/update.txt" 2>&1

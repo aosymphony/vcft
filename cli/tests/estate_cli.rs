@@ -79,7 +79,7 @@ fn a_nodes_own_registry_moves_into_the_estates_with_its_credentials() {
     std::fs::write(cfg.join("credentials/kubernetes_kubevirt-lab_16443.env"), "TOKEN=x\n").unwrap();
     std::fs::write(cfg.join("credentials/incus/client.crt"), "cert\n").unwrap();
     // a dry run says what it would do and writes nothing
-    let o = e.run(&["import", "platforms", "--dry-run", "--output", "json"]);
+    let o = e.run(&["import", "platforms", "--dry-run", "true", "--output", "json"]);
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
     let v = json(&o);
     assert_eq!(v["written"].as_array().unwrap().len(), 3);

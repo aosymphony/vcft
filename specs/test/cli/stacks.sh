@@ -20,7 +20,7 @@ volumes: {data: {}}
 Y
 printf 'TAG=1.27\nPW=hush-hush\n' > shop/.env
 creates() { grep -c '^create|' <<<"$(calls)" || true; }
-"$bin" apply stack --source shop --engine "$e" --dry-run > "$work/dry.txt" 2>&1
+"$bin" apply stack --source shop --engine "$e" --dry-run true > "$work/dry.txt" 2>&1
 grep -q 'would run: [^ ]* create --name=shop-web-1' "$work/dry.txt"
 test "$(creates)" = 0
 "$bin" apply stack --source shop --engine "$e" > "$work/up.txt" 2>&1

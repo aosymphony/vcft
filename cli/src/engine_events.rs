@@ -370,7 +370,7 @@ mod tests {
     #[test]
     fn what_nobody_asked_for_is_a_notice_of_its_container_or_its_engine() {
         let a = notice("podman:///user", Some("web"), "died", "died: exit 137, not asked through vcft").args().join(" ");
-        assert!(a.starts_with("send --json --event vcft.engine.container-unexpected --severity critical --title container web ended or failed unexpectedly"), "{a}");
+        assert!(a.starts_with("send --output json --event vcft.engine.container-unexpected --severity critical --title container web ended or failed unexpectedly"), "{a}");
         assert!(a.contains("--label engine=podman:///user") && a.contains("--label container=web") && a.contains("--field event=died"), "{a}");
         assert!(a.ends_with("--dedup-key vcft.engine:podman:///user/web:died"), "{a}");
         let l = notice("podman:///user", None, "connection", "the stream ended").args().join(" ");

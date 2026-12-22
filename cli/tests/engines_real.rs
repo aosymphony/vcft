@@ -112,7 +112,7 @@ fn containerd_rootless_through_nerdctl() {
     let run = || {
         let row = e.listed(engine, &n).expect("listed");
         assert_eq!((row["state"].as_str(), row["image"].as_str(), row["uri"].as_str()), (Some("created"), Some("docker.io/library/alpine:3.20"), Some(uri.as_str())));
-        let dry = e.ok(&["start", "container", "--container", &uri, "--dry-run"]);
+        let dry = e.ok(&["start", "container", "--container", &uri, "--dry-run", "true"]);
         assert!(dry["would_run"][0].as_str().unwrap_or("").ends_with(&format!("nerdctl start {n}")), "{dry}");
         assert_eq!(e.state(&uri), "created", "a dry run changes nothing");
         assert_eq!(e.ok(&["start", "container", "--container", &uri])["state"], "running");
@@ -337,7 +337,7 @@ fn enroot_lists_what_runs_and_deletes_what_rests() {
     let (e, n, engine) = (Estate::new(), name(), "enroot:///user");
     assert!(e.ok(&["verify", "engine", "--engine", engine])["version"].as_str().unwrap_or("").starts_with("enroot "));
     let file = e.0.path().join("a.sqsh").display().to_string();
-    let plan = e.ok(&["convert", "image", "--image", ALPINE, "--format", "enroot", "--archive", &file, "--dry-run"]);
+    let plan = e.ok(&["convert", "image", "--image", ALPINE, "--format", "enroot", "--archive", &file, "--dry-run", "true"]);
     assert!(plan.to_string().contains("import --output") && !std::path::Path::new(&file).exists(), "{plan}");
     assert!(e.ok(&["convert", "image", "--image", ALPINE, "--format", "enroot", "--archive", &file])["bytes"].as_u64() > Some(1 << 20));
     assert!(!std::path::Path::new(&format!("{file}.path")).exists());

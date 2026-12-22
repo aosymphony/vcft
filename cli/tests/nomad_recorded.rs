@@ -167,7 +167,7 @@ fn a_change_names_what_it_read_and_a_dry_run_calls_nothing() {
     let e = Estate::new();
     let node = e.ok(&["list", "nodes", "--platform", "nomad://n1"])["nodes"][0]["uri"].as_str().unwrap().to_string();
     for a in [&["restart", "workload", "--workload", WEB][..], &["scale", "workload", "--workload", WEB, "--replicas", "3"], &["update", "workload", "--workload", WEB, "--image", "alpine:3.21"], &["delete", "workload", "--workload", WEB], &["update", "node", "--node", &node, "--availability", "drain"]] {
-        assert_eq!(e.ok(&[a, &["--dry-run"]].concat())["changed"], false);
+        assert_eq!(e.ok(&[a, &["--dry-run", "true"]].concat())["changed"], false);
     }
     assert!(e.asked().is_empty());
     let one = |e: &Estate| -> (String, Value) {

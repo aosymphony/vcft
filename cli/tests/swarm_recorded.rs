@@ -151,7 +151,7 @@ fn a_swarm_is_read_through_its_manager() {
 fn a_change_is_one_call_and_a_dry_run_none() {
     let e = Estate::new("manager");
     for a in [&["restart", "workload", "--workload", WEB][..], &["scale", "workload", "--workload", WEB, "--replicas", "3"], &["update", "workload", "--workload", WEB, "--image", "alpine:3.21"], &["delete", "workload", "--workload", WEB], &["update", "node", "--node", "swarm://m1/node/node2", "--availability", "drain"]] {
-        assert_eq!(e.ok(&[a, &["--dry-run"]].concat())["changed"], false);
+        assert_eq!(e.ok(&[a, &["--dry-run", "true"]].concat())["changed"], false);
     }
     assert!(e.asked().is_empty());
     let body = |c: &str| serde_json::from_str::<Value>(c.splitn(3, ' ').nth(2).unwrap()).unwrap();

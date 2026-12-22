@@ -98,7 +98,7 @@ rc=0; on ao01 "$bin" remove failover --container podman+node://ao01/system/other
 test "$rc" = 1; grep -q 'it does not fail over' "$work/rm-none.txt"
 rc=0; on ao02 "$bin" remove failover --container podman+node://ao02/system/web > "$work/rm-there.txt" 2>&1 || rc=$?
 test "$rc" = 1; grep -q 'the estate has it on ao01' "$work/rm-there.txt"
-on ao01 "$bin" remove failover --container "$web" --dry-run > "$work/rm-dry.txt" 2>&1
+on ao01 "$bin" remove failover --container "$web" --dry-run true > "$work/rm-dry.txt" 2>&1
 test "$(on ao01 "$bin" list failovers --output json | jq -r '.failovers | length')" = 1
 on ao01 "$bin" remove failover --container "$web" --output json > "$work/rm.json"
 test "$(jq -r '"\(.ok)|\(.id)"' "$work/rm.json")" = 'true|container/system/web'

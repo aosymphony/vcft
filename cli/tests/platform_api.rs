@@ -186,7 +186,7 @@ fn a_platform_is_added_with_its_credentials_listed_edited_and_removed() {
 
     // a dry run writes nothing
     let cred = e.docker_cred();
-    let d = e.json(&["add", "platform", "--platform", "docker://lab", "--name", "lab", "--credentials", &cred, "--dry-run"]);
+    let d = e.json(&["add", "platform", "--platform", "docker://lab", "--name", "lab", "--credentials", &cred, "--dry-run", "true"]);
     assert_eq!((d["dry_run"].as_bool(), d["changed"].as_bool()), (Some(true), Some(false)));
     assert!(!e.path("home/config/vcft/credentials").exists());
 
@@ -271,7 +271,7 @@ fn a_docker_platform_is_verified_and_its_containers_listed_started_and_entered()
     assert_eq!(e.json(&["show", "container", "--container", "docker://lab/web"])["image"], "nginx:1.27");
 
     // a dry run names the call and makes none; the run makes it; nothing to do is said
-    let d = e.json(&["start", "container", "--container", "docker://lab/job", "--dry-run"]);
+    let d = e.json(&["start", "container", "--container", "docker://lab/job", "--dry-run", "true"]);
     assert!(d["would_run"][0].as_str().unwrap().ends_with("/containers/job/start"), "{d}");
     assert!(!e.calls().iter().any(|c| c.starts_with("POST ")));
     assert!(e.run(&["start", "container", "--container", "docker://lab/job"]).status.success());

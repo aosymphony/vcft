@@ -229,7 +229,7 @@ fn an_ao_workload_is_refused_and_a_dry_run_changes_nothing() {
     assert_eq!(e.state("drill1"), "running");
     e.container("web", "running", &[]);
     e.forget_calls();
-    let v = e.json(&["delete", "container", "--container", "web", "--force", "true", "--dry-run"]);
+    let v = e.json(&["delete", "container", "--container", "web", "--force", "true", "--dry-run", "true"]);
     assert_eq!(v["dry_run"], true);
     assert!(v["would_run"][0].as_str().unwrap().ends_with("rm --force --time 0 web"), "{v}");
     assert_eq!(e.state("web"), "running");

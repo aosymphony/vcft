@@ -45,7 +45,7 @@ fn a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_t
     assert!(String::from_utf8_lossy(&o.stderr).contains("restart policy is always"), "{}", String::from_utf8_lossy(&o.stderr));
     let o = lab.run("ao01", &["add", "failover", "--container", &lab.target("ao01", "cached")], &[]);
     assert!(String::from_utf8_lossy(&o.stderr).contains("the volume cache is on this host's disk"), "{}", String::from_utf8_lossy(&o.stderr));
-    let v = lab.ok("ao01", &["add", "failover", "--container", &lab.target("ao01", "cached"), "--starts-empty", "true", "--dry-run"]);
+    let v = lab.ok("ao01", &["add", "failover", "--container", &lab.target("ao01", "cached"), "--starts-empty", "true", "--dry-run", "true"]);
     assert!(v.to_string().contains("would"), "a dry run says what it would do: {v}");
     // a community estate refuses it
     let o = lab.run("ao01", &["add", "failover", "--container", &web], &[("AOEX_AO_BIN", "/bin/true")]);

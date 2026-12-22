@@ -132,7 +132,7 @@ fn a_systemd_nspawn_host_through_the_command() {
     let uri = "nspawn:///system/web";
     assert_eq!(e.ok(&["show", "container", "--container", uri])["ip_addresses"][0], "10.0.0.2");
     // a dry run shows machinectl's call and makes none
-    let dry = e.ok(&["stop", "container", "--container", uri, "--dry-run"]);
+    let dry = e.ok(&["stop", "container", "--container", uri, "--dry-run", "true"]);
     assert!(dry["would_run"][0].as_str().unwrap().ends_with("machinectl --no-ask-password poweroff web"), "{dry}");
     assert!(!e.asked().contains("poweroff"), "a dry run asks nothing but the state");
     let stopped = e.ok(&["stop", "container", "--container", uri]);
@@ -179,7 +179,7 @@ fn an_incus_server_through_the_command() {
     assert!(e.asked().contains(&format!("--unix-socket {} http://localhost/1.0/instances?recursion=2&all-projects=true", socket.display())));
     let uri = format!("{engine_uri}/db1");
     assert_eq!(e.ok(&["status", "container", "--container", &uri])["state"], "running");
-    let dry = e.ok(&["stop", "container", "--container", &uri, "--timeout", "30", "--dry-run"]);
+    let dry = e.ok(&["stop", "container", "--container", &uri, "--timeout", "30", "--dry-run", "true"]);
     assert!(dry["would_run"][0].as_str().unwrap().contains("-X PUT") && dry["would_run"][0].as_str().unwrap().contains("/1.0/instances/db1/state?project=default"), "{dry}");
     // the state API, its operation waited for, the state read again
     let stopped = e.ok(&["stop", "container", "--container", &uri, "--timeout", "30"]);
