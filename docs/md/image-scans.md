@@ -14,7 +14,7 @@ aoex vcft scan image --image docker.io/library/nginx:1.27
 aoex vcft scan images                      # every named image of the engine
 aoex vcft list scans
 aoex vcft show scan --image docker.io/library/nginx:1.27
-aoex vcft show sbom --image docker.io/library/nginx:1.27       # enterprise edition
+aoex vcft show sbom --image docker.io/library/nginx:1.27       # closed source
 ```
 
 ## What a result says

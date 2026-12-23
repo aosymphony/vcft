@@ -43,7 +43,7 @@ topic: container-types
 | LXC | system | yes | start, stop, restart | `lxc-attach` | refused: LXC keeps a container's output only when it was started with a log file | recordings | `lxc-ls`, `lxc-start`, `lxc-stop`, `lxc-attach` |
 | systemd-nspawn | system | the running containers and the images that rest | start, poweroff, reboot | `machinectl shell` | the unit's journal, followed | live for verify and the list (systemd 257); containers, acts, journal and shell on recordings | `machinectl`, `journalctl` |
 | Proxmox LXC | system | yes | start, stop, restart, kill | the container's terminal | no: the log stays inside | live | Proxmox VE REST API |
-| OpenVZ / Virtuozzo | system | — | — | — | — | declared: the client is the Enterprise edition's and is not built | — |
+| OpenVZ / Virtuozzo | system | — | — | — | — | declared: the client is closed source and is not built | — |
 | Apptainer / SingularityCE | hpc | the caller's instances | start from its image, stop, restart | exec in the instance | the instance's two log files, followed | live: Apptainer 1.5, unprivileged | `apptainer instance …`, `apptainer exec instance://…` |
 | Enroot | hpc | the caller's root filesystems and the containers that run on them | refused: a container starts and ends with its job; a root filesystem at rest is deleted | exec in a running one | refused: the job's output | live: Enroot 4.2, unprivileged | `enroot list --fancy`, `enroot exec`, `enroot remove` |
 | podman-hpc | hpc | the containers of its own store | start, stop, restart, delete | exec | yes, followed | live: podman-hpc 1.2, rootless | `podman-hpc …`, on the node or over ssh |

@@ -44,8 +44,8 @@ topic: failover
 
 ### The edition
 
-- Container failover is an enterprise feature, as VM failover is (decision 12-04): the licence's feature `container-failover`.
-- A community estate refuses `add failover` and `watch failovers`, each with one sentence.
+- Container failover is in the Enterprise edition only, as VM failover is (decision 12-04): the licence's feature `container-failover`.
+- An open source estate refuses `add failover` and `watch failovers`, each with one sentence.
 - What stays possible there: `list failovers`, `status failover`, `verify start`, `remove failover`.
 
 ## 3 · The rules
@@ -200,7 +200,7 @@ topic: failover
 | no confirmed fence: no container is placed elsewhere; one fence frees a host's VMs and containers; nothing given away starts on the returned host | the core's unit tests (`decide`) |
 | a container goes only where the container watch runs, a VM only where the gate is; one request for both | vvft's unit test of the request |
 | what may fail over, each refusal by name | vcft's unit tests (`failover.rs`) |
-| a community estate refuses it; an orchestrator's container is never doubled; a floating address is refused; `list failovers`, `status failover` and `verify start` read the one state (VMs beside containers), the gate answers yes on the host the state names only, and nowhere while it is fencing | `cli/tests/failover_cli.rs` (no engine asked) |
+| an open source estate refuses it; an orchestrator's container is never doubled; a floating address is refused; `list failovers`, `status failover` and `verify start` read the one state (VMs beside containers), the gate answers yes on the host the state names only, and nowhere while it is fencing | `cli/tests/failover_cli.rs` (no engine asked) |
 | two stand-in nodes with the real Podman (each its own store, one estate store of three nodes): what may not fail over is refused by name; before the fence is confirmed nothing is placed and nothing starts; after it the next node's container watch makes the container from its definition (image by digest, labels, limits) and starts it, the journal says `moved` (from, to, why), its check says recovered; the fenced node puts its copy down, `start container` there is refused, let in again it removes the copy; the host watch's put-down stops it and it starts again after | `cli/tests/failover_real.rs` with `AO_VCFT_LIVE=1` |
 | a failover on the estate's nodes (ao01–ao03), the time it takes | not run: switched on with the operator, lab first (as VM failover was) |
 

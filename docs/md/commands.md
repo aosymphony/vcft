@@ -197,7 +197,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `show` | `registry` | execute | One registry: its address, its connection, its kind (Harbor, Quay, else the distribution API) | built |
 | `show` | `runtime` | execute | One runtime class: its binary, its isolation, its checks | not built |
 | `show` | `scan` | execute | The last scan of an image: its known vulnerabilities and the database's date | built |
-| `show` | `sbom` | execute | The packages of an image (a CycloneDX bill of materials; enterprise edition) | built |
+| `show` | `sbom` | execute | The packages of an image (a CycloneDX bill of materials; closed source) | built |
 | `create` | `container` | execute | Create a container from an image, without starting it | built |
 | `create` | `pod` | execute | Create a pod | built |
 | `create` | `image` | execute | Create an image: from the base-image catalogue, a registry, a Containerfile, a container or an archive | built |
