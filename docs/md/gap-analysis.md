@@ -6,7 +6,7 @@ kind: analysis
 
 ## AO FT Container virtualisation against 7 products
 
-*Consumers: product management and sales engineering for vcft, the authors of vcft's why-we-win.md, vcft's engineering roadmap*
+*Consumers: product management and sales engineering for vcft, the authors of vcft's why-we-win.md*
 
 ## 1. Scope and method
 
@@ -23,8 +23,8 @@ kind: analysis
 ### 1.2 How the cells are filled
 
 - Grades: full, full†, partial, missing, to verify.
-- The vcft column says what is built; a row that a later phase builds is graded missing and names its phase; a row built for Podman only is partial.
-- The competitor cells are to verify: the research with sources per product is part of the documentation phase; a cell is filled only with a source.
+- The vcft column says what is built; a row not built is graded missing; a row built for Podman only is partial.
+- The competitor cells are to verify: the research with sources per product is not done; a cell is filled only with a source.
 - The licence tier a cell depends on is named in the cell (a community or business edition).
 
 ## 2. Feature matrix
@@ -33,12 +33,12 @@ kind: analysis
 
 | Row | Capability | vcft | Proxmox VE (LXC) | Cockpit (cockpit-podman) | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
 |---|---|---|---|---|---|---|---|---|---|
-| C1 | OCI container lifecycle: create, run, start, stop, restart, kill, pause, delete, update | **full** — Podman (rootless, rootful, remote), update to another image with the way back; other engines P1–P2 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| C1 | OCI container lifecycle: create, run, start, stop, restart, kill, pause, delete, update | **full** — Podman (rootless, rootful, remote), update to another image with the way back; other engines list, power and enter their containers (C4) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C2 | Logs, stats, top, exec and attach (exec and attach audited) | **full** — Podman; exec and attach audited (events: opened, closed) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C3 | Pods | **partial** — Podman pods: list, show, create, start, stop, restart, update, rollback, delete | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
 | C4 | Engines: Podman (rootful and rootless), Docker, containerd, CRI-O (read) | **full** — Podman (rootless, rootful, remote: everything); Docker Engine over its API (list, power, logs, exec — live on the API as Podman serves it; create, images, volumes and networks not built there); Docker Swarm through one of its managers (live: nodes, services, tasks; scale, restart, update, rollback, delete, a node's availability); Nomad over its HTTP API (live: the same on its jobs); containerd through nerdctl (live: rootless containerd 2.4); the CRI of containerd (live for the lists) and of CRI-O (recordings only): read, start and stop ([container-types.md](container-types.md)) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C5 | System containers: LXC, Incus, LXD, systemd-nspawn, Proxmox LXC, OpenVZ | **partial** — list, power, logs and a session on Incus (live for the reads, Incus 6.0; power on recordings), LXD and LXC (recordings only), systemd-nspawn (live for verify and the list), Proxmox LXC (live); OpenVZ / Virtuozzo declared only; no create, no images, no snapshots of a system container | to verify | to verify | to verify | n/a — out of its scope | to verify | to verify | to verify |
-| C6 | Sandboxed runtimes: Kata, gVisor, firecracker-containerd as runtime classes | **partial** — the containers of a host engine whose runtime is gVisor (live under rootless Podman) or Kata, Firecracker microVMs on their API sockets (live), firecracker-containerd written, not run; the runtime classes themselves (`list runtimes`, `show runtime`, `register runtime`, `unregister runtime`) are not built (P2) | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
+| C6 | Sandboxed runtimes: Kata, gVisor, firecracker-containerd as runtime classes | **partial** — the containers of a host engine whose runtime is gVisor (live under rootless Podman) or Kata, Firecracker microVMs on their API sockets (live), firecracker-containerd written, not run; the runtime classes themselves (`list runtimes`, `show runtime`, `add runtime`, `remove runtime`) are not built | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
 | C7 | HPC containers: Apptainer, SingularityCE, podman-hpc, Enroot, Charliecloud, Sarus, Shifter | **partial** — Apptainer / SingularityCE instances: list, start, stop, exec, logs (live: Apptainer 1.5, unprivileged); podman-hpc: list, start, stop, restart, delete, exec, logs (live: 1.2, rootless); Enroot: root filesystems and what runs on them, exec, delete (live: 4.2, unprivileged); `convert image` from OCI to SIF and to an Enroot squashfs (live); jobs in all of them through wlen; Charliecloud: images, a session, delete (live: 0.45, unprivileged); Shifter and Sarus built, not run | n/a — out of its scope | to verify | n/a — out of its scope | n/a — out of its scope | to verify | to verify | to verify |
 | C8 | Wasm modules: wasmtime, WasmEdge, Wasmer, runwasi | **partial** — wasmtime modules as processes vcft keeps (live: wasmtime 51), WasmEdge and Spin (live for kept modules and applications; their containerd shims written, not run); Wasmer and runwasi not built | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
 | C9 | Images: pull, build, tag, push, copy, prune | **full** — pull (verified by digest), build, tag, push, load, save, prune, the base-image catalogue on Podman; `copy image` from registry to registry through skopeo, every platform, done when the target names the source's digest (live: quay.io into a distribution registry and on into a second) | n/a — out of its scope | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -46,7 +46,7 @@ kind: analysis
 | C11 | Image signing and verification as policy | **full** — Podman, Docker Engine: a signature of a given key before a start, refuse, warn or allow; keyless signatures are not read | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
 | C12 | Vulnerability scanning with a severity gate, SBOM | **full** — Podman images, by Trivy; the date of its database in every result | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
 | C13 | Stacks: compose, quadlet, kube play | **full** — Podman: apply, update, rollback, down, delete | n/a — out of its scope | to verify | n/a — out of its scope | to verify | to verify | to verify | to verify |
-| C14 | Checkpoint and restore (CRIU); system container snapshots | **partial** — commit snapshots on any engine; CRIU checkpoints on a rootful engine; system containers P2 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| C14 | Checkpoint and restore (CRIU); system container snapshots | **partial** — commit snapshots on any engine; CRIU checkpoints on a rootful engine; system containers have no snapshot (not built) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C15 | Rights per operation and scope, the same on CLI, REST and GUI | **full** — one permission per operation on CLI, REST and GUI (`rights.rs`) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C16 | AO's own containers marked read-only with their owner | **full** — label ao.owner: listed with its owner, changed by its owner only | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | C17 | REST API derived from the CLI | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -56,10 +56,10 @@ kind: analysis
 ### 2.2 The standard row groups
 
 - The groups and their ids: [`ao/docs/md/gap-analysis-standard-rows.md`](../../../ao/docs/md/gap-analysis-standard-rows.md).
-- Notification destinations (N1–N26): vcft raises no events of its own yet, so its only notice is a run's — partial where the notifier ntfr has the destination, missing where ntfr lacks it.
-- User exits (UX1–UX9): the shared parser's exit points; the commands not built yet do nothing for an exit to wrap.
+- Notification destinations (N1–N26): vcft's notices are a run's and its engine watch's (`vcft.engine.container-unexpected`, `vcft.engine.lost`, through ntfr) — partial where the notifier ntfr has the destination, missing where ntfr lacks it.
+- User exits (UX1–UX9): the shared parser's exit points; the commands not built (the runtime classes) do nothing for an exit to wrap.
 - Run constraints (RC1–RC6): every command runs under wlen like every family's; graded as the fleet's shared layer.
-- Event correlation (EC1–EC6): missing until vcft raises events (P1).
+- Event correlation (EC1–EC6): missing — vcft records its events (`list events`, `watch events`), it does not correlate them.
 - Learning and fulfilment (LF): values, not grades; to fill when the activities are built.
 
 | Row | Capability | vcft | Proxmox VE (LXC) | Cockpit (cockpit-podman) | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
@@ -105,26 +105,25 @@ kind: analysis
 | RC4 | One enforcer for workflow steps and commands run on their own | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | RC5 | The limits visible with the work | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | RC6 | The end reason per step | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC1 | Deduplication: repeated events of the same source/key become one event, with a count / first / last seen | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC2 | Rule-based grouping across sources and assets (match, key, time window) | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC3 | Topology-aware root / symptom: a dependent's events grouped under the root cause | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC4 | Standing correlation over the live stream (not only a one-shot command) | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC5 | One notification / ticket per correlated event, not per member | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC6 | Correlated events visible with their members: CLI and GUI view, drill-down to members | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC1 | Deduplication: repeated events of the same source/key become one event, with a count / first / last seen | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC2 | Rule-based grouping across sources and assets (match, key, time window) | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC3 | Topology-aware root / symptom: a dependent's events grouped under the root cause | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC4 | Standing correlation over the live stream (not only a one-shot command) | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC5 | One notification / ticket per correlated event, not per member | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC6 | Correlated events visible with their members: CLI and GUI view, drill-down to members | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | | **Learning and fulfilment** (values, not grades) | |  |  |  |  |  |  |  |
 | LF1 | Concepts before a first run | **2** (the activity, its parameters) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF2.1 | GUI: run one OCI container from an image, the first time | **3** (Images ▸ Create image, Containers ▸ create, Start) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF3.1 | CLI: run one OCI container from an image, the first time | **1** (`aoex vcft run container --container web --image docker.io/library/ubuntu:24.04`) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF4 | Time to learn: official training to operator (administrator) level | no course yet (acds) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| LF5 | Errors prevented before the run (E1–E8), checked after it (V) | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF5 | Errors prevented before the run (E1–E8), checked after it (V) | not measured | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF6 | Same activity on every surface (CLI · GUI · workflow step · REST) | **4 of 4** for the built commands — one table, one card | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| LF7.1 | Side steps for the first run | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF7.1 | Side steps for the first run | not measured | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 
 ## 3. Gaps — where vcft is behind
 
 - vcft's own rows: 19 — 11 full (C1, C2, C4, C9–C13, C15–C17), 8 partial (C3, C5–C8, C14, C18, C19), none missing.
-- Behind: pods on Podman only (C3); system, sandboxed, HPC and Wasm containers are listed, powered and entered, not created, and several of their engines are tested on recordings or declared only (C5–C8); the runtime classes and `convert image` are not built; a system container has no snapshot (C14); only Podman's event stream is followed, the other engines are polled (C18).
-- The order the gaps close in is the phase plan: P1 the first live slice, P2 the open breadth, P3 the commercial breadth, P4 the integration, P5 the GUI depth.
+- Behind: pods on Podman only (C3); system, sandboxed, HPC and Wasm containers are listed, powered and entered, not created, and several of their engines are tested on recordings or declared only (C5–C8); the runtime classes are not built; a system container has no snapshot (C14); only Podman's event stream is followed, the other engines are polled (C18).
 
 ## 4. Outstanding features (target)
 

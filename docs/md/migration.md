@@ -67,7 +67,7 @@ topic: migration
 | one started with `--rm`, one podman has no record of, one with a device of this host, a paused one | named with the reason |
 | a container whose class does not allow it (`estm.class.<class>.acts`, `estm.class.<class>.nodes`) | the estate's rule |
 | an AO family's own container | its family moves it |
-| a container of Kubernetes, OpenShift or Docker | its orchestrator reschedules it; Docker engines are not built |
+| a container of Kubernetes, OpenShift or Docker | its orchestrator reschedules it; a migration between Docker engines is not built |
 
 ## 5 · A container that fails over
 

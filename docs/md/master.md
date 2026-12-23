@@ -32,14 +32,13 @@ kind: overview
 - [`image-rules.md`](image-rules.md) — which images must be signed before a container starts from them.
 - [`image-scans.md`](image-scans.md) — the known vulnerabilities of an image, and a limit.
 - The commands are action first (`aoex vcft start container`); the other order is the same command.
-- A command of a later phase answers `VCFT1001E` "not built yet (phase Pn …)" and exits 2; it never pretends to have done something; an engine whose provider is not built answers `VCFT1015E`.
-- `aoex vcft info` lists every command with its phase.
+- A command not built answers `VCFT1001E` "not built yet (phase Pn …)" and exits 2; it never pretends to have done something; an engine whose provider is not built answers `VCFT1015E`.
+- `aoex vcft info` lists every command and whether it is built.
 
-| Phase | What it brings | Commands |
+| State | What | Commands |
 |---|---|---|
-| P0 | the skeleton and the first live slice on Podman; the platforms, with Docker Engine and Proxmox LXC reached over their APIs; updates with the way back, stacks; image rules and scans; backups through prot — built | 107 |
-| P1 | the rest of the first slice: registries, copy | 8 |
-| P2 | the open breadth: runtimes, convert | 5 |
+| built | the lifecycle on Podman; the platforms and engines of [`providers.md`](providers.md); updates with the way back, stacks; images, registries, copy and convert; image rules, signatures, scans and the bill of materials; backups through prot | 131 |
+| not built | the runtime classes (`list runtimes`, `show runtime`, `add runtime`, `remove runtime`) | 4 |
 
 ## The editions
 
@@ -51,11 +50,11 @@ kind: overview
 - [`architecture.md`](architecture.md) — the place in the suite, the crates, the objects, the boundaries.
 - [`processing.md`](processing.md) — how a command is processed, step by step.
 - [`assets.md`](assets.md) — what is managed and what is read and written.
-- [`commands.md`](commands.md) — every command with its phase.
+- [`commands.md`](commands.md) — every command and whether it is built.
 - [`container-parameters.md`](container-parameters.md) — the parameters of a container against Docker, Podman and Proxmox LXC.
 - [`configs.md`](configs.md) — the settings and the files.
 - [`policies.md`](policies.md) — the parameter policies — sizes, image trust.
-- [`providers.md`](providers.md) — the platforms and engines, their reach and phase; the base-image catalogue.
+- [`providers.md`](providers.md) — the platforms and engines, their reach and whether their client is built; the base-image catalogue.
 - [`container-types.md`](container-types.md) — the container types engine by engine: list, power, console, logs, how far each is proven, how it is reached.
 - [`images.md`](images.md) — where an image comes from, the pull verified by digest, the image wizard.
 - [`migration.md`](migration.md) — a container or a pod moved to another host.

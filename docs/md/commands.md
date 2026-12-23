@@ -144,22 +144,22 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 
 <!-- command-groups:end -->
 
-## Every vcft command — its purpose and its phase
+## Every vcft command — its purpose and whether it is built
 
 *Consumers: operators, engineers, workflow authors*
 
 - The table is generated from the command (`aoex vcft info --output json`); `aoex vcft <command> --help` gives each one's parameters.
 - Action first, the object after it (`aoex vcft start container`).
-- The other order is the same command (`aoex vcft container start`, `aoex vcft image list` for `list images`): both syntax orders are accepted, the call is normalized to the verb-first form before it is checked and run.
+- The other order is the same command (`aoex vcft container start`, `aoex vcft image list` for `list images`): both syntax orders are accepted, the call is normalized to the action-first form before it is checked and run.
 - The released forms whose words changed are read for one version and say VCFT1010W with the new form: `engine check` → `verify engine`, `registry catalog` → `list repositories`, `registry tags` → `list tags`, `image sbom` → `show sbom`, `container checkpoint` → `create snapshot --snapshot-kind checkpoint`, `container restore` → `revert snapshot`, `stats` → `stats engine`.
-- built = it runs; a command of a later phase answers `VCFT1001E` "not built yet" and exits 2.
+- built = it runs; a command not built answers `VCFT1001E` "not built yet" and exits 2.
 - A must is what the command refuses to run without (the object it acts on, the image a container is made from); every other parameter has a working default, so a command given its musts runs.
 - An object is named by its endpoint URI (`podman:///user/web`); a bare name (`web`) is the object on the default engine (`vcft.engine.default`, `podman:///user`).
 - Every command that changes something takes `--dry-run`: the engine's calls it would make, nothing changed.
 - Every command also takes `--policy <name>|none` (the fleet's parameter policies); `set | get policy` stores and reads them.
 - `aoex vcft serve` is the family's REST API (`/api/v1/vcft`).
 
-| Command | Object | Group | Purpose | Phase |
+| Command | Object | Group | Purpose | State |
 |---|---|---|---|---|
 | `list` | `containers` | execute | List the containers of the estate in one table: node, engine, container, image and digest, state, uptime, ports, CPU and memory, pod or workload, class, owner, labels | built |
 | `list` | `pods` | execute | List the pods of the registered engines | built |
@@ -183,7 +183,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `list` | `registries` | execute | List the registries vcft knows | built |
 | `list` | `repositories` | execute | The repositories a registry holds | built |
 | `list` | `tags` | execute | The tags of one repository | built |
-| `list` | `runtimes` | execute | List the runtime classes registered in an engine (crun, runc, kata, gvisor, wasm shims) | P2 |
+| `list` | `runtimes` | execute | List the runtime classes registered in an engine (crun, runc, kata, gvisor, wasm shims) | not built |
 | `list` | `software` | execute | List the software of a container or an image as it was last read: its operating system, its application, its packages, each with where its version was read | built |
 | `show` | `container` | execute | One container: its image, state, command, limits, mounts, ports, networks, labels and owner | built |
 | `show` | `pod` | execute | One pod: its containers, its network, its state | built |
@@ -195,7 +195,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `show` | `file` | execute | Show one file of a container, read only — or copy it out to a file of this host | built |
 | `show` | `stack` | execute | One stack: its file, its containers, their state, the former definition it can return to | built |
 | `show` | `registry` | execute | One registry: its address, its connection, its kind (Harbor, Quay, else the distribution API) | built |
-| `show` | `runtime` | execute | One runtime class: its binary, its isolation, its checks | P2 |
+| `show` | `runtime` | execute | One runtime class: its binary, its isolation, its checks | not built |
 | `show` | `scan` | execute | The last scan of an image: its known vulnerabilities and the database's date | built |
 | `show` | `sbom` | execute | The packages of an image (a CycloneDX bill of materials; enterprise edition) | built |
 | `create` | `container` | execute | Create a container from an image, without starting it | built |
@@ -206,12 +206,12 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `create` | `snapshot` | execute | Take a snapshot of a container: its filesystem as an image (commit) or its whole state (checkpoint, CRIU) | built |
 | `run` | `container` | execute | Create a container from an image and start it | built |
 | `start` | `container`, `pod` | execute | Start a container, a pod's containers | built |
-| `stop` | `container`, `pod` | execute | Stop a container, a pod's containers | built |
+| `stop` | `container`, `pod`, `stack` | execute | Stop a container, a pod's containers; a stack: its containers stopped and removed, its volumes and its definition kept | built |
 | `restart` | `container`, `pod`, `workload` | execute | Restart a container, a pod's containers, a workload of an orchestrator (the rollout restart) | built |
 | `scale` | `workload` | execute | Scale a Deployment, a StatefulSet, a Docker Swarm's service or a Nomad job's group to a number of replicas | built |
 | `kill` | `container` | execute | Send a signal to a container's processes (KILL by default; on env=prod with an approval) | built |
 | `pause` | `container` | execute | Pause a container's processes (they stay in memory) | built |
-| `unpause` | `container` | execute | Resume a paused container | built |
+| `resume` | `container` | execute | Resume a paused container | built |
 | `delete` | `container` | execute | Delete a container (--force: a running one too) | built |
 | `delete` | `pod` | execute | Delete a pod and its containers | built |
 | `delete` | `image` | execute | Delete an image from an engine | built |
@@ -277,9 +277,8 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `probe` | `engine` | execute | Ask an engine whether it runs (running, stopped, not installed, unknown) | built |
 | `detect` | `software` | execute | Read which operating system, application and packages a container or an image has, in their exact versions | built |
 | `apply` | `stack` | execute | Bring a stack up, or change it, from its compose file, quadlet directory or kube YAML | built |
-| `down` | `stack` | execute | Take a stack down (its containers stopped and removed, its volumes kept) | built |
-| `register` | `runtime` | execute | Register a runtime class in an engine | P2 |
-| `unregister` | `runtime` | execute | Unregister a runtime class from an engine | P2 |
+| `add` | `runtime` | execute | Add a runtime class to an engine | not built |
+| `remove` | `runtime` | execute | Remove a runtime class from an engine | not built |
 | `backup` | `container`, `volume`, `pod` | protect | Back up a container, a volume or a pod through prot | built |
 | `restore` | `container`, `volume`, `pod` | recover | Restore a container, a volume or a pod from its backup | built |
 | `verify` | `backup` | recover | Test a backup: restore it without a network, start it, check it and take it away | built |
@@ -287,8 +286,8 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `docs` |  | execute | The documents of vcft, or one of them | built |
 | `config` |  | execute | The settings of vcft and the value each has here | built |
 | `check` |  | execute | The self-test (the message catalogue, the settings and the command table agree) and every container held to its class's rules | built |
-| `policy` | `set`, `get` | govern | the fleet's parameter policies (ao-clap) | built |
-| `serve` | | — | the REST API of vcft (ao-clap) | built |
+| `set`, `get` | `policy` | govern | the fleet's parameter policies (clap) | built |
+| `serve` | | — | the REST API of vcft (clap) | built |
 
 ## The musts and the defaults
 
@@ -399,4 +398,4 @@ aoex vcft set policy --command "pull image" --name trusted --label trust=signed
 ```
 
 - The example workflows run these end to end (`specs/example/wf`): `vcft-ubuntu-container` pulls the image, creates and starts the container; `vcft-ubuntu-container-cleanup` stops and deletes it, the image kept.
-- `aoex vcft copy image …` answers "not built yet" with its phase and exits 2.
+- `aoex vcft add runtime …` (and the other runtime-class commands) answers "not built yet" and exits 2.

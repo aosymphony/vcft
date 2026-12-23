@@ -2,7 +2,7 @@
 kind: architecture
 ---
 
-# ao-vcft architecture
+# vcft architecture
 
 ## AO FT Container virtualisation — the place in the suite, the crates, the objects, the boundaries
 
@@ -25,11 +25,11 @@ kind: architecture
 | `vcft-wire` | `lib/wire` | the wire to an engine's API: a byte stream to it (a unix socket, TCP, TLS through `openssl s_client`, ssh), HTTP/1.1 over that stream with streamed bodies and the upgrade to a raw stream, a websocket client |
 | `vcft-docker` | `lib/docker` | the Docker Engine provider: the Engine API — version, containers, images, the power acts, the log, exec (a command, or a shell in a terminal) |
 | `vcft-proxmox` | `lib/proxmox` | the Proxmox LXC provider: a Proxmox VE cluster's containers over its API with vvft's transport and login (`vvft-remote`) — list, state, the power tasks, the console (termproxy) |
-| `aoex-vcft` | `cli` | the command, a library and its binary: the clap tree built from the table, the two syntax orders (ao-clap `command_spec::syntax_order`), the access check (`rights.rs`), the engine registry, vcft's events, the operations; `serve` through ao-clap `command_spec::rest` |
+| `aoex-vcft` | `cli` | the command, a library and its binary: the clap tree built from the table, the two syntax orders (clap `command_spec::syntax_order`), the access check (`rights.rs`), the engine registry, vcft's events, the operations; `serve` through clap `command_spec::rest` |
 
 - The table is the one definition: the man pages (`cli/man`), the CLI spec (`specs/run/cli/cli.yaml`) and the atomic cards (`specs/run/wf/atomic`) are generated from it.
 - The library is the command with its socket (`ext`): the open binary runs it with nothing registered; the enterprise edition's superset binary (cl/vcft) registers the refusal of a start by an image rule and `show sbom`.
-- `vcft-lib-core` carries the same engine as `vift-lib-core`; vcft builds with `vift-lib-core` (a git dependency on ao-vift) once ao-vift is published, and its own copy of the engine goes.
+- `vcft-lib-core` carries the same engine as `vift-lib-core`; vcft builds with its own copy, not with `vift-lib-core`.
 
 ## The engine registry and the events
 
@@ -39,7 +39,7 @@ kind: architecture
 - vcft's events are the append-only record of what it changed, refused or failed, and of every console session: `$AO_DATA/vcft/events.jsonl` (`vcft.events.file`), read by `list events`; a dry run records nothing.
 - What happens at a Podman engine without vcft is written there too while `watch events` follows its event stream (`podman events --format json --filter type=container`), marked `source: engine`: a container's end is `unexpected` unless vcft itself was ending the container, or it ended by itself with exit 0; one killed for memory and a health check turned unhealthy are `unexpected`; the stream's end before its time is the engine `lost`.
 - What is `unexpected` or `lost` is a notice to ntfr (`vcft.engine.container-unexpected`, `vcft.engine.lost`, critical, one per container or engine and kind): vcft routes nothing itself.
-- An event's `user` is who asked: the account the access check named, else the account the call's session names (`AO_SESSION`, as the GUI daemon, the API and the workflow engine hand it down; asked of ao-user), else the run's user (`AO_USER`), else the OS user.
+- An event's `user` is who asked: the account the access check named, else the account the call's session names (`AO_SESSION`, as the GUI daemon, the API and the workflow engine hand it down; asked of usrm), else the run's user (`AO_USER`), else the OS user.
 - A container labelled `ao.owner` belongs to an AO family (wlen's tasks, prot's drills): it is listed with its owner and changed by its owner only (`VCFT1028E`).
 
 ## The objects

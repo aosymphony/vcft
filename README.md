@@ -1,18 +1,18 @@
-# ao-vcft — FT Container virtualisation
+# vcft — FT Container virtualisation
 
 **The customer's containers — OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules — and the images and registries they come from.** vcft is THE client per container engine: wlen and prot use its providers. A container here is never the archive container of a package (that is ctnr).
 
 > **product · application · member of vift · container** · surfaces: **CLI** (`aoex vcft`) · **REST** (`aoex vcft serve`, `/api/v1/vcft`) · **GUI** (group Estate operations)
 
-- A member of the suite [ao-vift](../vift/README.md), which holds the hosts under management and the combined estate view.
+- A member of the suite [vift](../vift/README.md), which holds the hosts under management and the combined estate view.
 
 ## Where it stands
 
 - The first live slice is built on Podman (`lib/podman`): containers, images (pull verified by digest, build, commit, load, save, the base-image catalogue), volumes, networks, pods, snapshots (commit; CRIU checkpoint on a rootful engine), the engine registry and vcft's events.
 - Platforms: `add|verify|remove platform` puts a container engine under management with its credentials (0600, written by vcft); Docker Engine (`lib/docker`: the Engine API over a unix socket, TCP with TLS or ssh) and Proxmox LXC (`lib/proxmox`: the Proxmox VE API) list their containers, start, stop and restart them and open a session in them; every other engine of the provider table is offered with its phase.
 - The engines beside Podman have their clients in `lib/engines`: containerd (and its CRI), CRI-O, Incus, LXD, LXC, systemd-nspawn, Apptainer, Enroot, podman-hpc, Charliecloud, Sarus and wasmtime — containers listed, started, stopped and restarted where the engine has the act, their logs read, the audited session opened; OpenVZ / Virtuozzo is declared and answers why ([`docs/md/providers.md`](docs/md/providers.md)).
-- 89 of 113 commands are built; every other one answers `VCFT1001E` "not built yet (phase Pn …)" and exits 2.
-- `aoex vcft info` lists every command with its phase; [`docs/md/commands.md`](docs/md/commands.md) is the same table.
+- 131 of 135 commands are built; the four runtime-class commands answer `VCFT1001E` "not built yet (phase Pn …)" and exit 2.
+- `aoex vcft info` lists every command and whether it is built; [`docs/md/commands.md`](docs/md/commands.md) is the same table.
 - The GUI has the Containers, Stacks, Images, Volumes, Networks, Pods and Events views, the container console and the image wizard.
 
 ## The command
