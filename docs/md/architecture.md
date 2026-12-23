@@ -20,7 +20,7 @@ kind: architecture
 
 | Crate | Path | What |
 |---|---|---|
-| `vcft-lib-core` | `lib/core` | the command table (`surface.rs`: every command, verb first, its help, flags and phase; the released forms renamed), the providers (`providers.rs`) and the verbs every VIFT family shares — `info`, `docs`, `config`, `check` and the catalogued answer of a command not built yet |
+| `vcft-lib-core` | `lib/core` | the command table (`surface.rs`: every command, action first, its help, flags and phase; the released forms renamed), the providers (`providers.rs`) and the commands every VIFT family shares — `info`, `docs`, `config`, `check` and the catalogued answer of a command not built yet |
 | `vcft-podman` | `lib/podman` | the Podman provider: the engine reached through `podman` (rootless, rootful, remote), its containers, pods, images, volumes, networks, statistics and checkpoints read from its JSON answers; the calls a change makes, built apart so a dry run shows them; the base-image catalogue |
 | `vcft-wire` | `lib/wire` | the wire to an engine's API: a byte stream to it (a unix socket, TCP, TLS through `openssl s_client`, ssh), HTTP/1.1 over that stream with streamed bodies and the upgrade to a raw stream, a websocket client |
 | `vcft-docker` | `lib/docker` | the Docker Engine provider: the Engine API — version, containers, images, the power acts, the log, exec (a command, or a shell in a terminal) |
@@ -60,7 +60,7 @@ kind: architecture
 
 - An object command names its object by its own word (`--container <uri>`, `--engine <uri>`, `--pod <uri>` …); the URI's scheme is the platform's or engine's kind, so no command has a `--kind`.
 - A bare name (`web`) is the object on the default engine (`vcft.engine.default`).
-- The commands are verb first (`start container`); the other order (`container start`) is the same command, normalized before the access check reads it.
+- The commands are action first (`start container`); the other order (`container start`) is the same command, normalized before the access check reads it.
 - `--source` appears only where a command has a direction (a template from a VM, an image copy).
 
 ## One provider, several users

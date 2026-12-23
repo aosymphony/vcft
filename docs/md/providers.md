@@ -310,7 +310,7 @@ aoex vcft rollback workload --workload nomad://server1/default/job/web
 | `delete pod` | the pod deleted (`--force true`: no grace period); its workload starts another | `DELETE /api/v1/namespaces/<ns>/pods/<pod>` |
 
 - A container's state is vcft's word for the API's: `running`, `created` (waiting), `exited` (terminated); the API's reason (`CrashLoopBackOff`, `Completed`, `OOMKilled`) is in its status.
-- A container on a cluster is its pod's and a pod its workload's: `start`, `stop`, `pause`, `kill`, `create`, `delete container`, `commit` and `top` are an engine's verbs and are refused on a cluster (`VCFT1029E`), nothing asked; a cluster has no images, volumes, networks or snapshots of its own through vcft.
+- A container on a cluster is its pod's and a pod its workload's: `start`, `stop`, `pause`, `kill`, `create`, `delete container`, `commit` and `top` are an engine's commands and are refused on a cluster (`VCFT1029E`), nothing asked; a cluster has no images, volumes, networks or snapshots of its own through vcft.
 - Every change is recorded in vcft's events, refused on what carries the label `ao.owner`, and previewed by `--dry-run` with the call it would make.
 - A cluster that is not reached, or credentials that lack a right, are named with the API's own words (`HTTP 403 — pods is forbidden …`); a list names the cluster in `unreached` and invents nothing.
 

@@ -31,7 +31,7 @@ kind: overview
 - The GUI has vcft's Containers, Stacks, Images, Volumes, Networks, Pods and Events views, the container console (a terminal, the log, the power acts, full screen) and the image wizard.
 - [`image-rules.md`](image-rules.md) — which images must be signed before a container starts from them.
 - [`image-scans.md`](image-scans.md) — the known vulnerabilities of an image, and a limit.
-- The commands are verb first (`aoex vcft start container`); the other order is the same command.
+- The commands are action first (`aoex vcft start container`); the other order is the same command.
 - A command of a later phase answers `VCFT1001E` "not built yet (phase Pn …)" and exits 2; it never pretends to have done something; an engine whose provider is not built answers `VCFT1015E`.
 - `aoex vcft info` lists every command with its phase.
 

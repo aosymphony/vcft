@@ -149,7 +149,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 *Consumers: operators, engineers, workflow authors*
 
 - The table is generated from the command (`aoex vcft info --output json`); `aoex vcft <command> --help` gives each one's parameters.
-- Verb first, the object after it (`aoex vcft start container`).
+- Action first, the object after it (`aoex vcft start container`).
 - The other order is the same command (`aoex vcft container start`, `aoex vcft image list` for `list images`): both syntax orders are accepted, the call is normalized to the verb-first form before it is checked and run.
 - The released forms whose words changed are read for one version and say VCFT1010W with the new form: `engine check` → `verify engine`, `registry catalog` → `list repositories`, `registry tags` → `list tags`, `image sbom` → `show sbom`, `container checkpoint` → `create snapshot --snapshot-kind checkpoint`, `container restore` → `revert snapshot`, `stats` → `stats engine`.
 - built = it runs; a command of a later phase answers `VCFT1001E` "not built yet" and exits 2.

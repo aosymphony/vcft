@@ -117,7 +117,7 @@ kind: analysis
 | LF3.1 | CLI: run one OCI container from an image, the first time | **1** (`aoex vcft run container --container web --image docker.io/library/ubuntu:24.04`) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF4 | Time to learn: official training to operator (administrator) level | no course yet (acds) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF5 | Errors prevented before the run (E1–E8), checked after it (V) | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| LF6 | Same activity on every surface (CLI · GUI · workflow step · REST) | **4 of 4** for the built verbs — one table, one card | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF6 | Same activity on every surface (CLI · GUI · workflow step · REST) | **4 of 4** for the built commands — one table, one card | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF7.1 | Side steps for the first run | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 
 ## 3. Gaps — where vcft is behind

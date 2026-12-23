@@ -17,7 +17,7 @@
 
 ## The command
 
-- Verb first, the object after it; the other order (`aoex vcft container start`) is the same command.
+- Action first, the object after it; the other order (`aoex vcft container start`) is the same command.
 
 ```
 aoex vcft list containers|pods|images|base-images|volumes|networks|platforms|engines|snapshots|events
