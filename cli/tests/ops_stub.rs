@@ -311,7 +311,7 @@ fn an_unreachable_engine_and_a_provider_not_built() {
     // verify engine on it: no client to reach — the provider is not built, exit 2 (not "not reached")
     let o = e.run(&["verify", "engine", "--engine", "openvz://n1"]);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o));
-    assert!(text(&o).contains("VCFT1015E") && text(&o).contains("Enterprise edition") && !text(&o).contains("VCFT1012E"), "{}", text(&o));
+    assert!(text(&o).contains("VCFT1015E") && text(&o).contains("closed source") && !text(&o).contains("VCFT1012E"), "{}", text(&o));
     let o = e.run(&["start", "container", "--container", "web; rm -rf /"]);
     assert_eq!(o.status.code(), Some(1), "a name is a name: {}", text(&o));
     assert!(text(&o).contains("VCFT1014E"), "{}", text(&o));

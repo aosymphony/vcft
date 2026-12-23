@@ -36,7 +36,7 @@ topic: snapshots
 - commit: the container is cloned from the snapshot's image with its own configuration (`podman container clone`: ports, mounts, environment, labels, limits), the old one deleted, the clone renamed to the container's name and started when the container was running.
 - checkpoint: the container is deleted and restored from the archive under its name (`podman container restore --import`), running where it was.
 - The volumes of the container are not part of a snapshot and stay as they are: a revert never touches a volume.
-- A revert on env=prod needs an approval (the enterprise edition's four eyes).
+- A revert on env=prod needs an approval (the closed source build's four eyes).
 - `--dry-run` shows the engine's calls; nothing changes.
 
 ## Snapshots and the rest of vcft

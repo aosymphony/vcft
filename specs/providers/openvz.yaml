@@ -26,5 +26,5 @@ contributes:
     operations: [list, power, session]
     edition: enterprise
     state: planned
-    note: "scheme openvz:// is declared (lib/core/src/providers.rs, phase P3; lib/engines/src/declared.rs): an engine is registered and listed as declared, every command on it is refused with the reason — the client (vzlist -j, vzctl start|stop|restart|enter over ssh) belongs to the Enterprise edition and is not built"
+    note: "scheme openvz:// is declared (lib/core/src/providers.rs, phase P3; lib/engines/src/declared.rs): an engine is registered and listed as declared, every command on it is refused with the reason — the client (vzlist -j, vzctl start|stop|restart|enter over ssh) is closed source and is not built"
 docs: [docs/md/providers.md]

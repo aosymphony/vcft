@@ -5,6 +5,7 @@
 > **product · application · member of vift · container** · surfaces: **CLI** (`aoex vcft`) · **REST** (`aoex vcft serve`, `/api/v1/vcft`) · **GUI** (group Estate operations)
 
 - A member of the suite [vift](../vift/README.md), which holds the hosts under management and the combined estate view.
+- Included in every product and suite installation: AO uses it itself — the providers run their containers through it.
 
 ## Where it stands
 
@@ -40,10 +41,10 @@ aoex vcft set|get policy
 aoex vcft serve
 ```
 
-## The editions
+## Open source and closed source
 
-- Community: Podman, Docker, Kubernetes (OpenShift, OKD, K3s — a cluster as a container platform), containerd, CRI-O (read), runc/crun/youki, LXC, Incus, LXD, systemd-nspawn, Apptainer, wasmtime; images (build, pull, push, copy), OCI registries, stacks (compose, quadlet, kube).
-- Enterprise (`vcft.enterprise`): sandbox-runtime governance (Kata, gVisor, firecracker-containerd), signing enforcement and attestation, scanning gates and SBOM reporting, vendor registry APIs (Harbor, Quay, Artifactory projects, robots, replication), OpenVZ/Virtuozzo, Enroot, Sarus, Shifter.
+- Open source: Podman, Docker, Kubernetes (OpenShift, OKD, K3s — a cluster as a container platform), containerd, CRI-O (read), runc/crun/youki, LXC, Incus, LXD, systemd-nspawn, Apptainer, wasmtime; images (build, pull, push, copy), OCI registries, stacks (compose, quadlet, kube).
+- Closed source (`vcft.enterprise`): sandbox-runtime governance (Kata, gVisor, firecracker-containerd), signing enforcement and attestation, scanning gates and SBOM reporting, vendor registry APIs (Harbor, Quay, Artifactory projects, robots, replication), OpenVZ/Virtuozzo, Enroot, Sarus, Shifter.
 - The licences: [`LICENSE`](LICENSE).
 
 ## Build and test

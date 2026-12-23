@@ -33,9 +33,9 @@ state="$store/vvft/failover/state"
 # 1 the community edition
 edition community
 rc=0; on ao01 "$bin" add failover --container "$web" > "$work/c-add.txt" 2>&1 || rc=$?
-test "$rc" = 1; grep -q 'container failover is an enterprise feature' "$work/c-add.txt"
+test "$rc" = 1; grep -q 'container failover is part of the edition Enterprise — this estate is open source' "$work/c-add.txt"
 rc=0; on ao01 "$bin" watch failovers > "$work/c-watch.txt" 2>&1 || rc=$?
-test "$rc" = 1; grep -q 'enterprise feature' "$work/c-watch.txt"
+test "$rc" = 1; grep -q 'part of the edition Enterprise' "$work/c-watch.txt"
 on ao01 "$bin" list failovers --output json > "$work/c-list.json"
 test "$(jq -c '.failovers' "$work/c-list.json")" = '[]'
 on ao01 "$bin" status failover --output json > "$work/c-status.json"

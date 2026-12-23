@@ -28,7 +28,7 @@ kind: architecture
 | `aoex-vcft` | `cli` | the command, a library and its binary: the clap tree built from the table, the two syntax orders (clap `command_spec::syntax_order`), the access check (`rights.rs`), the engine registry, vcft's events, the operations; `serve` through clap `command_spec::rest` |
 
 - The table is the one definition: the man pages (`cli/man`), the CLI spec (`specs/run/cli/cli.yaml`) and the atomic cards (`specs/run/wf/atomic`) are generated from it.
-- The library is the command with its socket (`ext`): the open binary runs it with nothing registered; the enterprise edition's superset binary (cl/vcft) registers the refusal of a start by an image rule and `show sbom`.
+- The library is the command with its socket (`ext`): the open binary runs it with nothing registered; the closed source superset binary (cl/vcft) registers the refusal of a start by an image rule and `show sbom`.
 - `vcft-lib-core` carries the same engine as `vift-lib-core`; vcft builds with its own copy, not with `vift-lib-core`.
 
 ## The engine registry and the events
@@ -81,7 +81,7 @@ kind: architecture
 | add engine, remove engine | configure |
 
 - The scope of a grant is `ao:vcft:<object-kind>:<uri>`, so a grant can be narrowed to a host, an engine or a label.
-- Destructive operations on workloads labelled env=prod need an approval by a second person (the enterprise edition's rule, registered in the socket `ext`).
+- Destructive operations on workloads labelled env=prod need an approval by a second person (the closed source build's rule, registered in the socket `ext`).
 - Append-only records (events, console sessions, runs) have no update and no delete.
 
 ## The boundaries

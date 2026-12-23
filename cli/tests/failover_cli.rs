@@ -78,10 +78,10 @@ fn a_community_estate_refuses_it_and_an_orchestrators_container_is_never_doubled
     let e = Estate::new("community");
     let o = e.run("ao01", &["add", "failover", "--container", "podman+node://ao01/system/web"]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(err(&o).contains("container failover is an enterprise feature"), "{}", err(&o));
+    assert!(err(&o).contains("container failover is part of the edition Enterprise"), "{}", err(&o));
     let o = e.run("ao01", &["watch", "failovers"]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(err(&o).contains("enterprise feature"), "{}", err(&o));
+    assert!(err(&o).contains("part of the edition Enterprise"), "{}", err(&o));
     // an orchestrator reschedules by itself — refused before the edition is asked
     let e = Estate::new("enterprise");
     let o = e.run("ao01", &["add", "failover", "--container", "kubernetes://api.k8s:6443/shop/web"]);

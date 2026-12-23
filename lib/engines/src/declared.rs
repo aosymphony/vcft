@@ -4,7 +4,7 @@
 /// The answer of a declared engine's scheme.
 pub fn answer(scheme: &str) -> &'static str {
     match scheme {
-        "openvz" => "OpenVZ / Virtuozzo containers (vzlist, vzctl, prlctl on the node) are declared only: their client belongs to the Enterprise edition and is not built",
+        "openvz" => "OpenVZ / Virtuozzo containers (vzlist, vzctl, prlctl on the node) are declared only: their client is closed source and is not built",
         _ => "this engine is declared only: no client is built",
     }
 }

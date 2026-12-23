@@ -28,7 +28,7 @@ grep -q 'no image is scanned' "$work/o.txt"
 # a rule: not scanned = refused; the open edition warns and starts (no=0)
 rc=0; "$bin" create image-rule --image docker.io --unsigned allow --vulnerable refuse > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
-no=1; if grep -q 'this edition warns' "$work/o.txt"; then no=0; fi
+no=1; if grep -q 'this open source build warns' "$work/o.txt"; then no=0; fi
 test "$no" = "${IMAGE_RULES_REFUSE:-$no}"
 rc=0; "$bin" restart container --container web > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = "$no"; grep -q 'it is not scanned' "$work/o.txt"
@@ -68,7 +68,7 @@ rc=0; "$bin" create image-rule --image docker.io --severity worst > "$work/o.txt
 test "$rc" = 1
 
 rc=0; "$bin" show sbom --image "$img" > "$work/o.txt" 2>&1 || rc=$?
-if [ "$no" = 0 ]; then test "$rc" = 1; grep -q 'enterprise edition' "$work/o.txt"; else test "$rc" = 0; jq -e --arg i "$img" '.metadata.component.name == $i' "$work/o.txt" > /dev/null; fi
+if [ "$no" = 0 ]; then test "$rc" = 1; grep -q 'closed source' "$work/o.txt"; else test "$rc" = 0; jq -e --arg i "$img" '.metadata.component.name == $i' "$work/o.txt" > /dev/null; fi
 if find "$AO_DATA" -name 'image-*.tar' | grep .; then echo 'an archive was left' >&2; exit 1; fi
 rc=0; "$bin" show scan --image docker.io/library/not-here:1 > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 1
