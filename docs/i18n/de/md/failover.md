@@ -1,7 +1,7 @@
 ---
 kind: architecture
 topic: failover
-translated_from: {source: md/failover.md, sha256: 066d6d21633577d8197e34113fac5561fc3b53f3b915efcbe04a9c3e79c5db87, lang: de}
+translated_from: {source: md/failover.md, sha256: 534b9ba12e6684db6a349dd08dd84f0977568016fc08628535f73e3d09e8377a, lang: de}
 ---
 
 # Container-Failover
@@ -45,7 +45,7 @@ translated_from: {source: md/failover.md, sha256: 066d6d21633577d8197e34113fac55
 
 ### Die Edition
 
-- Container-Failover ist eine Enterprise-Funktion, wie VM-Failover (Entscheidung 12-04): die Lizenzfunktion `container-failover`.
+- Container-Failover gibt es nur in der Enterprise-Edition, wie VM-Failover (Entscheidung 12-04): die Lizenzfunktion `container-failover`.
 - Ein Open-Source-Bestand weist `add failover` und `watch failovers` ab, jeweils mit einem Satz.
 - Was dort möglich bleibt: `list failovers`, `status failover`, `verify start`, `remove failover`.
 

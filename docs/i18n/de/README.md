@@ -1,5 +1,5 @@
 ---
-translated_from: {source: ../README.md, sha256: 14afd4364edc5ee148f38d2e9d203f2cd10a420d964380b06bac9fa53c3a4097, lang: de}
+translated_from: {source: ../README.md, sha256: 20335b60c177f312f132632195d533be4684332d42a0d0a93092408edd399288, lang: de}
 ---
 
 # vcft — FT Container-Virtualisierung
@@ -9,6 +9,7 @@ translated_from: {source: ../README.md, sha256: 14afd4364edc5ee148f38d2e9d203f2c
 > **Produkt · Anwendung · Mitglied von vift · Container** · Oberflächen: **CLI** (`aoex vcft`) · **REST** (`aoex vcft serve`, `/api/v1/vcft`) · **GUI** (Gruppe Estate operations)
 
 - Ein Mitglied der Suite [vift](../vift/README.md), die die verwalteten Hosts und die gemeinsame Bestandsansicht hält.
+- In jeder Produkt- und Suite-Installation enthalten: AO nutzt es selbst — die Provider führen ihre Container darüber aus.
 
 ## Wo es steht
 
@@ -44,10 +45,10 @@ aoex vcft set|get policy
 aoex vcft serve
 ```
 
-## Die Editionen
+## Open Source und Closed Source
 
 - Open Source: Podman, Docker, Kubernetes (OpenShift, OKD, K3s — ein Cluster als Container-Plattform), containerd, CRI-O (Lesen), runc/crun/youki, LXC, Incus, LXD, systemd-nspawn, Apptainer, wasmtime; Images (Build, Pull, Push, Kopie), OCI-Registries, Stacks (compose, quadlet, kube).
-- Enterprise (`vcft.enterprise`): Governance der Sandbox-Laufzeiten (Kata, gVisor, firecracker-containerd), Durchsetzung von Signaturen und Attestierung, Scan-Sperren und SBOM-Berichte, Registry-APIs der Hersteller (Projekte, Robots, Replikation von Harbor, Quay, Artifactory), OpenVZ/Virtuozzo, Enroot, Sarus, Shifter.
+- Closed Source (`vcft.enterprise`): Governance der Sandbox-Laufzeiten (Kata, gVisor, firecracker-containerd), Durchsetzung von Signaturen und Attestierung, Scan-Sperren und SBOM-Berichte, Registry-APIs der Hersteller (Projekte, Robots, Replikation von Harbor, Quay, Artifactory), OpenVZ/Virtuozzo, Enroot, Sarus, Shifter.
 - Die Lizenzen: [`LICENSE`](LICENSE).
 
 ## Bauen und Testen

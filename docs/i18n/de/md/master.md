@@ -1,6 +1,6 @@
 ---
 kind: overview
-translated_from: {source: md/master.md, sha256: 46326c4e66d706e0da58c75edaa31bdaf067d29425eca13915f5bc8b4fe1109a, lang: de}
+translated_from: {source: md/master.md, sha256: c10f2653f42e5e4476c8b51ec5cc4e383fe00ace5eba728a2e713c53193ff4e0, lang: de}
 ---
 
 # VCFT-Master
@@ -15,6 +15,7 @@ translated_from: {source: md/master.md, sha256: 46326c4e66d706e0da58c75edaa31bda
 - Es verwaltet die Images und Registries, aus denen sie kommen: Build, Pull, Push, Kopie, Signieren, Prüfen, Scannen, SBOM.
 - Es ist DER Client je Container-Engine: wlen (die eigene Aufgabenisolierung von AO) und prot (Restore-Drills) nutzen seine Provider statt eines eigenen Clients.
 - Es ist ein Mitglied der Suite vift, die die verwalteten Hosts und die gemeinsame Bestandsansicht hält.
+- Es ist in jeder Produkt- und Suite-Installation enthalten: AO nutzt es selbst — die Provider führen ihre Container darüber aus.
 - Ein Container ist hier immer ein OCI-, System-, Sandbox- oder HPC-Container; die Archivcontainer in einem Paket gehören ctnr.
 - Die eigenen Workloads von AO (die Aufgaben von wlen, die Drills von prot) werden nur lesend mit ihrem Eigentümer gelistet; Batch-HPC-Jobs gehören wlen.
 
@@ -41,10 +42,10 @@ translated_from: {source: md/master.md, sha256: 46326c4e66d706e0da58c75edaa31bda
 | gebaut | der Lebenszyklus auf Podman; die Plattformen und Engines aus [`providers.md`](providers.md); Aktualisierungen mit dem Weg zurück, Stacks; Images, Registries, Kopieren und Konvertieren; Image-Regeln, Signaturen, Scans und die Stückliste; Backups über prot | 131 |
 | nicht gebaut | die Laufzeitklassen (`list runtimes`, `show runtime`, `add runtime`, `remove runtime`) | 4 |
 
-## Die Editionen
+## Open Source und Closed Source
 
 - Open Source: Podman, Docker, Kubernetes (OpenShift, OKD, K3s — ein Cluster als Container-Plattform), containerd, CRI-O (Lesen), runc/crun/youki, LXC, Incus, LXD, systemd-nspawn, Apptainer, wasmtime; Images (Build, Pull, Push, Kopie), OCI-Registries, Stacks (compose, quadlet, kube).
-- Enterprise (`vcft.enterprise`): Governance der Sandbox-Laufzeiten (Kata, gVisor, firecracker-containerd), Durchsetzung von Signaturen und Attestierung, Scan-Sperren und SBOM-Berichte, Registry-APIs der Hersteller (Projekte, Robots, Replikation von Harbor, Quay, Artifactory), OpenVZ/Virtuozzo, Enroot, Sarus, Shifter.
+- Closed Source (`vcft.enterprise`): Governance der Sandbox-Laufzeiten (Kata, gVisor, firecracker-containerd), Durchsetzung von Signaturen und Attestierung, Scan-Sperren und SBOM-Berichte, Registry-APIs der Hersteller (Projekte, Robots, Replikation von Harbor, Quay, Artifactory), OpenVZ/Virtuozzo, Enroot, Sarus, Shifter.
 
 ## Die Dokumente
 
