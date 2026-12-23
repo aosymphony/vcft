@@ -301,7 +301,7 @@ pub fn info(f: &Family, release: &str, output: &str) {
         let m: Vec<String> = f.members.iter().map(|m| format!("{} ({})", m.code, m.title)).collect();
         text.push_str(&format!("members: {}\n", m.join(", ")));
     }
-    text.push_str(&format!("community edition: {}\nenterprise edition: {}\n\n", f.community, f.enterprise));
+    text.push_str(&format!("open source: {}\nclosed source: {}\n\n", f.community, f.enterprise));
     text.push_str(&format!("{built} of {} command(s) built; the others answer \"not built yet\" with their phase\n", all.len()));
     for (p, c) in &all {
         let state = if c.phase == 0 { "built".to_string() } else { phase_name(c.phase).0.to_string() };

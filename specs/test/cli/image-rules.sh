@@ -38,7 +38,7 @@ grep -q 'no image rules' "$work/o.txt"
 rc=0; "$bin" create image-rule --image "$r" --key "$work/k.pub" > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0
 # THE EDITION: the enterprise edition refuses (no=1), the open one warns and starts
-no=1; if grep -q 'this edition warns' "$work/o.txt"; then no=0; fi
+no=1; if grep -q 'this open source build warns' "$work/o.txt"; then no=0; fi
 test "$no" = "${IMAGE_RULES_REFUSE:-$no}"
 rc=0; "$bin" list image-rules --output json > "$work/o.txt" 2>&1 || rc=$?
 jq -e '.rules | length == 1 and .[0].unsigned == "refuse" and (.[0].keys[0] | length == 16)' <<<"$(grep -v VCFT "$work/o.txt")" > /dev/null

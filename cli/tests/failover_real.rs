@@ -50,7 +50,7 @@ fn a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_t
     // a community estate refuses it
     let o = lab.run("ao01", &["add", "failover", "--container", &web], &[("AOEX_AO_BIN", "/bin/true")]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&o.stderr).contains("enterprise feature"), "{}", String::from_utf8_lossy(&o.stderr));
+    assert!(String::from_utf8_lossy(&o.stderr).contains("part of the edition Enterprise"), "{}", String::from_utf8_lossy(&o.stderr));
     // another node's container is added on that node
     assert_ne!(lab.run("ao02", &["add", "failover", "--container", &web], &[]).status.code(), Some(0));
 

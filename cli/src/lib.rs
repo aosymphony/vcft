@@ -502,7 +502,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "show scan" => scan::show(&ctx, t),
         "show sbom" => match ext::registered().sbom {
             Some(f) => f(&ctx, t),
-            None => Err(ops::refuse(&ctx, t.map_or("", |t| t), "the list of an image's packages is in the enterprise edition (vcft.enterprise)")),
+            None => Err(ops::refuse(&ctx, t.map_or("", |t| t), "the list of an image's packages is closed source (vcft.enterprise)")),
         },
         "delete image-rule" => checks::remove(&ctx, t),
         "prune images" => image::prune(&ctx, t, switch(sm, "all")),

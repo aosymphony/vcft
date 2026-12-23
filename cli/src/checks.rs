@@ -269,7 +269,7 @@ pub fn add(ctx: &Ctx, target: Option<&String>, keys: &[String], unsigned: Option
         ("allow", _) => format!("the images of {s} need no signature"),
         (_, true) => format!("no key: every image of {s} counts as not signed ({u})"),
         _ => format!("an image of {s} without a signature of its key(s): {u}"),
-    } + &if vulnerable == "allow" { String::new() } else { format!("; not scanned within {scan_age}, or with a vulnerability from {severity} on: {vulnerable}") } + if [&u, &vulnerable].contains(&&"refuse".to_string()) && crate::ext::registered().image_gate.is_none() { " — this edition warns; the enterprise edition refuses" } else { "" };
+    } + &if vulnerable == "allow" { String::new() } else { format!("; not scanned within {scan_age}, or with a vulnerability from {severity} on: {vulnerable}") } + if [&u, &vulnerable].contains(&&"refuse".to_string()) && crate::ext::registered().image_gate.is_none() { " — this open source build warns; the closed source build refuses" } else { "" };
     change(ctx, &s, |all| {
         all.retain(|r| r.source != s);
         all.push(rule);
