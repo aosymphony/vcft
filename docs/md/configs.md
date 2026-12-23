@@ -38,7 +38,7 @@ topic: configs
 
 ## The ports
 
-- The GUI port of vcft is the next free one of the estate's port map (`fgui-ports.map`), appended at the install.
+- The GUI port of vcft is the next free one of the estate's port map (`guip-ports.map`), appended at the install.
 - The REST port of `aoex vcft serve` is the GUI port + 100.
 - vcft listens on nothing else, so it declares no `specs/deploy/host/ports.yaml`.
 
@@ -56,7 +56,7 @@ The zone, the GUI and REST port blocks, the services `ao-gui` and `ao-api`, and 
 
 | port | proto | what | binds by default | opened by |
 |---|---|---|---|---|
-| 7870 | tcp | the GUI (its port P in `$AO_DATA/ao/fgui-ports.map`) | 127.0.0.1 (`AO_FGUI_HOST`) | service `ao-gui` |
+| 7870 | tcp | the GUI (its port P in `$AO_DATA/ao/guip-ports.map`) | 127.0.0.1 (`AO_GUIP_HOST`) | service `ao-gui` |
 | 7970 | tcp | the REST API, `aoex vcft serve` (P + 100) | 127.0.0.1 (`--listen`) | service `ao-api` |
 
 - 7870 is the reference host's value of P.

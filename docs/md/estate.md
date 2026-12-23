@@ -9,7 +9,7 @@ topic: estate
 
 *Consumers: operators of an estate of several nodes, engineers, technical reviewers*
 
-*Companion documents: [architecture.md](architecture.md) · [providers.md](providers.md) · [commands.md](commands.md) · [configs.md](configs.md) · op/vvft `docs/md/estate.md` (the store, the nodes, the node key) · op/fgui `docs/md/architecture.md` (the node API)*
+*Companion documents: [architecture.md](architecture.md) · [providers.md](providers.md) · [commands.md](commands.md) · [configs.md](configs.md) · op/vvft `docs/md/estate.md` (the store, the nodes, the node key) · op/guip `docs/md/architecture.md` (the node API)*
 
 ## 1 · What it is
 
