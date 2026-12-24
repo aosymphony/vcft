@@ -56,7 +56,7 @@ The card is `specs/bench/vcft.yaml`; its steps call `scripts/bench/vcft-bench.sh
 | `release` | `--release` | the lock given back, anything of the run still there removed; on every way out | nothing |
 
 - Every step declares `dry_run: forwards`; the run id is kept in `$SCRATCH/bench/runid`; the measure's exit goes to `status.tsv`.
-- The frame is the family bnch's `lib.sh`, `phase.sh` and `report.py` (found as pkmg's and prot's are).
+- The frame is the family bnch's `lib.sh`, `phase.sh` and `report.py` (found as pkgm's and prot's are).
 - Installed: `aoex install --family vcft --category host --component bench` (the component `bench`, not in the default install); the frame comes with the family bnch (`aoex install --family bnch` and its component `bench`: `aoex install --family bnch --category host --component bench`, which puts `scripts/nodes` in place).
 
 ## The parameters
