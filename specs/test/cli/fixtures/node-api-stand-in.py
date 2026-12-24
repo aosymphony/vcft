@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A STAND-IN FOR A PEER NODE'S GUI DAEMON — its node API for vcft
-(op/fgui daemon/src/nodeapi.rs, `POST /api/v1/node/vcft/run`), for the CLI
+(op/guip daemon/src/nodeapi.rs, `POST /api/v1/node/vcft/run`), for the CLI
 scenario estate.sh. It checks a call as the daemon does: the four
 X-AO-Node headers, the time within 90 s, the calling node written in the
 estate store, the HMAC-SHA256 of the estate's node key over
