@@ -209,11 +209,11 @@ fn an_act_under_a_session_is_recorded_under_the_sessions_account() {
     };
     e.container("web", "exited", &[]);
     // the GUI daemon's call: its service user's environment, the caller's session
-    assert_eq!(act("start", Some("tok-adm"), Some("svc-fgui")), "adm", "the session's account, not the daemon's OS user");
+    assert_eq!(act("start", Some("tok-adm"), Some("svc-guip")), "adm", "the session's account, not the daemon's OS user");
     // …and with no OS user in the environment (a unit without User=): never `unknown`
     assert_eq!(act("stop", Some("tok-adm"), None), "adm");
     // a session ao-user does not take names nobody: the OS user
-    assert_eq!(act("start", Some("tok-gone"), Some("svc-fgui")), "svc-fgui");
+    assert_eq!(act("start", Some("tok-gone"), Some("svc-guip")), "svc-guip");
     // no session: the OS user; neither: unknown
     assert_eq!(act("stop", None, Some("op")), "op");
     assert_eq!(act("start", None, None), "unknown");
