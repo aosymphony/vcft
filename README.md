@@ -5,6 +5,7 @@
 > **product · application · member of vift · container** · surfaces: **CLI** (`aoex vcft`) · **REST** (`aoex vcft serve`, `/api/v1/vcft`) · **GUI** (group Estate operations)
 
 - A member of the suite [vift](../vift/README.md), which holds the hosts under management and the combined estate view.
+- Included in every product and suite installation: AO uses it itself — the providers run their containers through it.
 
 ## Where it stands
 
