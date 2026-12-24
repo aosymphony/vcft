@@ -17,7 +17,7 @@ topic: console
 
 ## The terminal
 
-- An interactive shell inside the container: `aoex vcft exec container --container <uri> --tty true` (bash where the image has it, else sh), run by the fgui daemon's vcft worker in a pseudo-terminal of its own.
+- An interactive shell inside the container: `aoex vcft exec container --container <uri> --tty true` (bash where the image has it, else sh), run by the guip daemon's vcft worker in a pseudo-terminal of its own.
 - The browser draws it with xterm.js (npm `@xterm/xterm`, an exact pinned version, bundled with the GUI — no CDN); the fit add-on (`@xterm/addon-fit`) keeps its size to the window, and a resize reaches the shell.
 - The bytes go over one websocket, `GET /api/v1/vcft/console` on the vcft worker: the browser's first message names the container and carries the GUI session's token and the terminal's size (`{"target", "token", "cols", "rows"}` — the token in the message, never in a URL); the daemon's first answer is `{"ok": true, …}` or why not; then binary frames are the terminal's bytes both ways, a text frame `{"resize":[cols,rows]}` sets the size.
 - The websocket is opened only for a valid GUI session with the `operate` permission (the console permission until it exists); without accounts on the estate the gate is open, as every gate is.
@@ -45,7 +45,7 @@ topic: console
 
 ## The audit
 
-- Every session is recorded twice, append-only: in vcft's events (`list events`, `VCFT1070I` opened, `VCFT1071I` closed) and in the fgui daemon's audit lines of the family's messages.
+- Every session is recorded twice, append-only: in vcft's events (`list events`, `VCFT1070I` opened, `VCFT1071I` closed) and in the guip daemon's audit lines of the family's messages.
 - A record names who (the GUI session's account, else the OS user), when it opened, the container, how it ended (exit code, closed by the browser) and how long it lasted.
 - What is typed is never recorded: the audit is of the session, not of its keystrokes.
 - On env=prod a console session is a notice (results.md, the events of the platforms).
