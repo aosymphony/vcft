@@ -7,7 +7,7 @@
 //! | list, show, status, logs, top, stats, verify, probe, info, docs, config, check | read |
 //! | start, stop, restart, scale, kill, pause, unpause, exec, attach (the console), detect, scan | operate |
 //! | create, run, update, rollback, delete, commit, revert, pull, build, tag, push, load, save, sign, prune, export, import, backup, restore, verify backup | change |
-//! | add engine, remove engine, add platform, remove platform, import platforms (credentials move into the estate store), add registry, update registry, remove registry, create image-rule, delete image-rule | configure |
+//! | add engine, remove engine, add platform, remove platform, import platforms (credentials move into the estate store), add registry, update registry, remove registry, add runtime, remove runtime, create image-rule, delete image-rule | configure |
 //!
 //! FOUR EYES (an approval by a second person, `--approval <id>`) are the
 //! edition's: the enterprise edition registers its rule — the destructive
@@ -30,7 +30,7 @@ pub fn permission(path: &[String]) -> &'static str {
         // a stopped stack loses its containers (they are removed, its volumes stay): a change, as before its rename
         "stop" if object == "stack" => "change",
         "start" | "stop" | "restart" | "scale" | "kill" | "pause" | "resume" | "exec" | "attach" | "detect" | "scan" | "watch" => "operate",
-        "add" | "remove" if matches!(object, "engine" | "platform" | "registry") => "configure",
+        "add" | "remove" if matches!(object, "engine" | "platform" | "registry" | "runtime") => "configure",
         "update" if object == "registry" => "configure",
         // a node's platform registry and its credentials move into the estate store: what add platform is
         "import" if object == "platforms" => "configure",
@@ -100,6 +100,11 @@ mod tests {
         assert_eq!(permission(&v(&["add", "registry"])), "configure");
         assert_eq!(permission(&v(&["update", "registry"])), "configure");
         assert_eq!(permission(&v(&["add", "failover"])), "change");
+        // a runtime class is the engine's configuration
+        assert_eq!(permission(&v(&["add", "runtime"])), "configure");
+        assert_eq!(permission(&v(&["remove", "runtime"])), "configure");
+        assert_eq!(permission(&v(&["list", "runtimes"])), "read");
+        assert_eq!(permission(&v(&["show", "runtime"])), "read");
         assert_eq!(permission(&v(&["create", "image-rule"])), "configure");
         assert_eq!(permission(&v(&["delete", "image-rule"])), "configure");
         assert_eq!(permission(&v(&["sign", "image"])), "change");

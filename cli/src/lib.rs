@@ -54,6 +54,7 @@ mod platform;
 mod engine_events;
 mod registries;
 mod registry;
+mod runtimes;
 mod session;
 mod settings;
 pub mod rights;
@@ -388,6 +389,11 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "verify engine" => ops::verify_engine(&ctx, t),
         "probe engine" => ops::probe_engines(&ctx, t),
         "stats engine" => ops::stats_engine(&ctx, t, switch(sm, "follow")),
+        // the runtime classes of a Podman engine of this host
+        "list runtimes" => runtimes::list(&ctx, t),
+        "show runtime" => runtimes::show(&ctx, t, one(sm, "name").map(String::as_str).unwrap_or("")),
+        "add runtime" => runtimes::add(&ctx, t, one(sm, "name").map(String::as_str).unwrap_or(""), one(sm, "binary").map(String::as_str).unwrap_or("")),
+        "remove runtime" => runtimes::remove(&ctx, t, one(sm, "name").map(String::as_str).unwrap_or("")),
         "list events" => ops::list_events(&ctx, t, one(sm, "limit"), switch(sm, "dedup")),
         // the platforms: the engines under management, with their credentials
         "list platforms" => platform::list(&ctx),
