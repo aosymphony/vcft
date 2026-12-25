@@ -38,8 +38,7 @@ kind: overview
 
 | State | What | Commands |
 |---|---|---|
-| built | the lifecycle on Podman; the platforms and engines of [`providers.md`](providers.md); updates with the way back, stacks; images, registries, copy and convert; image rules, signatures, scans and the bill of materials; backups through prot | 131 |
-| not built | the runtime classes (`list runtimes`, `show runtime`, `add runtime`, `remove runtime`) | 4 |
+| built | the lifecycle on Podman; the platforms and engines of [`providers.md`](providers.md); updates with the way back, stacks; images, registries, copy and convert; runtime classes of a host's Podman; image rules, signatures, scans and the bill of materials; backups through prot | 135 |
 
 ## Open source and closed source
 

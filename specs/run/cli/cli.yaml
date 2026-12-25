@@ -340,6 +340,16 @@ commands:
             - json
       runtime:
         about: Add a runtime class to an engine
+        about_long: |-
+          Add a runtime class to an engine.
+
+          A Podman engine of this host: the class is written as one
+          drop-in of vcft's own
+          (containers.conf.d/50-vcft-runtime-<name>.conf — the caller's
+          for podman:///user, the host's for podman:///system), and a
+          container can be created with it at once. The binary must be a
+          file that may be run. A class another file names is changed
+          there; one of Podman's own names may be given another binary.
         parameters:
           engine:
             help: |-
@@ -354,6 +364,23 @@ commands:
             type: string
             value: NAME
             required: true
+          binary:
+            help: |-
+              the absolute path of the runtime's binary on this host
+              (/usr/bin/kata-runtime, /usr/local/bin/runsc)
+            type: string
+            value: BINARY
+            required: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -2753,8 +2780,20 @@ commands:
             - json
       runtimes:
         about: |-
-          List the runtime classes registered in an engine (crun, runc,
-          kata, gvisor, wasm shims)
+          List the runtime classes of an engine (crun, runc, kata, runsc,
+          youki, wasm …)
+        about_long: |-
+          List the runtime classes of an engine (crun, runc, kata, runsc,
+          youki, wasm …).
+
+          The OCI runtimes a container of a Podman engine of this host can
+          be created with (create container --runtime <name>): Podman's
+          own classes whose binary is installed, and every class the
+          engine's containers.conf files name. Each with its binary, how
+          it isolates, whether it is the engine's default, and the file
+          that names it. Another host's engine keeps its classes in that
+          host's files: it is left out of the list of every engine, and
+          refused by name.
         parameters:
           engine:
             help: |-
@@ -3632,6 +3671,13 @@ commands:
             - json
       runtime:
         about: Remove a runtime class from an engine
+        about_long: |-
+          Remove a runtime class from an engine.
+
+          Only a class vcft added (its drop-in is deleted); Podman's own
+          classes and the ones another file names are not vcft's to
+          remove, and the engine's default runtime is never taken off. A
+          container created with the class does not start any more.
         parameters:
           engine:
             help: |-
@@ -3646,6 +3692,16 @@ commands:
             type: string
             value: NAME
             required: true
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -4881,6 +4937,7 @@ commands:
             about: Add a runtime class to an engine
             parameters:
             - engine
+            - binary
             - output
           apply stack:
             about: |-
@@ -5266,8 +5323,8 @@ commands:
             - output
           list runtimes:
             about: |-
-              List the runtime classes registered in an engine (crun, runc,
-              kata, gvisor, wasm shims)
+              List the runtime classes of an engine (crun, runc, kata, runsc,
+              youki, wasm …)
             parameters:
             - engine
             - output
@@ -6021,6 +6078,11 @@ commands:
             - json
       runtime:
         about: 'One runtime class: its binary, its isolation, its checks'
+        about_long: |-
+          One runtime class: its binary, its isolation, its checks.
+
+          The checks: the binary is there, it may be run, it answers
+          --version.
         parameters:
           engine:
             help: |-

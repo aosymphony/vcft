@@ -4,9 +4,11 @@
 .SH NAME
 aoex\-vcft\-remove\-runtime \- Remove a runtime class from an engine
 .SH SYNOPSIS
-\fBaoex\-vcft\-remove\-runtime\fR [\fB\-\-engine\fR] <\fB\-\-name\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-remove\-runtime\fR [\fB\-\-engine\fR] <\fB\-\-name\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Remove a runtime class from an engine
+Remove a runtime class from an engine.
+.PP
+Only a class vcft added (its drop\-in is deleted); Podman\*(Aqs own classes and the ones another file names are not vcft\*(Aqs to remove, and the engine\*(Aqs default runtime is never taken off. A container created with the class does not start any more.
 .SH OPTIONS
 .TP
 \fB\-\-engine\fR \fI<CONTAINER_ENGINE>\fR
@@ -14,6 +16,19 @@ the engine — its endpoint URI (podman:///user, podman:///system, podman://h1);
 .TP
 \fB\-\-name\fR \fI<NAME>\fR
 the name of the runtime class
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = change nothing: say what would be done (the engine\*(Aqs calls, the state now); false (default) = do it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program
@@ -29,4 +44,4 @@ json
 .RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)

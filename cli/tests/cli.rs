@@ -2,9 +2,8 @@
 //! AO_HOME, AO_DATA, HOME and the users file under a temporary directory):
 //!
 //! * `--help` lists every command of the table, and `serve`;
-//! * a command not built yet is refused with its catalogued message
-//!   (VCFT1001E, its phase) and exit 2 — nothing is done; in the other
-//!   syntax order too; a released form whose words changed says VCFT1010W;
+//! * a released form whose words changed says VCFT1010W; every command of
+//!   the table is built;
 //! * the built verbs answer: info, docs, config, check;
 //! * the shared verbs work: `policy` (ao-clap) and `serve` (the REST API).
 
@@ -65,23 +64,6 @@ fn help_lists_every_command_and_serve() {
 }
 
 #[test]
-fn a_command_not_built_yet_is_refused_with_its_message() {
-    let e = Estate::new();
-    let o = e.run(&["add", "runtime", "--name", "kata"]);
-    assert_eq!(o.status.code(), Some(2), "{}", text(&o));
-    let t = text(&o);
-    assert!(t.contains("VCFT1001E") && t.contains("not built yet (phase P2"), "{t}");
-    assert!(o.stdout.is_empty(), "nothing on stdout: {t}");
-    // its help still shows the command
-    let h = e.run(&["add", "runtime", "--help"]);
-    assert!(h.status.success(), "{}", text(&h));
-    // in the other order it is the same command
-    let o = e.run(&["runtime", "add", "--name", "kata"]);
-    assert_eq!(o.status.code(), Some(2), "{}", text(&o));
-    assert!(text(&o).contains("VCFT1001E"), "{}", text(&o));
-}
-
-#[test]
 fn a_released_form_whose_words_changed_says_its_new_name() {
     let e = Estate::new();
     // an address nothing answers at: the new form runs and says so
@@ -114,7 +96,8 @@ fn info_lists_every_command_with_its_phase() {
     let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
     assert_eq!(v["family"], FAMILY);
     let cmds = v["commands"].as_array().unwrap();
-    assert!(cmds.iter().any(|c| c["built"] == true) && cmds.iter().any(|c| c["built"] == false), "{v}");
+    assert!(cmds.iter().any(|c| c["built"] == true), "{v}");
+    assert!(cmds.iter().all(|c| c["built"] == true), "a command that only refuses is no command: {v}");
     assert!(cmds.iter().all(|c| c["phase"].as_str().is_some_and(|p| p.starts_with('P'))), "{v}");
 }
 

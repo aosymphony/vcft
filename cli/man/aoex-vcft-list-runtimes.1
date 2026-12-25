@@ -2,11 +2,13 @@
 .el .ds Aq '
 .TH aoex-vcft-list-runtimes 1  "aoex-vcft-list-runtimes " 
 .SH NAME
-aoex\-vcft\-list\-runtimes \- List the runtime classes registered in an engine (crun, runc, kata, gvisor, wasm shims)
+aoex\-vcft\-list\-runtimes \- List the runtime classes of an engine (crun, runc, kata, runsc, youki, wasm …)
 .SH SYNOPSIS
 \fBaoex\-vcft\-list\-runtimes\fR [\fB\-\-engine\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-List the runtime classes registered in an engine (crun, runc, kata, gvisor, wasm shims)
+List the runtime classes of an engine (crun, runc, kata, runsc, youki, wasm …).
+.PP
+The OCI runtimes a container of a Podman engine of this host can be created with (create container \-\-runtime <name>): Podman\*(Aqs own classes whose binary is installed, and every class the engine\*(Aqs containers.conf files name. Each with its binary, how it isolates, whether it is the engine\*(Aqs default, and the file that names it. Another host\*(Aqs engine keeps its classes in that host\*(Aqs files: it is left out of the list of every engine, and refused by name.
 .SH OPTIONS
 .TP
 \fB\-\-engine\fR \fI<CONTAINER_ENGINE>\fR
@@ -26,4 +28,4 @@ json
 .RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)
