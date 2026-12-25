@@ -100,7 +100,7 @@ kind: architecture
 | delivery of notices | ntfr |
 | workflows and schedules | wfen |
 | Kubernetes cluster management (installing, upgrading, scaling a cluster's nodes) | nobody — a cluster is a container platform vcft manages over its API: its pods, their containers and its workloads (`providers.md`) |
-| archive containers inside packages | ctnr |
+| archive containers inside packages | pkct |
 
 ## Diagrams
 

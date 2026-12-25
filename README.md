@@ -1,6 +1,6 @@
 # ao-vcft — FT Container virtualisation
 
-**The customer's containers — OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules — and the images and registries they come from.** vcft is THE client per container engine: wlen and prot use its providers. A container here is never the archive container of a package (that is ctnr).
+**The customer's containers — OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules — and the images and registries they come from.** vcft is THE client per container engine: wlen and prot use its providers. A container here is never the archive container of a package (that is pkct).
 
 > **product · application · member of vift · container** · surfaces: **CLI** (`aoex vcft`) · **REST** (`aoex vcft serve`, `/api/v1/vcft`) · **GUI** (group Estate operations)
 

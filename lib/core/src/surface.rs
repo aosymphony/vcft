@@ -10,7 +10,7 @@
 //! `--kind`. A bare name (`web`) is the object on the default engine
 //! (`vcft.engine.default`). "Container" here is always an OCI, system,
 //! sandboxed or HPC container — never the archive container of a package
-//! (that is ctnr).
+//! (that is pkct).
 
 use crate::{Cmd, Family, Flag, Takes, DRY_RUN, OUTPUT};
 
@@ -448,7 +448,7 @@ pub static FAMILY: Family = Family {
         firecracker-containerd), HPC container images and instances (Apptainer, Enroot, Charliecloud, Sarus, Shifter), \
         Wasm modules (wasmtime, WasmEdge, Wasmer, runwasi), and the images and registries they come from. It is THE \
         client per container engine: wlen and prot use its providers. A member of the suite vift, which holds the \
-        hosts under management and the combined estate view. Never the archive containers of a package — that is ctnr.\n\n\
+        hosts under management and the combined estate view. Never the archive containers of a package — that is pkct.\n\n\
         Verb first (`aoex vcft start container`); the other order (`aoex vcft container start`) is the same command.",
     class: "product · application · member of vift · container",
     suite: Some("vift"),
