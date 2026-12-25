@@ -78,7 +78,7 @@ kind: architecture
 | list, show, status, logs, top, stats, verify, probe, info, docs, config, check | read |
 | start, stop, restart, kill, pause, unpause, exec, attach (the console) | operate (console until it exists) |
 | create, run, update, delete, commit, revert, pull, build, tag, push, load, save, prune, export, import (containers, pods, images, volumes, networks, snapshots) | change |
-| add engine, remove engine | configure |
+| add engine, remove engine, add platform, remove platform, import platforms, add registry, update registry, remove registry, create image-rule, delete image-rule | configure |
 
 - The scope of a grant is `ao:vcft:<object-kind>:<uri>`, so a grant can be narrowed to a host, an engine or a label.
 - Destructive operations on workloads labelled env=prod need an approval by a second person (the closed source build's rule, registered in the socket `ext`).
@@ -100,7 +100,7 @@ kind: architecture
 | delivery of notices | ntfr |
 | workflows and schedules | wfen |
 | Kubernetes cluster management (installing, upgrading, scaling a cluster's nodes) | nobody — a cluster is a container platform vcft manages over its API: its pods, their containers and its workloads (`providers.md`) |
-| archive containers inside packages | ctnr |
+| archive containers inside packages | pkct |
 
 ## Diagrams
 

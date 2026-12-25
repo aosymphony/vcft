@@ -56,40 +56,40 @@ kind: analysis
 ### 2.2 The standard row groups
 
 - The groups and their ids: [`ao/docs/md/gap-analysis-standard-rows.md`](../../../ao/docs/md/gap-analysis-standard-rows.md).
-- Notification destinations (N1–N26): vcft's notices are a run's and its engine watch's (`vcft.engine.container-unexpected`, `vcft.engine.lost`, through ntfr) — partial where the notifier ntfr has the destination, missing where ntfr lacks it.
+- Notification destinations (N1–N26): vcft's notices are a run's, its engine watch's and its failover's (`vcft.engine.container-unexpected`, `vcft.engine.lost`, through ntfr) — the grade is the notifier ntfr's for the destination: full where ntfr has the typed channel, partial where a run against the real service is missing, missing where ntfr lacks it (SNMP).
 - User exits (UX1–UX9): the shared parser's exit points; the commands not built (the runtime classes) do nothing for an exit to wrap.
 - Run constraints (RC1–RC6): every command runs under wlen like every family's; graded as the fleet's shared layer.
-- Event correlation (EC1–EC6): missing — vcft records its events (`list events`, `watch events`), it does not correlate them.
+- Event correlation (EC1–EC6): vcft records its events (`list events`, `watch events`) and shows repeated ones as one (`list events --dedup true`, EC1); it does not group them by rule or topology (EC2–EC6).
 - Learning and fulfilment (LF): values, not grades; to fill when the activities are built.
 
 | Row | Capability | vcft | Proxmox VE (LXC) | Cockpit (cockpit-podman) | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
 |---|---|---|---|---|---|---|---|---|---|
-| N1 | Email (SMTP) notifications | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N2 | Generic outbound webhook (JSON POST) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N3 | Slack | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N4 | Microsoft Teams | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N5 | Mattermost | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N6 | Google Chat | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N7 | Matrix | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N8 | Rocket.Chat | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N9 | Discord | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N10 | Telegram | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N11 | PagerDuty | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N12 | Opsgenie / Jira Service Management alerts | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N13 | Splunk On-Call (VictorOps) | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N14 | SMS | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N15 | Mobile push (ntfy, Gotify, own app) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N16 | Prometheus Alertmanager | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N17 | Syslog / CEF | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N18 | Splunk HEC (HTTP Event Collector) | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N1 | Email (SMTP) notifications | **full** — ntfr's typed channel; vcft's notices go through ntfr | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N2 | Generic outbound webhook (JSON POST) | **full** — ntfr's typed channel; vcft's notices go through ntfr | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N3 | Slack | **full** — ntfr's typed channel; vcft's notices go through ntfr | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N4 | Microsoft Teams | **full** — ntfr's typed channel; vcft's notices go through ntfr | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N5 | Mattermost | **full** — ntfr's typed channel; vcft's notices go through ntfr | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N6 | Google Chat | **full** — ntfr's typed channel; vcft's notices go through ntfr (not proven against the real service) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N7 | Matrix | **full** — ntfr's typed channel; vcft's notices go through ntfr | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N8 | Rocket.Chat | **full** — ntfr's typed channel; vcft's notices go through ntfr (not proven against the real service) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N9 | Discord | **full** — ntfr's typed channel; vcft's notices go through ntfr (not proven against the real service) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N10 | Telegram | **full** — ntfr's typed channel; vcft's notices go through ntfr (not proven against the real service) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N11 | PagerDuty | **full** — ntfr's typed channel; vcft's notices go through ntfr | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N12 | Opsgenie / Jira Service Management alerts | **full** — ntfr's typed channel; vcft's notices go through ntfr | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N13 | Splunk On-Call (VictorOps) | **full** — ntfr's typed channel; vcft's notices go through ntfr (not proven against the real service) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N14 | SMS | **full** — ntfr's typed channel; vcft's notices go through ntfr | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N15 | Mobile push (ntfy, Gotify, own app) | **full** — ntfr's typed channel; vcft's notices go through ntfr | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N16 | Prometheus Alertmanager | **full** — ntfr's typed channel; vcft's notices go through ntfr | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N17 | Syslog / CEF | **full** — ntfr's typed channel; vcft's notices go through ntfr | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N18 | Splunk HEC (HTTP Event Collector) | **full** — ntfr's typed channel; vcft's notices go through ntfr (not proven against the real service) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N19 | SNMP trap | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N20 | ServiceNow incident | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N21 | Jira issue | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N22 | Own incident record (AO: an icsf incident; elsewhere: the product's own incident or ITSM module) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N23 | Routing per family or area, event, severity and job | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N24 | Escalation and on-call (time-based levels, on-call rotas) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N25 | Acknowledge / resolve back (two-way with the target) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N26 | Throttling / de-duplication of notifications | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N20 | ServiceNow incident | **partial** — ntfr's desk destination in the closed source part; no recorded run against a real instance | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N21 | Jira issue | **partial** — ntfr's desk destination in the closed source part; no recorded run against a real instance | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N22 | Own incident record (AO: an icsf incident; elsewhere: the product's own incident or ITSM module) | **full** — ntfr's desk destination `icsf`; vcft's notices take the same route | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N23 | Routing per family or area, event, severity and job | **full** — ntfr routes per family, event and severity; vcft's notices carry the family and the event name | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N24 | Escalation and on-call (time-based levels, on-call rotas) | **full** — ntfr's rotas with stand-ins and its multi-level escalation until acknowledged; vcft's notices are routed like every family's | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N25 | Acknowledge / resolve back (two-way with the target) | **partial** — ntfr reads the acknowledgement back (PagerDuty, Opsgenie, Splunk On-Call, Alertmanager); no recorded run against the real services | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N26 | Throttling / de-duplication of notifications | **full** — ntfr's suppression per route; vcft sets a dedup key per object and kind | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | UX1 | Named, documented exit points at moments of the product's operations (before, after, on failure) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | UX2 | A no-code exit: an existing operation, job or workflow of the product attached to an exit point, with its parameters | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | UX3 | Conditions on when an exit fires (policy or job, outcome, time window, fields) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -105,7 +105,7 @@ kind: analysis
 | RC4 | One enforcer for workflow steps and commands run on their own | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | RC5 | The limits visible with the work | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | RC6 | The end reason per step | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC1 | Deduplication: repeated events of the same source/key become one event, with a count / first / last seen | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC1 | Deduplication: repeated events of the same source/key become one event, with a count / first / last seen | **full** — `list events --dedup true`: repeated events of the same source, command, target and outcome are one row with count, first and last time; the notices carry a dedup key per object and kind | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | EC2 | Rule-based grouping across sources and assets (match, key, time window) | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | EC3 | Topology-aware root / symptom: a dependent's events grouped under the root cause | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | EC4 | Standing correlation over the live stream (not only a one-shot command) | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |

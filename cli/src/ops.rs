@@ -770,19 +770,31 @@ pub fn probe_engines(ctx: &Ctx, target: Option<&String>) -> Done {
 
 // ── events ─────────────────────────────────────────────────────────────
 
-pub fn list_events(ctx: &Ctx, target: Option<&String>, limit: Option<&String>) -> Done {
+pub fn list_events(ctx: &Ctx, target: Option<&String>, limit: Option<&String>, dedup: bool) -> Done {
     let n = match limit.map(|l| l.trim()).filter(|l| !l.is_empty()) {
         None => 100,
         Some(l) => l.parse::<usize>().map_err(|_| bad("limit", l, "a number of events"))?,
     };
     let t = target.map(|t| t.trim().trim_end_matches('/')).filter(|t| !t.is_empty());
-    let evs = events::read(t, n);
+    // repeated events as one: the whole record is read, the limit is of the rows
+    let evs = if dedup {
+        let mut rows = events::dedup(events::read(t, usize::MAX));
+        rows.truncate(n);
+        rows
+    } else {
+        events::read(t, n)
+    };
     let file = events::path().display().to_string();
     say(msgs::EVENTS, &[("count", &evs.len().to_string()), ("file", &file)]);
     let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     // whose event it is: vcft's own operation, or the engine's (`watch events`)
     let source = |e: &Value| e.get("source").and_then(Value::as_str).unwrap_or("vcft").to_string();
-    let text = out::table(&["AT", "USER", "SOURCE", "COMMAND", "TARGET", "OUTCOME", "DETAIL"], &evs.iter().map(|e| vec![s(e, "at"), s(e, "user"), source(e), s(e, "command"), s(e, "target"), s(e, "outcome"), s(e, "detail")]).collect::<Vec<_>>());
+    let text = if dedup {
+        let count = |e: &Value| e.get("count").and_then(Value::as_u64).unwrap_or(1).to_string();
+        out::table(&["LAST", "FIRST", "COUNT", "USER", "SOURCE", "COMMAND", "TARGET", "OUTCOME", "DETAIL"], &evs.iter().map(|e| vec![s(e, "last_seen"), s(e, "first_seen"), count(e), s(e, "user"), source(e), s(e, "command"), s(e, "target"), s(e, "outcome"), s(e, "detail")]).collect::<Vec<_>>())
+    } else {
+        out::table(&["AT", "USER", "SOURCE", "COMMAND", "TARGET", "OUTCOME", "DETAIL"], &evs.iter().map(|e| vec![s(e, "at"), s(e, "user"), source(e), s(e, "command"), s(e, "target"), s(e, "outcome"), s(e, "detail")]).collect::<Vec<_>>())
+    };
     ctx.report(&json!({ "file": file, "events": evs }), &text);
     Ok(())
 }

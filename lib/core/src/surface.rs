@@ -10,7 +10,7 @@
 //! `--kind`. A bare name (`web`) is the object on the default engine
 //! (`vcft.engine.default`). "Container" here is always an OCI, system,
 //! sandboxed or HPC container — never the archive container of a package
-//! (that is ctnr).
+//! (that is pkct).
 
 use crate::{Cmd, Family, Flag, Takes, DRY_RUN, OUTPUT};
 
@@ -152,6 +152,7 @@ const OWNER_FILTER: Flag = Flag { long: "owner", value: "OWNER_FILTER", takes: T
 const CONTAINER_CLASS: Flag = Flag { long: "class", value: "CONTAINER_CLASS", takes: Takes::One, help: "the class of the platform's containers — infra · service · lab · test (the label class=<class>; a container's own label wins); empty = none given" };
 const REACH: Flag = Flag { long: "reach", value: "REACH", takes: Takes::One, help: "the one node of the estate that reaches the platform (a lab on that node's loopback or its internal address) — commands about it are handed to that node; empty = every node reaches it" };
 const FROM_NODE: Flag = Flag { long: "node", value: "NODE", takes: Takes::One, help: "the node whose own registry is imported — the node the command runs on; empty = this node" };
+const DEDUP: Flag = Flag { long: "dedup", value: "DEDUP", takes: Takes::Switch, help: "true = repeated events (the same source, command, target and outcome) are one row with their count, first and last time; false (default) = every event" };
 const LIMIT: Flag = Flag { long: "limit", value: "LIMIT", takes: Takes::One, help: "at most this many events, the newest first; empty = 100" };
 const RT_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help: "the name of the runtime class" };
 const KEY: Flag = Flag { long: "key", value: "KEY_REF", takes: Takes::Must, help: "the private key, by reference (file:/path, safe://…, env:NAME), never the key itself: ECDSA P-256 in PEM (PKCS #8)" };
@@ -258,7 +259,7 @@ const LIST_SUBS: &[Cmd] = &[
     of("snapshots", "List a container's snapshots (commit and checkpoint), with their owner", "", 0, &[SNAPSHOTS_OF, OUTPUT]),
     of("files", "List a directory of a container, read only: its entries' names, kinds, sizes, modes, owners and times", "Copied out of the container by its engine (podman cp / docker cp <container>:<path> -, a tar stream read here) — nothing runs in the container, no exec, no attach: what a viewer (the permission read) may look at. A container stopped or running alike. The listing stops after 64 MiB of the container's files and says so — name a deeper directory. Podman and Docker; a Kubernetes container's files are copied through exec, so they are not offered there.", 0, &[CONTAINER, FILES_PATH, OUTPUT]),
     of("software", "List the software of a container or an image as it was last read: its operating system, its application, its packages, each with where its version was read", "`detect software` reads it. A container that was not read itself shows what its image has.", 0, &[SOFTWARE_OF_CONTAINER, SOFTWARE_OF_IMAGE, OUTPUT]),
-    of("events", "List vcft's own events: every change it made or refused, every console session, who asked, how it ended", "The append-only record of vcft's operations ($AO_DATA/vcft/events.jsonl). No event is ever changed or deleted.", 0, &[EVENTS_OF_CONTAINER, EVENTS_OF_POD, EVENTS_OF_STACK, EVENTS_OF_ENGINE, LIMIT, OUTPUT]),
+    of("events", "List vcft's own events: every change it made or refused, every console session, who asked, how it ended", "The append-only record of vcft's operations ($AO_DATA/vcft/events.jsonl). No event is ever changed or deleted.", 0, &[EVENTS_OF_CONTAINER, EVENTS_OF_POD, EVENTS_OF_STACK, EVENTS_OF_ENGINE, LIMIT, DEDUP, OUTPUT]),
     of("backups", "List the backups prot holds of the containers, volumes and pods", "docs/md/backups.md", 0, &[BACKUP_OF_CONTAINER, BACKUP_OF_VOLUME, BACKUP_OF_POD, OUTPUT]),
     of("stacks", "List the stacks an engine runs (compose projects, quadlet units, kube plays)", "Those vcft brought up, with their definition in force, and those others made: compose projects and systemd units, by their labels.", 0, &[ENGINES, OUTPUT]),
     of("failovers", "List the containers, pods and stacks that are started on another host when their host fails, with their host and state", "docs/md/failover.md. States: running, off, starting, recovering (its check has not answered yet), pending (it waits for a host with room), unfenced (its host failed and is not confirmed fenced: nothing is started). FROM and WHY say where it ran before its last failover and why it moved.", 0, &[OUTPUT]),
@@ -448,7 +449,7 @@ pub static FAMILY: Family = Family {
         firecracker-containerd), HPC container images and instances (Apptainer, Enroot, Charliecloud, Sarus, Shifter), \
         Wasm modules (wasmtime, WasmEdge, Wasmer, runwasi), and the images and registries they come from. It is THE \
         client per container engine: wlen and prot use its providers. A member of the suite vift, which holds the \
-        hosts under management and the combined estate view. Never the archive containers of a package — that is ctnr.\n\n\
+        hosts under management and the combined estate view. Never the archive containers of a package — that is pkct.\n\n\
         Verb first (`aoex vcft start container`); the other order (`aoex vcft container start`) is the same command.",
     class: "product · application · member of vift · container",
     suite: Some("vift"),

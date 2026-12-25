@@ -4,7 +4,7 @@
 .SH NAME
 aoex\-vcft\-list\-events \- List vcft\*(Aqs own events: every change it made or refused, every console session, who asked, how it ended
 .SH SYNOPSIS
-\fBaoex\-vcft\-list\-events\fR [\fB\-\-container\fR] [\fB\-\-pod\fR] [\fB\-\-stack\fR] [\fB\-\-engine\fR] [\fB\-\-limit\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-list\-events\fR [\fB\-\-container\fR] [\fB\-\-pod\fR] [\fB\-\-stack\fR] [\fB\-\-engine\fR] [\fB\-\-limit\fR] [\fB\-\-dedup\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 List vcft\*(Aqs own events: every change it made or refused, every console session, who asked, how it ended.
 .PP
@@ -25,6 +25,19 @@ an engine — its endpoint URI; empty = every event; or \-\-container or \-\-pod
 .TP
 \fB\-\-limit\fR \fI<LIMIT>\fR
 at most this many events, the newest first; empty = 100
+.TP
+\fB\-\-dedup\fR \fI<DEDUP>\fR [default: false]
+true = repeated events (the same source, command, target and outcome) are one row with their count, first and last time; false (default) = every event
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program

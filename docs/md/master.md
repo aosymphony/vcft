@@ -15,7 +15,7 @@ kind: overview
 - It is THE client per container engine: wlen (AO's own task isolation) and prot (restore drills) use its providers instead of a client of their own.
 - It is a member of the suite vift, which holds the hosts under management and the combined estate view.
 - It is included in every product and suite installation: AO uses it itself — the providers run their containers through it.
-- A container here is always an OCI, system, sandboxed or HPC container; the archive containers inside a package are ctnr's.
+- A container here is always an OCI, system, sandboxed or HPC container; the archive containers inside a package are pkct's.
 - AO's own workloads (wlen's tasks, prot's drills) are listed read-only with their owner; batch HPC jobs are wlen's.
 
 | classification | product · application · member of vift · container |

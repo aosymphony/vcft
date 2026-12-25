@@ -122,9 +122,82 @@ pub fn read(target: Option<&str>, limit: usize) -> Vec<Value> {
     out
 }
 
+/// REPEATED EVENTS AS ONE (`list events --dedup true`): events of the same
+/// source, command, target and outcome are one row — the newest of them,
+/// with `count`, `first_seen` and `last_seen`. `evs` is newest first, as
+/// [`read`] gives it; the order of the rows is that of their newest event.
+/// Nothing is changed in the record itself.
+pub fn dedup(evs: Vec<Value>) -> Vec<Value> {
+    let key = |e: &Value| -> [String; 4] {
+        let s = |k: &str| e.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+        [e.get("source").and_then(Value::as_str).unwrap_or("vcft").to_string(), s("command"), s("target"), s("outcome")]
+    };
+    let mut at: std::collections::HashMap<[String; 4], usize> = std::collections::HashMap::new();
+    let mut out: Vec<Value> = Vec::new();
+    for e in evs {
+        let when = e.get("at").cloned().unwrap_or(Value::Null);
+        match at.get(&key(&e)) {
+            Some(&i) => {
+                let row = &mut out[i];
+                row["count"] = json!(row["count"].as_u64().unwrap_or(1) + 1);
+                // newest first: every later one of the same key is older
+                row["first_seen"] = when;
+            }
+            None => {
+                at.insert(key(&e), out.len());
+                let mut row = e;
+                if let Some(o) = row.as_object_mut() {
+                    o.insert("count".into(), json!(1));
+                    o.insert("first_seen".into(), when.clone());
+                    o.insert("last_seen".into(), when);
+                }
+                out.push(row);
+            }
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // tests: list events
+    #[test]
+    fn repeated_events_are_one_row_with_count_first_and_last() {
+        let ev = |at: &str, source: Option<&str>, command: &str, target: &str, outcome: &str, detail: &str| {
+            let mut v = json!({ "at": at, "user": "u", "command": command, "target": target, "outcome": outcome, "detail": detail });
+            if let Some(s) = source {
+                v["source"] = json!(s);
+            }
+            v
+        };
+        // newest first, as read() gives them
+        let evs = vec![
+            ev("2026-01-01T00:00:05Z", Some("engine"), "died", "podman:///user/web", "unexpected", "exit 137 (5)"),
+            ev("2026-01-01T00:00:04Z", None, "start container", "podman:///user/web", "ok", ""),
+            ev("2026-01-01T00:00:03Z", Some("engine"), "died", "podman:///user/web", "unexpected", "exit 137 (3)"),
+            ev("2026-01-01T00:00:02Z", Some("engine"), "died", "podman:///user/db", "unexpected", "exit 1"),
+            ev("2026-01-01T00:00:01Z", Some("engine"), "died", "podman:///user/web", "unexpected", "exit 137 (1)"),
+            // the same command and target, another outcome: its own row
+            ev("2026-01-01T00:00:00Z", None, "start container", "podman:///user/web", "failed", "no image"),
+        ];
+        let rows = dedup(evs);
+        assert_eq!(rows.len(), 4);
+        assert_eq!((rows[0]["count"].as_u64(), rows[0]["first_seen"].as_str(), rows[0]["last_seen"].as_str()), (Some(3), Some("2026-01-01T00:00:01Z"), Some("2026-01-01T00:00:05Z")));
+        assert_eq!(rows[0]["detail"], "exit 137 (5)", "the newest one's own fields");
+        assert_eq!(rows[0]["at"], "2026-01-01T00:00:05Z");
+        assert_eq!((rows[1]["command"].as_str(), rows[1]["count"].as_u64()), (Some("start container"), Some(1)));
+        assert_eq!(rows[1]["first_seen"], rows[1]["last_seen"]);
+        assert_eq!(rows[2]["target"], "podman:///user/db");
+        assert_eq!(rows[3]["outcome"], "failed");
+        // an event without a source is vcft's own: not the engine's of the same words
+        let two = dedup(vec![ev("b", Some("engine"), "x", "t", "ok", ""), ev("a", None, "x", "t", "ok", "")]);
+        assert_eq!(two.len(), 2);
+        let one = dedup(vec![ev("b", Some("vcft"), "x", "t", "ok", ""), ev("a", None, "x", "t", "ok", "")]);
+        assert_eq!((one.len(), one[0]["count"].as_u64()), (1, Some(2)));
+        assert!(dedup(Vec::new()).is_empty());
+    }
 
     // tests: list events
     #[test]

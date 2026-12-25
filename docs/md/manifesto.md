@@ -27,7 +27,7 @@ area: common
 - **5** A registry is part of the estate and is managed with it.
 - **6** Every container has one owner.
   - **6.1** AO's own workloads are shown with their owner and are not changed from vcft.
-  - **6.2** Batch HPC jobs are wlen's. The archive containers inside a package are ctnr's.
+  - **6.2** Batch HPC jobs are wlen's. The archive containers inside a package are pkct's.
 - **7** A command not yet built says so, with its phase, and exits; it never pretends to have done something.
 
 ## Maxims

@@ -388,7 +388,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "verify engine" => ops::verify_engine(&ctx, t),
         "probe engine" => ops::probe_engines(&ctx, t),
         "stats engine" => ops::stats_engine(&ctx, t, switch(sm, "follow")),
-        "list events" => ops::list_events(&ctx, t, one(sm, "limit")),
+        "list events" => ops::list_events(&ctx, t, one(sm, "limit"), switch(sm, "dedup")),
         // the platforms: the engines under management, with their credentials
         "list platforms" => platform::list(&ctx),
         "add platform" => {
