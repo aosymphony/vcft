@@ -24,7 +24,7 @@ about_long: |-
   per container engine: wlen and prot use its providers. A member
   of the suite vift, which holds the hosts under management and
   the combined estate view. Never the archive containers of a
-  package — that is ctnr.
+  package — that is pkct.
 
   Verb first (`aoex vcft start container`); the other order (`aoex
   vcft container start`) is the same command.
