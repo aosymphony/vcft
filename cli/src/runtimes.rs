@@ -77,78 +77,16 @@ pub fn isolation(name: &str, binary: Option<&str>) -> &'static str {
 }
 
 /// THE `[engine.runtimes]` TABLE of one containers.conf text: each name and
-/// its paths, in the file's order (an array may span lines; what is no such
-/// line is not read).
+/// its paths. A text that is no TOML names none (Podman itself refuses it).
 pub fn parse(text: &str) -> Vec<(String, Vec<String>)> {
-    let mut out: Vec<(String, Vec<String>)> = Vec::new();
-    let mut inside = false;
-    let mut open: Option<(String, String)> = None;
-    for raw in text.lines() {
-        let line = uncommented(raw);
-        let line = line.trim();
-        if let Some((name, mut acc)) = open.take() {
-            acc.push_str(line);
-            if line.contains(']') {
-                out.push((name, strings(&acc)));
-            } else {
-                open = Some((name, acc));
-            }
-            continue;
-        }
-        if line.starts_with('[') {
-            inside = line.trim_matches(|c| c == '[' || c == ']').trim() == "engine.runtimes";
-            continue;
-        }
-        if !inside {
-            continue;
-        }
-        let Some((k, v)) = line.split_once('=') else { continue };
-        let name = k.trim().trim_matches('"').trim_matches('\'').to_string();
-        let v = v.trim();
-        if name.is_empty() || !v.starts_with('[') {
-            continue;
-        }
-        if v.contains(']') {
-            out.push((name, strings(v)));
-        } else {
-            open = Some((name, v.to_string()));
-        }
-    }
-    out
-}
-
-/// A line without its comment (a `#` outside a string).
-fn uncommented(line: &str) -> String {
-    let mut quote: Option<char> = None;
-    let mut out = String::new();
-    for c in line.chars() {
-        match (quote, c) {
-            (None, '#') => break,
-            (None, '"') | (None, '\'') => quote = Some(c),
-            (Some(q), c) if c == q => quote = None,
-            _ => {}
-        }
-        out.push(c);
-    }
-    out
-}
-
-/// The quoted strings of an array's text.
-fn strings(array: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut quote: Option<char> = None;
-    let mut cur = String::new();
-    for c in array.chars() {
-        match quote {
-            None if c == '"' || c == '\'' => quote = Some(c),
-            None => {}
-            Some(q) if c == q => {
-                out.push(std::mem::take(&mut cur));
-                quote = None;
-            }
-            Some(_) => cur.push(c),
-        }
-    }
+    let Ok(t) = text.parse::<toml::Table>() else { return Vec::new() };
+    let runtimes = t.get("engine").and_then(|e| e.get("runtimes")).and_then(toml::Value::as_table);
+    let mut out: Vec<(String, Vec<String>)> = runtimes
+        .into_iter()
+        .flatten()
+        .filter_map(|(name, paths)| Some((name.clone(), paths.as_array()?.iter().filter_map(|p| p.as_str().map(str::to_string)).collect())))
+        .collect();
+    out.sort();
     out
 }
 
@@ -398,6 +336,7 @@ mod tests {
         assert_eq!(parse(text), vec![("crun".to_string(), vec!["/opt/crun/bin/crun".to_string()]), ("kata".to_string(), vec!["/usr/bin/kata-runtime".to_string(), "/opt/kata/bin/kata-runtime".to_string()])]);
         assert!(parse("[engine]\nruntimes = 1\n").is_empty());
         assert_eq!(parse(&drop_in_text("gv", "/usr/local/bin/runsc")), vec![("gv".to_string(), vec!["/usr/local/bin/runsc".to_string()])]);
+        assert!(parse("[engine.runtimes\nx = ").is_empty(), "no TOML");
         // a # inside a path is no comment
         assert_eq!(parse("[engine.runtimes]\nx = [\"/a#b\"]\n")[0].1, vec!["/a#b".to_string()]);
     }
@@ -436,6 +375,16 @@ mod tests {
         let sys = conf(root, None);
         assert_eq!(sys.drop_ins, root.join("etc/containers/containers.conf.d"));
         assert!(classes(root, &sys).iter().all(|k| k.name != "gv"));
+    }
+
+    // tests: list runtimes, show runtime
+    #[test]
+    fn a_class_whose_binary_is_not_there_is_listed_and_not_usable() {
+        let k = |binary: Option<&str>| Class { name: "kata".into(), paths: vec!["/usr/bin/kata-runtime".into()], binary: binary.map(str::to_string), source: "/etc/containers/containers.conf".into(), added: false };
+        let gone = row("podman:///user", "crun", &k(None));
+        assert_eq!((gone["usable"].as_bool(), gone["binary"].is_null(), gone["default"].as_bool()), (Some(false), true, Some(false)));
+        let there = row("podman:///user", "kata", &k(Some("/usr/bin/kata-runtime")));
+        assert_eq!((there["usable"].as_bool(), there["default"].as_bool()), (Some(true), Some(true)));
     }
 
     // tests: show runtime, add runtime

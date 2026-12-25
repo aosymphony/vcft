@@ -733,6 +733,21 @@ pub fn show(ctx: &Ctx, target: Option<&String>) -> Done {
 mod tests {
     use super::*;
 
+    // tests: list stacks, show stack
+    #[test]
+    fn a_stack_others_made_is_its_containers_and_how_many_run() {
+        let c = |name: &str, state: &str, labels: &[(&str, &str)]| pm::json::Container { name: name.into(), state: state.into(), labels: labels.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), ..Default::default() };
+        // an engine vcft keeps no stack of
+        let e = Entry { uri: "podman://unit-test.invalid".into(), ..Default::default() };
+        let cs = [c("shop-web-1", "running", &[(PROJECT, "shop"), ("com.docker.compose.service", "web")]), c("shop-db-1", "exited", &[(PROJECT, "shop")]), c("job", "exited", &[(UNIT, "job.service")]), c("alone", "running", &[])];
+        let l = rows(&e, &cs);
+        let of = |n: &str| l.iter().find(|v| v["name"] == n).unwrap_or_else(|| panic!("{n}: {l:?}"));
+        assert_eq!(l.len(), 2, "a container of no stack is none: {l:?}");
+        assert_eq!((of("shop")["kind"].as_str(), of("shop")["state"].as_str(), of("shop")["by"].as_str()), (Some("compose"), Some("1/2 running"), Some("others")));
+        assert_eq!(of("shop")["containers"][0]["service"], "web");
+        assert_eq!((of("job")["kind"].as_str(), of("job")["state"].as_str()), (Some("unit"), Some("0/1 running")));
+    }
+
     // tests: apply stack, update stack, rollback stack
     #[test]
     fn a_containers_mark_changes_with_its_definition_and_holds_no_value() {

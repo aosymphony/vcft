@@ -401,7 +401,7 @@ mod tests {
         assert_eq!(network_rm("net1", false), v(&["network", "rm", "net1"]));
     }
 
-    // tests: create pod, start pod, stop pod, restart pod, delete pod
+    // tests: create pod, start pod, stop pod, restart pod, delete pod, stop stack, delete stack
     #[test]
     fn the_pod_calls() {
         assert_eq!(pod_create("pod1", &["8080:80".to_string()], &[("env".into(), "test".into())]), v(&["pod", "create", "--name", "pod1", "--publish", "8080:80", "--label", "env=test"]));
