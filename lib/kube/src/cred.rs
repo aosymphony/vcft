@@ -18,8 +18,8 @@
 //! A value set directly wins over the kubeconfig's. Inline data of a
 //! kubeconfig (`certificate-authority-data`, `client-certificate-data`,
 //! `client-key-data`) is written to files of the call's own (a directory
-//! 0700, files 0600, removed when the call ends): curl and openssl take
-//! files.
+//! 0700, files 0600, removed when the call ends): the transports
+//! take files.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

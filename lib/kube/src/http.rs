@@ -76,7 +76,7 @@ pub fn request(r: &Req, tls: &Tls, timeout: Option<u32>) -> Result<fndn_http::Re
     if let Some(b) = &r.body {
         q = q.bytes(b.as_bytes().to_vec());
     }
-    Ok(q.tls(fndn_http::TlsOpts { ca_file: tls.ca.clone(), cert_file: tls.cert.clone().filter(|_| tls.key.is_some()), key_file: tls.key.clone().filter(|_| tls.cert.is_some()), insecure: tls.insecure }))
+    Ok(q.tls(fndn_http::TlsOpts { ca_file: tls.ca.clone(), cert_file: tls.cert.clone().filter(|_| tls.key.is_some()), key_file: tls.key.clone().filter(|_| tls.cert.is_some()), insecure: tls.insecure, ..Default::default() }))
 }
 
 /// A URL as it may be said: without its query.

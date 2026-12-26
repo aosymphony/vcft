@@ -8,11 +8,10 @@
 //! in it — all over the cluster's API, with the credentials of the
 //! platform (a bearer token, or a kubeconfig; the cluster's CA).
 //!
-//! THE TRANSPORT ([`http`]) is curl for the API's calls (its whole
-//! request — URL, headers with the token, body — is read from its standard
-//! input, so no secret is on a command line `ps` shows) and, for the exec
-//! terminal ([`exec`]), a websocket this crate speaks itself over a TLS
-//! stream of `openssl s_client` — vcft links no TLS library of its own.
+//! THE TRANSPORT ([`http`]) is the fleet's HTTP leg for the API's calls (in
+//! this process, so no secret is on a command line `ps` shows) and, for the
+//! exec terminal ([`exec`]), a websocket this crate speaks itself over the
+//! fleet's TLS stream (`fndn_tls::stream`).
 //! The tests answer from recorded answers of a real cluster.
 //!
 //! THE RIGHTS ([`api::RIGHTS`]): `verify` asks the cluster, right by right

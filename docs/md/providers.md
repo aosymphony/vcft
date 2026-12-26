@@ -104,7 +104,7 @@ topic: providers
 | `INSECURE` | `true` leaves a lab's certificate unchecked |
 | `SSH_DIAL` | the command that joins ssh to the engine's socket where it is not `docker system dial-stdio` |
 
-- The client speaks HTTP/1.1 over the stream itself (`vcft-wire`); TLS is `openssl s_client` and ssh is `ssh`, each a child whose standard input and output are the stream.
+- The client speaks HTTP/1.1 over the stream itself (`vcft-wire`); TLS is the fleet's own (the engine's certificate names its address as a subject alternative name and is checked before anything is sent) and ssh is `ssh`, a child whose standard input and output are the stream.
 - A container on an engine is `<engine-uri>/<name>`.
 - Built: the version, the containers, the images, one container, start, stop, restart, kill, pause, unpause, the log (followed too) and exec — a command, or a shell in a terminal (the console).
 - Not built on Docker Engine: create, run, delete, update, commit, the image changes, volumes, networks, snapshots.

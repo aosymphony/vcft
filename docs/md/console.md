@@ -36,7 +36,7 @@ topic: console
 
 - The same command and the same window: `aoex vcft exec container --container <platform>/<namespace>/<pod>/<container> --tty true`, run by the worker in its pseudo-terminal; the browser's side is unchanged.
 - vcft opens the pod's `exec` on the cluster's API and upgrades it to a websocket in the subprotocol `v5.channel.k8s.io` (else `v4.channel.k8s.io`, `channel.k8s.io`): every binary message starts with its channel — 0 what is typed, 1 the container's output, 2 its error output, 3 how the command ended (its exit code), 4 the terminal's size (`{"Width":cols,"Height":rows}`).
-- The stream under the websocket is TLS by `openssl s_client` with the cluster's CA (and the client certificate where the credentials are one); the token goes in the upgrade's headers inside that stream, never on a command line.
+- The stream under the websocket is TLS with the cluster's CA (and the client certificate where the credentials are one), checked before anything is sent: the certificate names the cluster's address as a subject alternative name, one that carries it only in its common name is refused; the token goes in the upgrade's headers inside that stream, never on a command line.
 - The shell is bash where the image has it, else sh, with `TERM=xterm-256color`; the terminal's size is sent at the start and at every resize.
 - The session needs the rights `get` and `create` on `pods/exec` (`verify engine` asks them); without them the API's refusal is said and no session is recorded as opened.
 - Closing the window hangs up: vcft closes the websocket and ends the shell inside the container by its pid (HUP, then KILL), as on Podman — the pid file `/tmp/.vcft-session-<id>` goes with the session.
