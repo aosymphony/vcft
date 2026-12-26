@@ -92,9 +92,11 @@ fn a_waiting_reader_ends_with_the_stream_and_a_terminal_waits_past_the_timeout()
     let pki = TestPki::new(CertKind::EcdsaP256).unwrap();
     let (port, _brought) = engine(&pki, false);
     let e = Endpoint::Tls { host: "127.0.0.1".into(), port, ca: Some(pki.ca_pem.clone()), cert: None, key: None, insecure: false };
-    let short = e.dial(Duration::from_secs(1)).unwrap();
-    let (mut r, _w, _end) = short.split();
-    assert!(r.read(&mut [0u8; 8]).is_err(), "a read is bounded");
+    // the engine serves one connection at a time: this one ends first
+    {
+        let (mut r, _w, _end) = e.dial(Duration::from_secs(1)).unwrap().split();
+        assert!(r.read(&mut [0u8; 8]).is_err(), "a read is bounded");
+    }
     let s = e.dial(Duration::from_secs(1)).unwrap();
     s.no_timeout();
     let (mut r, _w, mut end) = s.split();
