@@ -19,7 +19,7 @@ topic: snapshots
 - `create snapshot --snapshot-kind commit|checkpoint` takes one; `--name` names it, unique per container.
 - A snapshot records its owner (the operator who asked; a prot or snap run that asked names itself), when it was taken and its retention (`--retention 7d`, empty = until deleted).
 - A commit pauses the container for the moment of the commit; a checkpoint leaves it running (`--leave-running true`) unless asked to stop it.
-- Checkpoint on a rootless engine is refused before anything is asked (`VCFT1052E`): Podman checkpoints only as root. This host's Podman is rootless; CRIU 3.19 is installed.
+- Checkpoint on a rootless engine is refused before anything is asked (`VCFT1052E`): Podman checkpoints only as root.
 
 ## The commands
 
@@ -36,7 +36,7 @@ topic: snapshots
 - commit: the container is cloned from the snapshot's image with its own configuration (`podman container clone`: ports, mounts, environment, labels, limits), the old one deleted, the clone renamed to the container's name and started when the container was running.
 - checkpoint: the container is deleted and restored from the archive under its name (`podman container restore --import`), running where it was.
 - The volumes of the container are not part of a snapshot and stay as they are: a revert never touches a volume.
-- A revert on env=prod needs an approval (the closed source build's four eyes).
+- A revert asks no second person: the socket for a four-eyes rule on env=prod is there, no edition registers one yet.
 - `--dry-run` shows the engine's calls; nothing changes.
 
 ## Snapshots and the rest of vcft

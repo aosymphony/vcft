@@ -44,7 +44,7 @@ topic: failover
 
 ### The edition
 
-- Container failover is in the Enterprise edition only, as VM failover is (decision 12-04): the licence's feature `container-failover`.
+- Container failover is in the Enterprise edition only, as VM failover is: the licence's feature `container-failover`.
 - An open source estate refuses `add failover` and `watch failovers`, each with one sentence.
 - What stays possible there: `list failovers`, `status failover`, `verify start`, `remove failover`.
 
@@ -128,7 +128,7 @@ topic: failover
 - A container goes only to a host whose container watch runs (the feature `vcft`: its beat moved within `vcft.failover.after`); a VM only to a host whose libvirt asks the gate (`gate`).
 - The classes' rules are the estate's (family estm): `estm.class.<class>.nodes`, `estm.class.<class>.spread: nodes` — the same for VMs and containers; a service-class workload is never placed so that all of the class is on one host.
 - A container without a CPU or memory limit asks for no room: said at `add failover`.
-- The host watch writes the answer into the state: the container's `host` is the new one, `from` the old one, `moved_why` why (`ao01 was fenced`).
+- The host watch writes the answer into the state: the container's `host` is the new one, `from` the old one, `moved_why` why (`node1 was fenced`).
 - The named host's container watch makes it from the definition and starts it:
 
 | Kind | Made by |
@@ -177,7 +177,7 @@ topic: failover
 1. Its failover containers do not start: no restart policy, no `[Install]` starts them, and `start container` asks the state.
 2. The host watch lets the host in; the container watch stops and removes what is left of containers that run elsewhere now.
 3. A container that still waited for room may be placed on it again.
-4. Failing back is not built: `remove failover` on the host that runs it, the container moved by hand, `add failover` again.
+4. Failing back is an operator's command, never by itself: `aoex vcft migrate container` moves a failover container back ([migration.md](migration.md)).
 
 - After a fence by Ceph alone the host may have only hung and woken up with the containers in its memory: they cannot write to Ceph (it refuses them), and the container watch stops them at its first round. For that time the address is there twice. With `bmc` this does not happen: the host has no power.
 
@@ -202,13 +202,13 @@ topic: failover
 | what may fail over, each refusal by name | vcft's unit tests (`failover.rs`) |
 | an open source estate refuses it; an orchestrator's container is never doubled; a floating address is refused; `list failovers`, `status failover` and `verify start` read the one state (VMs beside containers), the gate answers yes on the host the state names only, and nowhere while it is fencing | `cli/tests/failover_cli.rs` (no engine asked) |
 | two stand-in nodes with the real Podman (each its own store, one estate store of three nodes): what may not fail over is refused by name; before the fence is confirmed nothing is placed and nothing starts; after it the next node's container watch makes the container from its definition (image by digest, labels, limits) and starts it, the journal says `moved` (from, to, why), its check says recovered; the fenced node puts its copy down, `start container` there is refused, let in again it removes the copy; the host watch's put-down stops it and it starts again after | `cli/tests/failover_real.rs` with `AO_VCFT_LIVE=1` |
-| a failover on the estate's nodes (ao01–ao03), the time it takes | not run: switched on with the operator, lab first (as VM failover was) |
+| a failover on the estate's nodes, the time it takes | not run: switched on with the operator, lab first (as VM failover was) |
 
 ## 11 · Not there
 
 - A floating address that moves with the container.
 - Moving the route of a proxy (pa-routes) by vcft itself: the event says where the container runs.
-- Failing back by itself.
+- Failing back by itself (it is the operator's `migrate container`).
 - A definition kept true by itself after a change of the container (`add failover` again).
 - A stack vcft did not bring up (a compose project another program made): its containers fail over one by one, or `apply stack` takes it over first.
 - A container of an engine other than a node's own Podman (Docker Engine, Incus, Proxmox LXC).

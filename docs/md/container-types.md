@@ -23,16 +23,16 @@ topic: container-types
 
 | State | Meaning |
 |---|---|
-| live | run against the real engine on the build host, through `aoex vcft` |
+| live | run against the real engine, through `aoex vcft`; the row names the version and what was not run |
 | recordings | the client is built and tested on the engine's answers written from its documentation, and through the CLI with stand-in programs; never run against the engine |
-| declared | the engine is in the table and is offered greyed; no client in this state of the code |
+| declared | the engine is in the table and is offered greyed; its client is not built |
 
 ## The coverage
 
 | Engine | Type | List | Power | Console | Logs | State | How reached |
 |---|---|---|---|---|---|---|---|
 | Podman | oci | yes | start, stop, restart, kill, pause, unpause | exec | yes, followed | live | the `podman` command: the caller's, the host's socket, ssh |
-| Docker Engine | oci | yes | start, stop, restart, kill, pause, unpause | exec | yes, followed | live on the same API as Podman serves it | Docker Engine API: unix socket, TLS, ssh |
+| Docker Engine | oci | yes | start, stop, restart, kill, pause, unpause | exec | yes, followed | live: Docker Engine 29 over its unix socket; TLS on the same API as Podman serves it; ssh not run | Docker Engine API: unix socket, TLS, ssh |
 | Kubernetes (OpenShift, OKD, K3s) | orchestrator | the pods with the containers inside, the workloads (Deployments, StatefulSets, DaemonSets) | restart workload (rollout restart), scale workload, delete pod; start, stop, pause and kill of a container refused | exec (the API's websocket) | yes, followed | live: kind (Kubernetes v1.37.0) read and changed, a lab K3s read | the cluster's API with a bearer token or a kubeconfig |
 | Docker Swarm | orchestrator | the services' tasks (containers), the services (workloads), the nodes, the stacks, the networks; the names of the secrets and configs | restart, scale, update, rollback and delete workload, update node (active, pause, drain); start, stop, pause and kill of a container refused | refused: the node's own Docker engine has the session | yes, followed | live: Docker 29.10, two nodes, services on the host's network; overlay networks and published ports not proven | the Docker Engine API of a manager: unix socket, TLS, ssh |
 | Nomad | orchestrator | the tasks of the allocations (containers), the jobs by task group (workloads), the nodes | restart, scale, update, rollback and delete workload, update node (active, pause, drain); start, stop, pause and kill of a container refused | refused: the Docker engine of its node has the session | yes; followed: the standard output | live: Nomad 2.1, one node, the docker driver; the ACL token and a drain on recordings | the HTTP API of an agent, TLS, an ACL token |
@@ -42,8 +42,8 @@ topic: container-types
 | LXD | system | as Incus | start, stop, restart | `lxc exec` | the console log, read, not followed | recordings | REST over unix socket / HTTPS |
 | LXC | system | yes | start, stop, restart | `lxc-attach` | refused: LXC keeps a container's output only when it was started with a log file | recordings | `lxc-ls`, `lxc-start`, `lxc-stop`, `lxc-attach` |
 | systemd-nspawn | system | the running containers and the images that rest | start, poweroff, reboot | `machinectl shell` | the unit's journal, followed | live for verify and the list (systemd 257); containers, acts, journal and shell on recordings | `machinectl`, `journalctl` |
-| Proxmox LXC | system | yes | start, stop, restart, kill | the container's terminal | no: the log stays inside | live | Proxmox VE REST API |
-| OpenVZ / Virtuozzo | system | — | — | — | — | declared: the client is closed source and is not built | — |
+| Proxmox LXC | system | yes | start, stop, restart, kill | the container's terminal | no: the log stays inside | live: Proxmox VE 8.4 | Proxmox VE REST API |
+| OpenVZ / Virtuozzo | system | — | — | — | — | declared: the client is not built | — |
 | Apptainer / SingularityCE | hpc | the caller's instances | start from its image, stop, restart | exec in the instance | the instance's two log files, followed | live: Apptainer 1.5, unprivileged | `apptainer instance …`, `apptainer exec instance://…` |
 | Enroot | hpc | the caller's root filesystems and the containers that run on them | refused: a container starts and ends with its job; a root filesystem at rest is deleted | exec in a running one | refused: the job's output | live: Enroot 4.2, unprivileged | `enroot list --fancy`, `enroot exec`, `enroot remove` |
 | podman-hpc | hpc | the containers of its own store | start, stop, restart, delete | exec | yes, followed | live: podman-hpc 1.2, rootless | `podman-hpc …`, on the node or over ssh |
@@ -58,7 +58,7 @@ topic: container-types
 | Spin | wasm | the applications vcft keeps, with their address | start, stop, restart; a new one from an application | refused: an application has no shell | yes | live for kept applications; the Spin shim written, not run | `spin up` as a process of the account; the shim's containers through `nerdctl` |
 | FreeBSD jails | non-linux | the running and the configured jails | start, stop, restart from the jail's configuration | `jexec` | the console log of its start | live: FreeBSD 14.5 (`jail-live`) | `jls`, `jail`, `jexec` over ssh or on the host |
 | Solaris / illumos zones | non-linux | every configured zone but the global one | boot, halt or shutdown, reboot | `zlogin` | the zone's `/var/adm/messages` | recordings | `zoneadm`, `zlogin` over ssh or on the host |
-| Windows containers | non-linux | the engine's containers with their isolation | start, stop, restart; a new one from an image | `cmd` in the container | yes, followed | recordings | the Docker Engine of the Windows host: TCP, TLS or ssh, through the `docker` client |
+| Windows containers | non-linux | the engine's containers with their isolation | start, stop, restart; a new one from an image | `cmd` in the container | yes, followed | live: Windows Server 2025 with Docker Engine 29 over TCP — a process-isolated container verified, listed, run, a command in it, logs, restart, stop; a Hyper-V-isolated one run; TLS, ssh and a session with a terminal not run | the Docker Engine of the Windows host: TCP, TLS or ssh, through the `docker` client |
 
 ## The rules
 

@@ -29,9 +29,9 @@ kind: reference
 | Command | the command argument, `--entrypoint` | the command argument, `--entrypoint` | `entrypoint` | `--command`, `--args` |
 | Labels | `--label` | `--label` | `tags` | `--label` |
 | Description | `--annotation` (to verify) | `--annotation` | `description` | not built |
-| User | `--user` | `--user` | `--user` |
-| Working directory | `--workdir` | `--workdir` | `--workdir` |
-| Host name | `--hostname` | `--hostname` | `--hostname` |
+| User | `--user` | `--user` | `unprivileged` (the whole container) | `--user` |
+| Working directory | `--workdir` | `--workdir` | none | `--workdir` |
+| Host name | `--hostname` | `--hostname` | `hostname` | `--hostname` |
 | Terminal | `--tty`, `--interactive` | `--tty`, `--interactive` | `console`, `tty` | `--tty` |
 | Runtime | `--runtime` | `--runtime` | none | `--runtime` |
 | Pod | none | `--pod` | none | `--pod` |
@@ -42,12 +42,12 @@ kind: reference
 | Parameter | Docker | Podman | Proxmox LXC | AO |
 |---|---|---|---|---|
 | CPU limit | `--cpus` | `--cpus` | `cpulimit` | `--cpus` |
-| CPU weight | `--cpu-shares` | `--cpu-shares` | `--cpu-weight` (low, normal, high, a weight) |
-| CPU pinning | `--cpuset-cpus`, `--cpuset-mems` | `--cpuset-cpus`, `--cpuset-mems` | `--cpu-pin` |
+| CPU weight | `--cpu-shares` | `--cpu-shares` | `cpuunits` | `--cpu-weight` (low, normal, high, a weight) |
+| CPU pinning | `--cpuset-cpus`, `--cpuset-mems` | `--cpuset-cpus`, `--cpuset-mems` | none (to verify) | `--cpu-pin` |
 | Memory limit | `--memory` | `--memory` | `memory` | `--memory` |
-| Memory reservation | `--memory-reservation` | `--memory-reservation` | `--memory-reserve` |
-| Swap | `--memory-swap` | `--memory-swap` | `--swap` |
-| Processes | `--pids-limit` | `--pids-limit` | `--pids-limit` |
+| Memory reservation | `--memory-reservation` | `--memory-reservation` | none | `--memory-reserve` |
+| Swap | `--memory-swap` | `--memory-swap` | `swap` | `--swap` |
+| Processes | `--pids-limit` | `--pids-limit` | none (to verify) | `--pids-limit` |
 | Shared memory | `--shm-size` | `--shm-size` | none | not built |
 | Limits of the processes | `--ulimit` | `--ulimit` | none | not built |
 
@@ -56,12 +56,12 @@ kind: reference
 | Parameter | Docker | Podman | Proxmox LXC | AO |
 |---|---|---|---|---|
 | Mounts | `--volume`, `--mount` | `--volume`, `--mount` | `mp[n]` | `--volume` |
-| Read-only root | `--read-only` | `--read-only` | `--read-only on` |
+| Read-only root | `--read-only` | `--read-only` | `rootfs …,ro=1` (to verify) | `--read-only on` |
 | Temporary file system | `--tmpfs` | `--tmpfs` | none | not built |
 | Network | `--network` | `--network` | `net[n] bridge=` | `--network` |
 | Published ports | `--publish` | `--publish` | none (a container has its own address) | `--publish` |
 | Address | `--ip`, `--ip6`, `--mac-address` | `--ip`, `--ip6`, `--mac-address` | `net[n] ip=, ip6=, hwaddr=` | not built |
-| DNS | `--dns`, `--dns-search`, `--dns-option` | `--dns`, `--dns-search`, `--dns-option` | `--dns`, `--dns-search` |
+| DNS | `--dns`, `--dns-search`, `--dns-option` | `--dns`, `--dns-search`, `--dns-option` | `nameserver`, `searchdomain` | `--dns`, `--dns-search` |
 | Host entries | `--add-host` | `--add-host` | none | not built |
 | VLAN, rate, firewall | none | none | `net[n] tag=, rate=, firewall=` | none (an engine's network) |
 
@@ -69,10 +69,10 @@ kind: reference
 
 | Parameter | Docker | Podman | Proxmox LXC | AO |
 |---|---|---|---|---|
-| Devices | `--device` | `--device` | `--device` |
-| GPU | `--gpus` | `--gpus`, `--device nvidia.com/gpu=…` (CDI) | `--gpu` (through CDI) |
-| Capabilities | `--cap-add`, `--cap-drop` | `--cap-add`, `--cap-drop` | `--cap-add`, `--cap-drop` (ALL refused for --cap-add) |
-| Security options | `--security-opt` | `--security-opt` | `--security-opt` (unconfined refused) |
+| Devices | `--device` | `--device` | `dev[n]` | `--device` |
+| GPU | `--gpus` | `--gpus`, `--device nvidia.com/gpu=…` (CDI) | `dev[n]` | `--gpu` (through CDI) |
+| Capabilities | `--cap-add`, `--cap-drop` | `--cap-add`, `--cap-drop` | `features` (nesting, keyctl, fuse, mknod, mount) | `--cap-add`, `--cap-drop` (ALL refused for --cap-add) |
+| Security options | `--security-opt` | `--security-opt` | `unprivileged`, `features` | `--security-opt` (unconfined refused) |
 | Privileged | `--privileged` | `--privileged` | `unprivileged=0` | none: refused by AO's rules |
 | Secrets | `--secret` (swarm) | `--secret` | none | `--secret` |
 | Environment | `--env` | `--env` | `env` | `--env` |
@@ -82,11 +82,11 @@ kind: reference
 | Parameter | Docker | Podman | Proxmox LXC | AO |
 |---|---|---|---|---|
 | Restart policy | `--restart` | `--restart` | `onboot` | `--restart` |
-| Restart delay | none (Docker backs off by itself) | none (to verify) | none: Podman and Docker have no restart delay |
-| Stop signal | `--stop-signal` | `--stop-signal` | `--stop-signal` |
-| Stop timeout | `--stop-timeout` | `--stop-timeout` | `--stop-timeout`; `stop container --timeout` per stop |
+| Restart delay | none (Docker backs off by itself) | none (to verify) | `startup up=` | none: Podman and Docker have no restart delay |
+| Stop signal | `--stop-signal` | `--stop-signal` | none | `--stop-signal` |
+| Stop timeout | `--stop-timeout` | `--stop-timeout` | `startup down=` | `--stop-timeout`; `stop container --timeout` per stop |
 | Health check | `--health-cmd`, `--health-interval`, `--health-retries` | the same | none | `--health-cmd`, `--health-interval`, `--health-retries` |
-| Logging | `--log-driver`, `--log-opt` | `--log-driver`, `--log-opt` | `--log-driver`, `--log-opt` |
+| Logging | `--log-driver`, `--log-opt` | `--log-driver`, `--log-opt` | the host's journal | `--log-driver`, `--log-opt` |
 | Init process | `--init` | `--init` | `entrypoint` (`/sbin/init`) | not built |
 
 ## What comes next

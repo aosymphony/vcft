@@ -10,11 +10,11 @@ kind: architecture
 
 ## The place in the suite
 
-- The suite vift holds what its members share: the hosts under management, the model and the endpoint URIs, the clients of platforms that serve both members (Incus, Proxmox VE, OCI distribution), the combined estate view, the cross-member commands.
+- The suite vift holds what its members share: the hosts under management, the model and the endpoint URIs, the combined estate view, the cross-member commands.
 - vvft holds the VM platform clients, VM templates, VM disk images, VM snapshots and standalone microVMs.
 - vcft holds the OCI, system container, HPC and Wasm engine clients, the runtime classes, images, registries, signing, scanning and stacks.
-- The members build with the suite's library crates (the `lib` plane); the suite installs its members (`DEP_FAMILIES`).
-- A platform that serves both members (Incus, Proxmox VE) has its client in the suite, so that no member depends on a sibling.
+- The suite installs its members (`DEP_FAMILIES`) and calls their commands.
+- A platform that serves both members: Proxmox LXC uses vvft's transport and login (`vvft-remote`); vcft's Incus client is its own, for the containers, and vvft's is its own, for the virtual machines.
 
 ## The crates
 
@@ -23,8 +23,13 @@ kind: architecture
 | `vcft-lib-core` | `lib/core` | the command table (`surface.rs`: every command, action first, its help, flags and phase; the released forms renamed), the providers (`providers.rs`) and the commands every VIFT family shares — `info`, `docs`, `config`, `check` and the catalogued answer of a command not built yet |
 | `vcft-podman` | `lib/podman` | the Podman provider: the engine reached through `podman` (rootless, rootful, remote), its containers, pods, images, volumes, networks, statistics and checkpoints read from its JSON answers; the calls a change makes, built apart so a dry run shows them; the base-image catalogue |
 | `vcft-wire` | `lib/wire` | the wire to an engine's API: a byte stream to it (a unix socket, TCP, TLS through `openssl s_client`, ssh), HTTP/1.1 over that stream with streamed bodies and the upgrade to a raw stream, a websocket client |
-| `vcft-docker` | `lib/docker` | the Docker Engine provider: the Engine API — version, containers, images, the power acts, the log, exec (a command, or a shell in a terminal) |
+| `vcft-docker` | `lib/docker` | the Docker Engine provider: the Engine API — version, containers, images, the power acts, the log, exec (a command, or a shell in a terminal); Docker Swarm: services, tasks, nodes, stacks |
 | `vcft-proxmox` | `lib/proxmox` | the Proxmox LXC provider: a Proxmox VE cluster's containers over its API with vvft's transport and login (`vvft-remote`) — list, state, the power tasks, the console (termproxy) |
+| `vcft-kube` | `lib/kube` | the Kubernetes provider (Kubernetes, OpenShift / OKD, K3s): namespaces, pods, workloads, the log, the exec terminal, the rights the credentials hold |
+| `vcft-nomad` | `lib/nomad` | the Nomad provider over the cluster's HTTP API: nodes, jobs, the tasks of the allocations, the changes of a job |
+| `vcft-engines` | `lib/engines` | the engines beside Podman and Docker, one module each: containerd and the CRI, Incus, LXD, LXC, systemd-nspawn, Apptainer, Enroot, podman-hpc, Charliecloud, Sarus, wasmtime |
+| `vcft-types` | `lib/types` | the sandboxed, WebAssembly, HPC and non-Linux engines: gVisor, Kata Containers, Firecracker, WasmEdge, Spin, Shifter, FreeBSD jails, Solaris / illumos zones, Windows containers |
+| `vcft-images` | `lib/images` | registries asked, signatures read, written and checked, the scanner's answer judged |
 | `aoex-vcft` | `cli` | the command, a library and its binary: the clap tree built from the table, the two syntax orders (clap `command_spec::syntax_order`), the access check (`rights.rs`), the engine registry, vcft's events, the operations; `serve` through clap `command_spec::rest` |
 
 - The table is the one definition: the man pages (`cli/man`), the CLI spec (`specs/run/cli/cli.yaml`) and the atomic cards (`specs/run/wf/atomic`) are generated from it.
@@ -65,8 +70,8 @@ kind: architecture
 
 ## One provider, several users
 
-- The client of a provider lives in exactly one place: the member whose purpose is to drive it, or the suite when both members drive it.
-- Other families contribute their own parts (prot restore targets and drill sandboxes, snap snapshots, disc discoverers, extr extraction, wlen task runtimes) and build with that client crate.
+- The rule: the client of a provider lives in the member whose purpose is to drive it, and other families build with it.
+- Other families contribute their own parts (prot restore targets and drill sandboxes, snap snapshots, disc discoverers, extr extraction, wlen task runtimes); today they drive an engine with a client of their own ([promises.md](promises.md) 3.1).
 - Workloads that belong to AO itself are marked (`ao.owner=<family>`, `ao.run=<id>`), listed read-only with their owner, and out of reach of the grants on customer workloads.
 
 ## Rights
@@ -81,7 +86,7 @@ kind: architecture
 | add engine, remove engine, add platform, remove platform, import platforms, add registry, update registry, remove registry, create image-rule, delete image-rule | configure |
 
 - The scope of a grant is `ao:vcft:<object-kind>:<uri>`, so a grant can be narrowed to a host, an engine or a label.
-- Destructive operations on workloads labelled env=prod need an approval by a second person (the closed source build's rule, registered in the socket `ext`).
+- Destructive operations on workloads labelled env=prod need an approval by a second person only where an edition registers that rule in the socket `ext` (`four_eyes`); no edition registers one yet.
 - Append-only records (events, console sessions, runs) have no update and no delete.
 
 ## The boundaries

@@ -377,7 +377,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 ```sh
 aoex vcft info
 aoex vcft list containers
-aoex vcft list containers --node ao02 --class infra
+aoex vcft list containers --node node2 --class infra
 aoex vcft list containers --class service --state stopped --output json
 aoex vcft pull image --source docker.io/library/ubuntu:24.04
 aoex vcft create container --container podman:///user/ao-example-ctr --image docker.io/library/ubuntu:24.04
@@ -389,7 +389,7 @@ aoex vcft show file --container podman:///user/ao-example-ctr --path /var/log/ap
 aoex vcft create snapshot --container podman:///user/ao-example-ctr --name before-patch
 aoex vcft update container --container podman:///user/web --image docker.io/library/nginx:1.28 --dry-run true
 aoex vcft rollback container --container podman:///user/web
-aoex vcft migrate container --container podman+node://ao01/system/web --host host:ao02 --copy-storage true
+aoex vcft migrate container --container podman+node://node1/system/web --host host:node2 --copy-storage true
 aoex vcft detect software --container podman:///user/web
 aoex vcft apply stack --source ./shop/compose.yaml
 aoex vcft rollback stack --stack podman:///user/stack/shop

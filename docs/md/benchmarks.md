@@ -143,7 +143,7 @@ The card is `specs/bench/vcft.yaml`; its steps call `scripts/bench/vcft-bench.sh
 | op/ao `report.py self-test` | the families' phase documents (vcft's own MB/s and ms) |
 | CLI scenario `vcft-benchmark` | the card listed, its plan, the self-tests, a smoke run through the workflow engine with real rootless podman (starts, density, execs; no network), a recorded run |
 
-- The smoke run on ao01 (rootless podman 6.1, the run's store on tmpfs, a throwaway arti `aoex arti serve` on the loopback with a local OCI repository and a read token in a 0600 file): warm start p50 186 ms, cold start (the archive's load and the start) p50 415 ms, pull from docker.io 3.6 MB/s, through arti 38 MB/s, 5 containers at once in 0.21 s (0.9 MB each), exec p50 142 ms; nothing of the run left, the account's store untouched.
+- The smoke run on the build host (rootless podman 6.1, the run's store on tmpfs, a throwaway arti `aoex arti serve` on the loopback with a local OCI repository and a read token in a 0600 file): warm start p50 186 ms, cold start (the archive's load and the start) p50 415 ms, pull from docker.io 3.6 MB/s, through arti 38 MB/s, 5 containers at once in 0.21 s (0.9 MB each), exec p50 142 ms; nothing of the run left, the account's store untouched.
 
 ## How to run
 
