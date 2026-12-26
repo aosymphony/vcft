@@ -56,7 +56,7 @@ kind: analysis
 ### 2.2 The standard row groups
 
 - The groups and their ids: [`ao/docs/md/gap-analysis-standard-rows.md`](../../../ao/docs/md/gap-analysis-standard-rows.md).
-- Notification destinations (N1–N26): vcft's notices are a run's, its engine watch's and its failover's (`vcft.engine.container-unexpected`, `vcft.engine.lost`, through ntfr) — the grade is the notifier ntfr's for the destination: full where ntfr has the typed channel, partial where a run against the real service is missing, missing where ntfr lacks it (SNMP).
+- Notification destinations (N1–N26): vcft's notices are a run's, its engine watch's and its failover's (`vcft.engine.container-unexpected`, `vcft.engine.lost`, through ntfr) — the grade is the notifier ntfr's for the destination: full where ntfr has the typed channel, partial where a run against the real service is missing.
 - User exits (UX1–UX9): the shared parser's exit points.
 - Run constraints (RC1–RC6): every command runs under wlen like every family's; graded as the fleet's shared layer.
 - Event correlation (EC1–EC6): vcft records its events (`list events`, `watch events`) and shows repeated ones as one (`list events --dedup true`, EC1); it does not group them by rule or topology (EC2–EC6).
@@ -82,7 +82,7 @@ kind: analysis
 | N16 | Prometheus Alertmanager | **full** — ntfr's typed channel; vcft's notices go through ntfr | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N17 | Syslog / CEF | **full** — ntfr's typed channel; vcft's notices go through ntfr | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N18 | Splunk HEC (HTTP Event Collector) | **full** — ntfr's typed channel; vcft's notices go through ntfr (not proven against the real service) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N19 | SNMP trap | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N19 | SNMP trap | **full** — ntfr's typed channel (proven against net-snmp) | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N20 | ServiceNow incident | **partial** — ntfr's desk destination in the closed source part; no recorded run against a real instance | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N21 | Jira issue | **partial** — ntfr's desk destination in the closed source part; no recorded run against a real instance | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N22 | Own incident record (AO: an icsf incident; elsewhere: the product's own incident or ITSM module) | **full** — ntfr's desk destination `icsf`; vcft's notices take the same route | to verify | to verify | to verify | to verify | to verify | to verify | to verify |

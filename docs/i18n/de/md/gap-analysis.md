@@ -1,6 +1,6 @@
 ---
 kind: analysis
-translated_from: {source: md/gap-analysis.md, sha256: 5cec4fb3bcead63510380510d63b0eaaa0772f7b2c944e489b71181a1a9f2294, lang: de}
+translated_from: {source: md/gap-analysis.md, sha256: c105a4ff593376288d34645a1a214c114a188b8f186b4c11b8ae7853f6de8201, lang: de}
 ---
 
 # VCFT-Lückenanalyse
@@ -57,7 +57,7 @@ translated_from: {source: md/gap-analysis.md, sha256: 5cec4fb3bcead63510380510d6
 ### 2.2 Die Standard-Zeilengruppen
 
 - Die Gruppen und ihre IDs: [`ao/docs/md/gap-analysis-standard-rows.md`](../../../ao/docs/md/gap-analysis-standard-rows.md).
-- Ziele für Benachrichtigungen (N1–N26): Die Meldungen von vcft sind die eines Laufs, seiner Engine-Überwachung und seines Failovers (`vcft.engine.container-unexpected`, `vcft.engine.lost`, über ntfr) — die Bewertung ist die des Benachrichtigers ntfr für das Ziel: voll, wo ntfr den typisierten Kanal hat, teilweise, wo ein Lauf gegen den echten Dienst fehlt, fehlt, wo ntfr es nicht hat (SNMP).
+- Ziele für Benachrichtigungen (N1–N26): Die Meldungen von vcft sind die eines Laufs, seiner Engine-Überwachung und seines Failovers (`vcft.engine.container-unexpected`, `vcft.engine.lost`, über ntfr) — die Bewertung ist die des Benachrichtigers ntfr für das Ziel: voll, wo ntfr den typisierten Kanal hat, teilweise, wo ein Lauf gegen den echten Dienst fehlt.
 - User Exits (UX1–UX9): die Exit-Punkte des gemeinsamen Parsers.
 - Laufbeschränkungen (RC1–RC6): Jedes Kommando läuft unter wlen wie das jeder Familie; bewertet als die gemeinsame Schicht der Flotte.
 - Ereigniskorrelation (EC1–EC6): vcft hält seine Ereignisse fest (`list events`, `watch events`) und zeigt wiederholte als eines (`list events --dedup true`, EC1); es gruppiert sie nicht nach Regel oder Topologie (EC2–EC6).
@@ -83,7 +83,7 @@ translated_from: {source: md/gap-analysis.md, sha256: 5cec4fb3bcead63510380510d6
 | N16 | Prometheus Alertmanager | **voll** — der typisierte Kanal von ntfr; die Meldungen von vcft gehen über ntfr | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | N17 | Syslog / CEF | **voll** — der typisierte Kanal von ntfr; die Meldungen von vcft gehen über ntfr | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | N18 | Splunk HEC (HTTP Event Collector) | **voll** — der typisierte Kanal von ntfr; die Meldungen von vcft gehen über ntfr (nicht gegen den echten Dienst belegt) | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
-| N19 | SNMP-Trap | **fehlt** | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
+| N19 | SNMP-Trap | **voll** — der typisierte Kanal von ntfr (nachgewiesen gegen net-snmp) | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | N20 | ServiceNow-Incident | **teilweise** — das Desk-Ziel von ntfr im geschlossenen Teil; kein festgehaltener Lauf gegen eine echte Instanz | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | N21 | Jira-Issue | **teilweise** — das Desk-Ziel von ntfr im geschlossenen Teil; kein festgehaltener Lauf gegen eine echte Instanz | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | N22 | Eigener Incident-Datensatz (AO: ein icsf-Incident; anderswo: das eigene Incident- oder ITSM-Modul des Produkts) | **voll** — das Desk-Ziel `icsf` von ntfr; die Meldungen von vcft nehmen denselben Weg | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
