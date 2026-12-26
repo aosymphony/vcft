@@ -2498,6 +2498,17 @@ commands:
               at most this many events, the newest first; empty = 100
             type: string
             value: LIMIT
+          dedup:
+            help: |-
+              true = repeated events (the same source, command, target
+              and outcome) are one row with their count, first and
+              last time; false (default) = every event
+            type: enum
+            value: DEDUP
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -5193,6 +5204,7 @@ commands:
             - stack
             - engine
             - limit
+            - dedup
             - output
           list failovers:
             about: |-

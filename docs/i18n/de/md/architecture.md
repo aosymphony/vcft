@@ -1,6 +1,6 @@
 ---
 kind: architecture
-translated_from: {source: md/architecture.md, sha256: a510ac5486e2b5e292b57551cb1e73e993e603e172bc6274b0f136169e4e56cc, lang: de}
+translated_from: {source: md/architecture.md, sha256: bf2dd360502ebf50f318ec7876652f2b66c8d65b400976738d4fa6b2a8174bd5, lang: de}
 ---
 
 # vcft-Architektur
@@ -29,7 +29,7 @@ translated_from: {source: md/architecture.md, sha256: a510ac5486e2b5e292b57551cb
 | `aoex-vcft` | `cli` | das Kommando, eine Bibliothek und ihr Binary: der aus der Tabelle gebaute clap-Baum, die zwei Syntaxreihenfolgen (clap `command_spec::syntax_order`), die Zugriffsprüfung (`rights.rs`), das Engine-Register, die Ereignisse von vcft, die Operationen; `serve` über clap `command_spec::rest` |
 
 - Die Tabelle ist die eine Definition: Die Man-Pages (`cli/man`), die CLI-Spec (`specs/run/cli/cli.yaml`) und die atomaren Karten (`specs/run/wf/atomic`) werden aus ihr erzeugt.
-- Die Bibliothek ist das Kommando mit seinem Sockel (`ext`): Das offene Binary führt sie ohne Registrierung aus; das Obermengen-Binary der Enterprise-Edition (cl/vcft) registriert die Abweisung eines Starts durch eine Image-Regel und `show sbom`.
+- Die Bibliothek ist das Kommando mit seinem Sockel (`ext`): Das offene Binary führt sie ohne Registrierung aus; das Closed-Source-Obermengen-Binary (cl/vcft) registriert die Abweisung eines Starts durch eine Image-Regel und `show sbom`.
 - `vcft-lib-core` trägt dieselbe Engine wie `vift-lib-core`; vcft baut mit seiner eigenen Kopie, nicht mit `vift-lib-core`.
 
 ## Das Engine-Register und die Ereignisse
@@ -82,7 +82,7 @@ translated_from: {source: md/architecture.md, sha256: a510ac5486e2b5e292b57551cb
 | add engine, remove engine | configure |
 
 - Der Geltungsbereich eines Grants ist `ao:vcft:<object-kind>:<uri>`, daher kann ein Grant auf einen Host, eine Engine oder ein Label eingeengt werden.
-- Zerstörende Operationen auf Workloads mit dem Label env=prod brauchen die Freigabe einer zweiten Person (die Regel der Enterprise-Edition, im Sockel `ext` registriert).
+- Zerstörende Operationen auf Workloads mit dem Label env=prod brauchen die Freigabe einer zweiten Person (die Regel des Closed-Source-Builds, im Sockel `ext` registriert).
 - Nur anhängbare Aufzeichnungen (Ereignisse, Konsolensitzungen, Läufe) haben kein Ändern und kein Löschen.
 
 ## Die Grenzen

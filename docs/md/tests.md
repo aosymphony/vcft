@@ -18,7 +18,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 29 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single-fake | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 255 |
+| unit tests | `#[test]` in the crates' `src/` | 256 |
 | integration tests | `#[test]` in the crates' `tests/` | 99 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
@@ -26,7 +26,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 90 | 84 | 0 |
+| `aoex-vcft` | 91 | 84 | 0 |
 | `aoex-vcft-enterprise` | 1 | 1 | 0 |
 | `vcft-docker` | 12 | 0 | 0 |
 | `vcft-engines` | 31 | 0 | 0 |
@@ -367,6 +367,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list events` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list events` | cli | `engine-events` | asserted | tests: watch events, list events AN ENGINE'S OWN EVENTS, FOLLOWED AND RECORDED — against the stand-in engine, whose event stream is a file the case appends to. |
 | `list events` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `list events` | unit | `aoex-vcft` `repeated_events_are_one_row_with_count_first_and_last` | test | repeated events are one row with count first and last |
 | `list events` | unit | `aoex-vcft` `events_are_read_newest_first_for_a_target_up_to_the_limit` | test | events are read newest first for a target up to the limit |
 | `list events` | unit | `aoex-vcft` `who_asked_is_the_checked_account_then_the_sessions_then_the_os_user` | test | who asked is the checked account then the sessions then the os user |
 | `list events` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |

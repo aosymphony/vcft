@@ -96,3 +96,13 @@ for c in 'start container' 'pause container' 'resume container' 'restart contain
 done
 "$bin" list events --limit 2 > "$work/events.txt" 2>&1
 grep -q 'list events: 2 event(s)' "$work/events.txt"
+
+# repeated events as one row: the same command on the same container twice more
+"$bin" start container --container "$e/db" > /dev/null 2>&1
+"$bin" stop container --container "$e/db" > /dev/null 2>&1
+"$bin" list events --container "$e/db" --dedup true --output json > "$work/dedup.json" 2> /dev/null
+all="$("$bin" list events --container "$e/db" --output json 2> /dev/null | jq '[.events[] | select(.command == "stop container" and .outcome == "ok")] | length')"
+test "$all" -ge 2
+jq -e --argjson n "$all" '[.events[] | select(.command == "stop container" and .outcome == "ok")] | length == 1 and .[0].count == $n and .[0].first_seen <= .[0].last_seen and .[0].last_seen == .[0].at' "$work/dedup.json" > /dev/null
+"$bin" list events --container "$e/db" --dedup true > "$work/dedup.txt" 2>&1
+grep -Eq '^LAST +FIRST +COUNT +USER +SOURCE +COMMAND +TARGET +OUTCOME +DETAIL$' "$work/dedup.txt"

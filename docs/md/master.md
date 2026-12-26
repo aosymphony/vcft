@@ -15,7 +15,7 @@ kind: overview
 - It is THE client per container engine: wlen (AO's own task isolation) and prot (restore drills) use its providers instead of a client of their own.
 - It is a member of the suite vift, which holds the hosts under management and the combined estate view.
 - It is included in every product and suite installation: AO uses it itself — the providers run their containers through it.
-- A container here is always an OCI, system, sandboxed or HPC container; the archive containers inside a package are ctnr's.
+- A container here is always an OCI, system, sandboxed or HPC container; the archive containers inside a package are pkct's.
 - AO's own workloads (wlen's tasks, prot's drills) are listed read-only with their owner; batch HPC jobs are wlen's.
 
 | classification | product · application · member of vift · container |
@@ -41,10 +41,10 @@ kind: overview
 | built | the lifecycle on Podman; the platforms and engines of [`providers.md`](providers.md); updates with the way back, stacks; images, registries, copy and convert; image rules, signatures, scans and the bill of materials; backups through prot | 131 |
 | not built | the runtime classes (`list runtimes`, `show runtime`, `add runtime`, `remove runtime`) | 4 |
 
-## The editions
+## Open source and closed source
 
-- Community: Podman, Docker, Kubernetes (OpenShift, OKD, K3s — a cluster as a container platform), containerd, CRI-O (read), runc/crun/youki, LXC, Incus, LXD, systemd-nspawn, Apptainer, wasmtime; images (build, pull, push, copy), OCI registries, stacks (compose, quadlet, kube).
-- Enterprise (`vcft.enterprise`): sandbox-runtime governance (Kata, gVisor, firecracker-containerd), signing enforcement and attestation, scanning gates and SBOM reporting, vendor registry APIs (Harbor, Quay, Artifactory projects, robots, replication), OpenVZ/Virtuozzo, Enroot, Sarus, Shifter.
+- Open source: Podman, Docker, Kubernetes (OpenShift, OKD, K3s — a cluster as a container platform), containerd, CRI-O (read), runc/crun/youki, LXC, Incus, LXD, systemd-nspawn, Apptainer, wasmtime; images (build, pull, push, copy), OCI registries, stacks (compose, quadlet, kube).
+- Closed source (`vcft.enterprise`): sandbox-runtime governance (Kata, gVisor, firecracker-containerd), signing enforcement and attestation, scanning gates and SBOM reporting, vendor registry APIs (Harbor, Quay, Artifactory projects, robots, replication), OpenVZ/Virtuozzo, Enroot, Sarus, Shifter.
 
 ## The documents
 

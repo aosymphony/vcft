@@ -342,7 +342,7 @@ fn an_image_is_scanned_with_the_date_of_its_data_or_is_not_scanned() {
     assert_eq!(e.json(&["list", "scans"])["scans"][0]["counts"]["high"], 1);
     assert_eq!(e.json(&["show", "scan", "--image", image])["findings"][0]["id"], "CVE-1");
     let o = e.run(&["show", "sbom", "--image", image]);
-    assert!(text(&o).contains("enterprise edition") || text(&o).contains("CycloneDX"), "{}", text(&o));
+    assert!(text(&o).contains("closed source") || text(&o).contains("CycloneDX"), "{}", text(&o));
 }
 
 // tests: backup container, backup volume, backup pod, restore container, restore volume, restore pod, list backups, verify backup

@@ -388,7 +388,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "verify engine" => ops::verify_engine(&ctx, t),
         "probe engine" => ops::probe_engines(&ctx, t),
         "stats engine" => ops::stats_engine(&ctx, t, switch(sm, "follow")),
-        "list events" => ops::list_events(&ctx, t, one(sm, "limit")),
+        "list events" => ops::list_events(&ctx, t, one(sm, "limit"), switch(sm, "dedup")),
         // the platforms: the engines under management, with their credentials
         "list platforms" => platform::list(&ctx),
         "add platform" => {
@@ -502,7 +502,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "show scan" => scan::show(&ctx, t),
         "show sbom" => match ext::registered().sbom {
             Some(f) => f(&ctx, t),
-            None => Err(ops::refuse(&ctx, t.map_or("", |t| t), "the list of an image's packages is in the enterprise edition (vcft.enterprise)")),
+            None => Err(ops::refuse(&ctx, t.map_or("", |t| t), "the list of an image's packages is closed source (vcft.enterprise)")),
         },
         "delete image-rule" => checks::remove(&ctx, t),
         "prune images" => image::prune(&ctx, t, switch(sm, "all")),

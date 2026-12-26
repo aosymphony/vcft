@@ -314,7 +314,7 @@ fn declared_and_absent_engines_answer_what_they_are() {
     let rows = e.ok(&["list", "engines"]);
     let by = |u: &str| rows["engines"].as_array().and_then(|a| a.iter().find(|r| r["uri"] == u).cloned()).unwrap_or_default();
     assert_eq!(by("openvz://node1")["state"], "declared");
-    assert!(by("openvz://node1")["reason"].as_str().unwrap_or("").contains("Enterprise edition"));
+    assert!(by("openvz://node1")["reason"].as_str().unwrap_or("").contains("closed source"));
     assert!(e.no(&["start", "container", "--container", "openvz://node1/job1"]).contains("declared only"));
     assert!(e.no(&["add", "engine", "--engine", "nspawn:///elsewhere"]).contains("VCFT1014E"));
 }

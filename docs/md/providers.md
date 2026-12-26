@@ -31,7 +31,7 @@ topic: providers
 | LXC | `lxc-ls`, `lxc-start`, `lxc-stop`, `lxc-attach` (liblxc) | open | built | — |
 | systemd-nspawn / machinectl | `machinectl` (systemd-machined, `org.freedesktop.machine1`), `journalctl` | open | built | — |
 | Proxmox LXC | Proxmox VE REST API (`/api2/json`) with vvft's transport and login (`vvft-remote`); the console over termproxy | open (AGPL) | built | vvft (Proxmox VMs) |
-| OpenVZ / Virtuozzo | `prlctl` / `vzctl` over ssh | open / commercial | not built (declared: the answer says the client is the Enterprise edition's) | — |
+| OpenVZ / Virtuozzo | `prlctl` / `vzctl` over ssh | open / commercial | not built (declared: the answer says the client is closed source) | — |
 | Kata Containers | the containers of containerd (or Docker) whose runtime is the Kata shim, through `nerdctl` (`docker`) | open | built | — |
 | gVisor (runsc) | the containers of Podman, containerd or Docker whose runtime is runsc, through the host engine's command | open | built | — |
 | Firecracker | the Firecracker API on each microVM's unix socket; firecracker-containerd's containers through `nerdctl` | open | built | vvft (Firecracker microVMs as VMs: its own client) |
@@ -162,7 +162,7 @@ topic: providers
 | systemd-nspawn (`nspawn://`) | the running containers of systemd-machined and the images that rest (`machinectl list`, `list-images`); registered VMs are vvft's | start · poweroff · reboot (without the right in polkit machined's refusal is the answer) | the unit's journal (`journalctl --unit systemd-nspawn@<name>`) | `machinectl shell` | live: verify and the list (systemd 257); containers, acts, journal and shell against recordings only |
 | Apptainer / SingularityCE (`apptainer://`) | the caller's instances (`instance list --json`) | start from its image (`…/<name>?image=<file.sif>`: an instance exists only while it runs) · stop · restart | the instance's two log files | `apptainer exec instance://<name>` | live: Apptainer 1.5, unprivileged |
 | wasmtime (`wasm:///user`) | the modules vcft keeps (`$AO_DATA/vcft/wasm/<name>.json`), running while their process lives | run from a module file (`…/<name>?module=<file.wasm>`) · stop (SIGTERM, then SIGKILL) · start again | the module's output | refused: a module has no shell | live: wasmtime 51 |
-| OpenVZ / Virtuozzo (`openvz://`) | — | — | — | — | declared only: the client is the Enterprise edition's and is not built |
+| OpenVZ / Virtuozzo (`openvz://`) | — | — | — | — | declared only: the client is closed source and is not built |
 | Enroot (`enroot://`) | the caller's root filesystems, each with the containers that run on it; a container started from a squashfs file as `pid-<n>` (`enroot list --fancy`) | refused: a container starts and ends with its job; a root filesystem at rest is deleted (`enroot remove`) | refused: the job's output | `enroot exec <pid>` in a running one | live: Enroot 4.2, unprivileged |
 | podman-hpc (`podman-hpc://`) | the containers of its own store (`podman-hpc ps --all`) | start · stop · restart · delete | `podman-hpc logs` | `podman-hpc exec` | live: podman-hpc 1.2, rootless |
 | Charliecloud (`charliecloud://`) | the images of `ch-image`'s storage (`CH_IMAGE_STORAGE`, else its default), each `…/<image reference>`; nothing lists the running containers | refused: a container starts and ends with its job; an image is deleted (`ch-image delete`) | refused: the job's output | `ch-run <image>`: a container of the image for the session | live: Charliecloud 0.45, unprivileged |
