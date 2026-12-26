@@ -16,7 +16,7 @@ translated_from: {source: md/master.md, sha256: c10f2653f42e5e4476c8b51ec5cc4e38
 - Es ist DER Client je Container-Engine: wlen (die eigene Aufgabenisolierung von AO) und prot (Restore-Drills) nutzen seine Provider statt eines eigenen Clients.
 - Es ist ein Mitglied der Suite vift, die die verwalteten Hosts und die gemeinsame Bestandsansicht hält.
 - Es ist in jeder Produkt- und Suite-Installation enthalten: AO nutzt es selbst — die Provider führen ihre Container darüber aus.
-- Ein Container ist hier immer ein OCI-, System-, Sandbox- oder HPC-Container; die Archivcontainer in einem Paket gehören ctnr.
+- Ein Container ist hier immer ein OCI-, System-, Sandbox- oder HPC-Container; die Archivcontainer in einem Paket gehören pkct.
 - Die eigenen Workloads von AO (die Aufgaben von wlen, die Drills von prot) werden nur lesend mit ihrem Eigentümer gelistet; Batch-HPC-Jobs gehören wlen.
 
 | Einordnung | Produkt · Anwendung · Mitglied von vift · Container |

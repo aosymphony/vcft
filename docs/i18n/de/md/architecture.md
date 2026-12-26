@@ -101,7 +101,7 @@ translated_from: {source: md/architecture.md, sha256: bf2dd360502ebf50f318ec7876
 | Zustellung von Benachrichtigungen | ntfr |
 | Workflows und Zeitpläne | wfen |
 | Kubernetes-Clusterverwaltung (Installieren, Aktualisieren, Skalieren der Knoten eines Clusters) | niemand — ein Cluster ist eine Container-Plattform, die vcft über ihre API verwaltet: ihre Pods, deren Container und ihre Workloads (`providers.md`) |
-| Archivcontainer in Paketen | ctnr |
+| Archivcontainer in Paketen | pkct |
 
 ## Diagramme
 

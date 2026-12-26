@@ -28,7 +28,7 @@ translated_from: {source: md/manifesto.md, sha256: 9ded5f96a960e242280b4f14117ef
 - **5** Eine Registry ist Teil des Bestands und wird mit ihm geführt.
 - **6** Jeder Container hat einen Eigentümer.
   - **6.1** Die eigenen Workloads von AO werden mit ihrem Eigentümer gezeigt und nicht aus vcft heraus geändert.
-  - **6.2** Batch-HPC-Jobs gehören wlen. Die Archiv-Container in einem Paket gehören ctnr.
+  - **6.2** Batch-HPC-Jobs gehören wlen. Die Archiv-Container in einem Paket gehören pkct.
 - **7** Ein noch nicht gebautes Kommando sagt das, mit seiner Phase, und endet; es gibt nie vor, etwas getan zu haben.
 
 ## Maximen

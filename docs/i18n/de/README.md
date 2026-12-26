@@ -4,7 +4,7 @@ translated_from: {source: ../README.md, sha256: 20335b60c177f312f132632195d533be
 
 # vcft — FT Container-Virtualisierung
 
-**Die Container des Kunden — OCI-Container und Pods, Systemcontainer, Sandbox- und HPC-Container, Wasm-Module — und die Images und Registries, aus denen sie kommen.** vcft ist DER Client je Container-Engine: wlen und prot nutzen seine Provider. Ein Container ist hier nie der Archivcontainer eines Pakets (das ist ctnr).
+**Die Container des Kunden — OCI-Container und Pods, Systemcontainer, Sandbox- und HPC-Container, Wasm-Module — und die Images und Registries, aus denen sie kommen.** vcft ist DER Client je Container-Engine: wlen und prot nutzen seine Provider. Ein Container ist hier nie der Archivcontainer eines Pakets (das ist pkct).
 
 > **Produkt · Anwendung · Mitglied von vift · Container** · Oberflächen: **CLI** (`aoex vcft`) · **REST** (`aoex vcft serve`, `/api/v1/vcft`) · **GUI** (Gruppe Estate operations)
 
