@@ -183,7 +183,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `list` | `registries` | execute | List the registries vcft knows | built |
 | `list` | `repositories` | execute | The repositories a registry holds | built |
 | `list` | `tags` | execute | The tags of one repository | built |
-| `list` | `runtimes` | execute | List the runtime classes registered in an engine (crun, runc, kata, gvisor, wasm shims) | not built |
+| `list` | `runtimes` | execute | List the runtime classes of an engine (crun, runc, kata, runsc, youki, wasm …) | built |
 | `list` | `software` | execute | List the software of a container or an image as it was last read: its operating system, its application, its packages, each with where its version was read | built |
 | `show` | `container` | execute | One container: its image, state, command, limits, mounts, ports, networks, labels and owner | built |
 | `show` | `pod` | execute | One pod: its containers, its network, its state | built |
@@ -195,7 +195,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `show` | `file` | execute | Show one file of a container, read only — or copy it out to a file of this host | built |
 | `show` | `stack` | execute | One stack: its file, its containers, their state, the former definition it can return to | built |
 | `show` | `registry` | execute | One registry: its address, its connection, its kind (Harbor, Quay, else the distribution API) | built |
-| `show` | `runtime` | execute | One runtime class: its binary, its isolation, its checks | not built |
+| `show` | `runtime` | execute | One runtime class: its binary, its isolation, its checks | built |
 | `show` | `scan` | execute | The last scan of an image: its known vulnerabilities and the database's date | built |
 | `show` | `sbom` | execute | The packages of an image (a CycloneDX bill of materials; closed source) | built |
 | `create` | `container` | execute | Create a container from an image, without starting it | built |
@@ -277,8 +277,8 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `probe` | `engine` | execute | Ask an engine whether it runs (running, stopped, not installed, unknown) | built |
 | `detect` | `software` | execute | Read which operating system, application and packages a container or an image has, in their exact versions | built |
 | `apply` | `stack` | execute | Bring a stack up, or change it, from its compose file, quadlet directory or kube YAML | built |
-| `add` | `runtime` | execute | Add a runtime class to an engine | not built |
-| `remove` | `runtime` | execute | Remove a runtime class from an engine | not built |
+| `add` | `runtime` | execute | Add a runtime class to an engine | built |
+| `remove` | `runtime` | execute | Remove a runtime class from an engine | built |
 | `backup` | `container`, `volume`, `pod` | protect | Back up a container, a volume or a pod through prot | built |
 | `restore` | `container`, `volume`, `pod` | recover | Restore a container, a volume or a pod from its backup | built |
 | `verify` | `backup` | recover | Test a backup: restore it without a network, start it, check it and take it away | built |
@@ -398,4 +398,6 @@ aoex vcft set policy --command "pull image" --name trusted --label trust=signed
 ```
 
 - The example workflows run these end to end (`specs/example/wf`): `vcft-ubuntu-container` pulls the image, creates and starts the container; `vcft-ubuntu-container-cleanup` stops and deletes it, the image kept.
-- `aoex vcft add runtime …` (and the other runtime-class commands) answers "not built yet" and exits 2.
+- A runtime class of this host's Podman: `aoex vcft add runtime --engine podman:///user --name gvisor --binary /usr/local/bin/runsc`, then `create container --runtime gvisor`.
+  - It is one drop-in file of vcft's own (`containers.conf.d/50-vcft-runtime-<name>.conf`); `remove runtime` deletes that file and no other.
+  - Another host's engine keeps its classes in that host's files: they are listed and set on that node.

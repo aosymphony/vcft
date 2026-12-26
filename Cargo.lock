@@ -93,6 +93,7 @@ dependencies = [
  "serde_json",
  "serde_yaml",
  "tempfile",
+ "toml",
  "vcft-docker",
  "vcft-engines",
  "vcft-images",

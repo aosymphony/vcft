@@ -6,7 +6,7 @@ name: list runtimes
 kind: atomic
 group: execute
 description: |-
-  List the runtime classes registered in an engine (crun, runc, kata, gvisor, wasm shims)
+  List the runtime classes of an engine (crun, runc, kata, runsc, youki, wasm …)
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card

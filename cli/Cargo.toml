@@ -59,6 +59,8 @@ clap_mangen.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 serde_yaml.workspace = true
+# containers.conf (the runtime classes) is TOML
+toml = "0.8"
 libc.workspace = true
 
 [dev-dependencies]
