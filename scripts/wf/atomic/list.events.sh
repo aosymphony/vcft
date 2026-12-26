@@ -4,8 +4,8 @@
 # console session, who asked, how it ended
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --container, --pod, --stack, --container-engine, --limit, --output,
-# --time-limit, --memory-limit
+# --container, --pod, --stack, --container-engine, --limit, --dedup,
+# --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
@@ -17,6 +17,7 @@ POD="${POD:-}"
 STACK="${STACK:-}"
 CONTAINER_ENGINE="${CONTAINER_ENGINE:-}"
 LIMIT="${LIMIT:-}"
+DEDUP="${DEDUP:-false}"
 OUTPUT="${OUTPUT:-text}"
 TIME_LIMIT="${TIME_LIMIT:-}"
 MEMORY_LIMIT="${MEMORY_LIMIT:-}"
@@ -30,6 +31,7 @@ while [ $# -gt 0 ]; do
     --stack) STACK="$2"; shift 2 ;;
     --container-engine) CONTAINER_ENGINE="$2"; shift 2 ;;
     --limit) LIMIT="$2"; shift 2 ;;
+    --dedup) DEDUP="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
     --time-limit) TIME_LIMIT="$2"; shift 2 ;;
     --memory-limit) MEMORY_LIMIT="$2"; shift 2 ;;
@@ -41,6 +43,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: events"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft list events --container "${CONTAINER}" --pod "${POD}" --stack "${STACK}" --engine "${CONTAINER_ENGINE}" --limit "${LIMIT}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vcft list events --container "${CONTAINER}" --pod "${POD}" --stack "${STACK}" --engine "${CONTAINER_ENGINE}" --limit "${LIMIT}" --dedup "${DEDUP}" --output "${OUTPUT}"
 
 log "list events complete."

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # list runtimes.sh — standalone shell form of ../../../specs/run/wf/atomic/list.runtimes.yaml.
-# List the runtime classes registered in an engine (crun, runc, kata,
-# gvisor, wasm shims)
+# List the runtime classes of an engine (crun, runc, kata, runsc,
+# youki, wasm …)
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --container-engine, --output, --time-limit, --memory-limit
