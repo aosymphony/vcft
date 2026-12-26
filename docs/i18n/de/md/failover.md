@@ -1,7 +1,7 @@
 ---
 kind: architecture
 topic: failover
-translated_from: {source: md/failover.md, sha256: 534b9ba12e6684db6a349dd08dd84f0977568016fc08628535f73e3d09e8377a, lang: de}
+translated_from: {source: md/failover.md, sha256: 246b8e3924cf69ee964d5e1a5ad92cec7cb0de337cba2f3c24e972a107f80cb3, lang: de}
 ---
 
 # Container-Failover
@@ -45,7 +45,7 @@ translated_from: {source: md/failover.md, sha256: 534b9ba12e6684db6a349dd08dd84f
 
 ### Die Edition
 
-- Container-Failover gibt es nur in der Enterprise-Edition, wie VM-Failover (Entscheidung 12-04): die Lizenzfunktion `container-failover`.
+- Container-Failover gibt es nur in der Enterprise-Edition, wie VM-Failover: die Lizenzfunktion `container-failover`.
 - Ein Open-Source-Bestand weist `add failover` und `watch failovers` ab, jeweils mit einem Satz.
 - Was dort möglich bleibt: `list failovers`, `status failover`, `verify start`, `remove failover`.
 
@@ -129,7 +129,7 @@ translated_from: {source: md/failover.md, sha256: 534b9ba12e6684db6a349dd08dd84f
 - Ein Container geht nur auf einen Host, dessen Container-Überwachung läuft (die Funktion `vcft`: ihr Herzschlag hat sich innerhalb von `vcft.failover.after` bewegt); eine VM nur auf einen Host, dessen libvirt das Gate fragt (`gate`).
 - Die Regeln der Klassen gehören dem Bestand (Familie estm): `estm.class.<class>.nodes`, `estm.class.<class>.spread: nodes` — gleich für VMs und Container; eine Workload der Klasse service wird nie so platziert, dass die ganze Klasse auf einem Host liegt.
 - Ein Container ohne CPU- oder Speichergrenze fordert keinen Platz an: bei `add failover` gemeldet.
-- Die Host-Überwachung schreibt die Antwort in den Zustand: `host` des Containers ist der neue, `from` der alte, `moved_why` der Grund (`ao01 was fenced`).
+- Die Host-Überwachung schreibt die Antwort in den Zustand: `host` des Containers ist der neue, `from` der alte, `moved_why` der Grund (`node1 was fenced`).
 - Die Container-Überwachung des genannten Hosts erzeugt ihn aus der Definition und startet ihn:
 
 | Art | Erzeugt durch |
@@ -178,7 +178,7 @@ translated_from: {source: md/failover.md, sha256: 534b9ba12e6684db6a349dd08dd84f
 1. Seine Failover-Container starten nicht: Keine Restart-Policy, kein `[Install]` startet sie, und `start container` fragt den Zustand.
 2. Die Host-Überwachung lässt den Host herein; die Container-Überwachung stoppt und entfernt, was von Containern übrig ist, die jetzt anderswo laufen.
 3. Ein Container, der noch auf Platz wartete, kann wieder auf ihm platziert werden.
-4. Failback ist nicht gebaut: `remove failover` auf dem Host, der ihn betreibt, den Container von Hand umziehen, `add failover` erneut.
+4. Failback ist ein Kommando des Betreibers, nie von selbst: `aoex vcft migrate container` zieht einen Failover-Container zurück um ([migration.md](migration.md)).
 
 - Nach einem Fencing allein durch Ceph kann der Host nur gehangen haben und mit den Containern im Speicher aufgewacht sein: Sie können nicht auf Ceph schreiben (es weist sie ab), und die Container-Überwachung stoppt sie in ihrer ersten Runde. Für diese Zeit ist die Adresse doppelt da. Mit `bmc` passiert das nicht: Der Host hat keinen Strom.
 
@@ -203,13 +203,13 @@ translated_from: {source: md/failover.md, sha256: 534b9ba12e6684db6a349dd08dd84f
 | was Failover haben darf, jede Abweisung mit Namen | die Unit-Tests von vcft (`failover.rs`) |
 | ein Open-Source-Bestand weist es ab; der Container eines Orchestrators wird nie verdoppelt; eine Floating-Adresse wird abgewiesen; `list failovers`, `status failover` und `verify start` lesen den einen Zustand (VMs neben Containern), das Gate antwortet nur auf dem Host mit ja, den der Zustand nennt, und nirgends, solange er gefenct wird | `cli/tests/failover_cli.rs` (keine Engine gefragt) |
 | zwei Stellvertreter-Knoten mit dem echten Podman (jeder mit eigenem Speicher, ein Bestandsspeicher aus drei Knoten): Was kein Failover haben darf, wird mit Namen abgewiesen; bevor das Fencing bestätigt ist, wird nichts platziert und nichts startet; danach erzeugt die Container-Überwachung des nächsten Knotens den Container aus seiner Definition (Image per Digest, Labels, Grenzen) und startet ihn, das Journal sagt `moved` (from, to, why), seine Prüfung sagt wiederhergestellt; der gefencte Knoten nimmt seine Kopie herunter, `start container` wird dort abgewiesen, wieder hereingelassen entfernt er die Kopie; das Herunternehmen durch die Host-Überwachung stoppt ihn, und er startet danach wieder | `cli/tests/failover_real.rs` mit `AO_VCFT_LIVE=1` |
-| ein Failover auf den Knoten des Bestands (ao01–ao03), die Zeit, die es braucht | nicht gelaufen: wird mit dem Betreiber eingeschaltet, zuerst im Lab (wie beim VM-Failover) |
+| ein Failover auf den Knoten des Bestands, die Zeit, die es braucht | nicht gelaufen: wird mit dem Betreiber eingeschaltet, zuerst im Lab (wie beim VM-Failover) |
 
 ## 11 · Nicht vorhanden
 
 - Eine Floating-Adresse, die mit dem Container umzieht.
 - Das Verlegen der Route eines Proxys (pa-routes) durch vcft selbst: Das Ereignis sagt, wo der Container läuft.
-- Failback von selbst.
+- Failback von selbst (es ist `migrate container` des Betreibers).
 - Eine Definition, die nach einer Änderung des Containers von selbst aktuell bleibt (`add failover` erneut).
 - Ein Stack, den vcft nicht hochgefahren hat (ein Compose-Projekt, das ein anderes Programm angelegt hat): Seine Container haben einzeln Failover, oder `apply stack` übernimmt ihn zuerst.
 - Ein Container einer anderen Engine als des eigenen Podman eines Knotens (Docker Engine, Incus, Proxmox LXC).

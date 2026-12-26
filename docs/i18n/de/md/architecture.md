@@ -1,6 +1,6 @@
 ---
 kind: architecture
-translated_from: {source: md/architecture.md, sha256: bf2dd360502ebf50f318ec7876652f2b66c8d65b400976738d4fa6b2a8174bd5, lang: de}
+translated_from: {source: md/architecture.md, sha256: 094e2306b5e07efd5af62a817287bb708bd05ee6700b21469054a67e232a3221, lang: de}
 ---
 
 # vcft-Architektur
@@ -11,11 +11,11 @@ translated_from: {source: md/architecture.md, sha256: bf2dd360502ebf50f318ec7876
 
 ## Der Platz in der Suite
 
-- Die Suite vift hält, was ihre Mitglieder teilen: die verwalteten Hosts, das Modell und die Endpunkt-URIs, die Clients der Plattformen, die beide Mitglieder bedienen (Incus, Proxmox VE, OCI Distribution), die gemeinsame Bestandsansicht, die mitgliederübergreifenden Kommandos.
+- Die Suite vift hält, was ihre Mitglieder teilen: die verwalteten Hosts, das Modell und die Endpunkt-URIs, die gemeinsame Bestandsansicht, die mitgliederübergreifenden Kommandos.
 - vvft hält die Clients der VM-Plattformen, VM-Vorlagen, VM-Plattenabbilder, VM-Snapshots und eigenständige MicroVMs.
 - vcft hält die Clients der Engines für OCI, Systemcontainer, HPC und Wasm, die Laufzeitklassen, Images, Registries, Signieren, Scannen und Stacks.
-- Die Mitglieder bauen mit den Bibliotheks-Crates der Suite (die Ebene `lib`); die Suite installiert ihre Mitglieder (`DEP_FAMILIES`).
-- Eine Plattform, die beide Mitglieder bedient (Incus, Proxmox VE), hat ihren Client in der Suite, damit kein Mitglied von einem Geschwister abhängt.
+- Die Suite installiert ihre Mitglieder (`DEP_FAMILIES`) und ruft ihre Kommandos auf.
+- Eine Plattform, die beide Mitglieder bedient: Proxmox LXC nutzt Transport und Anmeldung von vvft (`vvft-remote`); der Incus-Client von vcft ist ein eigener, für die Container, und der von vvft ein eigener, für die virtuellen Maschinen.
 
 ## Die Crates
 
@@ -24,8 +24,13 @@ translated_from: {source: md/architecture.md, sha256: bf2dd360502ebf50f318ec7876
 | `vcft-lib-core` | `lib/core` | die Kommandotabelle (`surface.rs`: jedes Kommando, Aktion zuerst, seine Hilfe, Flags und Phase; die veröffentlichten Formen umbenannt), die Provider (`providers.rs`) und die Kommandos, die jede VIFT-Familie teilt — `info`, `docs`, `config`, `check` und die katalogisierte Antwort eines noch nicht gebauten Kommandos |
 | `vcft-podman` | `lib/podman` | der Podman-Provider: die Engine, erreicht über `podman` (rootless, rootful, remote), ihre Container, Pods, Images, Volumes, Netzwerke, Statistiken und Checkpoints, aus ihren JSON-Antworten gelesen; die Aufrufe, die eine Änderung macht, getrennt gebaut, damit ein Probelauf sie zeigt; der Katalog der Basis-Images |
 | `vcft-wire` | `lib/wire` | die Leitung zur API einer Engine: ein Bytestrom dorthin (ein Unix-Socket, TCP, TLS über `openssl s_client`, ssh), HTTP/1.1 über diesem Strom mit gestreamten Bodies und dem Upgrade auf einen rohen Strom, ein WebSocket-Client |
-| `vcft-docker` | `lib/docker` | der Docker-Engine-Provider: die Engine-API — Version, Container, Images, die Power-Aktionen, das Log, exec (ein Kommando oder eine Shell in einem Terminal) |
+| `vcft-docker` | `lib/docker` | der Docker-Engine-Provider: die Engine-API — Version, Container, Images, die Power-Aktionen, das Log, exec (ein Kommando oder eine Shell in einem Terminal); Docker Swarm: Services, Tasks, Knoten, Stacks |
 | `vcft-proxmox` | `lib/proxmox` | der Proxmox-LXC-Provider: die Container eines Proxmox-VE-Clusters über seine API mit Transport und Anmeldung von vvft (`vvft-remote`) — Liste, Zustand, die Power-Aufgaben, die Konsole (termproxy) |
+| `vcft-kube` | `lib/kube` | der Kubernetes-Provider (Kubernetes, OpenShift / OKD, K3s): Namespaces, Pods, Workloads, das Log, das exec-Terminal, die Rechte der Zugangsdaten |
+| `vcft-nomad` | `lib/nomad` | der Nomad-Provider über die HTTP-API des Clusters: Knoten, Jobs, die Tasks der Allocations, die Änderungen eines Jobs |
+| `vcft-engines` | `lib/engines` | die Engines neben Podman und Docker, je ein Modul: containerd und das CRI, Incus, LXD, LXC, systemd-nspawn, Apptainer, Enroot, podman-hpc, Charliecloud, Sarus, wasmtime |
+| `vcft-types` | `lib/types` | die Sandbox-, WebAssembly-, HPC- und Nicht-Linux-Engines: gVisor, Kata Containers, Firecracker, WasmEdge, Spin, Shifter, FreeBSD-Jails, Solaris-/illumos-Zonen, Windows-Container |
+| `vcft-images` | `lib/images` | Registries gefragt, Signaturen gelesen, geschrieben und geprüft, die Antwort des Scanners bewertet |
 | `aoex-vcft` | `cli` | das Kommando, eine Bibliothek und ihr Binary: der aus der Tabelle gebaute clap-Baum, die zwei Syntaxreihenfolgen (clap `command_spec::syntax_order`), die Zugriffsprüfung (`rights.rs`), das Engine-Register, die Ereignisse von vcft, die Operationen; `serve` über clap `command_spec::rest` |
 
 - Die Tabelle ist die eine Definition: Die Man-Pages (`cli/man`), die CLI-Spec (`specs/run/cli/cli.yaml`) und die atomaren Karten (`specs/run/wf/atomic`) werden aus ihr erzeugt.
@@ -66,8 +71,8 @@ translated_from: {source: md/architecture.md, sha256: bf2dd360502ebf50f318ec7876
 
 ## Ein Provider, mehrere Nutzer
 
-- Der Client eines Providers liegt an genau einem Ort: bei dem Mitglied, dessen Zweck es ist, ihn zu steuern, oder in der Suite, wenn beide Mitglieder ihn steuern.
-- Andere Familien steuern ihre eigenen Teile bei (Wiederherstellungsziele und Drill-Sandboxen von prot, Snapshots von snap, Discoverer von disc, Extraktion von extr, Aufgabenlaufzeiten von wlen) und bauen mit diesem Client-Crate.
+- Die Regel: Der Client eines Providers liegt bei dem Mitglied, dessen Zweck es ist, ihn zu steuern, und andere Familien bauen mit ihm.
+- Andere Familien steuern ihre eigenen Teile bei (Wiederherstellungsziele und Drill-Sandboxen von prot, Snapshots von snap, Discoverer von disc, Extraktion von extr, Aufgabenlaufzeiten von wlen); heute steuern sie eine Engine mit einem eigenen Client ([promises.md](promises.md) 3.1).
 - Workloads, die AO selbst gehören, sind markiert (`ao.owner=<family>`, `ao.run=<id>`), werden nur lesend mit ihrem Eigentümer gelistet und sind außer Reichweite der Grants auf Workloads der Kunden.
 
 ## Rechte
@@ -79,10 +84,10 @@ translated_from: {source: md/architecture.md, sha256: bf2dd360502ebf50f318ec7876
 | list, show, status, logs, top, stats, verify, probe, info, docs, config, check | read |
 | start, stop, restart, kill, pause, unpause, exec, attach (die Konsole) | operate (console, bis es sie gibt) |
 | create, run, update, delete, commit, revert, pull, build, tag, push, load, save, prune, export, import (Container, Pods, Images, Volumes, Netzwerke, Snapshots) | change |
-| add engine, remove engine | configure |
+| add engine, remove engine, add platform, remove platform, import platforms, add registry, update registry, remove registry, create image-rule, delete image-rule | configure |
 
 - Der Geltungsbereich eines Grants ist `ao:vcft:<object-kind>:<uri>`, daher kann ein Grant auf einen Host, eine Engine oder ein Label eingeengt werden.
-- Zerstörende Operationen auf Workloads mit dem Label env=prod brauchen die Freigabe einer zweiten Person (die Regel des Closed-Source-Builds, im Sockel `ext` registriert).
+- Zerstörende Operationen auf Workloads mit dem Label env=prod brauchen die Freigabe einer zweiten Person nur, wo eine Edition diese Regel im Sockel `ext` registriert (`four_eyes`); noch registriert sie keine Edition.
 - Nur anhängbare Aufzeichnungen (Ereignisse, Konsolensitzungen, Läufe) haben kein Ändern und kein Löschen.
 
 ## Die Grenzen

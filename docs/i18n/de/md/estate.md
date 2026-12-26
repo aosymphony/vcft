@@ -1,7 +1,7 @@
 ---
 kind: architecture
 topic: estate
-translated_from: {source: md/estate.md, sha256: 618d976b77657f81968d0b1b23eb7d6ac2d55615a4c80abad9c99729c36df11d, lang: de}
+translated_from: {source: md/estate.md, sha256: ed52d6abbe5a1982e9fb0333c8c8bfa2ceb4d378e48b25e0cb6a1f804c57a906, lang: de}
 ---
 
 # vcft in einem Bestand aus mehreren Knoten
@@ -19,7 +19,7 @@ translated_from: {source: md/estate.md, sha256: 618d976b77657f81968d0b1b23eb7d6a
 - Das eigene Podman jedes Knotens ist von selbst eine Plattform, und zwar zweimal: seine Rootful-Engine `podman+node://<node>/system` und die eigene Rootless-Engine des Kontos der Daemons `podman+node://<node>/user?account=<account>`.
 - Eine Plattform, die nur ein Knoten erreicht, trägt `reach: <node>`; Kommandos zu ihr laufen auf diesem Knoten.
 - Ein Kommando zur Plattform eines anderen Knotens wird an den GUI-Daemon dieses Knotens übergeben, der es dort ausführt.
-- Ein einzelner Knoten ohne Bestandsspeicher ist sein eigener Bestand: Das Register liegt unter `$AO_HOME`, und nichts wird übergeben.
+- Ein einzelner Knoten ohne Bestandsspeicher ist sein eigener Bestand: Das Register ist `$AO_DATA/estm/platforms.yaml`, und nichts wird übergeben.
 
 ## 2 · Der Speicher, die Knoten und der Knotenschlüssel gehören vvft
 
@@ -120,15 +120,15 @@ translated_from: {source: md/estate.md, sha256: 618d976b77657f81968d0b1b23eb7d6a
 | `all` | jede Handlung, die seine Engine anbietet |
 
 - Die Regel gilt für eine Handlung an einem Container, an einem Pod (die Klassen seiner Container) und an einer Kubernetes-Workload (die Container ihrer Pods); die strengste Klasse unter ihnen entscheidet.
-- Auf ao01–ao03 laufen die Container der Infrastruktur im Rootful-Podman: `ceph-<fsid>-mon|mgr|mds|osd|crash-…` (cephadm), `keycloak-node`, `keycloak-pg`, `keycloak-pooler` und auf ao03 `keycloak-pgaf-monitor` (der Anmelde-Cluster, systemd-Units `kc-*.service`); Pomerium und RustFS laufen als Host-Dienste, nicht als Container.
-- Das Rootful-Podman von ao01 betreibt außerdem den kind-Cluster `ao` (`ao-control-plane`, Klasse test).
+- Auf den Knoten von AO laufen die Container der Infrastruktur im Rootful-Podman: `ceph-<fsid>-mon|mgr|mds|osd|crash-…` (cephadm), `keycloak-node`, `keycloak-pg`, `keycloak-pooler` und auf einem Knoten `keycloak-pgaf-monitor` (der Anmelde-Cluster, systemd-Units `kc-*.service`); Pomerium und RustFS laufen als Host-Dienste, nicht als Container.
+- Ein kind-Cluster namens `ao` im Rootful-Podman eines Knotens (`ao-control-plane`) ist von der Klasse test.
 - Das eigene Podman des Kontos der Daemons betreibt die Provider, die AO liefert (`ao-greptime`, `ao-collabora`: Quadlets, `PODMAN_SYSTEMD_UNIT=ao-*.service`) — Klasse `service`.
 
 | Einstellung (je Klasse: `estm.class.<class>.<rule>` — die Klassen des Bestands, Familie estm) | Werte | infra | service | lab | test |
 |---|---|---|---|---|---|
 | `acts` | `none` · `restart` · `all` | none | all | all | all |
 | `match` | Muster (oben) | die Namen und Images der Infrastruktur | `ao-*` | — | kind- und k3s-Knoten, `aodb-*` |
-| `nodes` | `all` = jeder Knoten; `ao01,ao03` = nur diese; `!ao02` = alle außer diesem | all | all | all | all |
+| `nodes` | `all` = jeder Knoten; `node1,node3` = nur diese; `!node2` = alle außer diesem | all | all | all | all |
 
 - Die Klassen gehören dem Bestand (Familie estm): ein Satz für VMs und Container, auch von `aoex estm check classes` geprüft.
 - Die alten Einstellungen `vcft.class.<class>.acts`, `.match` und `.nodes` werden nur in diesem Release unter ihren estm-Namen gelesen, mit `VCFT1093W`; das nächste Release liest nur die estm-Namen; ein Wert, den der alte Name von vvft derselben Einstellung gibt (`vvft.class.<class>.nodes`), wird zuerst gelesen.
@@ -140,21 +140,21 @@ translated_from: {source: md/estate.md, sha256: 618d976b77657f81968d0b1b23eb7d6a
 
 ## 8 · Kubernetes- und System-Container der Labs
 
-- Das KubeVirt-Lab (`kubevirt-lab`, k3s mit KubeVirt auf ao01, seine API für ao02 und ao03 unter `kubevirt-lab:16443` erreichbar) ist eine Kubernetes-Plattform: Die Container seiner Pods kommen in die Tabelle, `list workloads` zeigt seine Deployments, StatefulSets und DaemonSets.
-- Das Incus-Lab (`incus-lab`, Incus 6.0.7 auf ao01, seine API unter `incus-lab:19110`) ist eine Incus-Plattform: Sein System-Container `ct-01` kommt in die Tabelle (seine virtuellen Maschinen gehören vvft).
-- Beide sind von der Klasse `test`, das Lab von bs29.
+- Ein KubeVirt-Lab (hier `kubevirt-lab`, K3s mit KubeVirt auf node1, seine API unter `kubevirt-lab:16443` für jeden Knoten) ist eine Kubernetes-Plattform: Die Container seiner Pods kommen in die Tabelle, `list workloads` zeigt seine Deployments, StatefulSets und DaemonSets.
+- Ein Incus-Lab (hier `incus-lab` auf node1, seine API unter `incus-lab:19110`) ist eine Incus-Plattform: Seine System-Container kommen in die Tabelle (seine virtuellen Maschinen gehören vvft).
+- Beide sind von der Klasse `test`, das Lab des Kontos `alice`.
 
-| Auf ao01–ao03, als Konto der Daemons | Kommando |
+| Auf den Knoten, als Konto der Daemons | Kommando |
 |---|---|
 | das Verzeichnis des Speichers dort | `aoex vvft list nodes` (derselbe Speicher auf jedem Knoten; es sagt, dass er vorhanden ist) |
 | das eigene Register dieses Knotens in das des Bestands (jeder Knoten, einmal) | `aoex vcft import platforms --dry-run true`, dann `aoex vcft import platforms` |
 | die Klasse des Rootful-Podman | `aoex vcft add platform --platform podman+node://<node>/system --class infra` (am Namen schon erkannt; das Label macht es ausdrücklich) |
-| das Rootful-Podman, erreicht durch das Konto der Daemons (jeder Knoten) | `systemctl edit podman.socket` mit `[Socket]` `SocketGroup=aoadm` und `SocketMode=0660`, dann `systemctl enable --now podman.socket` — oder `vcft.estate.system-podman=sudo` mit einer sudoers-Regel für `aoadm`, die `podman ps --all --format json`, `podman container inspect *`, `podman stats --no-stream --format json` nennt |
-| das KubeVirt-Lab | eine Zugangsdatendatei eines Lesers `TOKEN_FILE=<store>/vcft/credentials/kubevirt-lab.token`, `CA_FILE=<the lab CA>`; `aoex vcft add platform --platform kubernetes://kubevirt-lab:16443 --name kubevirt-lab --credentials <file> --class test --label lab=bs29`; `aoex vcft verify platform --platform kubernetes://kubevirt-lab:16443` |
-| das Incus-Lab | das Client-Zertifikat am Ort von vcft für Incus: `<store>/vcft/credentials/incus/client.crt`, `client.key` (das aufgeteilte `secrets/client.pem` des Labs), das des Servers `<store>/vcft/credentials/incus/incus-lab.crt` (das `server.crt` des Labs); `aoex vcft add platform --platform incus://incus-lab:19110 --name incus-lab --class test --label lab=bs29 --reach ao01` |
+| das Rootful-Podman, erreicht durch das Konto der Daemons (jeder Knoten) | `systemctl edit podman.socket` mit `[Socket]` `SocketGroup=aoadm` und `SocketMode=0660`, dann `systemctl enable --now podman.socket` — oder `estm.collect.system-podman=sudo` (die Vorgabe) mit einer sudoers-Regel für `aoadm`, die `podman ps --all --format json`, `podman container inspect *`, `podman stats --no-stream --format json` nennt |
+| das KubeVirt-Lab | eine Zugangsdatendatei eines Lesers `TOKEN_FILE=<store>/vcft/credentials/kubevirt-lab.token`, `CA_FILE=<the lab CA>`; `aoex vcft add platform --platform kubernetes://kubevirt-lab:16443 --name kubevirt-lab --credentials <file> --class test --label lab=alice`; `aoex vcft verify platform --platform kubernetes://kubevirt-lab:16443` |
+| das Incus-Lab | das Client-Zertifikat am Ort von vcft für Incus: `<store>/vcft/credentials/incus/client.crt`, `client.key` (das aufgeteilte `secrets/client.pem` des Labs), das des Servers `<store>/vcft/credentials/incus/incus-lab.crt` (das `server.crt` des Labs); `aoex vcft add platform --platform incus://incus-lab:19110 --name incus-lab --class test --label lab=alice --reach node1` |
 | die Tabelle | `aoex vcft list containers`, `aoex vcft list containers --class infra`, `aoex vcft check` |
 
-- Das `--reach ao01` des Incus-Labs gilt für ein Lab, dessen API nur auf ao01 antwortet; lassen Sie es weg, wo `incus-lab` auf jedem Knoten aufgelöst wird und antwortet.
+- Das `--reach node1` des Incus-Labs gilt für ein Lab, dessen API nur auf node1 antwortet; lassen Sie es weg, wo `incus-lab` auf jedem Knoten aufgelöst wird und antwortet.
 - Die GUI (Containers:Inventory, Containers:Platforms) zeigt dasselbe, nachdem die Daemons den Speicher gelesen haben; kein Neustart ist nötig.
 
 ## 9 · Die eigenen Register der Knoten in das des Bestands übernehmen
@@ -166,7 +166,6 @@ Das Register des Bestands gehört dem Bestandsinventar (Familie estm). Ein Besta
 3. Die alte Datei bleibt, wie sie war; entfernen Sie `vcft/platforms.yaml`, sobald die Prüfung besteht (die Zugangsdaten unter `vcft/credentials/` bleiben).
 
 Das eigene Register eines Knotens aus der Zeit vor dem Bestandsspeicher:
-
 
 1. Den Speicher auf jedem Knoten prüfen: `aoex vvft list nodes` nennt auf jedem denselben Speicherpfad und sagt, dass er vorhanden ist; die Knoten sind eingetragen (`aoex vvft add node`).
 2. Auf jedem Knoten, als Konto der Daemons: `aoex vcft import platforms --dry-run true`, lesen, was es sagt, dann `aoex vcft import platforms`.
@@ -188,7 +187,6 @@ Das eigene Register eines Knotens aus der Zeit vor dem Bestandsspeicher:
 ## 10 · Nicht vorhanden
 
 - Container-Failover hat eine eigene Seite: [failover.md](failover.md) (ein Knoten fällt aus, seine Failover-Container, Pods und Stacks starten auf einem anderen Knoten, nie doppelt).
-
 - Das Rootful-Podman eines Knotens ohne das Konto der Daemons in der Gruppe seines Sockets oder eine sudoers-Regel: `list containers` nennt es in `unreached` mit dem Grund von podman.
 - `create container`, die Image-Kommandos und die Sitzungen (`exec`, `attach`) von einem anderen Knoten aus.
 - Das eigene Podman eines anderen Kontos: nie erreicht.
