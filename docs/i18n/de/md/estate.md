@@ -10,7 +10,7 @@ translated_from: {source: md/estate.md, sha256: 618d976b77657f81968d0b1b23eb7d6a
 
 *Zielgruppe: Betreiber eines Bestands aus mehreren Knoten, Ingenieure, technische Gutachter*
 
-*Begleitdokumente: [architecture.md](architecture.md) · [providers.md](providers.md) · [commands.md](commands.md) · [configs.md](configs.md) · op/vvft `docs/md/estate.md` (der Speicher, die Knoten, der Knotenschlüssel) · op/fgui `docs/md/architecture.md` (die Knoten-API)*
+*Begleitdokumente: [architecture.md](architecture.md) · [providers.md](providers.md) · [commands.md](commands.md) · [configs.md](configs.md) · op/vvft `docs/md/estate.md` (der Speicher, die Knoten, der Knotenschlüssel) · op/guip `docs/md/architecture.md` (die Knoten-API)*
 
 ## 1 · Was es ist
 

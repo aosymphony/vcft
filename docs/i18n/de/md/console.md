@@ -18,7 +18,7 @@ translated_from: {source: md/console.md, sha256: 8654be155f6a1410b1f39af8fc218dd
 
 ## Das Terminal
 
-- Eine interaktive Shell im Container: `aoex vcft exec container --container <uri> --tty true` (bash, wo das Image sie hat, sonst sh), ausgeführt vom vcft-Worker des fgui-Daemons in einem eigenen Pseudo-Terminal.
+- Eine interaktive Shell im Container: `aoex vcft exec container --container <uri> --tty true` (bash, wo das Image sie hat, sonst sh), ausgeführt vom vcft-Worker des guip-Daemons in einem eigenen Pseudo-Terminal.
 - Der Browser zeichnet es mit xterm.js (npm `@xterm/xterm`, eine exakt festgelegte Version, mit der GUI gebündelt — kein CDN); das Fit-Add-on (`@xterm/addon-fit`) passt seine Größe an das Fenster an, und eine Größenänderung erreicht die Shell.
 - Die Bytes laufen über einen Websocket, `GET /api/v1/vcft/console` auf dem vcft-Worker: Die erste Nachricht des Browsers nennt den Container und trägt das Token der GUI-Sitzung und die Größe des Terminals (`{"target", "token", "cols", "rows"}` — das Token in der Nachricht, nie in einer URL); die erste Antwort des Daemons ist `{"ok": true, …}` oder der Grund für die Ablehnung; danach sind Binär-Frames die Bytes des Terminals in beide Richtungen, ein Text-Frame `{"resize":[cols,rows]}` setzt die Größe.
 - Der Websocket wird nur für eine gültige GUI-Sitzung mit der Berechtigung `operate` geöffnet (die Konsolen-Berechtigung, bis es sie gibt); ohne Konten im Bestand ist die Sperre offen, wie jede Sperre.
@@ -46,7 +46,7 @@ translated_from: {source: md/console.md, sha256: 8654be155f6a1410b1f39af8fc218dd
 
 ## Das Audit
 
-- Jede Sitzung wird zweimal aufgezeichnet, nur anhängend: in den Ereignissen von vcft (`list events`, `VCFT1070I` geöffnet, `VCFT1071I` geschlossen) und in den Audit-Zeilen des fgui-Daemons unter den Meldungen der Familie.
+- Jede Sitzung wird zweimal aufgezeichnet, nur anhängend: in den Ereignissen von vcft (`list events`, `VCFT1070I` geöffnet, `VCFT1071I` geschlossen) und in den Audit-Zeilen des guip-Daemons unter den Meldungen der Familie.
 - Ein Datensatz nennt wer (das Konto der GUI-Sitzung, sonst der OS-Benutzer), wann sie geöffnet wurde, den Container, wie sie endete (Exit-Code, vom Browser geschlossen) und wie lange sie dauerte.
 - Was getippt wird, wird nie aufgezeichnet: Das Audit gilt der Sitzung, nicht ihren Tastenanschlägen.
 - Bei env=prod ist eine Konsolensitzung ein Hinweis (results.md, die Ereignisse der Plattformen).
