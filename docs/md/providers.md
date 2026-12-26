@@ -5,7 +5,7 @@ topic: providers
 
 # VCFT providers
 
-*The platforms and engines AO FT Container virtualisation works with, how it reaches them and the phase that builds each client. Podman (the crate `vcft-podman`), Docker Engine (`vcft-docker`), Proxmox LXC (`vcft-proxmox`) and Kubernetes (`vcft-kube`) are built, and so are containerd, the CRI of containerd and CRI-O, Incus, LXD, LXC, systemd-nspawn, Apptainer, Enroot, podman-hpc and wasmtime (the crate `vcft-engines`, one module each) and the sandboxed, WebAssembly, HPC and non-Linux engines of `vcft-types`; every other provider is declared, not runnable. [`container-types.md`](container-types.md) is the coverage by type.*
+*The platforms and engines AO FT Container virtualisation works with, how it reaches them and whether each client is built. Podman (the crate `vcft-podman`), Docker Engine (`vcft-docker`), Proxmox LXC (`vcft-proxmox`) and Kubernetes (`vcft-kube`) are built, and so are containerd, the CRI of containerd and CRI-O, Incus, LXD, LXC, systemd-nspawn, Apptainer, Enroot, podman-hpc and wasmtime (the crate `vcft-engines`, one module each) and the sandboxed, WebAssembly, HPC and non-Linux engines of `vcft-types`; every other provider is declared, not runnable. [`container-types.md`](container-types.md) is the coverage by type.*
 
 ## The rules
 
@@ -16,7 +16,7 @@ topic: providers
 
 ## The providers
 
-| Provider | Reach | Licence | Phase | Also used by (same client) |
+| Provider | Reach | Licence | State | Also used by (same client) |
 |---|---|---|---|---|
 | Podman | the `podman` command (rootless for the caller, rootful through the system socket, remote through podman's ssh connection URL); the libpod REST API comes after | open | built | wlen runtime, prot drill-sandbox and its container kind, pkgm provision scripts |
 | Docker Engine | Docker Engine API over the engine's unix socket, TCP with TLS (a client certificate where the engine asks one) or ssh (`docker system dial-stdio`) | open (Moby) / commercial (Desktop) | built | wlen runtime `docker` |
@@ -25,13 +25,13 @@ topic: providers
 | Kubernetes (OpenShift, OKD, K3s) | the cluster's API over HTTPS with a bearer token or a kubeconfig and the cluster's CA; the exec terminal over the API's websocket — a container orchestrator (type `orchestrator`) | open / commercial (OpenShift) | built | prot (a namespace's backup and restore), snap, wfen runner `k8s`, vvft (KubeVirt) |
 | containerd (+ nerdctl) | `nerdctl` on the daemon's socket (namespaces); its CRI through `crictl` | open | built | — |
 | CRI-O | the CRI on its socket through `crictl` (the CRI's gRPC client) | open | built | — |
-| runc / crun / youki | runtime classes of an engine | open | P2 | — |
+| runc / crun / youki | runtime classes of an engine | open | not built | — |
 | Incus | REST over unix socket / HTTPS (`curl`); a session through `incus exec` | open | built | vvft (Incus VMs, its own client) |
 | LXD | REST over unix socket / HTTPS (`curl`); a session through `lxc exec` | open | built | vvft |
 | LXC | `lxc-ls`, `lxc-start`, `lxc-stop`, `lxc-attach` (liblxc) | open | built | — |
 | systemd-nspawn / machinectl | `machinectl` (systemd-machined, `org.freedesktop.machine1`), `journalctl` | open | built | — |
 | Proxmox LXC | Proxmox VE REST API (`/api2/json`) with vvft's transport and login (`vvft-remote`); the console over termproxy | open (AGPL) | built | vvft (Proxmox VMs) |
-| OpenVZ / Virtuozzo | `prlctl` / `vzctl` over ssh | open / commercial | P3 (declared: the answer says the client is the Enterprise edition's, not built) | — |
+| OpenVZ / Virtuozzo | `prlctl` / `vzctl` over ssh | open / commercial | not built (declared: the answer says the client is the Enterprise edition's) | — |
 | Kata Containers | the containers of containerd (or Docker) whose runtime is the Kata shim, through `nerdctl` (`docker`) | open | built | — |
 | gVisor (runsc) | the containers of Podman, containerd or Docker whose runtime is runsc, through the host engine's command | open | built | — |
 | Firecracker | the Firecracker API on each microVM's unix socket; firecracker-containerd's containers through `nerdctl` | open | built | vvft (Firecracker microVMs as VMs: its own client) |
@@ -44,14 +44,14 @@ topic: providers
 | wasmtime | `wasmtime run`, as processes vcft keeps | open | built | — |
 | WasmEdge | `wasmedge` as a process vcft keeps; the runwasi shim's containers through `nerdctl` | open | built | — |
 | Spin | `spin up` as a process vcft keeps; the Spin shim's containers through `nerdctl` | open | built | — |
-| Wasmer | CLI | open | P3 | — |
-| runwasi | containerd runtime class | open | P4 | — |
+| Wasmer | CLI | open | not built | — |
+| runwasi | containerd runtime class | open | not built | — |
 | FreeBSD jails | `jls`, `jail`, `jexec` over ssh or on the host | open | live: FreeBSD 14.5 (scenario `jail-live`) | — |
 | Solaris / illumos zones | `zoneadm`, `zlogin` over ssh or on the host | commercial (Solaris) / open (illumos) | built | — |
 | Windows containers | the Docker Engine of a Windows host (TCP, TLS, ssh) through the `docker` client | commercial | built | — |
 | OCI registries | the OCI distribution API (`/v2/`, the catalogue, a repository's tags, manifests), asked in-process (`vcft-images`); Harbor and Quay are recognised, their own APIs for projects and robots are not used | open / commercial | built | vvft (KubeVirt containerDisk) |
 | Skopeo | `skopeo copy --all` for `copy image` (the host's program, the setting `vcft.images.skopeo`) | open | built | — |
-| Buildah | CLI | open | P1 | — |
+| Buildah | CLI | open | not built | — |
 | CRIU | through Podman's checkpoint and restore (rootful engines) | open | built | — |
 | Image signatures | read and written in the registry, in the form of cosign and podman; checked by vcft | open | built | — |
 | Trivy | run as a container (`scan image`, `show sbom`) | open | built | — |
@@ -78,7 +78,7 @@ topic: providers
 - `aoex vcft add platform --platform <uri> [--name <name>] [--credentials <file>]` registers it; on a registered platform `--credentials` replaces its credentials.
 - `aoex vcft verify platform --platform <uri>` is the connection test, read-only: the version, the nodes of a Proxmox cluster, the count of its containers and images.
 - `aoex vcft remove platform --platform <uri>` takes it off the registry and forgets its credentials; its containers keep running.
-- `aoex vcft list platforms` lists the registered platforms and the whole provider table: every engine is offered, one whose client is not built yet with its phase.
+- `aoex vcft list platforms` lists the registered platforms and the whole provider table: every engine is offered, one whose client is not built marked so.
 - The credentials file is `KEY=value` lines, mode 0600; vcft checks its keys, copies the TLS files it names and writes `<vcft's directory>/credentials/<platform>.env` (0600, the directory 0700): in an estate the estate store's `vcft/credentials`, on a single node `$AO_HOME/config/vcft/credentials`.
 - The registry is the estate inventory's (family estm: `<estate store>/estm/platforms.yaml`, rows of kind `container`; a single node's `$AO_DATA/estm/platforms.yaml`), the same on every node; each node's own Podman is a platform by itself (`podman+node://<node>/system`, `podman+node://<node>/user?account=<account>`); a platform one node reaches carries `reach: <node>` ([estate.md](estate.md)).
 - No answer, message or event carries a value of the credentials: the keys only.
@@ -310,7 +310,7 @@ aoex vcft rollback workload --workload nomad://server1/default/job/web
 | `delete pod` | the pod deleted (`--force true`: no grace period); its workload starts another | `DELETE /api/v1/namespaces/<ns>/pods/<pod>` |
 
 - A container's state is vcft's word for the API's: `running`, `created` (waiting), `exited` (terminated); the API's reason (`CrashLoopBackOff`, `Completed`, `OOMKilled`) is in its status.
-- A container on a cluster is its pod's and a pod its workload's: `start`, `stop`, `pause`, `kill`, `create`, `delete container`, `commit` and `top` are an engine's verbs and are refused on a cluster (`VCFT1029E`), nothing asked; a cluster has no images, volumes, networks or snapshots of its own through vcft.
+- A container on a cluster is its pod's and a pod its workload's: `start`, `stop`, `pause`, `kill`, `create`, `delete container`, `commit` and `top` are an engine's commands and are refused on a cluster (`VCFT1029E`), nothing asked; a cluster has no images, volumes, networks or snapshots of its own through vcft.
 - Every change is recorded in vcft's events, refused on what carries the label `ao.owner`, and previewed by `--dry-run` with the call it would make.
 - A cluster that is not reached, or credentials that lack a right, are named with the API's own words (`HTTP 403 — pods is forbidden …`); a list names the cluster in `unreached` and invents nothing.
 

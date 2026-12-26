@@ -13,5 +13,5 @@ topic: plans
 
 ## Projects
 
-- Moving a service from one engine to another, or rolling out signed images, is a project: its automated steps are vcft commands (`copy image`, `apply stack`), its manual steps are `work:` steps planned in ao-proj.
-- A planned command of a later phase can stand in a plan; it answers "not built yet" until its phase.
+- Moving a service from one engine to another, or rolling out signed images, is a project: its automated steps are vcft commands (`copy image`, `apply stack`), its manual steps are `work:` steps planned in proj.
+- A command not built can stand in a plan; it answers "not built yet" when it runs.

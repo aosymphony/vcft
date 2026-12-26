@@ -5,7 +5,7 @@ topic: benchmarks
 
 # VCFT benchmark
 
-*How fast containers start, pull, pack densely and answer an exec, measured over time on real hardware: the benchmark `vcft`, a card vcft contributes to the estate's benchmarks. What a benchmark is, the bench store and the Benchmarks window: op/ao [`benchmarks.md`](../../../ao/docs/md/benchmarks.md); the frame's scripts (`lib.sh`, `phase.sh`, `report.py`): op/ao [`benchmark-scripts.md`](../../../ao/docs/md/benchmark-scripts.md).*
+*How fast containers start, pull, pack densely and answer an exec, measured over time on real hardware: the benchmark `vcft`, a card vcft contributes to the estate's benchmarks. What a benchmark is, the bench store and the Benchmarks window: op/bnch [`benchmarks.md`](../../../bnch/docs/md/benchmarks.md); the frame's scripts (`lib.sh`, `phase.sh`, `report.py`): op/bnch [`benchmark-scripts.md`](../../../bnch/docs/md/benchmark-scripts.md).*
 
 ## Contents
 

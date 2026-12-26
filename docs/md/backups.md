@@ -19,7 +19,7 @@ aoex vcft restore container --target web2 --source $AO_DATA/prot/chains/containe
 
 ## The rule
 
-- The backups are prot's: vcft writes none itself. `aoex prot backup` packs them into a prot chain, `aoex prot restore` unpacks them, `aoex prot recovery list` lists them; they are verified, copied and archived as every prot chain.
+- The backups are prot's: vcft writes none itself. `aoex prot backup` packs them into a prot chain, `aoex prot restore` unpacks them, `aoex prot list recoveries` lists them; they are verified, copied and archived as every prot chain.
 - vcft says what belongs to the object and makes it again.
 
 ## What is in a backup
