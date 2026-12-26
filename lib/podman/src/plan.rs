@@ -6,6 +6,50 @@ fn v(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| s.to_string()).collect()
 }
 
+/// A TOOL CONTAINER: one command of an image, run attached to its caller
+/// and removed when it ends — a program the host has not installed.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Tool {
+    pub image: String,
+    /// the words after the image (the entrypoint's arguments, or the
+    /// command where the image has none)
+    pub args: Vec<String>,
+    /// `none`, `host` or a network; empty = the engine's own
+    pub network: String,
+    /// the tool runs as the calling account, so it may write into a mounted
+    /// directory of that account (rootless podman)
+    pub keep_id: bool,
+    /// as podman takes them (`/dir:/w:Z`)
+    pub volumes: Vec<String>,
+    /// `NAME=value`, or `NAME` alone: podman copies the value from its own
+    /// environment, so a secret is on no command line
+    pub env: Vec<String>,
+    /// the caller writes to the tool's standard input
+    pub stdin: bool,
+}
+
+pub fn tool(t: &Tool) -> Vec<String> {
+    let mut a = v(&["run", "--rm"]);
+    if t.stdin {
+        a.push("--interactive".into());
+    }
+    if !t.network.is_empty() {
+        a.extend(v(&["--network", &t.network]));
+    }
+    if t.keep_id {
+        a.extend(v(&["--userns", "keep-id"]));
+    }
+    for x in &t.volumes {
+        a.extend(v(&["--volume", x]));
+    }
+    for x in &t.env {
+        a.extend(v(&["--env", x]));
+    }
+    a.push(t.image.clone());
+    a.extend(t.args.iter().cloned());
+    a
+}
+
 /// A container to create.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct NewContainer {
@@ -187,6 +231,9 @@ pub fn restore(name: &str, archive: &str) -> Vec<String> {
 
 // ── images ─────────────────────────────────────────────────────────────
 
+pub fn image_exists(reference: &str) -> Vec<String> {
+    v(&["image", "exists", reference])
+}
 pub fn pull(reference: &str) -> Vec<String> {
     v(&["pull", "--quiet", reference])
 }
@@ -325,6 +372,25 @@ pub fn is_long(call: &[String]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_tool_container_is_attached_and_removed_when_it_ends() {
+        let t = Tool {
+            image: "localhost/tool:1".into(),
+            args: v(&["--in", "/w/a b"]),
+            network: "none".into(),
+            keep_id: true,
+            volumes: vec!["/t/x:/w:Z".into()],
+            env: vec!["PASSWORD".into(), "LEVEL=2".into()],
+            stdin: true,
+        };
+        assert_eq!(
+            tool(&t),
+            v(&["run", "--rm", "--interactive", "--network", "none", "--userns", "keep-id", "--volume", "/t/x:/w:Z", "--env", "PASSWORD", "--env", "LEVEL=2", "localhost/tool:1", "--in", "/w/a b"])
+        );
+        assert_eq!(tool(&Tool { image: "alpine".into(), ..Tool::default() }), v(&["run", "--rm", "alpine"]));
+        assert_eq!(image_exists("alpine"), v(&["image", "exists", "alpine"]));
+    }
 
     // tests: create container, run container
     #[test]

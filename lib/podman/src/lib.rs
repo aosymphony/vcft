@@ -207,6 +207,56 @@ impl Engine {
         }
     }
 
+    /// A call the CALLER runs: podman with the connection's arguments and the
+    /// account's own session, stdin closed, stdout and stderr the caller's
+    /// until it says otherwise. No time limit is set on it.
+    pub fn attached(&self, call: &[String]) -> Command {
+        let mut c = Command::new(&self.tools.podman);
+        session::apply(&mut c);
+        c.args(self.argv(call)).env("LC_ALL", "C").stdin(Stdio::null());
+        c
+    }
+
+    /// A TOOL CONTAINER, ready to run ([`plan::Tool`]). The caller attaches
+    /// what it reads and writes — with `stdin`, a pipe is open for it.
+    pub fn tool(&self, t: &plan::Tool) -> Command {
+        let mut c = self.attached(&plan::tool(t));
+        if t.stdin {
+            c.stdin(Stdio::piped());
+        }
+        c
+    }
+
+    /// Is the image in the store? An error where podman gives no answer to
+    /// that (not installed, no answer in time).
+    pub fn has_image(&self, reference: &str) -> Result<bool> {
+        match exec(&self.tools.podman, &self.argv(&plan::image_exists(reference)), self.tools.timeout)? {
+            (Some(0), ..) => Ok(true),
+            (Some(1), ..) => Ok(false),
+            (code, _, err) => Err(classify(&err, code)),
+        }
+    }
+
+    /// THE IMAGE OF A TOOL, there or built: where the store does not have it,
+    /// `context` lays the build's directory (its Containerfile in it) and it
+    /// is built, the build's messages on this process's stderr. `true`: it
+    /// was built now. An unanswered look at the store counts as "not there",
+    /// except that podman is not installed.
+    pub fn ensure_image(&self, reference: &str, context: impl FnOnce() -> std::io::Result<PathBuf>) -> Result<bool> {
+        match self.has_image(reference) {
+            Ok(true) => return Ok(false),
+            Err(e) if e.kind == ErrorKind::NotInstalled => return Err(e),
+            _ => {}
+        }
+        let dir = context().map_err(|e| failed(ErrorKind::Failed, format!("the build's directory: {e}")))?;
+        let call = plan::build(&dir.display().to_string(), "", reference, &[], &[]);
+        match self.attached(&call).stdout(Stdio::null()).status() {
+            Ok(s) if s.success() => Ok(true),
+            Ok(s) => Err(classify("", s.code())),
+            Err(e) => Err(failed(ErrorKind::Failed, format!("{}: {e}", self.tools.podman.display()))),
+        }
+    }
+
     /// A read or a change; its stdout.
     pub fn call(&self, call: &[String]) -> Result<String> {
         let t = if plan::is_long(call) { self.tools.long_timeout } else { self.tools.timeout };
@@ -300,7 +350,7 @@ impl Engine {
     }
     /// does the image exist in the store?
     pub fn image_exists(&self, reference: &str) -> bool {
-        self.read(&["image", "exists", reference]).is_ok()
+        self.call(&plan::image_exists(reference)).is_ok()
     }
     /// does the container exist?
     pub fn container_exists(&self, name: &str) -> bool {
@@ -336,6 +386,53 @@ mod tests {
         let e = classify("time=\"x\" level=warning msg=\"y\"\nError: something else\n", Some(125));
         assert_eq!((e.kind, e.message.as_str()), (ErrorKind::Failed, "something else"));
         assert_eq!(classify("", Some(3)).message, "podman ended with exit 3");
+    }
+
+    #[test]
+    fn a_tool_container_takes_stdin_and_its_image_is_built_once() {
+        let d = std::env::temp_dir().join(format!("vcft-tool-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        // a store that is a file, a build that writes it, a tool that is `cat`
+        let fake = d.join("podman");
+        let at = d.display();
+        std::fs::write(&fake, format!("#!/bin/sh\necho \"$*\" >> {at}/calls\ncase \"$1\" in\nimage) [ -f {at}/store ] ;;\nbuild) grep -q FROM \"$5/Containerfile\" && touch {at}/store ;;\nrun) cat ;;\nesac\n")).unwrap();
+        make_executable(&fake);
+        let e = Engine::new("podman:///user", Tools { podman: fake, ..Tools::default() }).unwrap();
+        let context = || {
+            std::fs::write(d.join("Containerfile"), "FROM scratch\n")?;
+            Ok(d.clone())
+        };
+        assert_eq!(e.has_image("localhost/tool:1"), Ok(false));
+        assert_eq!(e.ensure_image("localhost/tool:1", context), Ok(true), "built");
+        assert_eq!(e.ensure_image("localhost/tool:1", || panic!("the image is there")), Ok(false));
+
+        let t = plan::Tool { image: "localhost/tool:1".into(), stdin: true, ..plan::Tool::default() };
+        let mut child = e.tool(&t).stdout(Stdio::piped()).spawn().unwrap();
+        std::io::Write::write_all(&mut child.stdin.take().unwrap(), b"in and out\n").unwrap();
+        assert_eq!(child.wait_with_output().unwrap().stdout, b"in and out\n");
+        // without it the tool reads nothing of the caller's
+        let out = e.tool(&plan::Tool { stdin: false, ..t }).output().unwrap();
+        assert!(out.status.success() && out.stdout.is_empty());
+        let calls = std::fs::read_to_string(d.join("calls")).unwrap();
+        assert_eq!(
+            calls.lines().collect::<Vec<_>>(),
+            [
+                "image exists localhost/tool:1",
+                "image exists localhost/tool:1",
+                &format!("build --quiet --tag localhost/tool:1 {at}"),
+                "image exists localhost/tool:1",
+                "run --rm --interactive localhost/tool:1",
+                "run --rm localhost/tool:1"
+            ]
+        );
+
+        // a build that fails is an error; without podman nothing is built
+        std::fs::remove_file(d.join("store")).unwrap();
+        std::fs::remove_file(d.join("Containerfile")).unwrap();
+        assert_eq!(e.ensure_image("localhost/tool:1", || Ok(d.clone())).unwrap_err().kind, ErrorKind::Failed);
+        let none = Engine::new("podman:///user", Tools { podman: "/nonexistent/podman".into(), ..Tools::default() }).unwrap();
+        assert_eq!(none.ensure_image("x", || panic!("nothing is laid")).unwrap_err().kind, ErrorKind::NotInstalled);
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]
