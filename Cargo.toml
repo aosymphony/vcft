@@ -32,7 +32,7 @@ estm-lib     = { git = "https://github.com/aosymphony/invt.git", tag = "v1.1.78"
 # THE HTTP LEG (fndn-http, open): the node API's signature and transport
 fndn-http    = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.78" }
 # THE FLEET'S TLS (fndn-tls, open): the streams under a terminal and an engine's API
-fndn-tls     = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.78" }
+fndn-tls     = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.79" }
 # the fleet's value kinds: a size carries its unit (Bytes), tools get their own form
 fndn-prim    = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.78" }
 clap         = { version = "4", features = ["derive", "env", "string"] }
