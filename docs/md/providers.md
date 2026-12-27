@@ -5,36 +5,36 @@ topic: providers
 
 # VCFT providers
 
-*The platforms and engines AO FT Container virtualisation works with, how it reaches them and whether each client is built. Podman (the crate `vcft-podman`), Docker Engine (`vcft-docker`), Proxmox LXC (`vcft-proxmox`) and Kubernetes (`vcft-kube`) are built, and so are containerd, the CRI of containerd and CRI-O, Incus, LXD, LXC, systemd-nspawn, Apptainer, Enroot, podman-hpc and wasmtime (the crate `vcft-engines`, one module each) and the sandboxed, WebAssembly, HPC and non-Linux engines of `vcft-types`; every other provider is declared, not runnable. [`container-types.md`](container-types.md) is the coverage by type.*
+*The platforms and engines AO FT Container virtualisation works with, how it reaches them and whether each client is built. Podman (the crate `vcft-podman`), Docker Engine (`vcft-docker`), Proxmox LXC (`vcft-proxmox`) and Kubernetes (`vcft-kube`) are built, and so are containerd, the CRI of containerd and CRI-O, Incus, LXD, LXC, systemd-nspawn, Apptainer, Enroot, podman-hpc and wasmtime (the crate `vcft-engines`, one module each) and the sandboxed, WebAssembly, HPC and non-Linux engines of `vcft-types`; OpenVZ / Virtuozzo is declared, not runnable. [`container-types.md`](container-types.md) is the coverage by type.*
 
 ## The rules
 
-- One provider id, several parts, one client: the family whose purpose is to drive a platform owns its client; other families contribute their own parts under the same provider id.
+- One provider id, several parts: the family whose purpose is to drive a platform owns its client; other families contribute their own parts under the same provider id, today with a client of their own ([promises.md](promises.md) 3.1).
 - A provider's state: `running` · `stopped` · `not installed` from its probes, `unknown` when a probe cannot answer; the cheap probes are polled, the slow `status` never.
 - A provider declared without client code is shown greyed, with no buttons; an engine of such a provider is registered and listed as not built (`VCFT1015E`, exit 2), with no containers.
 - The scheme of an endpoint URI names its provider (`podman://`, `docker://`, `incus://` …), so no command has a `--kind`.
 
 ## The providers
 
-| Provider | Reach | Licence | State | Also used by (same client) |
+| Provider | Reach | Licence | State | Families with a client of their own today |
 |---|---|---|---|---|
-| Podman | the `podman` command (rootless for the caller, rootful through the system socket, remote through podman's ssh connection URL); the libpod REST API comes after | open | built | wlen runtime, prot drill-sandbox and its container kind, pkgm provision scripts |
+| Podman | the `podman` command (rootless for the caller, rootful through the system socket, remote through podman's ssh connection URL); the libpod REST API comes after | open | built | wlen (runtime), prot (drill sandbox, its container kind), pkgm (provision scripts) |
 | Docker Engine | Docker Engine API over the engine's unix socket, TCP with TLS (a client certificate where the engine asks one) or ssh (`docker system dial-stdio`) | open (Moby) / commercial (Desktop) | built | wlen runtime `docker` |
 | Docker Swarm | the Docker Engine API of one of the swarm's managers: unix socket, TLS or ssh, as the Docker Engine — a container orchestrator (type `orchestrator`) | open (Moby) | built | — |
 | Nomad | the cluster's HTTP API over TLS with an ACL token — a container orchestrator (type `orchestrator`) | BUSL (source available) | built | — |
 | Kubernetes (OpenShift, OKD, K3s) | the cluster's API over HTTPS with a bearer token or a kubeconfig and the cluster's CA; the exec terminal over the API's websocket — a container orchestrator (type `orchestrator`) | open / commercial (OpenShift) | built | prot (a namespace's backup and restore), snap, wfen runner `k8s`, vvft (KubeVirt) |
 | containerd (+ nerdctl) | `nerdctl` on the daemon's socket (namespaces); its CRI through `crictl` | open | built | — |
 | CRI-O | the CRI on its socket through `crictl` (the CRI's gRPC client) | open | built | — |
-| runc / crun / youki | runtime classes of an engine | open | not built | — |
-| Incus | REST over unix socket / HTTPS (`curl`); a session through `incus exec` | open | built | vvft (Incus VMs, its own client) |
+| runc / crun / youki | runtime classes of a host's Podman (`list runtimes`, `show runtime`, `add runtime`, `remove runtime`; `--runtime` at the create) | open | built | — |
+| Incus | REST over unix socket / HTTPS (`curl`); a session through `incus exec` | open | built | vvft (Incus VMs) |
 | LXD | REST over unix socket / HTTPS (`curl`); a session through `lxc exec` | open | built | vvft |
 | LXC | `lxc-ls`, `lxc-start`, `lxc-stop`, `lxc-attach` (liblxc) | open | built | — |
 | systemd-nspawn / machinectl | `machinectl` (systemd-machined, `org.freedesktop.machine1`), `journalctl` | open | built | — |
-| Proxmox LXC | Proxmox VE REST API (`/api2/json`) with vvft's transport and login (`vvft-remote`); the console over termproxy | open (AGPL) | built | vvft (Proxmox VMs) |
-| OpenVZ / Virtuozzo | `prlctl` / `vzctl` over ssh | open / commercial | not built (declared: the answer says the client is closed source) | — |
+| Proxmox LXC | Proxmox VE REST API (`/api2/json`) with vvft's transport and login (`vvft-remote`); the console over termproxy | open (AGPL) | built | — (vvft's Proxmox VMs: the same transport and login) |
+| OpenVZ / Virtuozzo | `prlctl` / `vzctl` over ssh | open / commercial | not built (declared) | — |
 | Kata Containers | the containers of containerd (or Docker) whose runtime is the Kata shim, through `nerdctl` (`docker`) | open | built | — |
 | gVisor (runsc) | the containers of Podman, containerd or Docker whose runtime is runsc, through the host engine's command | open | built | — |
-| Firecracker | the Firecracker API on each microVM's unix socket; firecracker-containerd's containers through `nerdctl` | open | built | vvft (Firecracker microVMs as VMs: its own client) |
+| Firecracker | the Firecracker API on each microVM's unix socket; firecracker-containerd's containers through `nerdctl` | open | built | vvft (Firecracker microVMs as VMs) |
 | Apptainer / SingularityCE | `apptainer instance …`, `apptainer exec instance://…`; `apptainer build` / `singularity build` for `convert image` | open | built | wlen runtimes `apptainer`, `singularity` (batch) |
 | Enroot | `enroot list --fancy`, `enroot exec`, `enroot remove`; `enroot import` for `convert image` | open | built | wlen runtimes `enroot`, `pyxis` (batch) |
 | podman-hpc | `podman-hpc ps`, `start`, `stop`, `restart`, `rm`, `logs`, `exec` | open | built | wlen runtime `podman-hpc` (batch) |
@@ -46,7 +46,7 @@ topic: providers
 | Spin | `spin up` as a process vcft keeps; the Spin shim's containers through `nerdctl` | open | built | — |
 | Wasmer | CLI | open | not built | — |
 | runwasi | containerd runtime class | open | not built | — |
-| FreeBSD jails | `jls`, `jail`, `jexec` over ssh or on the host | open | live: FreeBSD 14.5 (scenario `jail-live`) | — |
+| FreeBSD jails | `jls`, `jail`, `jexec` over ssh or on the host | open | built | — |
 | Solaris / illumos zones | `zoneadm`, `zlogin` over ssh or on the host | commercial (Solaris) / open (illumos) | built | — |
 | Windows containers | the Docker Engine of a Windows host (TCP, TLS, ssh) through the `docker` client | commercial | built | — |
 | OCI registries | the OCI distribution API (`/v2/`, the catalogue, a repository's tags, manifests), asked in-process (`vcft-images`); Harbor and Quay are recognised, their own APIs for projects and robots are not used | open / commercial | built | vvft (KubeVirt containerDisk) |
@@ -109,6 +109,7 @@ topic: providers
 - Built: the version, the containers, the images, one container, start, stop, restart, kill, pause, unpause, the log (followed too) and exec — a command, or a shell in a terminal (the console).
 - Not built on Docker Engine: create, run, delete, update, commit, the image changes, volumes, networks, snapshots.
 - A hung-up session is ended inside the container by the pid its shell noted, as on Podman.
+- Proven: live against Docker Engine 29 over its unix socket; TLS against the same API as Podman serves it; ssh not run.
 
 ## Proxmox LXC
 
@@ -127,6 +128,7 @@ topic: providers
 - Built: the containers (`/cluster/resources`, type lxc; templates left out), one container's state, start, stop (a clean shutdown, stopped hard after `--timeout`), kill (stopped at once), restart (reboot), and the console (termproxy over a websocket; Ctrl-] leaves it).
 - A power act is a Proxmox task; vcft waits for its end and reports what it says.
 - vcft never creates, changes or deletes a Proxmox container; a container's log stays inside it, and its templates are no images of vcft's.
+- Proven: live against Proxmox VE 8.4; another version is not run.
 
 ## The engines beside Podman
 
@@ -172,6 +174,7 @@ topic: providers
 - The recorded answers are `lib/engines/fixtures/<engine>.json`: containerd's, Apptainer's, Enroot's, podman-hpc's and Charliecloud's were recorded from the real engines, the CRI's, Incus's and LXD's, LXC's, nspawn's and Sarus's follow the documented answers of their API or tools.
 - The live test is `cli/tests/engines_real.rs` (`AO_VCFT_LIVE_ENGINES=<directories of the engines' programs>`).
 - The command on stand-in programs (a `machinectl`, a `journalctl`, a `curl` answering as the Incus API, an `incus`): `cli/tests/engines_stub.rs`.
+
 ## Docker Swarm — the orchestrator in the Docker Engine
 
 | Platform URI | What it reaches |
@@ -358,7 +361,7 @@ aoex vcft rollback workload --workload nomad://server1/default/job/web
 
 ## Tests
 
-- The Docker Engine client: its readers, power acts, log and exec against a recorded engine on a unix socket; its URIs and endpoints.
+- The Docker Engine client: its readers, power acts, log and exec against a recorded engine on a unix socket; its URIs and endpoints; live against a Docker Engine.
 - Docker Swarm: the client and the command against the recorded answers of a real swarm (`lib/docker/fixtures/swarm.json`, `cli/tests/swarm_recorded.rs`); live with `AO_VCFT_LIVE_SWARM=<a manager's socket>`, on a service of the test's own.
 - Nomad: the client and the command against the recorded answers of a real cluster (`lib/nomad/fixtures/nomad.json`, `cli/tests/nomad_recorded.rs`); live with `AO_VCFT_LIVE_NOMAD=<a socket of an agent's API>`, on a job of the test's own.
 - The Proxmox LXC client: its readers and power tasks against recorded answers (vvft's `Recorded` transport).
@@ -367,5 +370,4 @@ aoex vcft rollback workload --workload nomad://server1/default/job/web
 - Live (`AO_VCFT_LIVE=1`): the real rootless Podman in a store of the test's own (`CONTAINERS_STORAGE_CONF`, `CONTAINERS_CONF`), never the user's images, containers or volumes; only `docker.io/library/alpine` and `docker.io/library/ubuntu:24.04` are pulled; every container made is removed.
 - The Kubernetes client: the API read from the recorded answers of a real cluster (`lib/kube/tests/fixtures`, `lib/kube/tests/recorded.rs`), the credentials and the kubeconfig, the websocket's frames and channels against a stand-in on a local socket; the command against a stand-in API that keeps every request (`cli/tests/kube_recorded.rs`, the scenario `kubernetes`).
 - Live on a cluster (`AO_VCFT_KUBE_LIVE=1`, the scenario `kubernetes-live`): read only with the cluster's credentials alone; with a namespace of the test's own (`AO_VCFT_KUBE_NAMESPACE`, `specs/test/cli/fixtures/kubernetes-workloads.yaml`) also exec, restart, scale and delete pod — nothing outside that namespace is changed.
-- Live only on free systems on the test host: podman, libvirt's mock driver `test:///default`, systemd-nspawn; LXC, Incus, Apptainer, wasmtime after installing them.
 - The engines beside Podman: each client against its recorded answers (`lib/engines/fixtures/`), the wasmtime client against a stand-in `wasmtime`; live (`AO_VCFT_LIVE_ENGINES`, `cli/tests/engines_real.rs`) rootless containerd with nerdctl, its CRI with crictl, Apptainer (`AO_VCFT_LIVE_SIF`), wasmtime and machinectl — the test touches only the container, instance and module it made.

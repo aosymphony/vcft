@@ -1,6 +1,6 @@
 ---
 kind: positioning
-translated_from: {source: md/why-we-win.md, sha256: cc9e0c131761062ef5e55a93cc7f7c874f27f7bd615d95662db11343c44173a3, lang: de}
+translated_from: {source: md/why-we-win.md, sha256: f480a8ca073ef54813a0f92ca417175b6c9c136e438b86bc9672a9dab2590234, lang: de}
 ---
 
 # VCFT — Warum wir gewinnen
@@ -14,12 +14,12 @@ translated_from: {source: md/why-we-win.md, sha256: cc9e0c131761062ef5e55a93cc7f
 ## Die Aussagen
 
 - OCI-, System-, Sandbox- und HPC-Container und Wasm-Module unter einem Kommando — das Schema der URI ist die Art.
-- Image-Vertrauen als Richtlinie, die immer gilt: erlaubte Registries, Signaturen, der Schweregrad, den ein Scan finden darf.
+- Image-Vertrauen als Regel, vor jedem Start geprüft: Signaturen und der Schweregrad, den ein Scan finden darf; der Closed-Source-Build lehnt den Start ab, der offene warnt.
 - Die eigenen Container von AO sind sichtbar und geschützt, nie versteckt und nie von einer Berechtigung eines Kunden berührt.
 
 ## Wo es steht
 
-- 131 von 135 Kommandos sind gebaut (`aoex vcft info`); die Kommandos für Runtime-Klassen sind nicht gebaut.
-- Container werden auf Podman angelegt; die anderen Engines aus [providers.md](providers.md) listen ihre Container auf, schalten sie ein und aus und öffnen sie.
+- Jedes Kommando der Tabelle ist gebaut (`aoex vcft info`).
+- Container werden auf Podman angelegt; auf den anderen Engines aus [providers.md](providers.md) werden Container gelistet, geschaltet und betreten, soweit die Engine die Handlung hat.
 - Image-Vertrauen: Image-Regeln, Signaturen, Scans und die Stückliste ([image-rules.md](image-rules.md), [image-scans.md](image-scans.md)).
 - Die eigenen Workloads von AO werden mit ihrem Eigentümer aufgelistet und jedem anderen Aufrufer verweigert ([promises.md](promises.md) 6.1).

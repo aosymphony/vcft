@@ -1,6 +1,6 @@
 ---
 kind: architecture
-translated_from: {source: md/processing.md, sha256: 3883b9d13e387c9c3078894f293af5f59cee5f1975e96e8aa3fe10689da3ebf8, lang: de}
+translated_from: {source: md/processing.md, sha256: f09a8c939e476a9cd1655152bf742a21a06410ef428c1039ca541039d0ce0194, lang: de}
 ---
 
 # VCFT-Verarbeitung
@@ -15,7 +15,7 @@ translated_from: {source: md/processing.md, sha256: 3883b9d13e387c9c3078894f293a
 2. Eine veröffentlichte Form, deren Wörter sich geändert haben (`engine check`), läuft als ihre neue Form (`verify engine`) und meldet einmal `VCFT1010W` (nicht innerhalb eines wlen-Jobs).
 3. Ein Aufruf in der anderen Reihenfolge (`container start`, `image list`) ist das Kommando (`start container`, `list images`): normalisiert mit den eigenen Argumenten des Prozesses (clap `command_spec::syntax_order`), sodass Zugriffsprüfung, Parser, Meldungen und Ereignisse einen Namen sehen.
 4. Ein Aufruf, dessen Wörter ein nicht gebautes Kommando nennen (und der keine Hilfe verlangt), wird sofort beantwortet: Meldung `VCFT1001E` mit der Phase, Exit 2; nichts läuft.
-5. Die Zugriffsprüfung liest, was die Operation braucht (`rights.rs`: read, operate, change, configure; Vier-Augen-Prinzip, wo die Regel der Edition es verlangt), vor dem gemeinsamen Parser, dessen eigene Prüfung dann nichts mehr zu tun hat.
+5. Die Zugriffsprüfung liest, was die Operation braucht (`rights.rs`: read, operate, change, configure; Vier-Augen-Prinzip, wo eine Edition eine solche Regel registriert — noch tut es keine), vor dem gemeinsamen Parser, dessen eigene Prüfung dann nichts mehr zu tun hat.
 6. Der gemeinsame Parser von clap: die Richtlinien (`set | get policy`, `--policy`), die leeren Werte, der Probelauf.
 7. Die Ziel-URI wird aufgelöst: ein bloßer Name auf der Standard-Engine, das Schema der Engine zu ihrem Provider (`VCFT1016E` für ein Schema, das kein Provider hat, `VCFT1015E` Exit 2 für einen nicht gebauten Provider).
 8. Die Aufrufe des Providers werden geplant (`vcft-podman`): Mit `--dry-run` werden sie gezeigt (`8121`, `8120`), und nichts ändert sich.

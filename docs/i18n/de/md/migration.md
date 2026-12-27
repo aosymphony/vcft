@@ -1,7 +1,7 @@
 ---
 kind: architecture
 topic: migration
-translated_from: {source: md/migration.md, sha256: 8114a7149227c76b242aa489b52dfb2d58211584e3271593ebadd3eac949ee45, lang: de}
+translated_from: {source: md/migration.md, sha256: 6e67e237db4dfc9fbc710ad4bf558373fb27153fcf9719d59b755589a39d76ee, lang: de}
 ---
 
 # Einen Container umziehen
@@ -79,7 +79,7 @@ translated_from: {source: md/migration.md, sha256: 8114a7149227c76b242aa489b52df
 ## 6 · Beispiele
 
 ```sh
-aoex vcft migrate container --container podman+node://ao01/system/web --host host:ao02 --dry-run true
-aoex vcft migrate container --container podman+node://ao01/system/web --host host:ao02 --copy-storage true
+aoex vcft migrate container --container podman+node://node1/system/web --host host:node2 --dry-run true
+aoex vcft migrate container --container podman+node://node1/system/web --host host:node2 --copy-storage true
 aoex vcft migrate pod --pod podman://kvm1/pod/shop --host podman://kvm2 --timeout 5m
 ```

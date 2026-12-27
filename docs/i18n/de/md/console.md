@@ -1,7 +1,7 @@
 ---
 kind: reference
 topic: console
-translated_from: {source: md/console.md, sha256: 8654be155f6a1410b1f39af8fc218dd4b11de4e6899d3c6e4bee7bc632a088d3, lang: de}
+translated_from: {source: md/console.md, sha256: a2f444bafddf8108da3305cdb339d4aaf06da6c22d6ea96ec9b62488401adc9e, lang: de}
 ---
 
 # VCFT-Konsole

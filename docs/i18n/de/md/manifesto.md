@@ -1,7 +1,7 @@
 ---
 kind: manifesto
 area: common
-translated_from: {source: md/manifesto.md, sha256: 9ded5f96a960e242280b4f14117ef70419391aa9979c1ad3cae7e86aca2347cd, lang: de}
+translated_from: {source: md/manifesto.md, sha256: 8a0744d232228321f31de854a7b1c5f215894aa90781a7c17cfdaf667585fc4e, lang: de}
 ---
 
 # Das Manifest der AO-Containerverwaltung

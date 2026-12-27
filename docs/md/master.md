@@ -10,9 +10,9 @@ kind: overview
 
 ## What it is
 
-- vcft manages the customer's containers: OCI containers and pods (Podman, Docker, containerd, CRI-O), system containers (LXC, Incus, LXD, systemd-nspawn, OpenVZ/Virtuozzo), sandboxed runtimes (Kata, gVisor, firecracker-containerd), HPC container images and instances (Apptainer, Enroot, Charliecloud, Sarus, Shifter) and Wasm modules (wasmtime, WasmEdge, Wasmer, runwasi).
+- vcft manages the customer's containers: OCI containers and pods (Podman, Docker, containerd, CRI-O), system containers (LXC, Incus, LXD, systemd-nspawn, OpenVZ/Virtuozzo), sandboxed runtimes (Kata, gVisor, firecracker-containerd), HPC container images and instances (Apptainer, Enroot, Charliecloud, Sarus, Shifter) and Wasm modules (wasmtime, WasmEdge, Spin; Wasmer is not built), containers of other operating systems (FreeBSD jails, Solaris / illumos zones, Windows containers) and the orchestrators Kubernetes, Docker Swarm and Nomad as platforms.
 - It manages the images and registries they come from: build, pull, push, copy, sign, verify, scan, SBOM.
-- It is THE client per container engine: wlen (AO's own task isolation) and prot (restore drills) use its providers instead of a client of their own.
+- It is meant to be the one client per container engine; today wlen (AO's own task isolation) and prot (restore drills) still drive Podman themselves ([`promises.md`](promises.md) 3.1).
 - It is a member of the suite vift, which holds the hosts under management and the combined estate view.
 - It is included in every product and suite installation: AO uses it itself — the providers run their containers through it.
 - A container here is always an OCI, system, sandboxed or HPC container; the archive containers inside a package are pkct's.
@@ -28,7 +28,7 @@ kind: overview
 
 ## Where it stands
 
-- vcft's first live slice is built on Podman: containers (the whole lifecycle, logs, exec, top, stats, update to another image and rollback, commit), stacks, images (pull verified by digest, build, tag, push, load, save, prune, the base-image catalogue, `create image` from five sources), volumes, networks, pods, snapshots (commit; checkpoint on a rootful engine), the engine registry and vcft's events.
+- The whole lifecycle is built on Podman: containers (the whole lifecycle, logs, exec, top, stats, update to another image and rollback, commit), stacks, images (pull verified by digest, build, tag, push, load, save, prune, the base-image catalogue, `create image` from five sources), volumes, networks, pods, snapshots (commit; checkpoint on a rootful engine), the engine registry and vcft's events.
 - The GUI has vcft's Containers, Stacks, Images, Volumes, Networks, Pods and Events views, the container console (a terminal, the log, the power acts, full screen) and the image wizard.
 - [`image-rules.md`](image-rules.md) — which images must be signed before a container starts from them.
 - [`image-scans.md`](image-scans.md) — the known vulnerabilities of an image, and a limit.
@@ -42,8 +42,9 @@ kind: overview
 
 ## Open source and closed source
 
-- Open source: Podman, Docker, Kubernetes (OpenShift, OKD, K3s — a cluster as a container platform), containerd, CRI-O (read), runc/crun/youki, LXC, Incus, LXD, systemd-nspawn, Apptainer, wasmtime; images (build, pull, push, copy), OCI registries, stacks (compose, quadlet, kube).
-- Closed source (`vcft.enterprise`): sandbox-runtime governance (Kata, gVisor, firecracker-containerd), signing enforcement and attestation, scanning gates and SBOM reporting, vendor registry APIs (Harbor, Quay, Artifactory projects, robots, replication), OpenVZ/Virtuozzo, Enroot, Sarus, Shifter.
+- Open source: Podman, Docker, Kubernetes (OpenShift, OKD, K3s — a cluster as a container platform), Docker Swarm, Nomad, containerd, CRI-O, runc/crun/youki, LXC, Incus, LXD, systemd-nspawn, Proxmox LXC, Apptainer, Enroot, podman-hpc, Charliecloud, Sarus, Shifter, gVisor, Kata Containers, Firecracker, wasmtime, WasmEdge, Spin, FreeBSD jails, Solaris / illumos zones, Windows containers — each as far as [`container-types.md`](container-types.md) says it is proven; images (build, pull, push, copy, convert, sign, verify, scan), OCI registries, stacks (compose, quadlet, kube); an image rule not met is a warning.
+- Closed source (`vcft.enterprise`): the refusal of a start by an image rule (signature, scan), the bill of materials (`show sbom`), container failover (Enterprise, [`failover.md`](failover.md)).
+- Not built, meant for the closed source build: sandbox-runtime governance (Kata, gVisor, firecracker-containerd), attestation, vendor registry APIs (Harbor, Quay, Artifactory projects, robots, replication), OpenVZ/Virtuozzo.
 
 ## The documents
 
@@ -58,6 +59,8 @@ kind: overview
 - [`container-types.md`](container-types.md) — the container types engine by engine: list, power, console, logs, how far each is proven, how it is reached.
 - [`images.md`](images.md) — where an image comes from, the pull verified by digest, the image wizard.
 - [`migration.md`](migration.md) — a container or a pod moved to another host.
+- [`failover.md`](failover.md) — containers started on another node when theirs fails (Enterprise).
+- [`estate.md`](estate.md) — one registry and one container table over several nodes.
 - [`snapshots.md`](snapshots.md) — a container's points in time: commit and checkpoint.
 - [`console.md`](console.md) — the container console in the GUI: terminal, log, power, full screen, the audit.
 - [`backups.md`](backups.md) — backup and restore of containers, volumes and pods: through prot, and the restore test.
