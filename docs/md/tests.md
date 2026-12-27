@@ -17,8 +17,8 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 7 |
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 30 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 261 |
-| integration tests | `#[test]` in the crates' `tests/` | 98 |
+| unit tests | `#[test]` in the crates' `src/` | 264 |
+| integration tests | `#[test]` in the crates' `tests/` | 101 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
 ### Rust tests per crate
@@ -33,10 +33,10 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | `vcft-kube` | 23 | 13 | 0 |
 | `vcft-lib-core` | 17 | 0 | 0 |
 | `vcft-nomad` | 5 | 0 | 0 |
-| `vcft-podman` | 27 | 1 | 0 |
-| `vcft-proxmox` | 3 | 0 | 0 |
+| `vcft-podman` | 29 | 1 | 0 |
+| `vcft-proxmox` | 4 | 0 | 0 |
 | `vcft-types` | 33 | 0 | 0 |
-| `vcft-wire` | 3 | 0 | 0 |
+| `vcft-wire` | 3 | 3 | 0 |
 
 ## 2. The commands and their tests
 
@@ -121,7 +121,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `check` | unit | `aoex-vcft` `check_names_an_owner_missing_a_node_not_allowed_and_infrastructure_down` | test | check names an owner missing a node not allowed and infrastructure down |
 | `check` | unit | `aoex-vcft` `the_access_check_reads_the_command_with_the_familys_tree` | test | the access check reads the command with the familys tree |
 | `check` | unit | `vcft-lib-core` `the_catalogues_and_the_table_agree` | test | the catalogues and the table agree |
-| `check` | unit | `vcft-kube` `openssl_checks_the_certificate_and_takes_no_secret` | test | openssl checks the certificate and takes no secret |
+| `check` | unit | `vcft-kube` `the_terminals_stream_checks_the_certificate_before_the_token_is_sent` | test | the terminals stream checks the certificate before the token is sent |
 | `check` | integration | `aoex-vcft` `check_config_and_docs_answer` | test | check config and docs answer |
 | `commit container` | cli | `container-lifecycle` | asserted | A container is created from an image the engine does not hold: the image is pulled by the digest the registry's index names, checked and tagged |
 | `commit container` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
