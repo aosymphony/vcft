@@ -157,9 +157,19 @@ pub fn check_cred(provider: &str, engine_uri: &str, values: &BTreeMap<String, St
     }
 }
 
+/// The credentials file's text: its first line, then one `KEY=value` a
+/// line, a value in quotes where the env dialect needs them — the lines of
+/// a VM platform's file, so that the one reader gives back what was given.
+/// A value no line can say is refused by its key.
+fn cred_text(values: &BTreeMap<String, String>) -> Result<String, String> {
+    vr::container_cred_text(values)
+}
+
 /// Write a platform's credentials: the TLS files copied beside the file
 /// (0600), the file itself 0600 in a directory 0700. The keys written.
 pub fn write_cred(engine_uri: &str, values: &BTreeMap<String, String>) -> Result<Vec<String>, String> {
+    // a value the file cannot say is refused before a TLS file is copied
+    cred_text(values)?;
     let dir = cred_dir();
     let mut v = values.clone();
     for (k, suffix) in PEMS {
@@ -175,11 +185,7 @@ pub fn write_cred(engine_uri: &str, values: &BTreeMap<String, String>) -> Result
             let _ = std::fs::remove_file(dir.join(format!("{}.{suffix}", slug(engine_uri))));
         }
     }
-    let mut text = String::from("# a container platform's credentials — written by `aoex vcft add platform` (mode 0600)\n");
-    for (k, x) in v.iter().filter(|(_, x)| !x.is_empty()) {
-        text.push_str(&format!("{k}={x}\n"));
-    }
-    vr::write_private(&cred_file(engine_uri), &text)?;
+    vr::write_private(&cred_file(engine_uri), &cred_text(&v)?)?;
     Ok(v.iter().filter(|(_, x)| !x.is_empty()).map(|(k, _)| k.clone()).collect())
 }
 
@@ -930,6 +936,28 @@ mod tests {
         assert!(check_cred("proxmox-lxc", "proxmox://pve1", &map(&[("USER", "u"), ("PASSWORD", "p"), ("URL", "ftp://x")])).is_err());
         assert!(check_cred("proxmox-lxc", "proxmox://pve1", &map(&[("USER", "u"), ("PASSWORD", "p"), ("CERT_FILE", "/x")])).is_err(), "no client certificate on Proxmox");
         assert!(check_cred("podman", "podman:///user", &map(&[("URL", "x")])).is_err());
+    }
+
+    // tests: add platform, verify platform, list containers
+    #[test]
+    fn credentials_written_are_the_credentials_read() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("proxmox_pve1.env");
+        for v in ["plain", "pa ss #word", "it's \"quoted\"", "trail  ", " lead", "a\\b$c", "p$w`\\d #1", "\"q\"", "'q'", "\"pw\" # lab", "'x'y", "p#w", "k=v"] {
+            let values = map(&[("PASSWORD", v), ("TOKEN_ID", "ao@pve!c"), ("TOKEN", v), ("URL", "https://pve1:8006"), ("CA_FILE", "")]);
+            let text = cred_text(&values).unwrap_or_else(|e| panic!("{v:?}: {e}"));
+            assert!(text.starts_with("# a container platform's credentials — written by `aoex vcft add platform` (mode 0600)\n"), "{text}");
+            vr::write_private(&f, &text).unwrap();
+            let c = vr::read_cred(&f).unwrap_or_else(|e| panic!("{v:?} is refused: {e}"));
+            assert_eq!((c.get("PASSWORD"), c.get("TOKEN"), c.get("TOKEN_ID"), c.get("URL"), c.get("CA_FILE")), (Some(v), Some(v), Some("ao@pve!c"), Some("https://pve1:8006"), None), "{v:?}");
+            // the Kubernetes reader (the fleet's env dialect) reads the same file to the same values
+            assert_eq!(vcft_kube::cred::parse_env(&text).get("TOKEN").map(String::as_str), Some(v), "{v:?}");
+        }
+        // a value no line of the file can say is refused by its key, never written as another value
+        for v in ["a'b\"c #d", "\"a'b\"", "two\nlines"] {
+            let e = cred_text(&map(&[("USER", "u@pve"), ("PASSWORD", v)])).unwrap_err();
+            assert!(e.contains("`PASSWORD`") && !e.contains("c #d") && !e.contains("a'b") && !e.contains("lines"), "{e}");
+        }
     }
 
     // tests: list platforms
