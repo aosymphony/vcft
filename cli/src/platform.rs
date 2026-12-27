@@ -768,7 +768,7 @@ pub fn power(ctx: &Ctx, target: &str, op: crate::container::Power, timeout: Opti
             };
             if ctx.dry {
                 let (path, form) = lxc::act_call(act, t);
-                let call = format!("POST {}/api2/json/nodes/{}/lxc/{}/{path}{}", p.base(), ct.node, ct.vmid, if form.is_empty() { String::new() } else { format!(" ({form})") });
+                let call = format!("POST {}{}", vr::proxmox::url(&p.base(), &format!("/nodes/{}/lxc/{}/{path}", ct.node, ct.vmid)), if form.is_empty() { String::new() } else { format!(" ({form})") });
                 return preview(ctx, &o.uri, &[call], &ct.state, &format!("the container is {}", ct.state));
             }
             let after = with_lxc(p, cred, |c| {

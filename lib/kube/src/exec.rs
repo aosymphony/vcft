@@ -12,14 +12,13 @@
 //! | 4 | to it | the terminal's size, `{"Width":cols,"Height":rows}` |
 //! | 255 | to it (v5) | a channel closed: the channel's number follows (0 = no more input) |
 //!
-//! The stream under the websocket is TLS by `openssl s_client` (the
+//! The stream under the websocket is TLS (`fndn_tls::stream`: the
 //! cluster's CA, a client certificate where the credentials are one) —
 //! the token goes in the upgrade's headers over that stream, never on a
 //! command line — or plain TCP for an `http://` base (`kubectl proxy`, a
 //! test's stand-in).
 
 use std::io::{BufRead, BufReader, Read, Write};
-use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 
 use serde_json::Value;
@@ -65,33 +64,27 @@ pub fn endpoint(base: &str) -> std::result::Result<(bool, String, u16, String), 
     Ok((tls, host, port, if prefix == "/" { String::new() } else { prefix }))
 }
 
-/// The arguments of `openssl s_client` for a TLS stream (no secret is among them).
-pub fn openssl_args(host: &str, port: u16, tls: &Tls) -> Vec<String> {
-    let bare = host.trim_matches(|c| c == '[' || c == ']');
-    let is_ip = bare.parse::<std::net::IpAddr>().is_ok();
-    let mut a: Vec<String> = vec!["s_client".into(), "-quiet".into(), "-connect".into(), format!("{host}:{port}")];
-    if !is_ip {
-        a.extend(["-servername".to_string(), bare.to_string()]);
+/// How a TLS stream proves the cluster and itself. A certificate without its
+/// key, or a key alone, is not shown.
+fn trust(tls: &Tls) -> fndn_tls::client::ClientOpts {
+    fndn_tls::client::ClientOpts {
+        ca_file: tls.ca.clone(),
+        cert_file: tls.cert.clone().filter(|_| tls.key.is_some()),
+        key_file: tls.key.clone().filter(|_| tls.cert.is_some()),
+        insecure: tls.insecure,
+        ..Default::default()
     }
-    if !tls.insecure {
-        a.push("-verify_return_error".into());
-        a.extend([if is_ip { "-verify_ip" } else { "-verify_hostname" }.to_string(), bare.to_string()]);
-    }
-    if let Some(ca) = &tls.ca {
-        a.extend(["-CAfile".to_string(), ca.display().to_string()]);
-    }
-    if let (Some(c), Some(k)) = (&tls.cert, &tls.key) {
-        a.extend(["-cert".to_string(), c.display().to_string(), "-key".to_string(), k.display().to_string()]);
-    }
-    a
 }
+
+/// How long the connection (with TLS's handshake) may take.
+const CONNECT: std::time::Duration = std::time::Duration::from_secs(10);
 
 enum Under {
     Tcp(std::net::TcpStream),
-    Child(Child),
+    Tls(fndn_tls::stream::TlsCloser),
 }
 
-/// Ends the stream: the socket shut down, the tool ended.
+/// Ends the stream: the socket shut down.
 struct Closer(Option<Under>);
 
 impl Closer {
@@ -100,10 +93,7 @@ impl Closer {
             Some(Under::Tcp(s)) => {
                 let _ = s.shutdown(std::net::Shutdown::Both);
             }
-            Some(Under::Child(mut c)) => {
-                let _ = c.kill();
-                let _ = c.wait();
-            }
+            Some(Under::Tls(s)) => s.close(),
             None => {}
         }
     }
@@ -115,51 +105,22 @@ impl Drop for Closer {
     }
 }
 
-type Said = Arc<Mutex<String>>;
-
-fn dial(tls_on: bool, host: &str, port: u16, tls: &Tls) -> Result<(Box<dyn Read + Send>, Box<dyn Write + Send>, Closer, Said)> {
-    let said: Said = Arc::default();
-    if !tls_on {
-        use std::net::ToSocketAddrs;
-        let unreached = |e: String| failed(ErrorKind::Unreachable, format!("{host}:{port}: {e}"));
-        let addr = (host.trim_matches(|c| c == '[' || c == ']'), port).to_socket_addrs().map_err(|e| unreached(e.to_string()))?.next().ok_or_else(|| unreached("no address".into()))?;
-        let s = std::net::TcpStream::connect_timeout(&addr, std::time::Duration::from_secs(10)).map_err(|e| unreached(e.to_string()))?;
-        let _ = s.set_nodelay(true);
-        let (r, w) = (s.try_clone().map_err(|e| unreached(e.to_string()))?, s.try_clone().map_err(|e| unreached(e.to_string()))?);
-        return Ok((Box::new(r), Box::new(w), Closer(Some(Under::Tcp(s))), said));
+fn dial(tls_on: bool, host: &str, port: u16, tls: &Tls) -> Result<(Box<dyn Read + Send>, Box<dyn Write + Send>, Closer)> {
+    let bare = host.trim_matches(|c| c == '[' || c == ']');
+    let unreached = |e: String| failed(ErrorKind::Unreachable, format!("{host}:{port}: {e}"));
+    if tls_on {
+        let s = fndn_tls::stream::connect(&format!("{host}:{port}"), bare, &trust(tls), CONNECT).map_err(|e| failed(ErrorKind::Unreachable, e.to_string()))?;
+        // a terminal waits for as long as it lasts
+        s.read_timeout(None).map_err(|e| unreached(e.to_string()))?;
+        let (r, w, k) = s.split().map_err(|e| unreached(e.to_string()))?;
+        return Ok((Box::new(r), Box::new(w), Closer(Some(Under::Tls(k)))));
     }
-    let mut ch = Command::new("openssl")
-        .args(openssl_args(host, port, tls))
-        .env("LC_ALL", "C")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| failed(ErrorKind::Unreachable, format!("openssl (the TLS stream of the terminal): {e}")))?;
-    let (i, o, mut e) = (ch.stdin.take().expect("piped"), ch.stdout.take().expect("piped"), ch.stderr.take().expect("piped"));
-    let keep = said.clone();
-    // what openssl says is kept for the reason of a failure
-    std::thread::spawn(move || {
-        let mut buf = [0u8; 2048];
-        while let Ok(n) = e.read(&mut buf) {
-            if n == 0 {
-                break;
-            }
-            if let Ok(mut k) = keep.lock() {
-                if k.len() < 8192 {
-                    k.push_str(&String::from_utf8_lossy(&buf[..n]));
-                }
-            }
-        }
-    });
-    Ok((Box::new(o), Box::new(i), Closer(Some(Under::Child(ch))), said))
-}
-
-fn tool_said(said: &Said) -> String {
-    std::thread::sleep(std::time::Duration::from_millis(80));
-    let t = said.lock().map(|k| k.clone()).unwrap_or_default();
-    let lines: Vec<&str> = t.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with("depth=") && !l.starts_with("verify return:") && !l.starts_with("Connecting to")).collect();
-    lines.join("; ").chars().take(300).collect()
+    use std::net::ToSocketAddrs;
+    let addr = (bare, port).to_socket_addrs().map_err(|e| unreached(e.to_string()))?.next().ok_or_else(|| unreached("no address".into()))?;
+    let s = std::net::TcpStream::connect_timeout(&addr, CONNECT).map_err(|e| unreached(e.to_string()))?;
+    let _ = s.set_nodelay(true);
+    let (r, w) = (s.try_clone().map_err(|e| unreached(e.to_string()))?, s.try_clone().map_err(|e| unreached(e.to_string()))?);
+    Ok((Box::new(r), Box::new(w), Closer(Some(Under::Tcp(s)))))
 }
 
 fn random(n: usize) -> Vec<u8> {
@@ -325,7 +286,7 @@ impl Session {
         let (tls_on, host, port, prefix) = endpoint(&c.access.base).map_err(|e| failed(ErrorKind::Config, e))?;
         let path = format!("{prefix}{}", exec_path(ns, pod, container, command, tty, stdin));
         let shown = format!("GET {}", crate::http::strip_query(&path));
-        let (r, mut w, closer, said) = dial(tls_on, &host, port, &c.access.tls)?;
+        let (r, mut w, closer) = dial(tls_on, &host, port, &c.access.tls)?;
         let mut req = format!(
             "GET {path} HTTP/1.1\r\nHost: {host}:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {}\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: {}\r\nUser-Agent: aoex-vcft\r\n",
             crate::b64_encode(&random(16)),
@@ -335,22 +296,19 @@ impl Session {
             req.push_str(&format!("{k}: {v}\r\n"));
         }
         req.push_str("\r\n");
-        let unreached = |said: &Said, e: String| {
-            let t = tool_said(said);
-            failed(ErrorKind::Unreachable, format!("{shown}: {}", if t.is_empty() { e } else { t }))
-        };
-        w.write_all(req.as_bytes()).and_then(|_| w.flush()).map_err(|e| unreached(&said, e.to_string()))?;
+        let unreached = |e: String| failed(ErrorKind::Unreachable, format!("{shown}: {e}"));
+        w.write_all(req.as_bytes()).and_then(|_| w.flush()).map_err(|e| unreached(e.to_string()))?;
         let mut r = BufReader::new(r);
         let mut status_line = String::new();
-        r.read_line(&mut status_line).map_err(|e| unreached(&said, e.to_string()))?;
+        r.read_line(&mut status_line).map_err(|e| unreached(e.to_string()))?;
         if !status_line.starts_with("HTTP/") {
-            return Err(unreached(&said, "no HTTP answer".into()));
+            return Err(unreached("no HTTP answer".into()));
         }
         let status: u16 = status_line.split_whitespace().nth(1).and_then(|x| x.parse().ok()).unwrap_or(0);
         let (mut protocol, mut length) = (String::new(), 0usize);
         loop {
             let mut l = String::new();
-            if r.read_line(&mut l).map_err(|e| unreached(&said, e.to_string()))? == 0 || l.trim().is_empty() {
+            if r.read_line(&mut l).map_err(|e| unreached(e.to_string()))? == 0 || l.trim().is_empty() {
                 break;
             }
             if let Some((k, v)) = l.split_once(':') {
@@ -433,6 +391,7 @@ mod tests {
     use super::*;
     use crate::cred::Access;
     use crate::http::Recorded;
+    use fndn_tls::testkit::{CertKind, TestPki};
 
     #[test]
     fn the_exec_path_names_the_command_word_by_word() {
@@ -449,12 +408,70 @@ mod tests {
         assert!(endpoint("ftp://x").is_err());
     }
 
+    /// A TLS server that answers each request with a 403 and hands out what
+    /// it was asked (nothing where the handshake failed).
+    fn tls_server(pki: &TestPki, clients: bool) -> (u16, std::sync::mpsc::Receiver<String>) {
+        use fndn_tls::rustls::pki_types::{pem::PemObject, CertificateDer, PrivateKeyDer};
+        use fndn_tls::rustls::{server::WebPkiClientVerifier, ServerConnection, StreamOwned};
+        let b = fndn_tls::server_builder();
+        let b = if clients { b.with_client_cert_verifier(WebPkiClientVerifier::builder_with_provider(Arc::new(pki.root_store()), fndn_tls::provider()).build().unwrap()) } else { b.with_no_client_auth() };
+        let chain = CertificateDer::pem_file_iter(&pki.cert_pem).unwrap().map(|c| c.unwrap()).collect();
+        let cfg = Arc::new(b.with_single_cert(chain, PrivateKeyDer::from_pem_file(&pki.key_pem).unwrap()).unwrap());
+        let l = std::net::TcpListener::bind("0.0.0.0:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            while let Ok((s, _)) = l.accept() {
+                let mut r = BufReader::new(StreamOwned::new(ServerConnection::new(cfg.clone()).unwrap(), s));
+                let mut head = String::new();
+                while !head.ends_with("\r\n\r\n") && r.read_line(&mut head).is_ok_and(|n| n > 0) {}
+                if !head.is_empty() {
+                    let _ = r.get_mut().write_all(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 2\r\n\r\n{}").and_then(|_| r.get_mut().flush());
+                }
+                if tx.send(head).is_err() {
+                    break;
+                }
+            }
+        });
+        (port, rx)
+    }
+
     #[test]
-    fn openssl_checks_the_certificate_and_takes_no_secret() {
-        let tls = Tls { ca: Some("/ca.pem".into()), cert: Some("/c.pem".into()), key: Some("/k.pem".into()), insecure: false };
-        assert_eq!(openssl_args("api.k8s", 6443, &tls).join(" "), "s_client -quiet -connect api.k8s:6443 -servername api.k8s -verify_return_error -verify_hostname api.k8s -CAfile /ca.pem -cert /c.pem -key /k.pem");
-        assert_eq!(openssl_args("127.0.0.1", 16443, &Tls { ca: Some("/ca.pem".into()), ..Tls::default() }).join(" "), "s_client -quiet -connect 127.0.0.1:16443 -verify_return_error -verify_ip 127.0.0.1 -CAfile /ca.pem");
-        assert_eq!(openssl_args("h", 1, &Tls { insecure: true, ..Tls::default() }).join(" "), "s_client -quiet -connect h:1 -servername h");
+    fn the_terminals_stream_checks_the_certificate_before_the_token_is_sent() {
+        let pki = TestPki::new(CertKind::EcdsaP256).unwrap();
+        let other = TestPki::new(CertKind::EcdsaP256).unwrap();
+        let ca = |p: &TestPki| Tls { ca: Some(p.ca_pem.clone()), ..Tls::default() };
+        let (port, asked) = tls_server(&pki, false);
+        let open = |host: &str, port: u16, tls: Tls| {
+            let base = format!("https://{host}:{port}");
+            let mut access = Access::open(&base).with_token("t0ken");
+            access.tls = tls;
+            let c = Client::new(crate::platform_of("kubernetes://127.0.0.1").unwrap(), access, Box::new(Recorded::new(&base)));
+            Session::open(&c, "shop", "web-1", "nginx", &["sh".into()], true, true).err().unwrap()
+        };
+        // trusted by its CA, under its address and its name: the API's own refusal comes back
+        for host in ["127.0.0.1", "localhost"] {
+            let e = open(host, port, ca(&pki));
+            assert_eq!(e.kind, ErrorKind::Forbidden, "{e}");
+            assert!(asked.recv().unwrap().contains("Authorization: Bearer t0ken"));
+        }
+        // another CA, the system's, an address the certificate does not name: refused, and nothing was sent
+        for (host, tls) in [("127.0.0.1", ca(&other)), ("127.0.0.1", Tls::default()), ("127.0.0.2", ca(&pki))] {
+            let e = open(host, port, tls);
+            assert_eq!(e.kind, ErrorKind::Unreachable, "{e}");
+            assert!(e.message.contains("certificate"), "{host}: {e}");
+            assert_eq!(asked.recv().unwrap(), "", "{host}");
+        }
+        // INSECURE asks nothing of it
+        assert_eq!(open("127.0.0.1", port, Tls { insecure: true, ..Tls::default() }).kind, ErrorKind::Forbidden);
+        assert!(!asked.recv().unwrap().is_empty());
+        // a cluster that asks for a client certificate gets it; one without its key is not shown
+        let (port, asked) = tls_server(&pki, true);
+        let cert = |key: bool| Tls { cert: Some(pki.cert_pem.clone()), key: key.then(|| pki.key_pem.clone()), ..ca(&pki) };
+        assert_eq!(open("127.0.0.1", port, cert(true)).kind, ErrorKind::Forbidden);
+        assert!(!asked.recv().unwrap().is_empty());
+        assert_eq!(open("127.0.0.1", port, cert(false)).kind, ErrorKind::Unreachable);
+        assert_eq!(asked.recv().unwrap(), "");
     }
 
     #[test]

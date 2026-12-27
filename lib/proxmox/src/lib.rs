@@ -1,8 +1,8 @@
 //! # vcft-proxmox — the Proxmox LXC provider
 //!
 //! The system containers (LXC) of a Proxmox VE node or cluster over its
-//! REST API — with vvft's Proxmox transport and login (`vvft-remote`: curl,
-//! the request read from its standard input; an API token, or a user and
+//! REST API — with vvft's Proxmox transport and login (`vvft-remote`:
+//! in this process; an API token, or a user and
 //! password whose ticket Proxmox's terminal asks for): the containers
 //! (`/cluster/resources`, type lxc), one container's state
 //! (`/nodes/{node}/lxc/{vmid}/status/current`), the power acts
@@ -26,7 +26,11 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use serde_json::Value;
 use vcft_wire::{http::Raw, ws, Endpoint};
-use vvft_remote::{enc, proxmox as pve, Client, Cred, Req};
+use vvft_remote::{
+    enc,
+    proxmox::{self as pve, get, post},
+    Client, Cred,
+};
 
 /// The keys a Proxmox platform's credentials may hold (vvft's).
 pub const CRED_KEYS: &[&str] = &["URL", "USER", "PASSWORD", "TOKEN_ID", "TOKEN", "CA_FILE", "INSECURE"];
@@ -121,22 +125,6 @@ pub fn cts_of(rows: &Value) -> Vec<Ct> {
                 .collect()
         })
         .unwrap_or_default()
-}
-
-fn get(c: &Client, auth: &[(String, String)], path: &str) -> Result<Value, String> {
-    let r = c.http.call(&Req::new("GET", format!("{}/api2/json{path}", c.base())).headers(auth))?;
-    if !r.ok() {
-        return Err(r.failed(&format!("GET {path}")));
-    }
-    Ok(r.json()?["data"].clone())
-}
-
-fn post(c: &Client, auth: &[(String, String)], path: &str, form: &str) -> Result<Value, String> {
-    let r = c.http.call(&Req::new("POST", format!("{}/api2/json{path}", c.base())).headers(auth).body("application/x-www-form-urlencoded", form.into()))?;
-    if !r.ok() {
-        return Err(r.failed(&format!("POST {path}")));
-    }
-    Ok(r.json()?["data"].clone())
 }
 
 /// What a connection test read.
@@ -257,18 +245,19 @@ pub fn console(c: &Client, cred: &Cred, ct: &Ct) -> Result<Console, String> {
     }
     // Proxmox VE 8's termproxy websocket refuses API tokens: the password
     // ticket where the credentials have USER and PASSWORD
-    let a = pve::auth_as(c, true)?;
-    let d = post(c, &a, &format!("{}/termproxy", lxc(ct)), "")?;
-    let port = d["port"].as_u64().or_else(|| d["port"].as_str().and_then(|p| p.parse().ok())).ok_or("Proxmox's termproxy named no port")?;
-    let ticket = d["ticket"].as_str().filter(|t| !t.is_empty()).ok_or("Proxmox's termproxy gave no ticket")?;
-    let user = d["user"].as_str().or(cred.get("USER")).or(cred.get("TOKEN_ID")).unwrap_or("").to_string();
+    let t = pve::ticket(c, pve::auth_as(c, true)?, &lxc(ct), "termproxy", "")?;
+    let (port, login) = (t.port, login(&t, cred));
     let ep = endpoint(c)?;
-    let headers: Vec<(String, String)> = a.into_iter().filter(|(k, _)| k != "CSRFPreventionToken").collect();
-    let path = format!("/api2/json{}/vncwebsocket?port={port}&vncticket={}", lxc(ct), enc(ticket));
     let stream = ep.dial(Duration::from_secs(15))?;
-    let mut raw = ws::connect(stream, &ep.host(), &path, &headers, Some("binary")).map_err(|e| format!("the console's websocket: {e}"))?;
-    ws::send(&mut *raw.w, format!("{user}:{ticket}\n").as_bytes()).map_err(|e| format!("the console's login: {e}"))?;
+    let mut raw = ws::connect(stream, &ep.host(), &t.path, &t.headers, Some("binary")).map_err(|e| format!("the console's websocket: {e}"))?;
+    ws::send(&mut *raw.w, login.as_bytes()).map_err(|e| format!("the console's login: {e}"))?;
     Ok(Console { raw, address: format!("{} {}/{} (termproxy port {port})", ep.host(), ct.node, ct.vmid) })
+}
+
+/// The first line of the terminal: who the ticket is for — as Proxmox says
+/// it, else as the credentials name the account — and the ticket.
+fn login(t: &pve::Ticket, cred: &Cred) -> String {
+    format!("{}:{}\n", t.user.as_deref().or(cred.get("USER")).or(cred.get("TOKEN_ID")).unwrap_or(""), t.ticket)
 }
 
 /// A key press as Proxmox's terminal takes it: `0:<length>:<bytes>`.
@@ -330,6 +319,22 @@ mod tests {
         assert!(power(&Client::new(&bad, &cr, platform_of("proxmox://pve1").unwrap()), &ct, Act::Start, 10).unwrap_err().contains("already running"));
         let no = Recorded::default().on("POST", "https://pve1:8006/api2/json/nodes/pve/lxc/200/status/start", 403, r#"{"data":null}"#);
         assert!(power(&Client::new(&no, &cr, platform_of("proxmox://pve1").unwrap()), &ct, Act::Start, 10).unwrap_err().contains("403"));
+    }
+
+    #[test]
+    fn the_console_logs_in_as_the_ticket_says_else_as_the_credentials_name_the_account() {
+        let ask = |user: &str, kv: &[(&str, &str)]| {
+            let http = Recorded::default().on("POST", "https://pve1:8006/api2/json/nodes/pve/lxc/200/termproxy", 200, &format!(r#"{{"data":{{"port":5900,"ticket":"PVEVNC:x"{user}}}}}"#));
+            let cr = cred(kv);
+            let c = Client::new(&http, &cr, platform_of("proxmox://pve1").unwrap());
+            let ct = Ct { vmid: "200".into(), node: "pve".into(), ..Ct::default() };
+            let t = pve::ticket(&c, vec![], &lxc(&ct), "termproxy", "").unwrap();
+            assert_eq!(t.path, format!("/api2/json/nodes/pve/lxc/200/vncwebsocket?port=5900&vncticket={}", enc("PVEVNC:x")));
+            login(&t, &cr)
+        };
+        assert_eq!(ask(r#","user":"root@pam""#, &[("USER", "u@pve")]), "root@pam:PVEVNC:x\n");
+        assert_eq!(ask("", &[("USER", "u@pve"), ("TOKEN_ID", "a@pve!t")]), "u@pve:PVEVNC:x\n");
+        assert_eq!(ask("", &[("TOKEN_ID", "a@pve!t")]), "a@pve!t:PVEVNC:x\n");
     }
 
     #[test]

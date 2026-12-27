@@ -8,11 +8,11 @@
 //! the connection into a container's terminal) and a websocket ([`ws`]:
 //! Proxmox's terminal).
 //!
-//! TLS and ssh are the system's own tools — `openssl s_client` and `ssh`,
-//! each a child whose standard input and output are the stream: the
-//! service account's keys, agents and known hosts apply, no secret is on a
-//! command line (a key is named by its file), and vcft links no TLS
-//! library of its own.
+//! TLS is the fleet's own (`fndn_tls::stream`: the engine's certificate
+//! checked before a byte is sent, the client's shown where the engine asks
+//! one). ssh is the system's own tool, a child whose standard input and
+//! output are the stream: the service account's keys, agents and known hosts
+//! apply, and no secret is on a command line (a key is named by its file).
 
 #![forbid(unsafe_code)]
 
@@ -91,23 +91,20 @@ impl Endpoint {
                 Ok(Stream { r: Box::new(s), w: Box::new(w), kind: Closer(Some(Kind::Tcp(k))), err: Arc::default() })
             }
             Endpoint::Tls { host, port, ca, cert, key, insecure } => {
-                let mut c = Command::new("openssl");
-                c.args(["s_client", "-quiet", "-connect", &format!("{host}:{port}")]);
-                if host.parse::<std::net::IpAddr>().is_err() {
-                    c.args(["-servername", host]);
-                }
-                if !insecure {
-                    // the certificate must name the host — its address, where an address is given
-                    let by = if host.parse::<std::net::IpAddr>().is_ok() { "-verify_ip" } else { "-verify_hostname" };
-                    c.args(["-verify_return_error", by, host]);
-                }
-                if let Some(ca) = ca {
-                    c.arg("-CAfile").arg(ca);
-                }
-                if let (Some(cert), Some(key)) = (cert, key) {
-                    c.arg("-cert").arg(cert).arg("-key").arg(key);
-                }
-                child(c, "openssl")
+                let opts = fndn_tls::client::ClientOpts {
+                    ca_file: ca.clone(),
+                    // a certificate without its key, or a key alone, is not shown
+                    cert_file: cert.clone().filter(|_| key.is_some()),
+                    key_file: key.clone().filter(|_| cert.is_some()),
+                    insecure: *insecure,
+                    ..Default::default()
+                };
+                // the certificate must name the host — its address, where an address is given
+                let bare = host.trim_matches(|c| c == '[' || c == ']');
+                let at = if bare.contains(':') { format!("[{bare}]:{port}") } else { format!("{bare}:{port}") };
+                let s = fndn_tls::stream::connect(&at, bare, &opts, timeout).map_err(|e| e.to_string())?;
+                let (r, w, k) = s.split().map_err(|e| format!("{at}: {e}"))?;
+                Ok(Stream { r: Box::new(r), w: Box::new(w), kind: Closer(Some(Kind::Tls(k))), err: Arc::default() })
             }
             Endpoint::Ssh { dest, port, dial } => {
                 let mut c = Command::new("ssh");
@@ -151,6 +148,7 @@ fn child(mut c: Command, what: &str) -> Result<Stream, String> {
 enum Kind {
     Unix(std::os::unix::net::UnixStream),
     Tcp(std::net::TcpStream),
+    Tls(fndn_tls::stream::TlsCloser),
     Child(Child),
 }
 
@@ -172,10 +170,13 @@ impl Stream {
             Some(Kind::Tcp(s)) => {
                 let _ = s.set_read_timeout(None);
             }
-            _ => {}
+            Some(Kind::Tls(s)) => {
+                let _ = s.read_timeout(None);
+            }
+            Some(Kind::Child(_)) | None => {}
         }
     }
-    /// What the transport's tool said (ssh's or openssl's reason) joins a
+    /// What the transport's tool said (ssh's reason) joins a
     /// failure's reason: `with(e)` is the tool's own words where it said
     /// any, else `e`.
     pub fn reason(&self) -> impl Fn(String) -> String {
@@ -184,7 +185,7 @@ impl Stream {
             // the tool ends a moment after its stream: its last words follow
             std::thread::sleep(Duration::from_millis(80));
             let t = err.lock().map(|k| k.clone()).unwrap_or_default();
-            let t: String = t.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with("depth=") && !l.starts_with("verify return:") && !l.starts_with("Can't use SSL_get_servername")).collect::<Vec<_>>().join("; ").chars().take(400).collect();
+            let t: String = t.lines().map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("; ").chars().take(400).collect();
             if t.is_empty() {
                 e
             } else {
@@ -211,6 +212,7 @@ impl Closer {
             Some(Kind::Tcp(s)) => {
                 let _ = s.shutdown(std::net::Shutdown::Both);
             }
+            Some(Kind::Tls(s)) => s.close(),
             Some(Kind::Child(mut c)) => {
                 let _ = c.kill();
                 let _ = c.wait();

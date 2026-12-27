@@ -1,6 +1,6 @@
 ---
 kind: architecture
-translated_from: {source: md/architecture.md, sha256: 094e2306b5e07efd5af62a817287bb708bd05ee6700b21469054a67e232a3221, lang: de}
+translated_from: {source: md/architecture.md, sha256: 48b7c70c7d2b9a82f9fe5eb81247b7566d59eac42fb46e3477db5c7c865feebb, lang: de}
 ---
 
 # vcft-Architektur
@@ -23,7 +23,7 @@ translated_from: {source: md/architecture.md, sha256: 094e2306b5e07efd5af62a8172
 |---|---|---|
 | `vcft-lib-core` | `lib/core` | die Kommandotabelle (`surface.rs`: jedes Kommando, Aktion zuerst, seine Hilfe, Flags und Phase; die veröffentlichten Formen umbenannt), die Provider (`providers.rs`) und die Kommandos, die jede VIFT-Familie teilt — `info`, `docs`, `config`, `check` und die katalogisierte Antwort eines noch nicht gebauten Kommandos |
 | `vcft-podman` | `lib/podman` | der Podman-Provider: die Engine, erreicht über `podman` (rootless, rootful, remote), ihre Container, Pods, Images, Volumes, Netzwerke, Statistiken und Checkpoints, aus ihren JSON-Antworten gelesen; die Aufrufe, die eine Änderung macht, getrennt gebaut, damit ein Probelauf sie zeigt; der Katalog der Basis-Images |
-| `vcft-wire` | `lib/wire` | die Leitung zur API einer Engine: ein Bytestrom dorthin (ein Unix-Socket, TCP, TLS über `openssl s_client`, ssh), HTTP/1.1 über diesem Strom mit gestreamten Bodies und dem Upgrade auf einen rohen Strom, ein WebSocket-Client |
+| `vcft-wire` | `lib/wire` | die Leitung zur API einer Engine: ein Bytestrom dorthin (ein Unix-Socket, TCP, TLS, ssh), HTTP/1.1 über diesem Strom mit gestreamten Bodies und dem Upgrade auf einen rohen Strom, ein WebSocket-Client |
 | `vcft-docker` | `lib/docker` | der Docker-Engine-Provider: die Engine-API — Version, Container, Images, die Power-Aktionen, das Log, exec (ein Kommando oder eine Shell in einem Terminal); Docker Swarm: Services, Tasks, Knoten, Stacks |
 | `vcft-proxmox` | `lib/proxmox` | der Proxmox-LXC-Provider: die Container eines Proxmox-VE-Clusters über seine API mit Transport und Anmeldung von vvft (`vvft-remote`) — Liste, Zustand, die Power-Aufgaben, die Konsole (termproxy) |
 | `vcft-kube` | `lib/kube` | der Kubernetes-Provider (Kubernetes, OpenShift / OKD, K3s): Namespaces, Pods, Workloads, das Log, das exec-Terminal, die Rechte der Zugangsdaten |

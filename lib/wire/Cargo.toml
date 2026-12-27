@@ -10,6 +10,9 @@ description = "vcft's wire to an engine's API: a byte stream to it (a unix socke
 publish = false
 
 [dependencies]
+# THE FLEET'S TLS (fndn-tls, open): the stream to an engine or a cluster
+fndn-tls.workspace = true
 
 [dev-dependencies]
+fndn-tls = { workspace = true, features = ["testkit"] }
 tempfile.workspace = true

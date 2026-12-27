@@ -2025,6 +2025,7 @@ version = "1.0.0"
 dependencies = [
  "fndn-http",
  "fndn-prim",
+ "fndn-tls",
  "serde",
  "serde_json",
  "serde_yaml",
@@ -2089,6 +2090,7 @@ dependencies = [
 name = "vcft-wire"
 version = "1.0.0"
 dependencies = [
+ "fndn-tls",
  "tempfile",
 ]
 
@@ -2114,6 +2116,7 @@ name = "vvft-remote"
 version = "1.0.0"
 source = "git+https://github.com/aosymphony/vvft.git?tag=v1.1.79#806b2421350974ceb3e0066f715c174408e6a733"
 dependencies = [
+ "fndn-http",
  "fndn-prim",
  "serde",
  "serde_json",

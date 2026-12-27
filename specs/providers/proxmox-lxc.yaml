@@ -17,8 +17,6 @@ supports:
   - "Proxmox VE 9.x"
 state: partial
 licence: Proprietary
-requires:
-  tools: [curl, openssl]
 contributes:
   - point: vcft.engine@1
     name: proxmox-lxc
@@ -27,4 +25,4 @@ contributes:
     operations: [verify, list, show, start, stop, restart, kill, exec]
     edition: tiny
     state: partial
-    note: "lib/proxmox over vvft's Proxmox transport and login (vvft-remote: curl, the request on its standard input; an API token, or a user's ticket): /cluster/resources (type lxc), /nodes/{node}/lxc/{vmid}/status/current, status/start · shutdown · stop · reboot as tasks waited for, and the console (termproxy + the vncwebsocket, Proxmox's terminal protocol) — exec is that console, a session, not a command. vcft never creates, changes or deletes a Proxmox container; no log, no images (VCFT1077E). Live: Proxmox VE 8.4.0 (the nested lab on ao01), container 200 — verify platform (1 node, 1 container), list, show, status, stop (shutdown), start, restart (reboot), the console to its login prompt with keys, resize and detach; Proxmox VE 8 refuses API tokens at the terminal's websocket, the console used the user's ticket. Proxmox VE 9 not run"
+    note: "lib/proxmox over vvft's Proxmox transport and login (vvft-remote, in this process; an API token, or a user's ticket): /cluster/resources (type lxc), /nodes/{node}/lxc/{vmid}/status/current, status/start · shutdown · stop · reboot as tasks waited for, and the console (termproxy + the vncwebsocket, Proxmox's terminal protocol) — exec is that console, a session, not a command. vcft never creates, changes or deletes a Proxmox container; no log, no images (VCFT1077E). Live: Proxmox VE 8.4.0 (the nested lab on ao01), container 200 — verify platform (1 node, 1 container), list, show, status, stop (shutdown), start, restart (reboot), the console to its login prompt with keys, resize and detach; Proxmox VE 8 refuses API tokens at the terminal's websocket, the console used the user's ticket. Proxmox VE 9 not run"

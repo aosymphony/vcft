@@ -14,9 +14,12 @@ publish = false
 fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.79" }
 # THE HTTP LEG (fndn-http): the API calls, in-process
 fndn-http.workspace = true
+# THE FLEET'S TLS (fndn-tls, open): the stream to an engine or a cluster
+fndn-tls.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 serde_yaml.workspace = true
 
 [dev-dependencies]
+fndn-tls = { workspace = true, features = ["testkit"] }
 tempfile.workspace = true
