@@ -17,7 +17,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 7 |
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 30 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 264 |
+| unit tests | `#[test]` in the crates' `src/` | 265 |
 | integration tests | `#[test]` in the crates' `tests/` | 101 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
@@ -25,7 +25,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 96 | 83 | 0 |
+| `aoex-vcft` | 97 | 83 | 0 |
 | `aoex-vcft-enterprise` | 1 | 1 | 0 |
 | `vcft-docker` | 12 | 0 | 0 |
 | `vcft-engines` | 31 | 0 | 0 |
@@ -76,6 +76,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `add platform` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
 | `add platform` | unit | `aoex-vcft` `a_platform_is_an_api_engine_split_from_its_container` | test | a platform is an api engine split from its container |
 | `add platform` | unit | `aoex-vcft` `credentials_are_checked_by_their_keys_never_said_by_value` | test | credentials are checked by their keys never said by value |
+| `add platform` | unit | `aoex-vcft` `credentials_written_are_the_credentials_read` | test | credentials written are the credentials read |
 | `add platform` | integration | `aoex-vcft` `a_cluster_is_a_platform_with_its_credentials_in_the_platforms_store` | test | a cluster is a platform with its credentials in the platforms store |
 | `add platform` | integration | `aoex-vcft` `a_platform_is_added_with_its_credentials_listed_edited_and_removed` | test | a platform is added with its credentials listed edited and removed |
 | `add platform` | integration | `aoex-vcft` `credentials_are_refused_by_their_keys_and_never_said` | test | credentials are refused by their keys and never said |
@@ -327,7 +328,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list containers` | unit | `aoex-vcft` `a_nodes_podman_is_read_from_its_uri` | test | a nodes podman is read from its uri |
 | `list containers` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
 | `list containers` | unit | `aoex-vcft` `a_row_says_where_it_runs_on_which_engine_its_class_and_whose_it_is` | test | a row says where it runs on which engine its class and whose it is |
-| `list containers` | unit | 6 more in `aoex-vcft`, `vcft-kube`, `vcft-lib-core`, `vcft-podman`, `vcft-types` | test | |
+| `list containers` | unit | 7 more in `aoex-vcft`, `vcft-kube`, `vcft-lib-core`, `vcft-podman`, `vcft-types` | test | |
 | `list containers` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `list containers` | integration | `aoex-vcft` `the_cri_of_rootless_containerd_through_crictl` | test | the cri of rootless containerd through crictl |
 | `list containers` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
@@ -940,6 +941,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `verify platform` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `verify platform` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
 | `verify platform` | unit | `aoex-vcft` `a_platform_is_an_api_engine_split_from_its_container` | test | a platform is an api engine split from its container |
+| `verify platform` | unit | `aoex-vcft` `credentials_written_are_the_credentials_read` | test | credentials written are the credentials read |
 | `verify platform` | integration | `aoex-vcft` `a_cluster_is_a_platform_with_its_credentials_in_the_platforms_store` | test | a cluster is a platform with its credentials in the platforms store |
 | `verify platform` | integration | `aoex-vcft` `a_cluster_is_read_with_its_token` | test | a cluster is read with its token |
 | `verify platform` | integration | `aoex-vcft` `a_docker_platform_is_verified_and_its_containers_listed_started_and_entered` | test | a docker platform is verified and its containers listed started and entered |
