@@ -870,6 +870,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `stop container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `stop container` | unit | `vcft-engines` `the_cri_starts_a_created_container_stops_a_running_one_and_has_no_restart` | test | the cri starts a created container stops a running one and has no restart |
 | `stop container` | unit | 3 more in `aoex-vcft-enterprise`, `vcft-podman` | test | |
+| `stop container` | integration | `vift:apply-workloads` (apply-workloads) | exit | vift apply workloads brings VMs and containers to the state a file describes — a dry run first, refused as a whole where one call is refused, repeatable — against a stand-in of vvft and vcft. |
 | `stop container` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `stop container` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
 | `stop container` | integration | `aoex-vcft` `wasm_modules_under_wasmtime` | test | wasm modules under wasmtime |
