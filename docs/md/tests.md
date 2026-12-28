@@ -18,14 +18,14 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 32 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
 | unit tests | `#[test]` in the crates' `src/` | 281 |
-| integration tests | `#[test]` in the crates' `tests/` | 103 |
+| integration tests | `#[test]` in the crates' `tests/` | 104 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 108 | 85 | 0 |
+| `aoex-vcft` | 108 | 86 | 0 |
 | `aoex-vcft-enterprise` | 4 | 1 | 0 |
 | `vcft-docker` | 12 | 0 | 0 |
 | `vcft-engines` | 33 | 0 | 0 |

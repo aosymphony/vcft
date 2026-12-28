@@ -330,7 +330,8 @@ pub fn create(ctx: &Ctx, target: Option<&String>, spec: &crate::container::Spec,
         Ok(a) => a,
         Err(c) => return Some(Err(c)),
     };
-    at.client.plan_create("a", &en::New { image: "a".into(), ..Default::default() })?;
+    // asked for its answer alone: an engine that makes none says None
+    let _ = at.client.plan_create("a", &en::New { image: "a".into(), ..Default::default() })?;
     Some((|| {
         use crate::container::{check_limits, text};
         let image = ops::need(spec.image, "the image", "debian/12 or images:debian/12 (the public image server), local:<alias> (the engine's own)")?.trim().to_string();
