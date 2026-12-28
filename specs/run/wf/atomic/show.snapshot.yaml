@@ -5,6 +5,7 @@
 name: show snapshot
 kind: atomic
 group: execute
+permission: read
 description: |-
   One snapshot: its kind, when, what it holds, its owner and retention
 runner: shell

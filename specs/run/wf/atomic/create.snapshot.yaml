@@ -5,6 +5,7 @@
 name: create snapshot
 kind: atomic
 group: execute
+permission: change
 description: |-
   Take a snapshot of a container: its filesystem as an image (commit) or its whole state (checkpoint, CRIU)
 runner: shell
@@ -16,7 +17,7 @@ variables:
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   CONTAINER: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
   NAME: ''  # the name of the snapshot (unique per container)
-  SNAPSHOT_KIND: 'commit'  # commit = the container's filesystem as an image (any engine); checkpoint = its whole running state through CRIU (a rootful engine)
+  SNAPSHOT_KIND: 'commit'  # commit = the container's filesystem as an image (any engine), or the engine's own snapshot of a system container (Incus, LXD, Proxmox VE); checkpoint = its whole running state through CRIU (a rootful engine)
   LEAVE_RUNNING: 'true'  # a checkpoint leaves the container running (true) or stops it (false)
   RETENTION: ''  # how long the snapshot is kept (7d, 12h); empty = until deleted
   DRY_RUN: 'false'  # true = change nothing: say what would be done (the engine's calls, the state now); false (default) = do it — true | false

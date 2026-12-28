@@ -15,7 +15,7 @@ The container is made on the engine its \-\-container names (<engine\-uri>/<name
 the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
 .TP
 \fB\-\-image\fR \fI<IMAGE>\fR
-the image the container is made from — a reference (docker.io/library/ubuntu:24.04) or an image id; a reference the engine does not hold is pulled first, verified by its digest
+the image the container is made from — a reference (docker.io/library/ubuntu:24.04) or an image id; on Incus and LXD an image server\*(Aqs alias (debian/12) or local:<alias>; a reference the engine does not hold is pulled first, verified by its digest
 .TP
 \fB\-\-command\fR \fI<COMMAND>\fR
 the command the container runs, as a shell line; empty = the image\*(Aqs own

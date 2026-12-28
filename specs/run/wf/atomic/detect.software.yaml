@@ -5,6 +5,7 @@
 name: detect software
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Read which operating system, application and packages a container or an image has, in their exact versions
 runner: shell

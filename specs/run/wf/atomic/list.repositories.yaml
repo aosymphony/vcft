@@ -5,6 +5,7 @@
 name: list repositories
 kind: atomic
 group: execute
+permission: read
 description: |-
   The repositories a registry holds
 runner: shell

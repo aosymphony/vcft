@@ -5,6 +5,7 @@
 name: list snapshots
 kind: atomic
 group: execute
+permission: read
 description: |-
   List a container's snapshots (commit and checkpoint), with their owner
 runner: shell

@@ -5,6 +5,7 @@
 name: update container
 kind: atomic
 group: execute
+permission: change
 description: |-
   Change a container: its image, limits, ports, mounts, networks, variables, health check
 runner: shell

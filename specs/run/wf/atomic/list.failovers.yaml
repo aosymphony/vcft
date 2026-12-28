@@ -5,6 +5,7 @@
 name: list failovers
 kind: atomic
 group: execute
+permission: read
 description: |-
   List the containers, pods and stacks that are started on another host when their host fails, with their host and state
 runner: shell

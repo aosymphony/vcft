@@ -5,6 +5,7 @@
 name: verify engine
 kind: atomic
 group: execute
+permission: read
 description: |-
   Check that vcft reaches an engine with its connection
 runner: shell

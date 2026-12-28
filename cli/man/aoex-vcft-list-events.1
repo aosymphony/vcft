@@ -4,11 +4,11 @@
 .SH NAME
 aoex\-vcft\-list\-events \- List vcft\*(Aqs own events: every change it made or refused, every console session, who asked, how it ended
 .SH SYNOPSIS
-\fBaoex\-vcft\-list\-events\fR [\fB\-\-container\fR] [\fB\-\-pod\fR] [\fB\-\-stack\fR] [\fB\-\-engine\fR] [\fB\-\-limit\fR] [\fB\-\-dedup\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vcft\-list\-events\fR [\fB\-\-container\fR] [\fB\-\-pod\fR] [\fB\-\-stack\fR] [\fB\-\-engine\fR] [\fB\-\-limit\fR] [\fB\-\-dedup\fR] [\fB\-\-correlated\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 List vcft\*(Aqs own events: every change it made or refused, every console session, who asked, how it ended.
 .PP
-The append\-only record of vcft\*(Aqs operations ($AO_DATA/vcft/events.jsonl). No event is ever changed or deleted.
+The append\-only record of vcft\*(Aqs operations ($AO_DATA/vcft/events.jsonl). No event is ever changed or deleted. \-\-correlated true shows the troubles instead, correlated by the fleet\*(Aqs correlator: the rules are the file the setting vcft.events.correlation names, else $AO_HOME/config/vcft/correlation.yaml, else the shipped ones (what failed, was lost or happened unasked on an asset within 10 minutes; the same refusal of the same call); a container depends on its engine, so a lost engine and its containers\*(Aq unexpected ends are one correlated event with the engine as its root.
 .SH OPTIONS
 .TP
 \fB\-\-container\fR \fI<CONTAINER>\fR
@@ -28,6 +28,19 @@ at most this many events, the newest first; empty = 100
 .TP
 \fB\-\-dedup\fR \fI<DEDUP>\fR [default: false]
 true = repeated events (the same source, command, target and outcome) are one row with their count, first and last time; false (default) = every event
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-correlated\fR \fI<CORRELATED>\fR [default: false]
+true = the troubles of the record, each one correlated event: what failed, was lost or happened unasked on a container or its engine within the rules\*(Aq window is one row with its count, first and last seen, its root and its symptoms; false (default) = the events themselves
 .br
 
 .br

@@ -5,6 +5,7 @@
 name: restore volume
 kind: atomic
 group: execute
+permission: change
 description: |-
   Restore a volume from its backup
 runner: shell

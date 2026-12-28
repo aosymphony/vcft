@@ -5,6 +5,7 @@
 name: apply stack
 kind: atomic
 group: execute
+permission: change
 description: |-
   Bring a stack up, or change it, from its compose file, quadlet directory or kube YAML
 runner: shell

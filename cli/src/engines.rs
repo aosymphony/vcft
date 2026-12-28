@@ -177,7 +177,7 @@ pub fn at(ctx: &Ctx, reg: &Registry, target: Option<&String>) -> Option<Result<A
 }
 
 /// Say why an engine's call failed (the words of Podman's failures).
-fn failed(ctx: &Ctx, at: &At, e: &en::Error) -> u8 {
+pub fn failed(ctx: &Ctx, at: &At, e: &en::Error) -> u8 {
     match e.kind {
         ErrorKind::NotFound => say(msgs::NO_CONTAINER, &[("name", &at.name), ("engine", &at.entry.uri)]),
         ErrorKind::Unreachable | ErrorKind::Timeout | ErrorKind::NotInstalled => say(msgs::NOT_REACHED, &[("engine", &at.entry.uri), ("reason", &e.message)]),
@@ -187,7 +187,7 @@ fn failed(ctx: &Ctx, at: &At, e: &en::Error) -> u8 {
     1
 }
 
-fn find(ctx: &Ctx, at: &At) -> Result<Instance, u8> {
+pub fn find(ctx: &Ctx, at: &At) -> Result<Instance, u8> {
     at.client.find(&at.name).map_err(|e| failed(ctx, at, &e))
 }
 
@@ -319,6 +319,64 @@ pub fn power(ctx: &Ctx, target: Option<&String>, op: Power, timeout: Option<&Str
             std::thread::sleep(std::time::Duration::from_millis(250));
         }
         done(ctx, &at.uri, &before, &after, "", Value::Null)
+    })())
+}
+
+/// `create container`, `run container` of a system container, on the engines
+/// that make one from their own images (Incus, LXD): `None` = not theirs.
+pub fn create(ctx: &Ctx, target: Option<&String>, spec: &crate::container::Spec, start: bool) -> Option<Done> {
+    let reg = ops::registry().ok()?;
+    let at = match at(ctx, &reg, target)? {
+        Ok(a) => a,
+        Err(c) => return Some(Err(c)),
+    };
+    at.client.plan_create("a", &en::New { image: "a".into(), ..Default::default() })?;
+    Some((|| {
+        use crate::container::{check_limits, text};
+        let image = ops::need(spec.image, "the image", "debian/12 or images:debian/12 (the public image server), local:<alias> (the engine's own)")?.trim().to_string();
+        if image.is_empty() || image.starts_with('-') || image.contains(char::is_whitespace) || image.contains("://") {
+            return Err(bad("image", &image, "an alias of the image server (debian/12, images:ubuntu/24.04) or of the engine's own images (local:<alias>)"));
+        }
+        // what a container of an application has and a system container is not given here
+        let asked = [("command", !text(spec.command).is_empty()), ("args", !text(spec.args).is_empty()), ("runtime", !text(spec.runtime).is_empty()), ("volume", !spec.volumes.is_empty()), ("network", !spec.networks.is_empty()), ("publish", !spec.publish.is_empty()), ("secret", !spec.secrets.is_empty()), ("pod", !text(spec.pod).is_empty())];
+        if let Some(f) = asked.iter().find(|a| a.1).map(|a| a.0.to_string()).or_else(|| spec.options.first().map(|o| o.0.clone())) {
+            return Err(refuse(ctx, &at.uri, &format!("--{} is an application container's; a system container is made with --image, --cpus, --memory, --label and --env, its disks and networks are its engine's default profile", f.trim_start_matches('-'))));
+        }
+        let (cpus, memory) = (text(spec.cpus), text(spec.memory));
+        check_limits(&cpus, &memory)?;
+        let labels: BTreeMap<String, String> = ops::labels(&spec.labels)?.into_iter().collect();
+        let mut env = BTreeMap::new();
+        for e in &spec.env {
+            let (k, v) = e.split_once('=').filter(|(k, _)| !k.trim().is_empty()).ok_or_else(|| bad("env", e, "K=V"))?;
+            env.insert(k.trim().to_string(), v.to_string());
+        }
+        match at.client.find(&at.name) {
+            Ok(_) => return Err(refuse(ctx, &at.uri, "a container of this name exists already")),
+            Err(e) if e.kind == ErrorKind::NotFound => {}
+            Err(e) => return Err(failed(ctx, &at, &e)),
+        }
+        let node = estm_lib::model::host_of(&at.entry.uri);
+        crate::placement::new_one(ctx, &at.uri, &at.name, &labels, if node.is_empty() { crate::estate::this_node() } else { node }.as_str())?;
+        let new = en::New { image: image.clone(), cpus: cpus.clone(), memory: crate::out::size_kib(&memory).map(|k| k * 1024).unwrap_or(0), labels, env };
+        let mut calls = at.client.plan_create(&at.name, &new).unwrap_or(Ok(vec![])).map_err(|e| failed(ctx, &at, &e))?;
+        if start {
+            let made = Instance { name: at.name.clone(), state: "stopped".into(), ..Default::default() };
+            calls.extend(at.client.plan(&made, Act::Start, 30).map_err(|e| failed(ctx, &at, &e))?);
+        }
+        if ctx.dry {
+            return preview(ctx, &at.uri, &calls, "absent", &format!("a system container would be made from {image}{}", if start { " and started" } else { ", stopped" }));
+        }
+        // the engine fetches an image it does not hold first
+        at.client.run_long(&calls, std::time::Duration::from_secs(1800)).map_err(|e| {
+            events::record(&ctx.command, &at.uri, "failed", &e.message);
+            failed(ctx, &at, &e)
+        })?;
+        let state = at.client.find(&at.name).map(|i| i.state).unwrap_or_else(|_| "unknown".into());
+        let started = if start { format!("; {state}") } else { "; not started".into() };
+        say(msgs::CREATED_CONTAINER, &[("target", &at.uri), ("image", &image), ("cpus", if cpus.is_empty() { "no limit of" } else { &cpus }), ("memory", if memory.is_empty() { "no limit of" } else { &memory }), ("started", &started)]);
+        events::record_with(&ctx.command, &at.uri, "ok", &format!("from {image}{started}"), json!({ "image": image }));
+        ctx.report(&json!({ "ok": true, "command": ctx.command, "target": at.uri, "image": image, "state": state, "cpus": cpus, "memory": memory }), &format!("{}: created from {image}{started}", at.uri));
+        Ok(())
     })())
 }
 

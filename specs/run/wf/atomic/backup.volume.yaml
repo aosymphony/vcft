@@ -5,6 +5,7 @@
 name: backup volume
 kind: atomic
 group: execute
+permission: change
 description: |-
   Back up a volume
 runner: shell

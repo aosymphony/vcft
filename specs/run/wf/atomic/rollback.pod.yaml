@@ -5,6 +5,7 @@
 name: rollback pod
 kind: atomic
 group: execute
+permission: change
 description: |-
   Make a pod's containers again from the images they had before the last update
 runner: shell

@@ -5,6 +5,7 @@
 name: add runtime
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Add a runtime class to an engine
 runner: shell

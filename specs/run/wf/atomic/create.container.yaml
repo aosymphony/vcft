@@ -5,6 +5,7 @@
 name: create container
 kind: atomic
 group: execute
+permission: change
 description: |-
   Create a container from an image, without starting it
 runner: shell
@@ -15,7 +16,7 @@ variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   CONTAINER: ''  # the container — <engine-uri>/<name> (podman:///user/web, podman://h1/web), or its name on the default engine
-  IMAGE: ''  # the image the container is made from — a reference (docker.io/library/ubuntu:24.04) or an image id; a reference the engine does not hold is pulled first, verified by its digest
+  IMAGE: ''  # the image the container is made from — a reference (docker.io/library/ubuntu:24.04) or an image id; on Incus and LXD an image server's alias (debian/12) or local:<alias>; a reference the engine does not hold is pulled first, verified by its digest
   COMMAND: ''  # the command the container runs, as a shell line; empty = the image's own
   ARGS: ''  # the arguments handed to the image's own entrypoint, as words (quotes group: standalone start --http-addr 0.0.0.0:4000) — for an image whose entrypoint is its program, where --command (a shell line) cannot be used; empty = the image's own; not with --command
   TTY: 'true'  # true = a terminal and stdin kept open (a shell image such as ubuntu keeps running, ready for the console); false = the image's command runs detached

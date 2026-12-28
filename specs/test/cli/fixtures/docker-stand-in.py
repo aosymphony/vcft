@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """A STAND-IN Docker Engine for the vcft scenarios: the Engine API's answers
 on a unix socket (argv[1]), its containers held in memory (web running, job
-exited), every request line appended to argv[2]. No engine is asked."""
+exited), every request line appended to argv[2]. No engine is asked. A case
+changes the list while it runs: <argv[2]>.list holds {name: [state, status]};
+while <argv[2]>.down is there every answer is 500."""
 import json, os, socket, sys, threading
 
 sock_path, log_path = sys.argv[1], sys.argv[2]
@@ -20,6 +22,12 @@ def answer(method, path):
         b = json.dumps(obj).encode()
         return b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n" % len(b) + b
     p = path.split("?")[0].strip("/").split("/")
+    if os.path.exists(log_path + ".down"):
+        return b"HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\n\r\n"
+    if method == "GET" and p == ["containers", "json"] and os.path.exists(log_path + ".list"):
+        with open(log_path + ".list") as f:
+            rows = json.load(f)
+        return ok([{"Id": n * 6, "Names": ["/" + n], "Image": "nginx:1.27", "State": s, "Status": t, "Created": 1764000000, "Command": "run", "Ports": [], "Labels": {}, "NetworkSettings": {"Networks": {}}} for n, (s, t) in rows.items()])
     if method == "GET" and p == ["version"]:
         return ok({"Platform": {"Name": "Docker Engine - Community"}, "Version": "27.3.1", "ApiVersion": "1.47", "Os": "linux", "Arch": "amd64"})
     if method == "GET" and p == ["containers", "json"]:

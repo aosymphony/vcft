@@ -5,6 +5,7 @@
 name: verify image
 kind: atomic
 group: execute
+permission: read
 description: |-
   Check that an image is signed with a key
 runner: shell

@@ -5,6 +5,7 @@
 name: update pod
 kind: atomic
 group: execute
+permission: change
 description: |-
   Give a pod's containers a newer image
 runner: shell

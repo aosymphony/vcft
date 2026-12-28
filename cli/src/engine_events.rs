@@ -30,8 +30,10 @@
 //! the kind. Who gets it is ntfr's routing; an estate without a notifier is
 //! told nothing, and a notifier that fails is a line of the watch.
 //!
-//! Only Podman is followed. The other engines are polled (`list
-//! containers`, `status container`); their event streams are not read.
+//! Every other engine is followed by its lists ([`crate::engine_lists`]):
+//! what changed between two of them is the event, recorded and told the
+//! same way; an engine that does not answer [`MISSES`] times in a row is
+//! `lost`.
 
 use std::io::BufRead;
 use std::process::{Command, Stdio};
@@ -101,7 +103,7 @@ pub enum Class {
 
 pub fn class(h: &Heard) -> Class {
     match h.status.as_str() {
-        "died" => Class::End,
+        "died" | "restarted" => Class::End,
         "oom" => Class::Unexpected,
         "health_status" if h.health == "unhealthy" => Class::Unexpected,
         "create" | "start" | "pause" | "unpause" | "restart" | "rename" | "remove" | "checkpoint" | "restore" => Class::Event,
@@ -129,8 +131,14 @@ const ENDS: [&str; 11] = ["stop", "kill", "restart", "delete", "update", "rollba
 /// the end ([`OWN_WINDOW`] s before, for the clocks). An operation that
 /// ended before the container did was not what ended it.
 pub fn asked(own: &[Value], ended: i64) -> bool {
+    asked_since(own, ended, OWN_WINDOW)
+}
+
+/// The same with the seconds before the end an operation may lie: an engine
+/// followed by its lists says an end up to a list's distance late.
+fn asked_since(own: &[Value], ended: i64, before: i64) -> bool {
     let ends = |e: &Value| e["command"].as_str().and_then(|c| c.split(' ').next()).is_some_and(|verb| ENDS.contains(&verb));
-    own.iter().any(|e| e.get("source").is_none() && e["outcome"] == "ok" && ends(e) && e["at"].as_str().and_then(at_secs).is_some_and(|at| at >= ended - OWN_WINDOW && at <= ended + GRACE as i64 + 1))
+    own.iter().any(|e| e.get("source").is_none() && e["outcome"] == "ok" && ends(e) && e["at"].as_str().and_then(at_secs).is_some_and(|at| at >= ended - before && at <= ended + GRACE as i64 + 1))
 }
 
 /// What an end is: (unexpected, the reason said).
@@ -165,6 +173,32 @@ struct Counts {
     unexpected: u64,
     /// the notices the notifier took
     notified: u64,
+    /// the watch's correlator: one key per correlated event for what is told
+    /// (None where the estate's rules file is not read — said at the start)
+    troubles: Option<crate::correlated::Troubles>,
+}
+
+/// The notice of a trouble that is part of a correlated event: the same
+/// notice with the correlated event's id as its dedup key — one notice per
+/// correlated event, however many events it has — and its count, root and
+/// symptoms as facts.
+pub fn correlated_notice(n: fndn_prim::call::ntfr::Notice, c: &crlt_lib::Correlated) -> fndn_prim::call::ntfr::Notice {
+    n.field("correlated", &c.id)
+        .field("count", c.count.to_string())
+        .field("first_seen", c.first_seen.to_rfc3339_opts(chrono::SecondsFormat::Secs, true))
+        .field("root", c.root.as_deref().unwrap_or(""))
+        .field("symptoms", c.symptoms.join(", "))
+        .dedup(format!("vcft.correlated:{}", c.id))
+}
+
+/// The notice of a trouble heard now, keyed by its correlated event where
+/// the watch's rules take it.
+fn keyed(c: &mut Counts, engine: &str, container: Option<&str>, outcome: &str, event: &str, detail: &str) -> fndn_prim::call::ntfr::Notice {
+    let n = notice(engine, container, event, detail);
+    match c.troubles.as_mut().and_then(|t| t.fold(engine, container, outcome, event, chrono::Utc::now())) {
+        Some(co) => correlated_notice(n, &co),
+        None => n,
+    }
 }
 
 /// THE NOTICE of what nobody asked for (through ntfr):
@@ -202,8 +236,115 @@ fn write(engine: &str, h: &Heard, unexpected: bool, why: &str, c: &mut Counts) {
     say(msgs::SUMMARY, &[("target", &container), ("summary", &format!("{}{detail}", if unexpected { "UNEXPECTED — " } else { "" }))]);
     events::record_with("watch events", &container, if unexpected { "unexpected" } else { "event" }, &detail, json!({ "source": "engine", "event": h.status, "image": h.image, "exit": h.exit }));
     if unexpected {
-        tell(&notice(engine, Some(&h.name), &h.status, &detail), &container, c);
+        let n = keyed(c, engine, Some(&h.name), "unexpected", &h.status, &detail);
+        tell(&n, &container, c);
     }
+}
+
+/// The counts of a watch that begins. What is told is keyed by its
+/// correlated event; rules that are not read are said, and the watch goes on
+/// without.
+fn counts(engine: &str) -> Counts {
+    let troubles = match crate::correlated::rules(crate::correlated::rules_file().as_deref()) {
+        Ok(r) => {
+            let mut t = crate::correlated::Troubles::new(r);
+            let mut lines = events::read(Some(engine), 500);
+            lines.reverse();
+            t.resume(engine, &lines);
+            Some(t)
+        }
+        Err(why) => {
+            say(msgs::SUMMARY, &[("target", engine), ("summary", &format!("the correlation rules are not read — {why}; each notice keeps its own key"))]);
+            None
+        }
+    };
+    Counts { events: 0, unexpected: 0, notified: 0, troubles }
+}
+
+/// How many lists in a row an engine does not answer before it is lost.
+pub const MISSES: u32 = 3;
+
+/// The setting `vcft.events.poll`: the seconds between two lists.
+fn poll_secs() -> u64 {
+    vcft_lib_core::setting(&vcft_lib_core::surface::FAMILY, "vcft.events.poll").and_then(|v| v.trim().parse().ok()).filter(|n| (1..=3600).contains(n)).unwrap_or(10)
+}
+
+/// `watch events` of an engine beside Podman: its lists compared.
+fn watch_lists(ctx: &Ctx, reg: &crate::registry::Registry, engine: &str, limit: Option<u64>) -> Done {
+    use crate::engine_lists as el;
+    if reg.find(engine).is_none() {
+        say(msgs::FAILED, &[("command", &ctx.command), ("target", engine), ("reason", "no registered platform or engine has this URI (`aoex vcft list platforms`)")]);
+        return Err(1);
+    }
+    let uri = engine.to_string();
+    let list = || match crate::container::collect(Some(&uri), &[], &Default::default()) {
+        Ok((rows, unreached, _)) => match unreached.first() {
+            Some(u) => Err(u["reason"].as_str().unwrap_or("not reached").to_string()),
+            None => Ok(el::seen(&uri, &rows)),
+        },
+        Err(_) => Err("its containers are not listed".to_string()),
+    };
+    let mut before = list().map_err(|why| {
+        say(msgs::FAILED, &[("command", &ctx.command), ("target", engine), ("reason", &why)]);
+        1u8
+    })?;
+    let poll = poll_secs();
+    let started = Instant::now();
+    say(msgs::SUMMARY, &[("target", engine), ("summary", &format!("following {} container(s), listed every {poll} s{}", before.len(), limit.map(|s| format!(" for {s} s")).unwrap_or_else(|| " until this command is stopped".into())))]);
+    let mut c = counts(engine);
+    let mut waiting: Vec<(Heard, Instant, i64)> = Vec::new();
+    let settle = |waiting: &mut Vec<(Heard, Instant, i64)>, c: &mut Counts, all: bool| {
+        let (due, later): (Vec<_>, Vec<_>) = std::mem::take(waiting).into_iter().partition(|(_, since, _)| all || since.elapsed() >= Duration::from_secs(GRACE));
+        *waiting = later;
+        for (h, _, at) in due {
+            let own = events::read(Some(&format!("{engine}/{}", h.name)), 50);
+            let by_vcft = asked_since(&own, at, OWN_WINDOW + poll as i64);
+            let (unexpected, why) = match h.status.as_str() {
+                "restarted" => (!by_vcft, format!("the engine started it again — {}asked through vcft", if by_vcft { "" } else { "not " })),
+                _ => end_of(&h, by_vcft),
+            };
+            write(engine, &h, unexpected, &why, c);
+        }
+    };
+    let (mut misses, mut lost) = (0, None);
+    while lost.is_none() && limit.is_none_or(|s| started.elapsed() < Duration::from_secs(s)) {
+        let left = limit.map(|s| Duration::from_secs(s).saturating_sub(started.elapsed())).unwrap_or(Duration::MAX);
+        std::thread::sleep(Duration::from_secs(poll).min(left));
+        match list() {
+            Err(why) => {
+                misses += 1;
+                if misses >= MISSES {
+                    lost = Some(why);
+                }
+            }
+            Ok(now) => {
+                misses = 0;
+                for h in el::changes(&before, &now) {
+                    match class(&h) {
+                        Class::Skip => {}
+                        Class::Event => write(engine, &h, false, "", &mut c),
+                        Class::Unexpected => write(engine, &h, true, "unhealthy", &mut c),
+                        Class::End => waiting.push((h, Instant::now(), now_secs())),
+                    }
+                }
+                before = now;
+            }
+        }
+        settle(&mut waiting, &mut c, false);
+    }
+    if !waiting.is_empty() {
+        std::thread::sleep(Duration::from_secs(GRACE));
+        settle(&mut waiting, &mut c, true);
+    }
+    let seconds = started.elapsed().as_secs();
+    if let Some(why) = &lost {
+        let detail = format!("the engine did not answer {MISSES} times in a row, after {seconds} s: {why}");
+        say(msgs::FAILED, &[("command", &ctx.command), ("target", engine), ("reason", &detail)]);
+        events::record_with("watch events", engine, "lost", &detail, json!({ "source": "engine", "event": "connection" }));
+        let n = keyed(&mut c, engine, None, "lost", "connection", &detail);
+        tell(&n, engine, &mut c);
+    }
+    report(ctx, engine, seconds, &c, lost.is_some())
 }
 
 pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> Done {
@@ -215,7 +356,9 @@ pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> D
         None => None,
     };
     let reg = registry()?;
-    // Podman's: every other engine is refused by name, with what vcft does there
+    if let Some(e) = target.map(|t| t.trim().trim_end_matches('/')).filter(|t| t.contains("://") && !t.starts_with("podman")) {
+        return watch_lists(ctx, &reg, e, limit);
+    }
     let (_, engine) = engine_of(&reg, target)?;
     let call: Vec<String> = ["events", "--format", "json", "--filter", "type=container"].iter().map(|s| s.to_string()).collect();
     let mut cmd = Command::new(&engine.tools.podman);
@@ -237,7 +380,7 @@ pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> D
     let said = std::thread::spawn(move || std::io::read_to_string(err).unwrap_or_default());
     let started = Instant::now();
     say(msgs::SUMMARY, &[("target", &engine.uri), ("summary", &format!("following the engine's events{}", limit.map(|s| format!(" for {s} s")).unwrap_or_else(|| " until this command is stopped".into())))]);
-    let mut c = Counts { events: 0, unexpected: 0, notified: 0 };
+    let mut c = counts(&engine.uri);
     // the ends still waiting for vcft's own event: (heard, since, when on this host's clock)
     let mut waiting: Vec<(Heard, Instant, i64)> = Vec::new();
     let settle = |waiting: &mut Vec<(Heard, Instant, i64)>, c: &mut Counts, all: bool| {
@@ -293,11 +436,17 @@ pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> D
         let detail = format!("the engine's event stream ended after {seconds} s: the engine is not reached{}", if why.is_empty() { status.map(|s| format!(" ({s})")).unwrap_or_default() } else { format!(" — {why}") });
         say(msgs::FAILED, &[("command", &ctx.command), ("target", &engine.uri), ("reason", &detail)]);
         events::record_with("watch events", &engine.uri, "lost", &detail, json!({ "source": "engine", "event": "connection" }));
-        tell(&notice(&engine.uri, None, "connection", &detail), &engine.uri, &mut c);
+        let n = keyed(&mut c, &engine.uri, None, "lost", "connection", &detail);
+        tell(&n, &engine.uri, &mut c);
     }
+    report(ctx, &engine.uri, seconds, &c, lost)
+}
+
+/// The watch's end: its counts, and exit 1 where the engine was lost.
+fn report(ctx: &Ctx, engine: &str, seconds: u64, c: &Counts, lost: bool) -> Done {
     ctx.report(
-        &json!({ "ok": !lost, "command": ctx.command, "target": engine.uri, "seconds": seconds, "events": c.events, "unexpected": c.unexpected, "notified": c.notified, "lost": lost }),
-        &format!("{}: {} event(s) of the engine recorded in {seconds} s, {} unexpected, {} notified{}", engine.uri, c.events, c.unexpected, c.notified, if lost { " — the engine was lost" } else { "" }),
+        &json!({ "ok": !lost, "command": ctx.command, "target": engine, "seconds": seconds, "events": c.events, "unexpected": c.unexpected, "notified": c.notified, "lost": lost }),
+        &format!("{}: {} event(s) of the engine recorded in {seconds} s, {} unexpected, {} notified{}", engine, c.events, c.unexpected, c.notified, if lost { " — the engine was lost" } else { "" }),
     );
     if lost {
         return Err(1);

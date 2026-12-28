@@ -5,6 +5,7 @@
 name: exec container
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Run a command inside a container — a shell by default (an audited session)
 runner: shell

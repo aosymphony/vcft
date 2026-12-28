@@ -5,6 +5,7 @@
 name: load image
 kind: atomic
 group: execute
+permission: change
 description: |-
   Load an image from an archive (OCI or docker archive)
 runner: shell

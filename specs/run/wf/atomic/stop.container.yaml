@@ -5,6 +5,7 @@
 name: stop container
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Stop a container (SIGTERM, then SIGKILL after --timeout)
 runner: shell

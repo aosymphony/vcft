@@ -5,6 +5,7 @@
 name: show pod
 kind: atomic
 group: execute
+permission: read
 description: |-
   One pod: its containers, its network, its state
 runner: shell

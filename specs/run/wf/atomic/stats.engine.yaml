@@ -5,6 +5,7 @@
 name: stats engine
 kind: atomic
 group: execute
+permission: read
 description: |-
   The CPU, memory, I/O and network use of an engine's running containers
 runner: shell

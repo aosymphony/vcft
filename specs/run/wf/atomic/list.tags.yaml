@@ -5,6 +5,7 @@
 name: list tags
 kind: atomic
 group: execute
+permission: read
 description: |-
   The tags of one repository
 runner: shell

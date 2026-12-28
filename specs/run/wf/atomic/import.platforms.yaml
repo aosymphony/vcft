@@ -5,6 +5,7 @@
 name: import platforms
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Move this node's own platform registry and credentials into the estate's (once per node)
 runner: shell

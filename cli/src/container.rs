@@ -268,6 +268,10 @@ pub(crate) fn applicable(engine: &Engine, cpus: &str, memory: &str) -> (String, 
 }
 
 pub fn create(ctx: &Ctx, target: Option<&String>, spec: &Spec, start: bool) -> Done {
+    // a system container, made by its own engine
+    if let Some(r) = crate::engines::create(ctx, target, spec, start) {
+        return r;
+    }
     let reg = registry()?;
     let on = resolve(&reg, target, "container")?;
     let img = ops::need(spec.image, "the image", "a reference — docker.io/library/ubuntu:24.04 — or an image id")?;
@@ -296,6 +300,12 @@ pub fn create(ctx: &Ctx, target: Option<&String>, spec: &Spec, start: bool) -> D
     };
     if on.engine.container_exists(&on.name) {
         return Err(refuse(ctx, &on.uri, "a container of this name exists already"));
+    }
+    // a container of a pod is where the pod is
+    if text(spec.pod).is_empty() {
+        let node = crate::estate::node_engine(&on.entry.uri).map(|n| n.node).unwrap_or_else(|| estm_lib::model::host_of(&on.entry.uri));
+        let node = if node.is_empty() { crate::estate::this_node() } else { node };
+        crate::placement::new_one(ctx, &on.uri, &on.name, &lbl.iter().cloned().collect(), &node)?;
     }
     let (c, m, notes) = applicable(&on.engine, &cpus, &memory);
     let new = plan::NewContainer {

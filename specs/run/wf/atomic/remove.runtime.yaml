@@ -5,6 +5,7 @@
 name: remove runtime
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Remove a runtime class from an engine
 runner: shell

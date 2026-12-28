@@ -1,0 +1,139 @@
+# vcft — THE EXIT POINTS (ao-ao/docs/md/user-exits.md §4.1, the basic model).
+#
+# Every activity of vcft has the points vcft.<activity>.before | after |
+# failed without being declared (`aoex vcft exits points`); this file
+# documents the ones vcft names, their context fields (the activity's own
+# parameter names) and where an attached activity may veto: before a
+# container, a pod, a stack, an image or a volume is made, changed, moved
+# or lost.
+# Gathered into ao-prvd/specs/catalogs/exits.yaml; checked by
+# ao-ao/gate/check-exit-points.sh.
+family: vcft
+points:
+- id: vcft.create.container.before
+  fires: before a container is made — an attached activity that exits non-zero blocks it
+  context:
+    container: {help: 'the container: <engine-uri>/<name>'}
+    image: {help: 'the image'}
+  veto: true
+- id: vcft.run.container.before
+  fires: before a container is made and started — an attached activity that exits non-zero blocks it
+  context:
+    container: {help: 'the container: <engine-uri>/<name>'}
+    image: {help: 'the image'}
+  veto: true
+- id: vcft.update.container.before
+  fires: before a container is changed or given a new image — an attached activity that exits non-zero blocks it
+  context:
+    container: {help: 'the container: <engine-uri>/<name>'}
+    image: {help: 'the image'}
+  veto: true
+- id: vcft.update.pod.before
+  fires: before a pod is given new images — an attached activity that exits non-zero blocks it
+  context:
+    pod: {help: 'the pod: <engine-uri>/pod/<name>'}
+  veto: true
+- id: vcft.update.stack.before
+  fires: before a stack is given new images — an attached activity that exits non-zero blocks it
+  context:
+    stack: {help: 'the stack'}
+  veto: true
+- id: vcft.apply.stack.before
+  fires: before a stack is brought up from its file — an attached activity that exits non-zero blocks it
+  context:
+    source: {help: 'the compose file or directory'}
+  veto: true
+- id: vcft.stop.container.before
+  fires: before a container is stopped — an attached activity that exits non-zero blocks it
+  context:
+    container: {help: 'the container: <engine-uri>/<name>'}
+  veto: true
+- id: vcft.stop.pod.before
+  fires: before a pod is stopped — an attached activity that exits non-zero blocks it
+  context:
+    pod: {help: 'the pod: <engine-uri>/pod/<name>'}
+  veto: true
+- id: vcft.stop.stack.before
+  fires: before a stack is stopped — an attached activity that exits non-zero blocks it
+  context:
+    stack: {help: 'the stack'}
+  veto: true
+- id: vcft.delete.container.before
+  fires: before a container is deleted — an attached activity that exits non-zero blocks it
+  context:
+    container: {help: 'the container: <engine-uri>/<name>'}
+    force: {help: 'true = the hard way'}
+  veto: true
+  destructive: true
+- id: vcft.delete.pod.before
+  fires: before a pod and its containers are deleted — an attached activity that exits non-zero blocks it
+  context:
+    pod: {help: 'the pod: <engine-uri>/pod/<name>'}
+    force: {help: 'true = the hard way'}
+  veto: true
+  destructive: true
+- id: vcft.delete.stack.before
+  fires: before a stack is deleted — an attached activity that exits non-zero blocks it
+  context:
+    stack: {help: 'the stack'}
+  veto: true
+  destructive: true
+- id: vcft.delete.volume.before
+  fires: before a volume and its data are deleted — an attached activity that exits non-zero blocks it
+  context:
+    volume: {help: 'the volume: <engine-uri>/volume/<name>'}
+    force: {help: 'true = the hard way'}
+  veto: true
+  destructive: true
+- id: vcft.delete.image.before
+  fires: before an image is deleted — an attached activity that exits non-zero blocks it
+  context:
+    image: {help: 'the image'}
+    force: {help: 'true = the hard way'}
+  veto: true
+  destructive: true
+- id: vcft.prune.images.before
+  fires: before the images no container uses are deleted — an attached activity that exits non-zero blocks it
+  context:
+    engine: {help: 'the engine they are on'}
+  veto: true
+  destructive: true
+- id: vcft.import.volume.before
+  fires: before an archive is written into a volume — an attached activity that exits non-zero blocks it
+  context:
+    volume: {help: 'the volume: <engine-uri>/volume/<name>'}
+    source: {help: 'the archive'}
+  veto: true
+  destructive: true
+- id: vcft.migrate.container.before
+  fires: before a container is moved to another host — an attached activity that exits non-zero blocks it
+  context:
+    container: {help: 'the container: <engine-uri>/<name>'}
+    host: {help: 'the host it goes to'}
+  veto: true
+- id: vcft.migrate.pod.before
+  fires: before a pod is moved to another host — an attached activity that exits non-zero blocks it
+  context:
+    pod: {help: 'the pod: <engine-uri>/pod/<name>'}
+    host: {help: 'the host it goes to'}
+  veto: true
+- id: vcft.push.image.before
+  fires: before an image is pushed to a registry — an attached activity that exits non-zero blocks it
+  context:
+    image: {help: 'the image'}
+    name: {help: 'where it is pushed'}
+  veto: true
+- id: vcft.update.container.after
+  fires: when an update has ended, ok or not
+  context:
+    container: {help: 'the container: <engine-uri>/<name>'}
+    image: {help: 'the image'}
+    outcome: {help: 'ok | failed | vetoed'}
+    code: {help: 'its exit code'}
+- id: vcft.migrate.container.after
+  fires: when a move has ended, ok or not
+  context:
+    container: {help: 'the container: <engine-uri>/<name>'}
+    host: {help: 'the host it went to'}
+    outcome: {help: 'ok | failed | vetoed'}
+    code: {help: 'its exit code'}

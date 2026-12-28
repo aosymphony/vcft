@@ -98,7 +98,7 @@ pub fn of(engine: &Engine, uri_: &str, dir: Option<&PathBuf>) -> Vec<Value> {
     out
 }
 
-fn table(rows: &[Value]) -> String {
+pub fn table(rows: &[Value]) -> String {
     let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     out::table(
         &["NAME", "KIND", "AT", "BY", "RETENTION", "SIZE", "OF"],
@@ -144,7 +144,7 @@ pub fn list(ctx: &Ctx, target: Option<&String>) -> Done {
     Ok(())
 }
 
-fn snapshot_name(name: Option<&String>) -> Result<String, u8> {
+pub fn snapshot_name(name: Option<&String>) -> Result<String, u8> {
     let n = need(name, "the snapshot", "its name (before-patch)")?;
     if !name_ok(n) {
         return Err(bad("name", n, "lower-case letters, digits, '.', '_', '-' (a tag Podman takes)"));

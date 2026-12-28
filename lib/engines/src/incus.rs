@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
 
-use crate::{call, failed, refused, shell_line, tail_of, Act, Base, Call, Client, Error, ErrorKind, Instance, Mode, Result};
+use crate::{call, failed, refused, shell_line, tail_of, Act, Base, Call, Client, Error, ErrorKind, Instance, Mode, New, Result, Snap, SnapAct};
 
 pub struct Incus(pub Base);
 
@@ -171,6 +171,16 @@ pub fn instances(metadata: &Value, home: &str) -> Vec<Instance> {
         .unwrap_or_default()
 }
 
+/// `GET …/snapshots?recursion=1` read. A snapshot's name stands alone or as
+/// `<container>/<name>`; a time of the year 1 is none.
+fn snaps(metadata: &Value) -> Vec<Snap> {
+    let s = |v: &Value, k: &str| v[k].as_str().filter(|t| !t.starts_with("0001-")).unwrap_or("").to_string();
+    metadata
+        .as_array()
+        .map(|a| a.iter().map(|x| Snap { name: s(x, "name").rsplit('/').next().unwrap_or("").to_string(), created: s(x, "created_at"), expires: s(x, "expires_at"), stateful: x["stateful"] == true, bytes: x["size"].as_u64().unwrap_or(0) }).collect())
+        .unwrap_or_default()
+}
+
 impl Client for Incus {
     fn base(&self) -> &Base {
         &self.0
@@ -213,9 +223,73 @@ impl Client for Incus {
         Ok(vec![c])
     }
 
+    /// `POST /1.0/instances`: from the public image server, or from an image
+    /// the daemon holds.
+    fn plan_create(&self, name: &str, new: &New) -> Option<Result<Vec<Call>>> {
+        let (project, bare) = self.place(name);
+        // the server's own rule, said before it is asked
+        if bare.len() > 63 || !bare.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') || !bare.starts_with(|c: char| c.is_ascii_alphabetic()) || bare.ends_with('-') {
+            return Some(Err(refused(format!("{} names a container with letters, digits and '-', a letter first: {bare}", self.title()))));
+        }
+        let source = match new.image.split_once(':') {
+            Some(("local", alias)) => json!({ "type": "image", "alias": alias }),
+            other => {
+                let alias = match other {
+                    None => new.image.as_str(),
+                    Some(("images", a)) => a,
+                    Some((s, _)) => return Some(Err(refused(format!("an image server {s} is not known here: images:<alias> (the public one) or local:<alias>")))),
+                };
+                let server = if self.lxd() { "https://images.lxd.canonical.com" } else { "https://images.linuxcontainers.org" };
+                json!({ "type": "image", "protocol": "simplestreams", "server": server, "alias": alias })
+            }
+        };
+        let mut config: BTreeMap<String, String> = new.labels.iter().map(|(k, v)| (format!("user.{k}"), v.clone())).collect();
+        config.extend(new.env.iter().map(|(k, v)| (format!("environment.{k}"), v.clone())));
+        match new.cpus.parse::<f64>() {
+            Ok(c) if c.fract() == 0.0 => config.insert("limits.cpu".into(), format!("{c:.0}")),
+            // a part of a CPU is a share of its time
+            Ok(c) => config.insert("limits.cpu.allowance".into(), format!("{:.0}ms/100ms", c * 100.0)),
+            Err(_) => None,
+        };
+        if new.memory > 0 {
+            config.insert("limits.memory".into(), new.memory.to_string());
+        }
+        let mut c = self.curl(&format!("/1.0/instances?project={}", enc(project)));
+        let url = c.pop().unwrap_or_default();
+        c.extend(call(&["-X", "POST", "-H", "Content-Type: application/json", "-d", &json!({ "name": bare, "type": "container", "source": source, "config": config }).to_string()]));
+        c.push(url);
+        Some(Ok(vec![c]))
+    }
+
+    /// `DELETE /1.0/instances/<name>`; a running one is stopped first (the
+    /// daemon deletes none that runs). Its snapshots go with it.
+    fn plan_delete(&self, i: &Instance, force: bool) -> Option<Result<Vec<Call>>> {
+        let (project, bare) = self.place(&i.name);
+        let q = format!("project={}", enc(project));
+        let mut calls = Vec::new();
+        if force && !i.stopped() {
+            let mut c = self.curl(&format!("/1.0/instances/{}/state?{q}", enc(bare)));
+            let url = c.pop().unwrap_or_default();
+            c.extend(call(&["-X", "PUT", "-H", "Content-Type: application/json", "-d", &json!({ "action": "stop", "timeout": 10, "force": true }).to_string()]));
+            c.push(url);
+            calls.push(c);
+        }
+        let mut c = self.curl(&format!("/1.0/instances/{}?{q}", enc(bare)));
+        let url = c.pop().unwrap_or_default();
+        c.extend(call(&["-X", "DELETE"]));
+        c.push(url);
+        calls.push(c);
+        Some(Ok(calls))
+    }
+
     /// Each call is an API call: refused by the daemon's error, and an
     /// operation it started is waited for.
     fn run(&self, calls: &[Call]) -> Result<()> {
+        self.run_long(calls, self.0.set.timeout)
+    }
+
+    fn run_long(&self, calls: &[Call], limit: std::time::Duration) -> Result<()> {
+        let one = self.0.set.timeout.as_secs();
         for c in calls {
             let v = envelope(&self.ask(c)?)?;
             if v["type"] == "async" {
@@ -223,16 +297,48 @@ impl Client for Incus {
                 if id.is_empty() {
                     return Err(failed(ErrorKind::Failed, "the daemon started an operation without an id"));
                 }
-                let done = self.get(&format!("/1.0/operations/{}/wait?timeout={}", enc(id), self.0.set.timeout.as_secs()))?;
-                let m = &done["metadata"];
+                let began = std::time::Instant::now();
+                let m = loop {
+                    let done = self.get(&format!("/1.0/operations/{}/wait?timeout={one}", enc(id)))?;
+                    let m = done["metadata"].clone();
+                    if !matches!(m["status"].as_str(), Some("Running" | "Pending")) || began.elapsed() + self.0.set.timeout > limit {
+                        break m;
+                    }
+                };
                 match m["status"].as_str().unwrap_or("") {
                     "Success" => {}
-                    "Running" | "Pending" => return Err(failed(ErrorKind::Timeout, format!("the operation {id} is still running after {} s", self.0.set.timeout.as_secs()))),
+                    "Running" | "Pending" => return Err(failed(ErrorKind::Timeout, format!("the operation {id} is still running after {} s", limit.as_secs()))),
                     st => return Err(failed(ErrorKind::Failed, Some(m["err"].as_str().unwrap_or("")).filter(|e| !e.is_empty()).map(str::to_string).unwrap_or_else(|| format!("the operation ended as {st}")))),
                 }
             }
         }
         Ok(())
+    }
+
+    fn snapshots(&self, i: &Instance) -> Option<Result<Vec<Snap>>> {
+        let (project, bare) = self.place(&i.name);
+        Some(self.get(&format!("/1.0/instances/{}/snapshots?recursion=1&project={}", enc(bare), enc(project))).map(|v| snaps(&v["metadata"])))
+    }
+
+    /// `POST …/snapshots`, `PUT …` with `restore` (the daemon stops a running
+    /// container for it and starts it again), `DELETE …/snapshots/<name>`.
+    fn plan_snapshot(&self, i: &Instance, name: &str, act: SnapAct) -> Result<Vec<Call>> {
+        let (project, bare) = self.place(&i.name);
+        let (n, q) = (enc(bare), format!("?project={}", enc(project)));
+        let (method, path, body) = match act {
+            SnapAct::Create("") => ("POST", format!("/1.0/instances/{n}/snapshots{q}"), json!({ "name": name, "stateful": false })),
+            SnapAct::Create(until) => ("POST", format!("/1.0/instances/{n}/snapshots{q}"), json!({ "name": name, "stateful": false, "expires_at": until })),
+            SnapAct::Restore => ("PUT", format!("/1.0/instances/{n}{q}"), json!({ "restore": name, "stateful": false })),
+            SnapAct::Delete => ("DELETE", format!("/1.0/instances/{n}/snapshots/{}{q}", enc(name)), Value::Null),
+        };
+        let mut c = self.curl(&path);
+        let url = c.pop().unwrap_or_default();
+        c.extend(call(&["-X", method]));
+        if !body.is_null() {
+            c.extend(call(&["-H", "Content-Type: application/json", "-d", &body.to_string()]));
+        }
+        c.push(url);
+        Ok(vec![c])
     }
 
     fn logs(&self, i: &Instance, tail: u64) -> Result<String> {
@@ -269,7 +375,7 @@ impl Client for Incus {
 #[cfg(test)]
 mod tests {
     use crate::testing::replay;
-    use crate::{Act, ErrorKind};
+    use crate::{Act, ErrorKind, New, Snap, SnapAct};
 
     // tested against recordings only: the documented answers of the REST API
     // (Incus 6.0 LTS; LXD 5.21 LTS answers the same shapes)
@@ -306,6 +412,39 @@ mod tests {
         // a container that went meanwhile: the daemon's 404
         let gone = crate::Instance { name: "gone".into(), state: "running".into(), ..Default::default() };
         assert_eq!(c.run(&c.plan(&gone, Act::Stop, 30).unwrap()).unwrap_err().kind, ErrorKind::NotFound);
+    }
+
+    #[test]
+    fn a_container_is_made_from_an_image_and_deleted() {
+        let (c, _) = replay("incus:///system", REC);
+        let new = New { image: "debian/12".into(), cpus: "0.5".into(), memory: 1 << 30, labels: [("env".to_string(), "test".to_string())].into(), env: [("TZ".to_string(), "UTC".to_string())].into() };
+        let line = |n: &str, w: &New| c.plan_create(n, w).unwrap().map(|p| p[0][6..].join(" ")).map_err(|e| e.message);
+        let l = line("lab/web2", &new).unwrap();
+        for w in ["-X POST", "/1.0/instances?project=lab", "\"alias\":\"debian/12\"", "\"server\":\"https://images.linuxcontainers.org\"", "\"limits.cpu.allowance\":\"50ms/100ms\"", "\"limits.memory\":\"1073741824\"", "\"user.env\":\"test\"", "\"environment.TZ\":\"UTC\"", "\"name\":\"web2\""] {
+            assert!(l.contains(w), "{w}: {l}");
+        }
+        let own = line("web2", &New { image: "local:golden".into(), cpus: "2".into(), ..Default::default() }).unwrap();
+        assert!(own.contains("\"source\":{\"alias\":\"golden\",\"type\":\"image\"}") && own.contains("\"limits.cpu\":\"2\"") && !own.contains("limits.memory"), "{own}");
+        assert!(line("web_2", &new).unwrap_err().contains("a letter first"));
+        assert!(line("web2", &New { image: "hub:x".into(), ..Default::default() }).unwrap_err().contains("not known here"));
+        let i = c.list().unwrap();
+        let gone = |n: usize, f| c.plan_delete(&i[n], f).unwrap().unwrap().iter().map(|p| p[6..].join(" ")).collect::<Vec<_>>();
+        assert_eq!(gone(1, true), ["-X DELETE http://localhost/1.0/instances/db1?project=default"], "a stopped one is only deleted");
+        assert_eq!(gone(0, true).len(), 2, "a running one is stopped first");
+        assert_eq!(gone(0, false).len(), 1);
+    }
+
+    #[test]
+    fn a_snapshot_is_taken_restored_and_deleted_by_the_daemon() {
+        let (c, _) = replay("incus:///system", REC);
+        let l = c.list().unwrap();
+        let line = |i: usize, a: SnapAct| c.plan_snapshot(&l[i], "before", a).unwrap()[0][6..].join(" ");
+        assert_eq!(line(0, SnapAct::Create("2026-12-30T10:00:00Z")), "-X POST -H Content-Type: application/json -d {\"expires_at\":\"2026-12-30T10:00:00Z\",\"name\":\"before\",\"stateful\":false} http://localhost/1.0/instances/web1/snapshots?project=default");
+        assert!(!line(0, SnapAct::Create("")).contains("expires_at"));
+        assert_eq!(line(3, SnapAct::Restore), "-X PUT -H Content-Type: application/json -d {\"restore\":\"before\",\"stateful\":false} http://localhost/1.0/instances/build7?project=lab");
+        assert_eq!(line(0, SnapAct::Delete), "-X DELETE http://localhost/1.0/instances/web1/snapshots/before?project=default");
+        let s = super::snaps(&serde_json::json!([{ "name": "web1/before", "created_at": "2026-12-28T10:00:00Z", "expires_at": "0001-01-01T00:00:00Z", "stateful": false, "size": 4096 }]));
+        assert_eq!(s, [Snap { name: "before".into(), created: "2026-12-28T10:00:00Z".into(), expires: String::new(), stateful: false, bytes: 4096 }]);
     }
 
     #[test]

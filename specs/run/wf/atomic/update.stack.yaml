@@ -5,6 +5,7 @@
 name: update stack
 kind: atomic
 group: execute
+permission: change
 description: |-
   Pull the newer images of a stack and make what changed again
 runner: shell

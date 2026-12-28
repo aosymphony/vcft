@@ -5,6 +5,7 @@
 name: start container
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Start a container
 runner: shell

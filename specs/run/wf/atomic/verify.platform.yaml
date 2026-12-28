@@ -5,6 +5,7 @@
 name: verify platform
 kind: atomic
 group: execute
+permission: read
 description: |-
   Test a platform's connection: its version, its nodes, its containers and images (read-only)
 runner: shell

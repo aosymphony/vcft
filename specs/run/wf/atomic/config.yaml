@@ -5,6 +5,7 @@
 name: config
 kind: atomic
 group: execute
+permission: read
 description: |-
   The settings of vcft and the value each has here
 runner: shell

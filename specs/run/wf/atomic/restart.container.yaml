@@ -5,6 +5,7 @@
 name: restart container
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Restart a container
 runner: shell

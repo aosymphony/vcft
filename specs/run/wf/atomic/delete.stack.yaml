@@ -5,6 +5,7 @@
 name: delete stack
 kind: atomic
 group: execute
+permission: change
 description: |-
   Delete a stack with its volumes
 runner: shell

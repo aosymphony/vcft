@@ -5,6 +5,7 @@
 name: watch events
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Follow an engine's own events and record them: a container that ended unexpectedly, the engine lost
 runner: shell

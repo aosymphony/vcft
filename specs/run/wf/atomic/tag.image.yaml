@@ -5,6 +5,7 @@
 name: tag image
 kind: atomic
 group: execute
+permission: change
 description: |-
   Give an image another name
 runner: shell

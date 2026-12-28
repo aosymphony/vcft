@@ -5,6 +5,7 @@
 name: copy image
 kind: atomic
 group: execute
+permission: change
 description: |-
   Copy an image from one registry to another
 runner: shell

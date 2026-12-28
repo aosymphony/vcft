@@ -464,6 +464,49 @@ settings:
     examples:
       - { value: vcft/events.jsonl, gives: "$AO_DATA/vcft/events.jsonl" }
     applies: [next-command]
+  - key: vcft.events.poll
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_EVENTS_POLL
+    label: seconds between two lists of a followed engine
+    type: int
+    min: 1
+    max: 3600
+    default: "10"
+    help: >-
+      How often `aoex vcft watch events` lists the containers of an engine
+      beside Podman; what changed between two lists is an event. Podman sends
+      its events itself. Read from the environment (AO_VCFT_EVENTS_POLL), then
+      from $AO_HOME/config/vcft/vcft.env.
+    examples:
+      - { value: "30", gives: "a list every half minute" }
+    applies: [next-command]
+  - key: vcft.events.correlation
+    group: storage
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_EVENTS_CORRELATION
+    label: events correlation rules
+    type: path
+    default: ""
+    help: >-
+      The rules that make many events one correlated event (`aoex vcft list
+      events --correlated true`, and the dedup key of what `watch events`
+      tells): a rules file of the fleet's correlator (ao-crlt docs/md/
+      correlation.md; `aoex crlt check rules` checks one). Empty = the file
+      $AO_HOME/config/vcft/correlation.yaml where it is there, else the shipped
+      rules: what failed, was lost or happened unasked on a container or
+      its engine within 10 minutes is one (rule trouble), the same refusal of
+      the same call by the same account is one (rule refused). An event's
+      attributes are command, action, outcome, target, asset, engine, user,
+      source, event. A file that is named and not read is an error, never
+      silently the shipped rules.
+    examples:
+      - { value: /appl/ao/config/vcft/correlation.yaml, gives: "the estate's own rules" }
+    applies: [next-command]
   - key: vcft.checkpoints.dir
     group: storage
     scope: estate

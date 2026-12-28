@@ -122,6 +122,13 @@ pub fn read(target: Option<&str>, limit: usize) -> Vec<Value> {
     out
 }
 
+/// The whole record, oldest first, each line with its place in it (the
+/// record is append-only: the place is stable).
+pub fn numbered() -> Vec<(usize, Value)> {
+    let text = std::fs::read_to_string(path()).unwrap_or_default();
+    text.lines().enumerate().filter_map(|(n, l)| Some((n, serde_json::from_str::<Value>(l).ok()?))).collect()
+}
+
 /// REPEATED EVENTS AS ONE (`list events --dedup true`): events of the same
 /// source, command, target and outcome are one row — the newest of them,
 /// with `count`, `first_seen` and `last_seen`. `evs` is newest first, as

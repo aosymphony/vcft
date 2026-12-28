@@ -5,6 +5,7 @@
 name: restore container
 kind: atomic
 group: execute
+permission: change
 description: |-
   Restore a container from its backup
 runner: shell

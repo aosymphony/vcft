@@ -5,6 +5,7 @@
 name: update registry
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Change a registry's connection
 runner: shell

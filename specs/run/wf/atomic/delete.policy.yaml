@@ -5,6 +5,7 @@
 name: delete policy
 kind: atomic
 group: govern
+permission: change
 description: |-
   Delete a policy — where it is used first; restorable for 30 days
 runner: shell

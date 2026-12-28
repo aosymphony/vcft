@@ -40,7 +40,7 @@ fn a_container_moves_to_the_other_node_and_one_that_does_not_run_there_comes_bac
     let web = lab.target("ao01", "web");
 
     // AGAINST IT, by name: its volume, its own layer, the host, the place it is in
-    refused(&["migrate", "container", "--container", &web, "--host", "host:ao02"], "the volume web-data is on this host's disk: --copy-storage true");
+    refused(&["migrate", "container", "--container", &web, "--host", "host:ao02"], "the volume web-data is on this host's disk: --copy-storage");
     refused(&["migrate", "container", "--container", &web, "--host", "host:nosuch"], "no engine of host:nosuch");
     refused(&["migrate", "container", "--container", &web, "--host", "host:ao01"], "already");
     ran("ao01", &["exec", "web", "touch", "/etc/mine"]);
@@ -50,6 +50,15 @@ fn a_container_moves_to_the_other_node_and_one_that_does_not_run_there_comes_bac
     ran("ao02", &["run", "-d", "--name", "other", "--stop-timeout", "1", "-p", "127.0.0.2:18099:80", IMAGE, "sleep", "3600"]);
     refused(&["migrate", "container", "--container", &web, "--host", "host:ao02", "--copy-storage", "true", "--discard-changes", "true"], "the port 18099/tcp is taken there by other");
     ran("ao02", &["rm", "-f", "other"]);
+
+    // a must rule of the suite against the other host (a stand-in of `aoex vift list placement-rules`)
+    let vift = std::env::temp_dir().join(format!("aoex-vift-rules-{}", std::process::id()));
+    std::fs::write(&vift, "#!/bin/sh\necho '{\"rules\":[{\"name\":\"keep-off\",\"rule\":\"off\",\"workloads\":[\"app=web\"],\"hosts\":[\"ao02\"],\"strength\":\"must\"}]}'\n").unwrap();
+    std::fs::set_permissions(&vift, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    let o = lab.run("ao01", &["migrate", "container", "--container", &web, "--host", "host:ao02", "--copy-storage", "true", "--discard-changes", "true"], &[("AOEX_VIFT_BIN", vift.to_str().unwrap())]);
+    let said = String::from_utf8_lossy(&o.stderr).to_string();
+    assert!(o.status.code() == Some(1) && said.contains("the rule keep-off: it keeps off ao02"), "{said}");
+    let _ = std::fs::remove_file(&vift);
 
     // THE DRY RUN changes nothing
     let v = lab.ok("ao01", &["migrate", "container", "--container", &web, "--host", "host:ao02", "--copy-storage", "true", "--discard-changes", "true", "--dry-run", "true"]);
@@ -77,7 +86,7 @@ fn a_container_moves_to_the_other_node_and_one_that_does_not_run_there_comes_bac
     ran("ao01", &["commit", "-q", "--change", "LABEL own=1", &ran("ao01", &["create", IMAGE, "true"]), "localhost/own:1"]);
     ran("ao01", &["run", "-d", "--name", "picky", "--stop-timeout", "1", "-v", "web-data:/data", "localhost/own:1", "sh", "-c", "grep -q twice /data/log && exit 7; echo twice >> /data/log; exec sleep 3600"]);
     let picky = lab.target("ao01", "picky");
-    refused(&["migrate", "container", "--container", &picky, "--host", "host:ao02"], "is on this host only: --copy-storage true");
+    refused(&["migrate", "container", "--container", &picky, "--host", "host:ao02"], "is on this host only: --copy-storage");
     refused(&["migrate", "container", "--container", &picky, "--host", "host:ao02", "--copy-storage", "true"], "a volume web-data is there already");
     ran("ao02", &["rm", "-f", "web"]);
     ran("ao02", &["volume", "rm", "web-data"]);

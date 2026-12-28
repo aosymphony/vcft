@@ -5,6 +5,7 @@
 name: push image
 kind: atomic
 group: execute
+permission: change
 description: |-
   Push an image to a registry (its credentials are the engine's)
 runner: shell

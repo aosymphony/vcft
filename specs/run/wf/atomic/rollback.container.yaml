@@ -5,6 +5,7 @@
 name: rollback container
 kind: atomic
 group: execute
+permission: change
 description: |-
   Put the former container back — the one the last update kept
 runner: shell

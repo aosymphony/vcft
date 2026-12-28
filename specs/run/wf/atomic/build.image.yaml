@@ -5,6 +5,7 @@
 name: build image
 kind: atomic
 group: execute
+permission: change
 description: |-
   Build an image from a Containerfile directory
 runner: shell

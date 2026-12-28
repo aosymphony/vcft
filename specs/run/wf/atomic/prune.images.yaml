@@ -5,6 +5,7 @@
 name: prune images
 kind: atomic
 group: execute
+permission: change
 description: |-
   Delete the images no container uses (the untagged ones; --all true every unused one; a snapshot's never)
 runner: shell

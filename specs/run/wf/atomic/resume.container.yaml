@@ -5,6 +5,7 @@
 name: resume container
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Resume a paused container
 runner: shell

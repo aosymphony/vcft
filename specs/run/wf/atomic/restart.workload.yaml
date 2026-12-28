@@ -5,6 +5,7 @@
 name: restart workload
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Restart a workload of an orchestrator — the rollout restart
 runner: shell

@@ -34,6 +34,7 @@
 
 mod container;
 mod convert;
+mod correlated;
 mod checks;
 mod classes;
 mod compose;
@@ -50,8 +51,10 @@ mod kube;
 mod msgs;
 pub mod ops;
 mod out;
+mod placement;
 mod platform;
 mod engine_events;
+mod engine_lists;
 mod registries;
 mod registry;
 mod runtimes;
@@ -61,6 +64,7 @@ pub mod rights;
 pub mod backup;
 pub mod scan;
 mod snapshot;
+mod system_snapshots;
 mod software;
 mod nomad;
 mod stack;
@@ -362,6 +366,10 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
     if let Some(done) = nomad::route(&ctx, &path, t, sm) {
         return done;
     }
+    // the snapshots of a system container, which its engine keeps
+    if let Some(r) = system_snapshots::route(&ctx, &path, t, &|k| one(sm, k).cloned()) {
+        return r;
+    }
     // a container command on a platform reached over its API (Docker
     // Engine, Proxmox LXC)
     if let Some(r) = platform::route(&ctx, &path, t, &|k| one(sm, k).cloned(), &|k| many(sm, k), switch(sm, "follow")) {
@@ -394,6 +402,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "show runtime" => runtimes::show(&ctx, t, one(sm, "name").map(String::as_str).unwrap_or("")),
         "add runtime" => runtimes::add(&ctx, t, one(sm, "name").map(String::as_str).unwrap_or(""), one(sm, "binary").map(String::as_str).unwrap_or("")),
         "remove runtime" => runtimes::remove(&ctx, t, one(sm, "name").map(String::as_str).unwrap_or("")),
+        "list events" if switch(sm, "correlated") => ops::list_correlated(&ctx, t, one(sm, "limit")),
         "list events" => ops::list_events(&ctx, t, one(sm, "limit"), switch(sm, "dedup")),
         // the platforms: the engines under management, with their credentials
         "list platforms" => platform::list(&ctx),
@@ -588,7 +597,8 @@ fn gen_man(out: &Path) -> bool {
 fn gen_specs_cli(out: &Path) -> bool {
     use clap::CommandFactory;
     let cmd = command_spec::clap_bridge::with_policy(Cli::command(), "vcft");
-    let spec = command_spec::clap_bridge::dump(&cmd, "vcft", "aoex-vcft", false);
+    let mut spec = command_spec::clap_bridge::dump(&cmd, "vcft", "aoex-vcft", false);
+    rights::declare(&mut spec.commands.subcommands);
     let head = "\
 # `vcft` — CLI surface spec: the valid commands at every level (a
 # level's children live under its `commands:` wrapper) and every

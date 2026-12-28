@@ -799,6 +799,59 @@ pub fn list_events(ctx: &Ctx, target: Option<&String>, limit: Option<&String>, d
     Ok(())
 }
 
+/// `list events --correlated true`: the record's troubles, each one
+/// correlated event — its count, first and last seen, its root and
+/// symptoms, its members (json) — the newest first.
+pub fn list_correlated(ctx: &Ctx, target: Option<&String>, limit: Option<&String>) -> Done {
+    use crate::correlated as co;
+    let limit = match limit.map(|l| l.trim()).filter(|l| !l.is_empty()) {
+        Some(l) => l.parse::<usize>().map_err(|_| bad("limit", l, "a number of events"))?,
+        None => 100,
+    };
+    let file = co::rules_file();
+    let rules = co::rules(file.as_deref()).map_err(|why| {
+        say(msgs::BAD_VALUE, &[("flag", "correlated"), ("value", "true"), ("reason", &format!("the correlation rules are not read — {why}"))]);
+        1u8
+    })?;
+    let t = target.map(|t| t.trim().trim_end_matches('/')).filter(|t| !t.is_empty());
+    let lines = events::numbered();
+    // a container depends on its engine: the registry says whose it is
+    let reg = registry().ok();
+    let engine_of_ = |target: &str| reg.as_ref().and_then(|r| r.split(target)).filter(|(_, rest)| !rest.is_empty()).map(|(e, _)| e.uri);
+    let ids: std::collections::BTreeMap<String, &Value> = lines.iter().filter_map(|(n, v)| Some((format!("{}#{n}", v.get("at")?.as_str()?), v))).collect();
+    let mut found = co::correlated(&lines, &rules, &engine_of_, Some(chrono::Utc::now()));
+    // one merged into its root is shown as the root's
+    found.retain(|c| c.merged_into.is_none() && t.is_none_or(|t| co::about(c, t, &ids)));
+    found.sort_by(|a, b| b.last_seen.cmp(&a.last_seen).then_with(|| a.id.cmp(&b.id)));
+    found.truncate(limit);
+    let rows: Vec<Value> = found.iter().map(|c| co::row(c, &ids)).collect();
+    let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+    let text = out::table(
+        &["LAST SEEN", "COUNT", "FIRST SEEN", "STATE", "RULE", "ROOT", "SYMPTOMS", "LAST", "ID"],
+        &rows
+            .iter()
+            .map(|r| {
+                let last = &r["last"];
+                vec![
+                    s(r, "last_seen"),
+                    r["count"].to_string(),
+                    s(r, "first_seen"),
+                    s(r, "state"),
+                    s(r, "rule"),
+                    s(r, "root"),
+                    r["symptoms"].as_array().map(|a| a.len().to_string()).unwrap_or_else(|| "0".into()),
+                    format!("{} {}: {}", s(last, "command"), s(last, "target"), s(last, "outcome")),
+                    s(r, "id"),
+                ]
+            })
+            .collect::<Vec<_>>(),
+    );
+    let events_file = events::path().display().to_string();
+    say(msgs::EVENTS, &[("count", &rows.len().to_string()), ("file", &events_file)]);
+    ctx.report(&json!({ "file": events_file, "rules": file.map(|f| f.display().to_string()).unwrap_or_else(|| "shipped".into()), "correlated": rows }), &text);
+    Ok(())
+}
+
 // ── volumes ────────────────────────────────────────────────────────────
 
 pub fn list_volumes(ctx: &Ctx, target: Option<&String>) -> Done {

@@ -110,6 +110,43 @@ fn text(o: &Output) -> String {
     String::from_utf8_lossy(&o.stdout).to_string() + &String::from_utf8_lossy(&o.stderr)
 }
 
+// tests: list events
+#[test]
+fn a_lost_engine_and_its_containers_are_one_correlated_event() {
+    let e = Estate::new();
+    let f = e.d.path().join("data/vcft/events.jsonl");
+    std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+    let line = |at: &str, target: &str, outcome: &str| serde_json::json!({ "at": at, "user": "bs29", "command": "watch events", "target": target, "outcome": outcome, "detail": "", "source": "engine" }).to_string() + "\n";
+    std::fs::write(&f, [line("2026-12-25T10:01:00Z", "podman://h1/web", "unexpected"), line("2026-12-25T10:01:05Z", "podman://h1/db", "unexpected"), line("2026-12-25T10:01:30Z", "podman://h1", "lost"), line("2026-12-25T10:02:00Z", "podman://h2/app", "unexpected"), line("2026-12-25T10:03:00Z", "podman://h1/web", "event")].concat()).unwrap();
+    let v = e.json(&["list", "events", "--correlated", "true"]);
+    let c = v["correlated"].as_array().unwrap();
+    assert_eq!(c.len(), 2, "{v}");
+    let lost = c.iter().find(|c| c["root"] == "podman://h1").expect("the engine is the root");
+    assert_eq!((lost["count"].as_u64(), lost["symptoms"].as_array().map(Vec::len), lost["members"].as_array().map(Vec::len)), (Some(3), Some(2), Some(3)), "{v}");
+    let v = e.json(&["list", "events", "--correlated", "true", "--container", "podman://h2/app"]);
+    assert_eq!(v["correlated"].as_array().unwrap().len(), 1, "{v}");
+    // the estate's own rules: a file that is not read is an error
+    let o = e.cmd(&["list", "events", "--correlated", "true"]).env("AO_VCFT_EVENTS_CORRELATION", "/nonexistent/correlation.yaml").output().unwrap();
+    assert!(!o.status.success() && text(&o).contains("the correlation rules are not read"), "{}", text(&o));
+}
+
+// tests: create container, run container
+#[test]
+fn a_container_a_must_rule_keeps_off_its_host_is_not_made() {
+    let e = Estate::new();
+    let vift = e.d.path().join("aoex-vift");
+    let ask = |strength: &str| {
+        std::fs::write(&vift, format!("#!/bin/sh\necho '{{\"rules\":[{{\"name\":\"no-cache\",\"rule\":\"on\",\"workloads\":[\"app=cache\"],\"hosts\":[\"elsewhere\"],\"strength\":\"{strength}\"}}]}}'\n")).unwrap();
+        std::fs::set_permissions(&vift, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+        e.cmd(&["create", "container", "--container", "podman:///user/c1", "--image", "docker.io/library/ubuntu:24.04", "--label", "app=cache"]).env("AOEX_VIFT_BIN", &vift).output().unwrap()
+    };
+    let o = ask("must");
+    assert!(o.status.code() == Some(1) && text(&o).contains("the rule no-cache: it runs on elsewhere only"), "{}", text(&o));
+    assert!(!e.calls().contains("create|"), "{}", e.calls());
+    let o = ask("should");
+    assert!(o.status.success() && text(&o).contains("a should rule"), "{}", text(&o));
+}
+
 #[test]
 fn a_container_from_an_image_the_engine_lacks_pulls_it_verified() {
     let e = Estate::new();

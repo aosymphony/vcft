@@ -5,6 +5,7 @@
 name: status container
 kind: atomic
 group: execute
+permission: read
 description: |-
   A container's state, its exit code and its health check
 runner: shell

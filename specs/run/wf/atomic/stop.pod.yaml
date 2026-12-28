@@ -5,6 +5,7 @@
 name: stop pod
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Stop a pod's containers
 runner: shell

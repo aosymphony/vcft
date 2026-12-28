@@ -21,6 +21,15 @@ topic: snapshots
 - A commit pauses the container for the moment of the commit; a checkpoint leaves it running (`--leave-running true`) unless asked to stop it.
 - Checkpoint on a rootless engine is refused before anything is asked (`VCFT1052E`): Podman checkpoints only as root.
 
+## System containers
+
+- A container of Incus, LXD (`incus://…`, `lxd://…`) or Proxmox VE (`proxmox://<host>/<node>/<vmid>`) has the same commands; its engine takes and keeps the snapshot, vcft asks for it and records the act. The answers say `kind: engine`.
+- It holds the container's file system, on the engine's own storage. A checkpoint is not taken there.
+- `--retention 7d`: Incus and LXD delete the snapshot themselves when the time has passed; Proxmox VE keeps it, and its description says who took it and the retention asked for.
+- A revert takes the container to what it was: what changed since is lost. A running one is stopped for it by the engine and runs again afterwards.
+- What the storage cannot do is refused in the engine's words: a directory storage of Proxmox VE has no snapshots, ZFS goes back to the newest snapshot alone.
+- `list snapshots` without a container lists vcft's own (images, checkpoints); name a system container to see its engine's.
+
 ## The commands
 
 | Command | What it does |

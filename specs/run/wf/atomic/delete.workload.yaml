@@ -5,6 +5,7 @@
 name: delete workload
 kind: atomic
 group: execute
+permission: change
 description: |-
   Delete a service of a Docker Swarm or stop a Nomad job, with its tasks
 runner: shell

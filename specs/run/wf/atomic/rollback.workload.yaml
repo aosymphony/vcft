@@ -5,6 +5,7 @@
 name: rollback workload
 kind: atomic
 group: execute
+permission: change
 description: |-
   Return a workload to a former revision
 runner: shell

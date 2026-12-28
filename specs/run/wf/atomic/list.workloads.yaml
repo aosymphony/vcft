@@ -5,6 +5,7 @@
 name: list workloads
 kind: atomic
 group: execute
+permission: read
 description: |-
   List the workloads of the orchestrators: a Kubernetes platform's Deployments, StatefulSets and DaemonSets, a Docker Swarm's services, a Nomad cluster's jobs by group; their replicas wanted and ready, their images
 runner: shell

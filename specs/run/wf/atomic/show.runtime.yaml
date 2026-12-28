@@ -5,6 +5,7 @@
 name: show runtime
 kind: atomic
 group: execute
+permission: read
 description: |-
   One runtime class: its binary, its isolation, its checks
 runner: shell

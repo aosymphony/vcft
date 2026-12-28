@@ -5,6 +5,7 @@
 name: sign image
 kind: atomic
 group: execute
+permission: change
 description: |-
   Sign an image in its registry
 runner: shell

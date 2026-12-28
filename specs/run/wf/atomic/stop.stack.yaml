@@ -5,6 +5,7 @@
 name: stop stack
 kind: atomic
 group: execute
+permission: change
 description: |-
   Stop a stack: its containers stopped and removed, its volumes and its definition kept
 runner: shell

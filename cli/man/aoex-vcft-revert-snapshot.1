@@ -8,7 +8,7 @@ aoex\-vcft\-revert\-snapshot \- Revert a container to a snapshot (on env=prod wi
 .SH DESCRIPTION
 Revert a container to a snapshot (on env=prod with an approval).
 .PP
-commit: the container made again from the snapshot\*(Aqs image with its own configuration, under its name, started when it was running; checkpoint: restored from the archive, running where it was (a rootful engine). Its volumes are not touched.
+commit: the container made again from the snapshot\*(Aqs image with its own configuration, under its name, started when it was running; checkpoint: restored from the archive, running where it was (a rootful engine). Its volumes are not touched. A system container goes back to its engine\*(Aqs snapshot; what changed since is lost.
 .SH OPTIONS
 .TP
 \fB\-\-container\fR \fI<CONTAINER>\fR

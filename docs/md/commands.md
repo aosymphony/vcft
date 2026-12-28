@@ -312,7 +312,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `add registry`, `update registry`, `remove registry`, `show registry`, `list repositories` | `--registry` (`oci://<registry>`) | `--name` empty = the first word of its host, `--credentials` empty = the engine's own login, `--limit` empty = 1000 |
 | `list tags` | `--repository` (`oci://<registry>/<repository>`) | `--limit` empty = 1000 |
 | `copy image` | `--source` (`oci://<registry>/<repository>:<tag>` or `…@sha256:<digest>`), `--target` (`oci://<registry>[/<repository>[:<tag>]]`) | the target's repository and tag empty = the source's |
-| `watch events` | — | `--engine` empty = the default engine (a Podman engine), `--duration` empty = until the command is stopped |
+| `watch events` | — | `--engine` empty = the default engine (a Podman engine; any other registered engine is followed by its lists), `--duration` empty = until the command is stopped |
 | `pull image` | `--source` (the reference) | `--engine` empty = the default engine, `--digest` empty = the digest the registry's index names for this host's platform |
 | `create image` | `--source` (`base:<name>`, a registry reference, `dir:<path>`, `container:<uri>`, `archive:<path>`) | `--image` empty = the source's own name (base and registry), `localhost/<dir>:latest` (build), `localhost/vcft/<container>:<time>` (commit), the archive's name (load) |
 | `create snapshot` | `--container` (the container), `--name` | `--snapshot-kind commit`, `--leave-running true` (checkpoint), `--retention` empty = until deleted |
@@ -372,11 +372,20 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 - A label may come from the image it is based on: read the source beside the version.
 - Kubernetes containers are not read.
 
+## Many events as one
+
+`list events --correlated true` shows the record's troubles instead of its lines, each one correlated event of the fleet's correlator (crlt): its count, first and last seen, state (`open` while its window runs), rule, root and symptoms, what its newest member said, and its id — with `--output json` its members too.
+The rules are the file `vcft.events.correlation` names, else `$AO_HOME/config/vcft/correlation.yaml`, else the shipped ones: what failed, was lost or happened unasked on an asset within 10 minutes is one (`trouble`), the same refusal of the same call by the same account is one (`refused`); an event no rule takes — a change that went well — is left out.
+A container depends on its engine: an engine that was lost and its containers that ended unexpectedly are one correlated event, the engine its root, the containers its symptoms.
+A Podman engine is followed by its event stream. Every other registered engine — Docker, containerd, CRI-O, Kubernetes, Swarm, Nomad, the system containers — has its containers listed every `vcft.events.poll` seconds (10), and what changed between two lists is recorded and told the same way: a container that started, one that ended (its exit code where the engine says it), one the engine started again (`restarted`, unexpected), one that turned unhealthy, one that is new or gone. Three lists in a row unanswered are the engine `lost`.
+`watch events` keeps the same correlator while it runs: each notice it sends carries the correlated event's id as its dedup key (`vcft.correlated:<id>`) — one notice per correlated event, which ntfr updates; a watch that is started again takes up what is still open from the record, under the same key.
+
 ## Examples
 
 ```sh
 aoex vcft info
 aoex vcft list containers
+aoex vcft list events --correlated true                 # the troubles alone, each one correlated event
 aoex vcft list containers --node node2 --class infra
 aoex vcft list containers --class service --state stopped --output json
 aoex vcft pull image --source docker.io/library/ubuntu:24.04
@@ -387,6 +396,7 @@ aoex vcft list files --container podman:///user/ao-example-ctr --path /etc      
 aoex vcft show file --container podman:///user/ao-example-ctr --path /etc/os-release
 aoex vcft show file --container podman:///user/ao-example-ctr --path /var/log/app.log --file ./app.log   # copied out, a new file 0600
 aoex vcft create snapshot --container podman:///user/ao-example-ctr --name before-patch
+aoex vcft create snapshot --container incus:///system/web1 --name before-patch --retention 7d --dry-run true
 aoex vcft update container --container podman:///user/web --image docker.io/library/nginx:1.28 --dry-run true
 aoex vcft rollback container --container podman:///user/web
 aoex vcft migrate container --container podman+node://node1/system/web --host host:node2 --copy-storage true

@@ -151,6 +151,7 @@ topic: providers
 - The schemes: `containerd`, `containerd+cri`, `crio`, `incus`, `lxd`, `lxc`, `nspawn`, `apptainer` (and `sif`), `enroot`, `podman-hpc`, `charliecloud`, `sarus`, `wasm`; declared: `openvz`.
 - Options follow a `?`: `socket=<path>`, `namespace=<containerd namespace>`, `project=<Incus/LXD project>`, `remote=<the incus/lxc client's remote>`, `lxcpath=<path>`, `client=singularity`.
 - A container is `<engine-uri>/<name>`; an engine URI with options is registered (`add engine`) and its containers are found by that prefix.
+- `create container` and `run container` on Incus and LXD make a system container from the public image server (`--image debian/12`) or the daemon's own images (`--image local:<alias>`), with `--cpus`, `--memory`, `--label` and `--env`; its disk and network are the daemon's default profile; `delete container` takes its snapshots with it.
 - An Incus or LXD container in another project is `<engine-uri>/<project>/<name>`.
 
 | Engine | List | Power | Logs | Session | Proven |
