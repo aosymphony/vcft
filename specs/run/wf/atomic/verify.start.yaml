@@ -5,6 +5,7 @@
 name: verify start
 kind: atomic
 group: execute
+permission: read
 description: |-
   May this failover container, pod or stack start on this node now — the gate's answer, by hand
 runner: shell

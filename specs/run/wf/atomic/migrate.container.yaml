@@ -5,6 +5,7 @@
 name: migrate container
 kind: atomic
 group: execute
+permission: change
 description: |-
   Move a container to another host: made there from its definition, stopped here, started there
 runner: shell

@@ -156,6 +156,41 @@ impl Instance {
     }
 }
 
+/// A system container to be made.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct New {
+    /// `debian/12` or `images:debian/12` of the public image server,
+    /// `local:<alias>` of the engine's own images
+    pub image: String,
+    /// `2`, `0.5`; empty: no limit
+    pub cpus: String,
+    /// bytes; 0: no limit
+    pub memory: u64,
+    pub labels: BTreeMap<String, String>,
+    pub env: BTreeMap<String, String>,
+}
+
+/// A snapshot an engine itself keeps of a container.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Snap {
+    pub name: String,
+    pub created: String,
+    /// when the engine deletes it itself (empty: until deleted)
+    pub expires: String,
+    /// its memory is in it as well
+    pub stateful: bool,
+    pub bytes: u64,
+}
+
+/// What is done with a snapshot of a container.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SnapAct<'a> {
+    /// taken; the time the engine deletes it itself (RFC 3339; empty: never)
+    Create(&'a str),
+    Restore,
+    Delete,
+}
+
 /// A call: the whole command line, the program first.
 pub type Call = Vec<String>;
 
@@ -273,6 +308,24 @@ pub trait Client: Send + Sync {
     /// by vcft (None = its containers are not vcft's to delete).
     fn plan_delete(&self, _i: &Instance, _force: bool) -> Option<Result<Vec<Call>>> {
         None
+    }
+    /// The calls that make a container, stopped; `None` = vcft makes none on
+    /// this engine.
+    fn plan_create(&self, _name: &str, _new: &New) -> Option<Result<Vec<Call>>> {
+        None
+    }
+    /// Run planned calls that may take long (an image fetched first).
+    fn run_long(&self, calls: &[Call], _limit: std::time::Duration) -> Result<()> {
+        self.run(calls)
+    }
+    /// The snapshots the engine keeps of a container; `None` = this engine
+    /// keeps none vcft takes.
+    fn snapshots(&self, _i: &Instance) -> Option<Result<Vec<Snap>>> {
+        None
+    }
+    /// The calls that take, restore or delete the snapshot `name`.
+    fn plan_snapshot(&self, _i: &Instance, _name: &str, _act: SnapAct) -> Result<Vec<Call>> {
+        Err(refused("this engine keeps no snapshot vcft takes"))
     }
     /// Run the planned calls in order.
     fn run(&self, calls: &[Call]) -> Result<()> {

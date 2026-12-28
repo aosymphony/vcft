@@ -44,6 +44,7 @@ commands:
           type); vcft keeps no registry of its own. An engine whose
           provider has no client yet is registered and listed as not
           built, with no containers.
+        permission: configure
         parameters:
           engine:
             help: |-
@@ -107,6 +108,7 @@ commands:
           watch, aoex vvft watch hosts): it never runs twice. The node's
           container watch (watch failovers) starts it where the estate
           places it.
+        permission: change
         parameters:
           container:
             help: |-
@@ -216,6 +218,7 @@ commands:
           class=<class>). A node's own Podman
           (podman+node://<node>/system) is a platform by itself: added, it
           gets its labels and class.
+        permission: configure
         parameters:
           platform:
             help: |-
@@ -297,6 +300,7 @@ commands:
           engine's own login is used (podman login), and none where that
           has none. The registry is asked before it is kept: an address no
           registry answers at is refused. Added again, it is replaced.
+        permission: configure
         parameters:
           registry:
             help: |-
@@ -350,6 +354,7 @@ commands:
           container can be created with it at once. The binary must be a
           file that may be run. A class another file names is changed
           there; one of Podman's own names may be given another binary.
+        permission: configure
         parameters:
           engine:
             help: |-
@@ -411,6 +416,7 @@ commands:
           the engine's account and run as its units; a Kubernetes YAML is
           played by Podman. Images are pulled by their digest. vcft keeps
           the definition (mode 0600) and the one before.
+        permission: change
         parameters:
           source:
             help: |-
@@ -477,6 +483,7 @@ commands:
         about: |-
           Attach to a container's console — its main process (an audited
           session; Ctrl-P Ctrl-Q detaches)
+        permission: operate
         parameters:
           container:
             help: |-
@@ -501,6 +508,7 @@ commands:
           docs/md/backups.md. prot writes the backup into its chain (aoex
           prot backup). Directories of the host the container uses are not
           in it and are named.
+        permission: change
         parameters:
           source:
             help: |-
@@ -551,6 +559,7 @@ commands:
           Back up a pod, its containers and their volumes.
 
           docs/md/backups.md
+        permission: change
         parameters:
           source:
             help: |-
@@ -601,6 +610,7 @@ commands:
           Back up a volume.
 
           docs/md/backups.md
+        permission: change
         parameters:
           source:
             help: |-
@@ -651,6 +661,7 @@ commands:
     commands:
       image:
         about: Build an image from a Containerfile directory
+        permission: change
         parameters:
           source:
             help: |-
@@ -719,6 +730,7 @@ commands:
       on, an infrastructure container that is not running — each a
       finding (VCFT1083W; `container_findings` in the answer), never a
       failure: the containers are as they are.
+    permission: read
     parameters:
       output:
         help: |-
@@ -735,6 +747,7 @@ commands:
     commands:
       container:
         about: Make an image of a container's filesystem
+        permission: change
         parameters:
           container:
             help: |-
@@ -771,6 +784,7 @@ commands:
             - json
   config:
     about: The settings of vcft and the value each has here
+    permission: read
     parameters:
       output:
         help: |-
@@ -801,6 +815,7 @@ commands:
           once: one that is there is refused. `aoex wlen submit
           --oci-runtime apptainer | singularity | enroot --oci-image
           <file>` runs a job in it.
+        permission: change
         parameters:
           image:
             help: |-
@@ -858,6 +873,7 @@ commands:
           registered registry's (a safe:// reference, handed to skopeo in
           a file of its own for the copy), else the engine's own. A
           registry on this host may speak plain HTTP.
+        permission: change
         parameters:
           source:
             help: |-
@@ -919,6 +935,7 @@ commands:
           --stop-timeout. A value the engine does not have is refused by
           podman, its words said. A Podman engine's container; Docker
           Engine and Proxmox LXC containers are not created here.
+        permission: change
         parameters:
           container:
             help: |-
@@ -931,9 +948,10 @@ commands:
           image:
             help: |-
               the image the container is made from — a reference
-              (docker.io/library/ubuntu:24.04) or an image id; a
-              reference the engine does not hold is pulled first,
-              verified by its digest
+              (docker.io/library/ubuntu:24.04) or an image id; on
+              Incus and LXD an image server's alias (debian/12) or
+              local:<alias>; a reference the engine does not hold is
+              pulled first, verified by its digest
             type: string
             value: IMAGE
             required: true
@@ -1212,6 +1230,7 @@ commands:
           registry reference, dir:<path>, container:<container-uri>,
           archive:<path>. A pull is verified by its digest (the registry's
           index, or the one pinned). docs/md/images.md.
+        permission: change
         parameters:
           source:
             help: |-
@@ -1288,6 +1307,7 @@ commands:
           the starts through vcft (run, start, restart, update, stacks,
           pods) on Podman and Docker. Images no rule is for start as
           before.
+        permission: configure
         parameters:
           image:
             help: |-
@@ -1358,6 +1378,7 @@ commands:
             - json
       network:
         about: Create a network
+        permission: change
         parameters:
           network:
             help: |-
@@ -1409,6 +1430,7 @@ commands:
             - json
       pod:
         about: Create a pod
+        permission: change
         parameters:
           pod:
             help: |-
@@ -1465,7 +1487,10 @@ commands:
           the running state through CRIU as an archive under
           $AO_DATA/vcft/checkpoints — a rootful engine only (Podman
           refuses it rootless). The snapshot is recorded as the
-          operator's, with its retention.
+          operator's, with its retention. A system container's (Incus,
+          LXD, Proxmox VE) is its engine's own snapshot: Incus and LXD
+          delete it themselves when its retention has passed.
+        permission: change
         parameters:
           container:
             help: |-
@@ -1484,8 +1509,9 @@ commands:
           snapshot-kind:
             help: |-
               commit = the container's filesystem as an image (any
-              engine); checkpoint = its whole running state through
-              CRIU (a rootful engine)
+              engine), or the engine's own snapshot of a system
+              container (Incus, LXD, Proxmox VE); checkpoint = its
+              whole running state through CRIU (a rootful engine)
             type: string
             value: SNAPSHOT_KIND
             default: commit
@@ -1523,6 +1549,7 @@ commands:
             - json
       volume:
         about: Create a volume
+        permission: change
         parameters:
           volume:
             help: |-
@@ -1570,6 +1597,7 @@ commands:
 
           The former container an update set aside (<name>-vcft-previous)
           is deleted with it; its volumes and snapshots stay.
+        permission: change
         parameters:
           container:
             help: |-
@@ -1610,6 +1638,7 @@ commands:
             - json
       image:
         about: Delete an image from an engine
+        permission: change
         parameters:
           image:
             help: |-
@@ -1650,6 +1679,7 @@ commands:
             - json
       image-rule:
         about: Delete an image rule
+        permission: configure
         parameters:
           image:
             help: |-
@@ -1680,6 +1710,7 @@ commands:
             - json
       network:
         about: Delete a network
+        permission: change
         parameters:
           network:
             help: |-
@@ -1720,6 +1751,7 @@ commands:
             - json
       pod:
         about: Delete a pod and its containers
+        permission: change
         parameters:
           pod:
             help: |-
@@ -1762,6 +1794,7 @@ commands:
         about: |-
           Delete a policy — where it is used first; restorable for 30
           days
+        permission: change
         parameters:
           name:
             help: |-
@@ -1799,6 +1832,7 @@ commands:
             - 'false'
       snapshot:
         about: Delete a snapshot
+        permission: change
         parameters:
           container:
             help: |-
@@ -1835,6 +1869,7 @@ commands:
             - json
       stack:
         about: Delete a stack with its volumes
+        permission: change
         parameters:
           stack:
             help: |-
@@ -1873,6 +1908,7 @@ commands:
             - json
       volume:
         about: Delete a volume (its data is lost)
+        permission: change
         parameters:
           volume:
             help: |-
@@ -1921,6 +1957,7 @@ commands:
 
           Its volumes, networks, secrets and configs stay. A Kubernetes
           workload is not deleted through vcft.
+        permission: change
         parameters:
           workload:
             help: |-
@@ -1971,6 +2008,7 @@ commands:
           image is read through a container of it that never starts and is
           removed. It is kept for `show container`, `show image` and `list
           software`. Podman's and Docker's containers.
+        permission: operate
         parameters:
           container:
             help: |-
@@ -2004,6 +2042,7 @@ commands:
             - json
   docs:
     about: The documents of vcft, or one of them
+    permission: read
     parameters:
       name:
         help: |-
@@ -2036,6 +2075,7 @@ commands:
           interactive session: the console of the GUI is one. Every
           session is recorded in vcft's events when it opens and when it
           closes (who, when, how it ended); what is typed is not recorded.
+        permission: operate
         parameters:
           container:
             help: |-
@@ -2064,6 +2104,7 @@ commands:
     commands:
       volume:
         about: Export a volume's content to an archive
+        permission: change
         parameters:
           volume:
             help: |-
@@ -2110,6 +2151,7 @@ commands:
           Show the stored policies — every one (name, command, version,
           the parameters it sets), or one with --name (`name`, or
           `name@version` for a kept version). None stored is an error.
+        permission: change
         parameters:
           name:
             help: |-
@@ -2161,6 +2203,7 @@ commands:
           there is skipped; the same address reached from two nodes is a
           conflict (exit 1, nothing of it written). The node's own files
           stay; --dry-run true shows what would happen.
+        permission: configure
         parameters:
           node:
             help: |-
@@ -2197,6 +2240,7 @@ commands:
             - json
       volume:
         about: Import an archive into a volume (made when it is not there)
+        permission: change
         parameters:
           volume:
             help: |-
@@ -2234,6 +2278,7 @@ commands:
             - json
   info:
     about: What vcft is, and which of its commands are built
+    permission: read
     parameters:
       output:
         help: |-
@@ -2252,6 +2297,7 @@ commands:
         about: |-
           Send a signal to a container's processes (KILL by default; on
           env=prod with an approval)
+        permission: operate
         parameters:
           container:
             help: |-
@@ -2301,6 +2347,7 @@ commands:
           List the backups prot holds of the containers, volumes and pods.
 
           docs/md/backups.md
+        permission: read
         parameters:
           container:
             help: |-
@@ -2340,6 +2387,7 @@ commands:
           Each with its registry reference and whether the engine holds
           it. `create image --source base:<name>` pulls one, verified by
           the digest its registry's index names.
+        permission: read
         parameters:
           engine:
             help: |-
@@ -2364,6 +2412,7 @@ commands:
 
           Their names, their stack and when they were made; a config's
           content is not shown.
+        permission: read
         parameters:
           platform:
             help: |-
@@ -2406,6 +2455,7 @@ commands:
           what its name or image is recognised as
           (estm.class.<class>.match). A container labelled ao.owner
           belongs to an AO family and is shown with its owner.
+        permission: read
         parameters:
           platform:
             help: |-
@@ -2474,6 +2524,7 @@ commands:
           the state from a cheap probe: running, stopped, not installed,
           unknown, or not built for a provider whose client is a later
           phase.
+        permission: read
         parameters:
           output:
             help: |-
@@ -2494,7 +2545,15 @@ commands:
 
           The append-only record of vcft's operations
           ($AO_DATA/vcft/events.jsonl). No event is ever changed or
-          deleted.
+          deleted. --correlated true shows the troubles instead,
+          correlated by the fleet's correlator: the rules are the file the
+          setting vcft.events.correlation names, else
+          $AO_HOME/config/vcft/correlation.yaml, else the shipped ones
+          (what failed, was lost or happened unasked on an asset within 10
+          minutes; the same refusal of the same call); a container depends
+          on its engine, so a lost engine and its containers' unexpected
+          ends are one correlated event with the engine as its root.
+        permission: read
         parameters:
           container:
             help: |-
@@ -2536,6 +2595,19 @@ commands:
             possible_values:
             - 'true'
             - 'false'
+          correlated:
+            help: |-
+              true = the troubles of the record, each one correlated
+              event: what failed, was lost or happened unasked on a
+              container or its engine within the rules' window is one
+              row with its count, first and last seen, its root and
+              its symptoms; false (default) = the events themselves
+            type: enum
+            value: CORRELATED
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -2558,6 +2630,7 @@ commands:
           with room), unfenced (its host failed and is not confirmed
           fenced: nothing is started). FROM and WHY say where it ran
           before its last failover and why it moved.
+        permission: read
         parameters:
           output:
             help: |-
@@ -2584,6 +2657,7 @@ commands:
           and says so — name a deeper directory. Podman and Docker; a
           Kubernetes container's files are copied through exec, so they
           are not offered there.
+        permission: read
         parameters:
           container:
             help: |-
@@ -2618,6 +2692,7 @@ commands:
           starts from it.
 
           docs/md/image-rules.md. No rule: every image starts.
+        permission: read
         parameters:
           output:
             help: |-
@@ -2630,6 +2705,7 @@ commands:
             - json
       images:
         about: List the images of the registered engines
+        permission: read
         parameters:
           engine:
             help: |-
@@ -2649,6 +2725,7 @@ commands:
             - json
       networks:
         about: List the networks of the registered engines
+        permission: read
         parameters:
           engine:
             help: |-
@@ -2670,6 +2747,7 @@ commands:
         about: |-
           List the nodes of the Docker Swarms and the Nomad clusters:
           role, availability, state, the containers that run on them
+        permission: read
         parameters:
           platform:
             help: |-
@@ -2700,6 +2778,7 @@ commands:
           credentials are stored (never their values) — and the whole
           provider table: every container engine vcft knows, built or with
           the phase that builds its client.
+        permission: read
         parameters:
           output:
             help: |-
@@ -2712,6 +2791,7 @@ commands:
             - json
       pods:
         about: List the pods of the registered engines
+        permission: read
         parameters:
           engine:
             help: |-
@@ -2737,6 +2817,7 @@ commands:
           Each with its short name and where its login is (a safe://
           reference, or the engine's own login) — never a login. No
           registry is asked.
+        permission: read
         parameters:
           output:
             help: |-
@@ -2756,6 +2837,7 @@ commands:
           --limit. A registry may keep its catalogue to itself (Docker
           Hub, Quay, GHCR do): its refusal is the answer. The registry
           need not be registered.
+        permission: read
         parameters:
           registry:
             help: |-
@@ -2794,6 +2876,7 @@ commands:
           that names it. Another host's engine keeps its classes in that
           host's files: it is left out of the list of every engine, and
           refused by name.
+        permission: read
         parameters:
           engine:
             help: |-
@@ -2820,6 +2903,7 @@ commands:
           date of the database.
 
           docs/md/image-scans.md
+        permission: read
         parameters:
           output:
             help: |-
@@ -2837,6 +2921,7 @@ commands:
 
           Their names, their stack and when they were made; a secret's
           content is never read.
+        permission: read
         parameters:
           platform:
             help: |-
@@ -2858,6 +2943,7 @@ commands:
         about: |-
           List a container's snapshots (commit and checkpoint), with their
           owner
+        permission: read
         parameters:
           container:
             help: |-
@@ -2886,6 +2972,7 @@ commands:
 
           `detect software` reads it. A container that was not read itself
           shows what its image has.
+        permission: read
         parameters:
           container:
             help: |-
@@ -2918,6 +3005,7 @@ commands:
           Those vcft brought up, with their definition in force, and those
           others made: compose projects and systemd units, by their
           labels.
+        permission: read
         parameters:
           engine:
             help: |-
@@ -2943,6 +3031,7 @@ commands:
           GET /v2/<repository>/tags/list, page by page up to --limit. The
           registry need not be registered: the engine's own login is used
           where it has one.
+        permission: read
         parameters:
           repository:
             help: |-
@@ -2967,6 +3056,7 @@ commands:
             - json
       volumes:
         about: List the volumes of the registered engines
+        permission: read
         parameters:
           engine:
             help: |-
@@ -2990,6 +3080,7 @@ commands:
           Deployments, StatefulSets and DaemonSets, a Docker Swarm's
           services, a Nomad cluster's jobs by group; their replicas wanted
           and ready, their images
+        permission: read
         parameters:
           platform:
             help: |-
@@ -3016,6 +3107,7 @@ commands:
     commands:
       image:
         about: Load an image from an archive (OCI or docker archive)
+        permission: change
         parameters:
           source:
             help: |-
@@ -3056,6 +3148,7 @@ commands:
     commands:
       container:
         about: 'A container''s log (--follow true: as it comes)'
+        permission: read
         parameters:
           container:
             help: |-
@@ -3110,6 +3203,7 @@ commands:
           against the move is named before anything changes; what fails on
           the way takes back what was made there and starts it here again.
           --dry-run true ends after the checks of both hosts.
+        permission: change
         parameters:
           container:
             help: |-
@@ -3193,6 +3287,7 @@ commands:
           against the move is named before anything changes; what fails on
           the way takes back what was made there and starts it here again.
           --dry-run true ends after the checks of both hosts.
+        permission: change
         parameters:
           pod:
             help: |-
@@ -3266,6 +3361,7 @@ commands:
     commands:
       container:
         about: Pause a container's processes (they stay in memory)
+        permission: operate
         parameters:
           container:
             help: |-
@@ -3302,6 +3398,7 @@ commands:
         about: |-
           Ask an engine whether it runs (running, stopped, not installed,
           unknown)
+        permission: read
         parameters:
           engine:
             help: |-
@@ -3327,6 +3424,7 @@ commands:
         about: |-
           Delete the images no container uses (the untagged ones; --all
           true every unused one; a snapshot's never)
+        permission: change
         parameters:
           engine:
             help: |-
@@ -3378,6 +3476,7 @@ commands:
           image is pulled by it and its digest in the store compared — a
           difference refuses the pull and removes what was pulled. The tag
           is then set on the verified image.
+        permission: change
         parameters:
           source:
             help: |-
@@ -3425,6 +3524,7 @@ commands:
     commands:
       image:
         about: Push an image to a registry (its credentials are the engine's)
+        permission: change
         parameters:
           image:
             help: |-
@@ -3473,6 +3573,7 @@ commands:
 
           docs/md/migration.md. `migrate container` runs it on the other
           node through the node API; a person calls `migrate container`.
+        permission: change
         parameters:
           engine:
             help: |-
@@ -3527,6 +3628,7 @@ commands:
     commands:
       engine:
         about: Take an engine off vcft's registry (its containers keep running)
+        permission: configure
         parameters:
           engine:
             help: |-
@@ -3563,6 +3665,7 @@ commands:
           Refused on a node that is not the one the estate has it on:
           there it would leave a copy that could start beside the one that
           runs.
+        permission: change
         parameters:
           container:
             help: |-
@@ -3607,6 +3710,7 @@ commands:
         about: |-
           Take a platform off vcft's registry and forget its credentials
           (its containers keep running)
+        permission: configure
         parameters:
           platform:
             help: |-
@@ -3642,6 +3746,7 @@ commands:
 
           It is taken off vcft's registries; the registry itself, its
           images and the secret its login is in are untouched.
+        permission: configure
         parameters:
           registry:
             help: |-
@@ -3678,6 +3783,7 @@ commands:
           classes and the ones another file names are not vcft's to
           remove, and the engine's default runtime is never taken off. A
           container created with the class does not start any more.
+        permission: configure
         parameters:
           engine:
             help: |-
@@ -3717,6 +3823,7 @@ commands:
     commands:
       container:
         about: Restart a container
+        permission: operate
         parameters:
           container:
             help: |-
@@ -3755,6 +3862,7 @@ commands:
             - json
       pod:
         about: Restart a pod's containers
+        permission: operate
         parameters:
           pod:
             help: |-
@@ -3795,6 +3903,7 @@ commands:
           (as kubectl rollout restart does); the controller replaces the
           pods in its own order. Given a pod or a container, its workload
           is restarted; a bare pod is refused.
+        permission: operate
         parameters:
           workload:
             help: |-
@@ -3837,6 +3946,7 @@ commands:
           docs/md/backups.md. Under its own name it runs again when it
           ran; under another name it is made beside, with volumes of its
           own, and not started. Nothing that is there is written over.
+        permission: change
         parameters:
           target:
             help: |-
@@ -3887,6 +3997,7 @@ commands:
           backup.
 
           docs/md/backups.md
+        permission: change
         parameters:
           target:
             help: |-
@@ -3934,6 +4045,7 @@ commands:
           Restore a volume from its backup.
 
           docs/md/backups.md. A volume that is there is not written over.
+        permission: change
         parameters:
           target:
             help: |-
@@ -3981,6 +4093,7 @@ commands:
     commands:
       container:
         about: Resume a paused container
+        permission: operate
         parameters:
           container:
             help: |-
@@ -4021,7 +4134,10 @@ commands:
           commit: the container made again from the snapshot's image with
           its own configuration, under its name, started when it was
           running; checkpoint: restored from the archive, running where it
-          was (a rootful engine). Its volumes are not touched.
+          was (a rootful engine). Its volumes are not touched. A system
+          container goes back to its engine's snapshot; what changed since
+          is lost.
+        permission: change
         parameters:
           container:
             help: |-
@@ -4070,6 +4186,7 @@ commands:
           The two change over: the container of now is kept as
           <name>-vcft-previous, so a second rollback goes forward again.
           Its volumes are not touched.
+        permission: change
         parameters:
           container:
             help: |-
@@ -4110,6 +4227,7 @@ commands:
         about: |-
           Make a pod's containers again from the images they had before
           the last update
+        permission: change
         parameters:
           pod:
             help: |-
@@ -4153,6 +4271,7 @@ commands:
 
           The two change over, so a second rollback goes forward again.
           Its volumes are not touched.
+        permission: change
         parameters:
           stack:
             help: |-
@@ -4200,6 +4319,7 @@ commands:
           keeps its revisions as ReplicaSets, a StatefulSet and a
           DaemonSet as ControllerRevisions (the credentials must list
           them).
+        permission: change
         parameters:
           workload:
             help: |-
@@ -4256,6 +4376,7 @@ commands:
           Create a container from an image and start it.
 
           create container, then start container — the same flags.
+        permission: change
         parameters:
           container:
             help: |-
@@ -4268,9 +4389,10 @@ commands:
           image:
             help: |-
               the image the container is made from — a reference
-              (docker.io/library/ubuntu:24.04) or an image id; a
-              reference the engine does not hold is pulled first,
-              verified by its digest
+              (docker.io/library/ubuntu:24.04) or an image id; on
+              Incus and LXD an image server's alias (debian/12) or
+              local:<alias>; a reference the engine does not hold is
+              pulled first, verified by its digest
             type: string
             value: IMAGE
             required: true
@@ -4543,6 +4665,7 @@ commands:
     commands:
       image:
         about: Save an image to an archive (OCI archive)
+        permission: change
         parameters:
           image:
             help: |-
@@ -4592,6 +4715,7 @@ commands:
           Kubernetes: the workload's scale subresource is patched. What
           runs one on every node (a DaemonSet, a global service, a system
           job) has no replicas and is refused.
+        permission: operate
         parameters:
           workload:
             help: |-
@@ -4645,6 +4769,7 @@ commands:
           updated first. The database's date is part of the result;
           without a database the image is not scanned, exit 1. The result
           is kept (list scans, show scan), and the image rules read it.
+        permission: operate
         parameters:
           image:
             help: |-
@@ -4680,6 +4805,7 @@ commands:
 
           As `scan image`, with one update of the database. An image that
           could not be scanned is named, exit 1.
+        permission: operate
         parameters:
           engine:
             help: |-
@@ -4720,6 +4846,7 @@ commands:
           (--command) and every parameter of it given a value; a parameter
           left out or given empty is not stored. `--help` lists every
           parameter a policy of each command may hold.
+        permission: change
         parameters:
           command:
             help: |-
@@ -5262,6 +5389,7 @@ commands:
             - engine
             - limit
             - dedup
+            - correlated
             - output
           list failovers:
             about: |-
@@ -5898,6 +6026,7 @@ commands:
         about: |-
           One container: its image, state, command, limits, mounts, ports,
           networks, labels and owner
+        permission: read
         parameters:
           container:
             help: |-
@@ -5920,6 +6049,7 @@ commands:
         about: |-
           One engine: its provider, its connection, its version, rootful
           or rootless, its store
+        permission: read
         parameters:
           engine:
             help: |-
@@ -5952,6 +6082,7 @@ commands:
           new file of this host (mode 0600). A directory is listed with
           `list files`; a link says where it points. Podman and Docker;
           not a Kubernetes container (its files are copied through exec).
+        permission: read
         parameters:
           container:
             help: |-
@@ -5987,6 +6118,7 @@ commands:
         about: |-
           One image: its digest, size, layers, labels, history, the
           containers made from it
+        permission: read
         parameters:
           image:
             help: |-
@@ -6007,6 +6139,7 @@ commands:
             - json
       network:
         about: 'One network: its driver, subnet and the containers on it'
+        permission: read
         parameters:
           network:
             help: |-
@@ -6027,6 +6160,7 @@ commands:
             - json
       pod:
         about: 'One pod: its containers, its network, its state'
+        permission: read
         parameters:
           pod:
             help: |-
@@ -6059,6 +6193,7 @@ commands:
           basic, token), whether the login is taken, and what it is —
           Harbor and Quay say so; every other registry is the distribution
           API and nothing more is known. Exit 1 where it is not reached.
+        permission: read
         parameters:
           registry:
             help: |-
@@ -6083,6 +6218,7 @@ commands:
 
           The checks: the binary is there, it may be run, it answers
           --version.
+        permission: read
         parameters:
           engine:
             help: |-
@@ -6113,6 +6249,7 @@ commands:
 
           docs/md/image-scans.md. Made by Trivy, run as a container
           without a network.
+        permission: read
         parameters:
           image:
             help: |-
@@ -6135,6 +6272,7 @@ commands:
         about: |-
           The last scan of an image: its known vulnerabilities and the
           database's date
+        permission: read
         parameters:
           image:
             help: |-
@@ -6157,6 +6295,7 @@ commands:
         about: |-
           One snapshot: its kind, when, what it holds, its owner and
           retention
+        permission: read
         parameters:
           container:
             help: |-
@@ -6185,6 +6324,7 @@ commands:
         about: |-
           One stack: its file, its containers, their state, the former
           definition it can return to
+        permission: read
         parameters:
           stack:
             help: |-
@@ -6205,6 +6345,7 @@ commands:
         about: |-
           One volume: its driver, its mount point, the containers that
           mount it
+        permission: read
         parameters:
           volume:
             help: |-
@@ -6236,6 +6377,7 @@ commands:
           image in its registry, where cosign, podman and `verify image`
           read it. An image of several platforms is signed as a whole.
           Signatures that are there stay.
+        permission: change
         parameters:
           image:
             help: |-
@@ -6278,6 +6420,7 @@ commands:
     commands:
       container:
         about: Start a container
+        permission: operate
         parameters:
           container:
             help: |-
@@ -6308,6 +6451,7 @@ commands:
             - json
       pod:
         about: Start a pod's containers
+        permission: operate
         parameters:
           pod:
             help: |-
@@ -6342,6 +6486,7 @@ commands:
     commands:
       container:
         about: A container's CPU, memory, I/O and network use
+        permission: read
         parameters:
           container:
             help: |-
@@ -6373,6 +6518,7 @@ commands:
         about: |-
           The CPU, memory, I/O and network use of an engine's running
           containers
+        permission: read
         parameters:
           engine:
             help: |-
@@ -6405,6 +6551,7 @@ commands:
     commands:
       container:
         about: A container's state, its exit code and its health check
+        permission: read
         parameters:
           container:
             help: |-
@@ -6439,6 +6586,7 @@ commands:
           Whether the estate absorbs the loss of each host is asked by
           `aoex vvft status failover` (VMs and containers together).
           Nothing is changed.
+        permission: read
         parameters:
           output:
             help: |-
@@ -6455,6 +6603,7 @@ commands:
     commands:
       container:
         about: Stop a container (SIGTERM, then SIGKILL after --timeout)
+        permission: operate
         parameters:
           container:
             help: |-
@@ -6493,6 +6642,7 @@ commands:
             - json
       pod:
         about: Stop a pod's containers
+        permission: operate
         parameters:
           pod:
             help: |-
@@ -6525,6 +6675,7 @@ commands:
         about: |-
           Stop a stack: its containers stopped and removed, its volumes
           and its definition kept
+        permission: change
         parameters:
           stack:
             help: |-
@@ -6557,6 +6708,7 @@ commands:
     commands:
       image:
         about: Give an image another name
+        permission: change
         parameters:
           image:
             help: |-
@@ -6598,6 +6750,7 @@ commands:
     commands:
       container:
         about: The processes inside a container
+        permission: read
         parameters:
           container:
             help: |-
@@ -6638,6 +6791,7 @@ commands:
           quadlet) is made by its unit: --pull true takes the newer image
           and restarts the unit. The label io.containers.autoupdate
           (registry, local) says what an update without --image does.
+        permission: change
         parameters:
           container:
             help: |-
@@ -6783,6 +6937,7 @@ commands:
           drain: the platform starts the node's tasks on other nodes and
           ends them there; pause: it gets no new task; active: it takes
           tasks again. It moves nothing back by itself.
+        permission: change
         parameters:
           node:
             help: |-
@@ -6827,6 +6982,7 @@ commands:
           it, or with --pull true from the newest of the image it has; one
           that does not become healthy puts the ones before it back.
           `rollback pod` returns to the former images.
+        permission: change
         parameters:
           pod:
             help: |-
@@ -6887,6 +7043,7 @@ commands:
           Its short name, or where its login is (--credentials: a safe://
           reference; given empty: the engine's own login again). The
           registry is asked with it before the change is kept.
+        permission: configure
         parameters:
           registry:
             help: |-
@@ -6934,6 +7091,7 @@ commands:
           Pull the newer images of a stack and make what changed again.
 
           A container whose image is the same keeps running.
+        permission: change
         parameters:
           stack:
             help: |-
@@ -6982,6 +7140,7 @@ commands:
           the command ends when every pod is a new one, or with the reason
           when that is not so within --timeout (the former pods keep
           serving until then). `rollback workload` returns.
+        permission: change
         parameters:
           workload:
             help: |-
@@ -7043,6 +7202,7 @@ commands:
 
           docs/md/backups.md. Nothing of the running ones is touched. Exit
           1 when it does not restore, does not run, or its check fails.
+        permission: change
         parameters:
           target:
             help: |-
@@ -7098,6 +7258,7 @@ commands:
 
           It asks the engine for its version and its store; exit 1 when
           the engine is not reached, with the reason.
+        permission: read
         parameters:
           engine:
             help: |-
@@ -7124,6 +7285,7 @@ commands:
           here: cosign's attachments and sigstore bundles, made with a
           key. Exit 1 with the reason when no signature of this image was
           made with one of the keys.
+        permission: read
         parameters:
           image:
             help: |-
@@ -7160,6 +7322,7 @@ commands:
           credentials and reads its version, the nodes of a Proxmox
           cluster, the count of its containers and images; exit 1 when it
           is not reached, with the reason. Nothing is changed.
+        permission: read
         parameters:
           platform:
             help: |-
@@ -7190,6 +7353,7 @@ commands:
           the estate's failover state names, and only while that host is
           in; one the state does not know starts as any other. Exit 1 when
           it may not, with the reason. Nothing is changed.
+        permission: read
         parameters:
           container:
             help: |-
@@ -7233,26 +7397,32 @@ commands:
           ended unexpectedly, the engine lost.
 
           A standing command. It follows a Podman engine's event stream
-          (podman events) and writes what happens there into vcft's event
-          record (`list events`), marked source: engine — a container
-          created, started, paused, unpaused, renamed, removed,
-          checkpointed or restored, one that ended as asked through vcft
-          or by itself with exit 0 (outcome event); a container that ended
-          with another exit code and that nobody stopped through vcft, one
-          killed for memory, a health check that turned unhealthy (outcome
-          unexpected); the stream ended before its time, which is the
-          engine not reached (outcome lost, exit 1). An end is asked for
-          where vcft itself was stopping, killing, restarting, deleting,
-          updating, rolling back or reverting the container when it ended;
-          it is recorded ten seconds after it was heard, when vcft's own
-          event had the time to arrive. What the engine does for itself
-          — a command executed in a container, a mount, the cleanup
-          after an end — is not recorded. What is unexpected or lost is
-          told through the notifier (ntfr): the notice
-          vcft.engine.container-unexpected of the container,
-          vcft.engine.lost of the engine, critical; who gets it is ntfr's
-          routing. Only what happens while the command runs is heard. The
-          other engines are polled; their event streams are not read.
+          (podman events) — and lists the containers of every other
+          registered engine (Docker, containerd, Kubernetes, Swarm, Nomad,
+          the system containers …) every vcft.events.poll seconds, what
+          changed between two lists being the event — and writes what
+          happens there into vcft's event record (`list events`), marked
+          source: engine — a container created, started, paused,
+          unpaused, renamed, removed, checkpointed or restored, one that
+          ended as asked through vcft or by itself with exit 0 (outcome
+          event); a container that ended with another exit code and that
+          nobody stopped through vcft, one killed for memory, a health
+          check that turned unhealthy (outcome unexpected); a container
+          the engine started again; the stream ended before its time or
+          three lists in a row unanswered, which is the engine not reached
+          (outcome lost, exit 1). An end is asked for where vcft itself
+          was stopping, killing, restarting, deleting, updating, rolling
+          back or reverting the container when it ended; it is recorded
+          ten seconds after it was heard, when vcft's own event had the
+          time to arrive. What the engine does for itself — a command
+          executed in a container, a mount, the cleanup after an end —
+          is not recorded. What is unexpected or lost is told through the
+          notifier (ntfr): the notice vcft.engine.container-unexpected of
+          the container, vcft.engine.lost of the engine, critical; who
+          gets it is ntfr's routing. Only what happens while the command
+          runs is heard. Between two lists of an engine beside Podman an
+          end and a start are seen in its count of restarts alone.
+        permission: operate
         parameters:
           engine:
             help: |-
@@ -7294,6 +7464,7 @@ commands:
           down, stops its failover containers; a host that stood still
           pauses them until the store says where they run. Every start is
           an event (container-started, with moved: from, to, why).
+        permission: operate
         parameters:
           output:
             help: |-

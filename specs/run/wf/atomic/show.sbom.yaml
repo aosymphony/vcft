@@ -5,6 +5,7 @@
 name: show sbom
 kind: atomic
 group: execute
+permission: read
 description: |-
   The packages of an image (a CycloneDX bill of materials)
 runner: shell

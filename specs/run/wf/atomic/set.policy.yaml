@@ -5,6 +5,7 @@
 name: set policy
 kind: atomic
 group: govern
+permission: change
 description: |-
   Set a parameter policy as its next version
 runner: shell

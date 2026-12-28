@@ -5,6 +5,7 @@
 name: update node
 kind: atomic
 group: execute
+permission: change
 description: |-
   Set the availability of a Docker Swarm's or a Nomad cluster's node: active, pause or drain
 runner: shell

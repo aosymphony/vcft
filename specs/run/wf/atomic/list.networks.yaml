@@ -5,6 +5,7 @@
 name: list networks
 kind: atomic
 group: execute
+permission: read
 description: |-
   List the networks of the registered engines
 runner: shell

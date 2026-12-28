@@ -5,6 +5,7 @@
 name: list pods
 kind: atomic
 group: execute
+permission: read
 description: |-
   List the pods of the registered engines
 runner: shell

@@ -5,6 +5,7 @@
 name: restart pod
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Restart a pod's containers
 runner: shell

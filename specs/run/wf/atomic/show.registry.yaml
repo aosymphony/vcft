@@ -5,6 +5,7 @@
 name: show registry
 kind: atomic
 group: execute
+permission: read
 description: |-
   One registry: its address, its connection, its kind (Harbor, Quay, else the distribution API)
 runner: shell

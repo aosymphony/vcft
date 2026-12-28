@@ -13,22 +13,22 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | suite | where | tests |
 |---|---|---|
-| CLI scenarios | `specs/test/cli/scenarios.tab` | 38 cases in 38 scenario files |
+| CLI scenarios | `specs/test/cli/scenarios.tab` | 40 cases in 40 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 7 |
-| CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 30 |
+| CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 32 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 268 |
-| integration tests | `#[test]` in the crates' `tests/` | 102 |
+| unit tests | `#[test]` in the crates' `src/` | 281 |
+| integration tests | `#[test]` in the crates' `tests/` | 103 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 97 | 84 | 0 |
+| `aoex-vcft` | 108 | 85 | 0 |
 | `aoex-vcft-enterprise` | 4 | 1 | 0 |
 | `vcft-docker` | 12 | 0 | 0 |
-| `vcft-engines` | 31 | 0 | 0 |
+| `vcft-engines` | 33 | 0 | 0 |
 | `vcft-images` | 10 | 0 | 0 |
 | `vcft-kube` | 23 | 13 | 0 |
 | `vcft-lib-core` | 17 | 0 | 0 |
@@ -49,6 +49,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | command | kind | test | check | what it proves |
 |---|---|---|---|---|
 | `add engine` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
+| `add engine` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… |
 | `add engine` | cli | `inventory-registry` | asserted | kinds: integration tests: list platforms, add engine, remove platform THE PLATFORMS ARE THE ESTATE INVENTORY'S (family estm): vcft keeps no registry of its own. |
 | `add engine` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `add engine` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
@@ -71,8 +72,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `add failover` | integration | `aoex-vcft` `what_a_swarm_does_not_do_is_refused_with_the_reason` | test | what a swarm does not do is refused with the reason |
 | `add failover` | stress | `container-failover` | asserted | kinds: functional, stress tests: add failover, remove failover, list failovers, status failover, verify start, watch failovers CONTAINER FAILOVER THROUGH THE COMMAND (docs/md/failover.md) — three simulated nodes (AO_NOD… |
 | `add platform` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
+| `add platform` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… |
 | `add platform` | cli | `swarm` | exit | A Docker Swarm through its manager: list nodes gives each node its role, availability and running containers |
 | `add platform` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
+| `add platform` | cli | `engine-lists` | exit | tests: watch events, list events AN ENGINE BESIDE PODMAN, FOLLOWED BY ITS LISTS — against the stand-in Docker engine: its containers are listed again and again, and what changed between two lists is an event. |
 | `add platform` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
 | `add platform` | unit | `aoex-vcft` `a_platform_is_an_api_engine_split_from_its_container` | test | a platform is an api engine split from its container |
 | `add platform` | unit | `aoex-vcft` `credentials_are_checked_by_their_keys_never_said_by_value` | test | credentials are checked by their keys never said by value |
@@ -181,9 +184,12 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `create pod` | integration | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `create pod` | integration | `aoex-vcft` `a_pod_is_started_stopped_restarted_and_deleted_only_stopped_or_forced` | test | a pod is started stopped restarted and deleted only stopped or forced |
 | `create snapshot` | cli | `snapshots` | asserted | A snapshot of a container is a commit: taken, listed, shown with who took it, reverted to (clone, delete, rename, start) and deleted |
+| `create snapshot` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… |
 | `create snapshot` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `create snapshot` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `create snapshot` | unit | `aoex-vcft` `names_and_retentions` | test | names and retentions |
+| `create snapshot` | unit | `aoex-vcft` `proxmoxs_description_says_whose_it_is_and_how_long` | test | proxmoxs description says whose it is and how long |
+| `create snapshot` | unit | `aoex-vcft` `proxmoxs_calls_of_a_snapshot` | test | proxmoxs calls of a snapshot |
 | `create snapshot` | unit | `vcft-lib-core` `a_released_form_whose_words_changed_runs_as_its_new_form` | test | a released form whose words changed runs as its new form |
 | `create snapshot` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
 | `create snapshot` | integration | `aoex-vcft` `snapshots_commit_and_revert_and_a_rootless_checkpoint_is_refused` | test | snapshots commit and revert and a rootless checkpoint is refused |
@@ -203,6 +209,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `delete container` | cli | `container-lifecycle` | asserted | A container is created from an image the engine does not hold: the image is pulled by the digest the registry's index names, checked and tagged |
 | `delete container` | cli | `backups` | exit | THE BACKUPS of containers, volumes and pods, written and read by prot (a stand-in, fixtures/prot-stand-in.sh): the containers that use the volumes are paused while they are read and go on afterwards, also when prot fails |
 | `delete container` | cli | `updates` | exit | A container gets another image: previewed, made again with everything it was made with, the former one kept |
+| `delete container` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… |
 | `delete container` | unit | `aoex-vcft` `infrastructure_is_read_only_by_default_and_restart_allows_the_restart_only` | test | infrastructure is read only by default and restart allows the restart only |
 | `delete container` | unit | `aoex-vcft` `vcfts_own_operation_shortly_before_or_just_after_explains_an_end` | test | vcfts own operation shortly before or just after explains an end |
 | `delete container` | unit | `aoex-vcft` `four_eyes_are_the_editions_rule_and_the_other_order_is_the_command` | test | four eyes are the editions rule and the other order is the command |
@@ -241,7 +248,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `delete pod` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `delete policy` | — | — | — | excluded by the test plan |
 | `delete snapshot` | cli | `snapshots` | asserted | A snapshot of a container is a commit: taken, listed, shown with who took it, reverted to (clone, delete, rename, start) and deleted |
+| `delete snapshot` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… |
 | `delete snapshot` | unit | `aoex-vcft` `names_and_retentions` | test | names and retentions |
+| `delete snapshot` | unit | `aoex-vcft` `proxmoxs_calls_of_a_snapshot` | test | proxmoxs calls of a snapshot |
 | `delete snapshot` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
 | `delete snapshot` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `delete stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed |
@@ -322,16 +331,17 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list containers` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
 | `list containers` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `list containers` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
+| `list containers` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… |
 | `list containers` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `list containers` | cli | `estate` | asserted | THE ESTATE: one container table over the nodes (docs/md/estate.md). |
 | `list containers` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `list containers` | unit | `aoex-vcft` `a_containers_class_is_its_label_its_platforms_its_lab_or_what_it_is_recognised_as` | test | a containers class is its label its platforms its lab or what it is recognised as |
 | `list containers` | unit | `aoex-vcft` `the_quadlets_of_the_daemons_account_on_ao02_are_services` | test | the quadlets of the daemons account on ao02 are services |
 | `list containers` | unit | `aoex-vcft` `the_gate_reads_the_classes_of_a_container_a_pod_and_a_workload` | test | the gate reads the classes of a container a pod and a workload |
+| `list containers` | unit | `aoex-vcft` `a_pods_container_keeps_its_way_in_its_name_and_its_exit_code` | test | a pods container keeps its way in its name and its exit code |
 | `list containers` | unit | `aoex-vcft` `a_nodes_podman_is_read_from_its_uri` | test | a nodes podman is read from its uri |
 | `list containers` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
-| `list containers` | unit | `aoex-vcft` `a_row_says_where_it_runs_on_which_engine_its_class_and_whose_it_is` | test | a row says where it runs on which engine its class and whose it is |
-| `list containers` | unit | 8 more in `aoex-vcft-enterprise`, `aoex-vcft`, `vcft-kube`, `vcft-lib-core`, `vcft-podman`, `vcft-types` | test | |
+| `list containers` | unit | 9 more in `aoex-vcft-enterprise`, `aoex-vcft`, `vcft-kube`, `vcft-lib-core`, `vcft-podman`, `vcft-types` | test | |
 | `list containers` | integration | `aoex-vcft` `containerd_rootless_through_nerdctl` | test | containerd rootless through nerdctl |
 | `list containers` | integration | `aoex-vcft` `the_cri_of_rootless_containerd_through_crictl` | test | the cri of rootless containerd through crictl |
 | `list containers` | integration | `aoex-vcft` `apptainer_instances` | test | apptainer instances |
@@ -349,6 +359,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list engines` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `list engines` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `list engines` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
+| `list engines` | unit | `aoex-vcft` `a_pods_container_keeps_its_way_in_its_name_and_its_exit_code` | test | a pods container keeps its way in its name and its exit code |
 | `list engines` | unit | `aoex-vcft` `a_declared_engine_is_probed_as_declared_and_lists_keep_to_built_engines` | test | a declared engine is probed as declared and lists keep to built engines |
 | `list engines` | unit | `aoex-vcft` `the_registry_is_found_by_uri_and_reads_back_as_written` | test | the registry is found by uri and reads back as written |
 | `list engines` | unit | `aoex-vcft` `default_names_are_the_host_or_the_mode` | test | default names are the host or the mode |
@@ -366,17 +377,24 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list events` | cli | `sessions` | asserted | A session into a container is opened and closed by name and recorded: exec container runs a command and returns its exit code, attach container joins the main process |
 | `list events` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
 | `list events` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `list events` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… |
 | `list events` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `list events` | cli | `estate` | asserted | THE ESTATE: one container table over the nodes (docs/md/estate.md). |
 | `list events` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list events` | cli | `engine-events` | asserted | tests: watch events, list events AN ENGINE'S OWN EVENTS, FOLLOWED AND RECORDED — against the stand-in engine, whose event stream is a file the case appends to. |
+| `list events` | cli | `engine-lists` | asserted | tests: watch events, list events AN ENGINE BESIDE PODMAN, FOLLOWED BY ITS LISTS — against the stand-in Docker engine: its containers are listed again and again, and what changed between two lists is an event. |
 | `list events` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `list events` | unit | `aoex-vcft` `the_shipped_rules_are_valid_and_a_named_file_that_is_not_there_is_an_error` | test | the shipped rules are valid and a named file that is not there is an error |
+| `list events` | unit | `aoex-vcft` `a_lost_engine_and_its_containers_that_ended_are_one_correlated_event` | test | a lost engine and its containers that ended are one correlated event |
+| `list events` | unit | `aoex-vcft` `the_same_refusal_is_one_and_a_passed_window_closes_it` | test | the same refusal is one and a passed window closes it |
+| `list events` | unit | `aoex-vcft` `a_line_without_a_time_is_no_event_and_the_estates_own_rules_decide` | test | a line without a time is no event and the estates own rules decide |
 | `list events` | unit | `aoex-vcft` `repeated_events_are_one_row_with_count_first_and_last` | test | repeated events are one row with count first and last |
 | `list events` | unit | `aoex-vcft` `events_are_read_newest_first_for_a_target_up_to_the_limit` | test | events are read newest first for a target up to the limit |
-| `list events` | unit | `aoex-vcft` `who_asked_is_the_checked_account_then_the_sessions_then_the_os_user` | test | who asked is the checked account then the sessions then the os user |
+| `list events` | unit | 1 more in `aoex-vcft` | test | |
 | `list events` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `list events` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
 | `list events` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
+| `list events` | integration | `aoex-vcft` `a_lost_engine_and_its_containers_are_one_correlated_event` | test | a lost engine and its containers are one correlated event |
 | `list events` | integration | `aoex-vcft` `an_act_under_a_session_is_recorded_under_the_sessions_account` | test | an act under a session is recorded under the sessions account |
 | `list events` | integration | `aoex-vcft` `two_watches_under_a_burst_lose_no_event_and_tear_no_line` | test | two watches under a burst lose no event and tear no line |
 | `list events` | stress | `aoex-vcft` `two_watches_under_a_burst_lose_no_event_and_tear_no_line` | test | two watches under a burst lose no event and tear no line |
@@ -430,6 +448,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list platforms` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `list pods` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted |
 | `list pods` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
+| `list pods` | unit | `aoex-vcft` `a_pods_container_keeps_its_way_in_its_name_and_its_exit_code` | test | a pods container keeps its way in its name and its exit code |
 | `list pods` | unit | `vcft-kube` `a_container_without_a_status_is_not_ready` | test | a container without a status is not ready |
 | `list pods` | unit | `vcft-podman` `images_volumes_networks_pods` | test | images volumes networks pods |
 | `list pods` | integration | `aoex-vcft` `the_cri_of_rootless_containerd_through_crictl` | test | the cri of rootless containerd through crictl |
@@ -455,9 +474,11 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list secrets` | integration | `aoex-vcft` `what_a_cluster_does_not_do_is_refused_with_the_reason` | test | what a cluster does not do is refused with the reason |
 | `list secrets` | integration | `aoex-vcft` `a_swarm_is_read_through_its_manager` | test | a swarm is read through its manager |
 | `list snapshots` | cli | `snapshots` | asserted | A snapshot of a container is a commit: taken, listed, shown with who took it, reverted to (clone, delete, rename, start) and deleted |
+| `list snapshots` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… |
 | `list snapshots` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `list snapshots` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `list snapshots` | unit | `aoex-vcft` `names_and_retentions` | test | names and retentions |
+| `list snapshots` | unit | `aoex-vcft` `proxmoxs_description_says_whose_it_is_and_how_long` | test | proxmoxs description says whose it is and how long |
 | `list snapshots` | integration | `aoex-vcft` `a_snapshot_is_shown_with_its_image_and_who_took_it` | test | a snapshot is shown with its image and who took it |
 | `list snapshots` | integration | `aoex-vcft` `snapshots_commit_and_revert_and_a_rootless_checkpoint_is_refused` | test | snapshots commit and revert and a rootless checkpoint is refused |
 | `list snapshots` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
@@ -643,6 +664,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `resume container` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
 | `resume container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `revert snapshot` | cli | `snapshots` | asserted | A snapshot of a container is a commit: taken, listed, shown with who took it, reverted to (clone, delete, rename, start) and deleted |
+| `revert snapshot` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… |
+| `revert snapshot` | unit | `aoex-vcft` `proxmoxs_calls_of_a_snapshot` | test | proxmoxs calls of a snapshot |
 | `revert snapshot` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
 | `revert snapshot` | unit | `aoex-vcft-enterprise` `four_eyes_only_for_destruction_on_prod` | test | four eyes only for destruction on prod |
 | `revert snapshot` | integration | `aoex-vcft` `snapshots_commit_and_revert_and_a_rootless_checkpoint_is_refused` | test | snapshots commit and revert and a rootless checkpoint is refused |
@@ -669,6 +692,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `run container` | cli | `image-scans` | exit | THE IMAGE SCANS: without a vulnerability database an image is NOT SCANNED (exit 1), and neither is one in which the scanner knows no package. |
 | `run container` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
 | `run container` | cli | `updates` | exit | A container gets another image: previewed, made again with everything it was made with, the former one kept |
+| `run container` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… |
 | `run container` | unit | `aoex-vcft` `an_image_made_here_has_no_signature_anywhere` | test | an image made here has no signature anywhere |
 | `run container` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
 | `run container` | unit | `aoex-vcft` `a_containers_settings_are_podmans_options` | test | a containers settings are podmans options |
@@ -752,7 +776,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `show scan` | unit | `aoex-vcft` `a_scan_counts_what_was_found_and_nothing_known_is_no_scan` | test | a scan counts what was found and nothing known is no scan |
 | `show scan` | integration | `aoex-vcft` `an_image_is_scanned_with_the_date_of_its_data_or_is_not_scanned` | test | an image is scanned with the date of its data or is not scanned |
 | `show snapshot` | cli | `snapshots` | asserted | A snapshot of a container is a commit: taken, listed, shown with who took it, reverted to (clone, delete, rename, start) and deleted |
+| `show snapshot` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… |
 | `show snapshot` | unit | `aoex-vcft` `names_and_retentions` | test | names and retentions |
+| `show snapshot` | unit | `aoex-vcft` `proxmoxs_description_says_whose_it_is_and_how_long` | test | proxmoxs description says whose it is and how long |
 | `show snapshot` | integration | `aoex-vcft` `a_snapshot_is_shown_with_its_image_and_who_took_it` | test | a snapshot is shown with its image and who took it |
 | `show stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed |
 | `show stack` | unit | `aoex-vcft` `a_stack_others_made_is_its_containers_and_how_many_run` | test | a stack others made is its containers and how many run |
@@ -836,6 +862,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `stop container` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `stop container` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `stop container` | cli | `engine-events` | exit | tests: watch events, list events AN ENGINE'S OWN EVENTS, FOLLOWED AND RECORDED — against the stand-in engine, whose event stream is a file the case appends to. |
+| `stop container` | cli | `engine-lists` | exit | tests: watch events, list events AN ENGINE BESIDE PODMAN, FOLLOWED BY ITS LISTS — against the stand-in Docker engine: its containers are listed again and again, and what changed between two lists is an event. |
 | `stop container` | unit | `aoex-vcft` `infrastructure_is_read_only_by_default_and_restart_allows_the_restart_only` | test | infrastructure is read only by default and restart allows the restart only |
 | `stop container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
 | `stop container` | unit | `aoex-vcft` `vcfts_own_operation_shortly_before_or_just_after_explains_an_end` | test | vcfts own operation shortly before or just after explains an end |
@@ -954,9 +981,13 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `verify start` | integration | `aoex-vcft` `a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_twice` | test | a container starts on the next host only after its host is fenced and never twice |
 | `verify start` | stress | `container-failover` | asserted | kinds: functional, stress tests: add failover, remove failover, list failovers, status failover, verify start, watch failovers CONTAINER FAILOVER THROUGH THE COMMAND (docs/md/failover.md) — three simulated nodes (AO_NOD… |
 | `watch events` | cli | `engine-events` | asserted | tests: watch events, list events AN ENGINE'S OWN EVENTS, FOLLOWED AND RECORDED — against the stand-in engine, whose event stream is a file the case appends to. |
+| `watch events` | cli | `engine-lists` | asserted | tests: watch events, list events AN ENGINE BESIDE PODMAN, FOLLOWED BY ITS LISTS — against the stand-in Docker engine: its containers are listed again and again, and what changed between two lists is an event. |
+| `watch events` | unit | `aoex-vcft` `a_watch_started_again_goes_on_with_what_is_still_open` | test | a watch started again goes on with what is still open |
+| `watch events` | unit | `aoex-vcft` `a_watchs_troubles_carry_one_key_per_correlated_event` | test | a watchs troubles carry one key per correlated event |
 | `watch events` | unit | `aoex-vcft` `a_line_of_the_engines_stream_is_read_and_anything_else_passed_over` | test | a line of the engines stream is read and anything else passed over |
 | `watch events` | unit | `aoex-vcft` `vcfts_own_operation_shortly_before_or_just_after_explains_an_end` | test | vcfts own operation shortly before or just after explains an end |
 | `watch events` | unit | `aoex-vcft` `what_nobody_asked_for_is_a_notice_of_its_container_or_its_engine` | test | what nobody asked for is a notice of its container or its engine |
+| `watch events` | unit | `aoex-vcft` `two_lists_name_what_happened_to_each_container` | test | two lists name what happened to each container |
 | `watch events` | integration | `aoex-vcft` `two_watches_under_a_burst_lose_no_event_and_tear_no_line` | test | two watches under a burst lose no event and tear no line |
 | `watch events` | integration | `aoex-vcft` `a_watch_that_records_slower_than_its_time_still_records_every_event` | test | a watch that records slower than its time still records every event |
 | `watch events` | stress | `aoex-vcft` `two_watches_under_a_burst_lose_no_event_and_tear_no_line` | test | two watches under a burst lose no event and tear no line |

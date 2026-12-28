@@ -5,6 +5,7 @@
 name: delete network
 kind: atomic
 group: execute
+permission: change
 description: |-
   Delete a network
 runner: shell

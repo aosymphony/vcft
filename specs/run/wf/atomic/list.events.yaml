@@ -5,6 +5,7 @@
 name: list events
 kind: atomic
 group: execute
+permission: read
 description: |-
   List vcft's own events: every change it made or refused, every console session, who asked, how it ended
 runner: shell
@@ -17,11 +18,12 @@ variables:
   CONTAINER_ENGINE: ''  # an engine — its endpoint URI; empty = every event; or --container or --pod or --stack
   LIMIT: ''  # at most this many events, the newest first; empty = 100
   DEDUP: 'false'  # true = repeated events (the same source, command, target and outcome) are one row with their count, first and last time; false (default) = every event — true | false
+  CORRELATED: 'false'  # true = the troubles of the record, each one correlated event: what failed, was lost or happened unasked on a container or its engine within the rules' window is one row with its count, first and last seen, its root and its symptoms; false (default) = the events themselves — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: events
   command: >-
-    aoex vcft list events --container "${CONTAINER}" --pod "${POD}" --stack "${STACK}" --engine "${CONTAINER_ENGINE}" --limit "${LIMIT}" --dedup "${DEDUP}" --output "${OUTPUT}"
+    aoex vcft list events --container "${CONTAINER}" --pod "${POD}" --stack "${STACK}" --engine "${CONTAINER_ENGINE}" --limit "${LIMIT}" --dedup "${DEDUP}" --correlated "${CORRELATED}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

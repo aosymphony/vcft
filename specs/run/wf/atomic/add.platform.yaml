@@ -5,6 +5,7 @@
 name: add platform
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Put a container engine under management: register it, with its credentials
 runner: shell

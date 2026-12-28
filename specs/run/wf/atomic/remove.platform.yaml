@@ -5,6 +5,7 @@
 name: remove platform
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Take a platform off vcft's registry and forget its credentials (its containers keep running)
 runner: shell

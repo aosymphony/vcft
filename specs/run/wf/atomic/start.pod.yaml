@@ -5,6 +5,7 @@
 name: start pod
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Start a pod's containers
 runner: shell

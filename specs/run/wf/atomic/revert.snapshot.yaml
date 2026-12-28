@@ -5,6 +5,7 @@
 name: revert snapshot
 kind: atomic
 group: execute
+permission: change
 description: |-
   Revert a container to a snapshot (on env=prod with an approval)
 runner: shell

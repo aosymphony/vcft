@@ -5,6 +5,7 @@
 name: list backups
 kind: atomic
 group: execute
+permission: read
 description: |-
   List the backups prot holds of the containers, volumes and pods
 runner: shell

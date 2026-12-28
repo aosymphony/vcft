@@ -5,6 +5,7 @@
 name: add engine
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Register an engine vcft manages, by its endpoint URI
 runner: shell

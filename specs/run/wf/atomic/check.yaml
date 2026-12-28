@@ -5,6 +5,7 @@
 name: check
 kind: atomic
 group: execute
+permission: read
 description: |-
   The self-test (the message catalogue, the settings and the command table agree) and every container held to its class's rules
 runner: shell

@@ -210,7 +210,7 @@ pub fn route(ctx: &Ctx, path: &str, target: Option<&String>, sm: &ArgMatches) ->
         "update node" => update_node(ctx, t, one("availability")),
         "exec container" | "attach container" => elsewhere(ctx, t),
         "add failover" | "verify start" | "remove failover" => return None,
-        "list workloads" | "list containers" | "list networks" | "list stacks" | "list nodes" | "list secrets" | "list configs" | "list images" | "list volumes" | "list pods" | "list snapshots" | "list events" => return None,
+        "list workloads" | "list containers" | "list networks" | "list stacks" | "list nodes" | "list secrets" | "list configs" | "list images" | "list volumes" | "list pods" | "list snapshots" | "list events" | "watch events" => return None,
         _ if matches!(path.split(' ').nth(1).unwrap_or(""), "engine" | "engines" | "platform" | "platforms" | "events" | "base-images") => return None,
         other => Err(refuse(ctx, t, &format!("`{other}` is not done in a swarm — there a container is a service's task: restart, scale, update, rollback and delete workload, update node; logs, show and status container"))),
     })

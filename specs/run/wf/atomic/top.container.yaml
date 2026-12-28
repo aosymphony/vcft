@@ -5,6 +5,7 @@
 name: top container
 kind: atomic
 group: execute
+permission: read
 description: |-
   The processes inside a container
 runner: shell

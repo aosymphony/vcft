@@ -5,6 +5,7 @@
 name: attach container
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Attach to a container's console — its main process (an audited session; Ctrl-P Ctrl-Q detaches)
 runner: shell

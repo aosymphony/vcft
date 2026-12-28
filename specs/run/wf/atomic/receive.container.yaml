@@ -5,6 +5,7 @@
 name: receive container
 kind: atomic
 group: execute
+permission: change
 description: |-
   One step of a move to this node, asked by the node the container or pod comes from
 runner: shell

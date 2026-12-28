@@ -5,6 +5,7 @@
 name: restore pod
 kind: atomic
 group: execute
+permission: change
 description: |-
   Restore a pod, its containers and their volumes from their backup
 runner: shell

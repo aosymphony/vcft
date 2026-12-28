@@ -5,6 +5,7 @@
 name: list files
 kind: atomic
 group: execute
+permission: read
 description: |-
   List a directory of a container, read only: its entries' names, kinds, sizes, modes, owners and times
 runner: shell

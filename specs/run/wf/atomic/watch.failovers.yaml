@@ -5,6 +5,7 @@
 name: watch failovers
 kind: atomic
 group: execute
+permission: operate
 description: |-
   This node's container watch: it starts the failover containers the estate gives this node, and puts down a copy that is another host's
 runner: shell

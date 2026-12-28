@@ -64,12 +64,39 @@ pub fn card_with(verbs: &[String], args: &[String], labels: &dyn Fn(&str) -> Opt
     Some(format!("permission: {perm}\nfour-eyes: {four}\n"))
 }
 
+/// Every command of the CLI spec says the permission it asks
+/// (`permission:`): the specification declares what this table decides, so
+/// the router, REST and the GUI name it before a call.
+pub fn declare(top: &mut BTreeMap<String, command_spec::CommandNode>) {
+    for (word, node) in top.iter_mut() {
+        if node.subcommands.is_empty() {
+            node.permission = Some(permission(std::slice::from_ref(word)).into());
+        }
+        for (object, sub) in node.subcommands.iter_mut() {
+            sub.permission = Some(permission(&[word.clone(), object.clone()]).into());
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn v(a: &[&str]) -> Vec<String> {
         a.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn the_specification_says_what_each_command_needs() {
+        use clap::CommandFactory;
+        let mut top = command_spec::clap_bridge::dump(&crate::Cli::command(), "vcft", "aoex-vcft", false).commands.subcommands;
+        declare(&mut top);
+        for (w, n) in &top {
+            for (o, s) in &n.subcommands {
+                assert!(s.permission.is_some(), "{w} {o}");
+            }
+        }
+        assert_eq!(top["list"].subcommands.values().filter(|s| s.permission.as_deref() != Some("read")).count(), 0);
     }
 
     // tests: attach container, exec container

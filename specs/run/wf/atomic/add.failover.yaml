@@ -5,6 +5,7 @@
 name: add failover
 kind: atomic
 group: execute
+permission: change
 description: |-
   Start a container, pod or stack on another host when its host fails — from its definition, never twice
 runner: shell

@@ -5,6 +5,7 @@
 name: show scan
 kind: atomic
 group: execute
+permission: read
 description: |-
   The last scan of an image: its known vulnerabilities and the database's date
 runner: shell

@@ -5,6 +5,7 @@
 name: create volume
 kind: atomic
 group: execute
+permission: change
 description: |-
   Create a volume
 runner: shell

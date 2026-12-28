@@ -5,6 +5,7 @@
 name: remove registry
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Remove a registry
 runner: shell

@@ -16,8 +16,11 @@
 //! from the cluster). The credentials are vvft's keys: `TOKEN_ID` and
 //! `TOKEN`, or `USER` and `PASSWORD`; `CA_FILE`, `INSECURE`, `URL`.
 //!
-//! vcft never creates, changes or deletes a container here: it lists,
-//! starts, stops, restarts and opens the console.
+//! ITS SNAPSHOTS (`…/lxc/{vmid}/snapshot`): listed, taken, rolled back to,
+//! deleted — tasks as well.
+//!
+//! vcft never creates or deletes a container here: it lists, starts, stops,
+//! restarts, snapshots and opens the console.
 
 #![forbid(unsafe_code)]
 
@@ -52,6 +55,55 @@ pub struct Ct {
     pub uptime: u64,
     pub tags: Vec<String>,
     pub template: bool,
+}
+
+/// A snapshot Proxmox VE keeps of a container.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct Snap {
+    pub name: String,
+    pub description: String,
+    /// seconds since 1970
+    pub at: i64,
+}
+
+/// The snapshots of the answer: its row `current` is the container itself.
+pub fn snaps_of(rows: &Value) -> Vec<Snap> {
+    let s = |r: &Value, k: &str| r[k].as_str().unwrap_or("").trim().to_string();
+    rows.as_array().map(|a| a.iter().filter(|r| r["name"] != "current").map(|r| Snap { name: s(r, "name"), description: s(r, "description"), at: r["snaptime"].as_i64().unwrap_or(0) }).collect()).unwrap_or_default()
+}
+
+pub fn snapshots(c: &Client, ct: &Ct) -> Result<Vec<Snap>, String> {
+    let a = pve::auth(c)?;
+    Ok(snaps_of(&get(c, &a, &format!("{}/snapshot", lxc(ct)))?))
+}
+
+/// What is done with a snapshot.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SnapAct<'a> {
+    /// taken, with this description
+    Create(&'a str),
+    /// rolled back to: Proxmox stops the container for it
+    Rollback,
+    Delete,
+}
+
+/// The call of a snapshot act: its method, its path under the container and
+/// its form.
+pub fn snap_call(ct: &Ct, name: &str, act: SnapAct) -> (&'static str, String, Vec<(&'static str, String)>) {
+    match act {
+        SnapAct::Create(d) => ("POST", "snapshot".into(), vec![("snapname", name.to_string()), ("description", d.to_string())]),
+        // one that ran runs again afterwards
+        SnapAct::Rollback => ("POST", format!("snapshot/{}/rollback", enc(name)), if ct.status == "running" { vec![("start", "1".to_string())] } else { vec![] }),
+        SnapAct::Delete => ("DELETE", format!("snapshot/{}", enc(name)), vec![]),
+    }
+}
+
+/// A snapshot act, its task waited for.
+pub fn snapshot(c: &Client, ct: &Ct, name: &str, act: SnapAct, within: u64) -> Result<(), String> {
+    let a = pve::auth(c)?;
+    let (method, path, form) = snap_call(ct, name, act);
+    let d = pve::call(c, &a, method, &format!("{}/{path}", lxc(ct)), &form)?;
+    ended(c, &a, ct, &d, within)
 }
 
 /// A power act.
@@ -195,12 +247,17 @@ pub fn power(c: &Client, ct: &Ct, act: Act, timeout: u64) -> Result<(), String> 
     let a = pve::auth(c)?;
     let (path, form) = act_call(act, timeout);
     let d = post(c, &a, &format!("{}/{path}", lxc(ct)), &form)?;
+    ended(c, &a, ct, &d, timeout + 30)
+}
+
+/// The task an act answered, waited for.
+fn ended(c: &Client, a: &[(String, String)], ct: &Ct, d: &Value, within: u64) -> Result<(), String> {
     let Some(upid) = d.as_str().filter(|u| u.starts_with("UPID:")) else {
         return Ok(());
     };
-    let until = Instant::now() + Duration::from_secs(timeout + 30);
+    let until = Instant::now() + Duration::from_secs(within);
     loop {
-        let t = get(c, &a, &format!("/nodes/{}/tasks/{}/status", enc(&ct.node), enc(upid)))?;
+        let t = get(c, a, &format!("/nodes/{}/tasks/{}/status", enc(&ct.node), enc(upid)))?;
         if t["status"] == "stopped" {
             return match t["exitstatus"].as_str().unwrap_or("") {
                 "OK" => Ok(()),
@@ -208,7 +265,7 @@ pub fn power(c: &Client, ct: &Ct, act: Act, timeout: u64) -> Result<(), String> 
             };
         }
         if Instant::now() > until {
-            return Err(format!("Proxmox's task did not end within {}s", timeout + 30));
+            return Err(format!("Proxmox's task did not end within {within}s"));
         }
         std::thread::sleep(Duration::from_millis(400));
     }

@@ -5,6 +5,7 @@
 name: scale workload
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Scale a Deployment, a StatefulSet, a Docker Swarm's service or a Nomad job's group to a number of replicas
 runner: shell

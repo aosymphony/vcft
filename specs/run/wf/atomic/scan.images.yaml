@@ -5,6 +5,7 @@
 name: scan images
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Scan every named image of an engine for known vulnerabilities
 runner: shell

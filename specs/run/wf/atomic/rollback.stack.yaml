@@ -5,6 +5,7 @@
 name: rollback stack
 kind: atomic
 group: execute
+permission: change
 description: |-
   Return a stack to its former definition, with the images it ran
 runner: shell

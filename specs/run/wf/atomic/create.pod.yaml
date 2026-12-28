@@ -5,6 +5,7 @@
 name: create pod
 kind: atomic
 group: execute
+permission: change
 description: |-
   Create a pod
 runner: shell

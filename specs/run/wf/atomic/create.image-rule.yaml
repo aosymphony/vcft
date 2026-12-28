@@ -5,6 +5,7 @@
 name: create image-rule
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Create an image rule: what an image must have — a signature, a scan — before a container starts from it
 runner: shell

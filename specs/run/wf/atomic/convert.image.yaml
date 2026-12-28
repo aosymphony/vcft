@@ -5,6 +5,7 @@
 name: convert image
 kind: atomic
 group: execute
+permission: change
 description: |-
   Convert an OCI image of an engine to a file an HPC runtime starts: SIF (Apptainer, SingularityCE) or an Enroot squashfs
 runner: shell

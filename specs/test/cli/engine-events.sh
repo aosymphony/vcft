@@ -10,8 +10,9 @@
 # of it stands in vcft's own record with its source. The watch ends when
 # its time is over; an engine whose stream ends before is LOST (exit 1).
 # What is unexpected or lost is told through the notifier (a stand-in
-# here), once per container and kind; what vcft asked for is not. An
-# engine that is no Podman, and a duration that is none, are refused.
+# here), keyed by its container's correlated event; what vcft asked for is
+# not. list events --correlated shows the troubles, one per container. An
+# engine that is not registered, and a duration that is none, are refused.
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 e="podman:///user"
 container web running
@@ -51,7 +52,7 @@ wait "$watch"
 test "$(jq -r '"\(.ok)|\(.target)|\(.events)|\(.unexpected)|\(.notified)|\(.lost)"' "$work/watch.json")" = "true|$e|7|3|3|false"
 # what was unexpected was told, each once, by its container; what vcft asked for and what ended by itself were not
 test "$(grep -c -- '--event vcft.engine.container-unexpected --severity critical' "$work/notices")" = 3
-grep -q -- "--title container web ended or failed unexpectedly .*--label engine=$e --label container=web --field event=died --dedup-key vcft.engine:$e/web:died" "$work/notices"
+grep -q -- "--title container web ended or failed unexpectedly .*--label engine=$e --label container=web --field event=died .*--dedup-key vcft.correlated:trouble:$e/web@[0-9TZ]*\$" "$work/notices"
 test "$(grep -c -- '--label container=db ' "$work/notices")" = 2
 ! grep -q -- '--label container=job' "$work/notices" || exit 1
 ! grep -q -- '--label container=db .*--field event=died' "$work/notices" || exit 1
@@ -73,6 +74,11 @@ test "$(jq -r '[.events[] | select(.source == "engine")] | map(.exit) | map(sele
 # vcft's own stop is there beside them, without a source
 test "$(jq -r '[.events[] | select(.command == "stop container" and .source == null)] | length' "$work/events.json")" = 1
 "$bin" list events > "$work/events.txt" 2> /dev/null
+# the troubles alone, one correlated event of a container: db's two, web's one, none of job
+"$bin" list events --correlated true --output json > "$work/correlated.json" 2> /dev/null
+test "$(jq -r '[.correlated[] | "\(.id | split("@")[0])=\(.count)=\(.state)"] | sort | join(" ")' "$work/correlated.json")" = "trouble:$e/db=2=open trouble:$e/web=1=open"
+"$bin" list events --correlated true --container "$e/web" --output json 2> /dev/null | jq -e '.correlated | length == 1' > /dev/null
+test "$(grep -o -- "--dedup-key vcft.correlated:trouble:$e/db@.*" "$work/notices" | sort -u | wc -l)" = 1
 grep -Eq '^AT +USER +SOURCE +COMMAND +TARGET +OUTCOME +DETAIL' "$work/events.txt"
 grep -Eq ' engine +watch events +podman:///user/web +unexpected ' "$work/events.txt"
 grep -Eq ' vcft +stop container +podman:///user/db +ok' "$work/events.txt"
@@ -89,7 +95,7 @@ touch "$STUB_DIR/events-lost"
 rc=0; wait "$watch" || rc=$?
 test "$rc" = 1
 test "$(jq -r '"\(.ok)|\(.events)|\(.notified)|\(.lost)"' "$work/lost.json")" = 'false|1|1|true'
-grep -q -- "--event vcft.engine.lost --severity critical --title engine $e lost .*--dedup-key vcft.engine:$e:lost" "$work/notices"
+grep -q -- "--event vcft.engine.lost --severity critical --title engine $e lost .*--dedup-key vcft.correlated:trouble:$e@[0-9TZ]*\$" "$work/notices"
 grep -q "the engine's event stream ended after .* s: the engine is not reached — unable to connect to Podman socket" "$work/lost.err"
 test "$("$bin" list events --engine "$e" --output json 2> /dev/null | jq -r '[.events[] | select(.outcome == "lost" and .target == "podman:///user")] | length')" = 1
 rm "$STUB_DIR/events-lost"

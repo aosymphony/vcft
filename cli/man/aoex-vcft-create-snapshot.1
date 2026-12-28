@@ -8,7 +8,7 @@ aoex\-vcft\-create\-snapshot \- Take a snapshot of a container: its filesystem a
 .SH DESCRIPTION
 Take a snapshot of a container: its filesystem as an image (commit) or its whole state (checkpoint, CRIU).
 .PP
-commit (the default) keeps the container\*(Aqs own filesystem as the image localhost/vcft\-snapshot/<container>:<name> — any engine, rootless too; its volumes are not part of it. checkpoint keeps the running state through CRIU as an archive under $AO_DATA/vcft/checkpoints — a rootful engine only (Podman refuses it rootless). The snapshot is recorded as the operator\*(Aqs, with its retention.
+commit (the default) keeps the container\*(Aqs own filesystem as the image localhost/vcft\-snapshot/<container>:<name> — any engine, rootless too; its volumes are not part of it. checkpoint keeps the running state through CRIU as an archive under $AO_DATA/vcft/checkpoints — a rootful engine only (Podman refuses it rootless). The snapshot is recorded as the operator\*(Aqs, with its retention. A system container\*(Aqs (Incus, LXD, Proxmox VE) is its engine\*(Aqs own snapshot: Incus and LXD delete it themselves when its retention has passed.
 .SH OPTIONS
 .TP
 \fB\-\-container\fR \fI<CONTAINER>\fR
@@ -18,7 +18,7 @@ the container — <engine\-uri>/<name> (podman:///user/web, podman://h1/web), or
 the name of the snapshot (unique per container)
 .TP
 \fB\-\-snapshot\-kind\fR \fI<SNAPSHOT_KIND>\fR [default: commit]
-commit = the container\*(Aqs filesystem as an image (any engine); checkpoint = its whole running state through CRIU (a rootful engine)
+commit = the container\*(Aqs filesystem as an image (any engine), or the engine\*(Aqs own snapshot of a system container (Incus, LXD, Proxmox VE); checkpoint = its whole running state through CRIU (a rootful engine)
 .TP
 \fB\-\-leave\-running\fR \fI<LEAVE_RUNNING>\fR [default: true]
 a checkpoint leaves the container running (true) or stops it (false)

@@ -5,6 +5,7 @@
 name: list configs
 kind: atomic
 group: execute
+permission: read
 description: |-
   List the names of the Docker Swarms' configs
 runner: shell

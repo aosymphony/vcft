@@ -268,6 +268,10 @@ pub(crate) fn applicable(engine: &Engine, cpus: &str, memory: &str) -> (String, 
 }
 
 pub fn create(ctx: &Ctx, target: Option<&String>, spec: &Spec, start: bool) -> Done {
+    // a system container, made by its own engine
+    if let Some(r) = crate::engines::create(ctx, target, spec, start) {
+        return r;
+    }
     let reg = registry()?;
     let on = resolve(&reg, target, "container")?;
     let img = ops::need(spec.image, "the image", "a reference — docker.io/library/ubuntu:24.04 — or an image id")?;

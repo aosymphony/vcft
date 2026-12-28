@@ -5,6 +5,7 @@
 name: list scans
 kind: atomic
 group: execute
+permission: read
 description: |-
   List the scanned images: how many known vulnerabilities, and the date of the database
 runner: shell

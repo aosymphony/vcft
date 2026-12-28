@@ -5,6 +5,7 @@
 name: kill container
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Send a signal to a container's processes (KILL by default; on env=prod with an approval)
 runner: shell

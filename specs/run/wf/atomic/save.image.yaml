@@ -5,6 +5,7 @@
 name: save image
 kind: atomic
 group: execute
+permission: change
 description: |-
   Save an image to an archive (OCI archive)
 runner: shell

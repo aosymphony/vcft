@@ -5,6 +5,7 @@
 name: migrate pod
 kind: atomic
 group: execute
+permission: change
 description: |-
   Move a pod with its containers to another host: made there from its definition, stopped here, started there
 runner: shell

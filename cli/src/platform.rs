@@ -791,8 +791,39 @@ pub fn power(ctx: &Ctx, target: &str, op: crate::container::Power, timeout: Opti
     }
 }
 
+/// A Proxmox container named by its object flag, for its snapshots.
+pub struct LxcAt {
+    pub uri: String,
+    platform: vr::Platform,
+    cred: vr::Cred,
+    pub ct: lxc::Ct,
+}
+
+impl LxcAt {
+    pub fn at(ctx: &Ctx, target: &str) -> Result<LxcAt, u8> {
+        let o = on(target)?;
+        let Api::Lxc(p, cred) = &o.api else { return Err(not_offered(&o.uri, &ctx.command)) };
+        let ct = with_lxc(p, cred, |c| find_ct(c, &o.path)).map_err(|r| lxc_failed(ctx, &o, &r))?;
+        Ok(LxcAt { uri: o.uri.clone(), platform: p.clone(), cred: cred.clone(), ct })
+    }
+    pub fn snapshots(&self) -> Result<Vec<lxc::Snap>, String> {
+        with_lxc(&self.platform, &self.cred, |c| lxc::snapshots(c, &self.ct))
+    }
+    pub fn snapshot_line(&self, name: &str, act: lxc::SnapAct) -> String {
+        let (method, path, form) = lxc::snap_call(&self.ct, name, act);
+        let form = form.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("&");
+        format!("{method} {}{}", vr::proxmox::url(&self.platform.base(), &format!("/nodes/{}/lxc/{}/{path}", self.ct.node, self.ct.vmid)), if form.is_empty() { form } else { format!(" ({form})") })
+    }
+    pub fn snapshot(&self, name: &str, act: lxc::SnapAct) -> Result<String, String> {
+        with_lxc(&self.platform, &self.cred, |c| {
+            lxc::snapshot(c, &self.ct, name, act, secs("vcft.api.timeout", 30).max(30) * 20)?;
+            Ok(lxc::current(c, self.ct.clone()).map(|x| x.state).unwrap_or_else(|_| "unknown".into()))
+        })
+    }
+}
+
 /// The dry run's report: the API calls it would make, nothing done.
-fn preview(ctx: &Ctx, target: &str, calls: &[String], state: &str, summary: &str) -> Done {
+pub fn preview(ctx: &Ctx, target: &str, calls: &[String], state: &str, summary: &str) -> Done {
     for l in calls {
         say(8121, &[("what", l)]);
     }
@@ -889,7 +920,7 @@ pub fn route(ctx: &Ctx, path: &str, target: Option<&String>, one: &dyn Fn(&str) 
         "logs container" => logs(ctx, t, follow, one("tail").as_ref()),
         "exec container" => exec(ctx, t, one("command").as_ref(), one("tty").as_ref()),
         // the lists gather every engine; a platform's engine verbs are the platform's
-        "list containers" | "list images" | "list engines" | "probe engine" | "show engine" | "list events" => return None,
+        "list containers" | "list images" | "list engines" | "probe engine" | "show engine" | "list events" | "watch events" => return None,
         "verify engine" => verify(ctx, target),
         "add engine" => add(ctx, target, name.as_ref(), None, &many("label"), None),
         "remove engine" => remove(ctx, target),

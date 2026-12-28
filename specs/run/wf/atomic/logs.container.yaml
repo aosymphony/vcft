@@ -5,6 +5,7 @@
 name: logs container
 kind: atomic
 group: execute
+permission: read
 description: |-
   A container's log (--follow true: as it comes)
 runner: shell

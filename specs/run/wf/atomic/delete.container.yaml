@@ -5,6 +5,7 @@
 name: delete container
 kind: atomic
 group: execute
+permission: change
 description: |-
   Delete a container (--force true: a running one too)
 runner: shell

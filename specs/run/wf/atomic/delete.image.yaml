@@ -5,6 +5,7 @@
 name: delete image
 kind: atomic
 group: execute
+permission: change
 description: |-
   Delete an image from an engine
 runner: shell

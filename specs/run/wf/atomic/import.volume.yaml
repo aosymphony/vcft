@@ -5,6 +5,7 @@
 name: import volume
 kind: atomic
 group: execute
+permission: change
 description: |-
   Import an archive into a volume (made when it is not there)
 runner: shell

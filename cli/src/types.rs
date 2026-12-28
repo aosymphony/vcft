@@ -509,7 +509,7 @@ pub fn route(ctx: &Ctx, path: &str, target: Option<&String>, one: &dyn Fn(&str) 
         "exec container" => exec(ctx, target, one("command").as_ref(), one("tty").as_ref())?,
         "verify engine" | "verify platform" => verify(ctx, target)?,
         // the lists gather every engine; an engine's registry verbs are the registry's
-        "list containers" | "list images" | "list pods" | "list engines" | "probe engine" | "show engine" | "list events" | "list platforms" | "add engine" | "remove engine" | "add platform" | "remove platform" => return None,
+        "list containers" | "list images" | "list pods" | "list engines" | "probe engine" | "show engine" | "list events" | "watch events" | "list platforms" | "add engine" | "remove engine" | "add platform" | "remove platform" => return None,
         other => Err(not_offered(t.trim(), other)),
     })
 }

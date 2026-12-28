@@ -5,6 +5,7 @@
 name: delete image-rule
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Delete an image rule
 runner: shell

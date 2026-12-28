@@ -5,6 +5,7 @@
 name: remove engine
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Take an engine off vcft's registry (its containers keep running)
 runner: shell

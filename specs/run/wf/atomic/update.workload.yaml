@@ -5,6 +5,7 @@
 name: update workload
 kind: atomic
 group: execute
+permission: change
 description: |-
   Give a workload another image — the rolling update
 runner: shell

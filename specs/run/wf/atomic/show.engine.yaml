@@ -5,6 +5,7 @@
 name: show engine
 kind: atomic
 group: execute
+permission: read
 description: |-
   One engine: its provider, its connection, its version, rootful or rootless, its store
 runner: shell

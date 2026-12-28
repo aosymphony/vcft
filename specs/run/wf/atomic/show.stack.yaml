@@ -5,6 +5,7 @@
 name: show stack
 kind: atomic
 group: execute
+permission: read
 description: |-
   One stack: its file, its containers, their state, the former definition it can return to
 runner: shell
