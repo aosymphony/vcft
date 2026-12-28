@@ -655,7 +655,7 @@ pub fn add_failover(ctx: &Ctx, g: &Given) -> Done {
         return crate::ops::preview(ctx, &on.engine, &on.uri, &[], if running { "running" } else { "not running" }, &format!("it would be started on another host when {node} fails (priority {prio}); {}", lines.join("; ")));
     }
     let file = keep(&id, &def).map_err(|e| sorry(ctx, &on.uri, &e))?;
-    let rec = Workload { name: on.name.clone(), host: node.clone(), run: running, priority: prio, class: class.clone(), cpus, memory_mib: mem, needs: fit.needs.clone(), definition: file, ready: check.clone(), ready_secs: secs, kind: kind.into(), part: part.clone(), address: addr.clone(), starts_empty: fit.starts_empty.clone(), ..Workload::default() };
+    let rec = Workload { name: on.name.clone(), host: node.clone(), run: running, priority: prio, class: class.clone(), labels: def.containers.first().and_then(|c| serde_json::from_value(c.pointer("/Config/Labels")?.clone()).ok()).unwrap_or_default(), cpus, memory_mib: mem, needs: fit.needs.clone(), definition: file, ready: check.clone(), ready_secs: secs, kind: kind.into(), part: part.clone(), address: addr.clone(), starts_empty: fit.starts_empty.clone(), ..Workload::default() };
     change(&format!("{} {} fails over", kind, on.name), |st| {
         if let Some(o) = st.containers.get(&id).filter(|o| o.free || o.host != node) {
             return Err(format!("the estate has it on {}", if o.free { "no host (it waits)" } else { &o.host }));

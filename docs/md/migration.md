@@ -57,6 +57,8 @@ topic: migration
 - A step on the other node ends within `vcft.estate.timeout`; a large image is best pulled there first (`pull image`).
 - A directory of the host is compared on the estate's nodes only: for a container with one, the other host must be a node.
 
+- A host a must rule of the suite forbids (`aoex vift create placement-rule`, vift.enterprise) is refused with the rule's name; a should rule is said. `create container` and `run container` hold them too.
+
 ## 4 · What does not move
 
 | Refused | What to do |

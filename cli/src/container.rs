@@ -297,6 +297,12 @@ pub fn create(ctx: &Ctx, target: Option<&String>, spec: &Spec, start: bool) -> D
     if on.engine.container_exists(&on.name) {
         return Err(refuse(ctx, &on.uri, "a container of this name exists already"));
     }
+    // a container of a pod is where the pod is
+    if text(spec.pod).is_empty() {
+        let node = crate::estate::node_engine(&on.entry.uri).map(|n| n.node).unwrap_or_else(|| estm_lib::model::host_of(&on.entry.uri));
+        let node = if node.is_empty() { crate::estate::this_node() } else { node };
+        crate::placement::new_one(ctx, &on.uri, &on.name, &lbl.iter().cloned().collect(), &node)?;
+    }
     let (c, m, notes) = applicable(&on.engine, &cpus, &memory);
     let new = plan::NewContainer {
         name: on.name.clone(),

@@ -458,6 +458,17 @@ pub fn migrate(ctx: &Ctx, kind: &str, g: &Given) -> Done {
             }
         }
     }
+    // the suite's placement rules
+    let node = estate::node_engine(there.uri()).map(|n| n.node).unwrap_or_else(|| host_of(there.uri()));
+    let me = vvft_failover::rules::Placed { id: on.uri.clone(), name: on.name.clone(), labels: d.containers.first().and_then(|c| serde_json::from_value(c.pointer("/Config/Labels")?.clone()).ok()).unwrap_or_default(), node: String::new() };
+    if let Some(c) = crate::placement::known().check(&me, &node) {
+        let detail = s(&c, "/detail").to_string();
+        if c["ok"] == true {
+            ops::say(crate::msgs::SUMMARY, &[("target", &on.uri), ("summary", &detail)]);
+        } else {
+            against.push(detail);
+        }
+    }
     if !against.is_empty() {
         return Err(no(against.join("; ")));
     }

@@ -50,6 +50,7 @@ mod kube;
 mod msgs;
 pub mod ops;
 mod out;
+mod placement;
 mod platform;
 mod engine_events;
 mod registries;

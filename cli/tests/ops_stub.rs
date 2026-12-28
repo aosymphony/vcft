@@ -110,6 +110,23 @@ fn text(o: &Output) -> String {
     String::from_utf8_lossy(&o.stdout).to_string() + &String::from_utf8_lossy(&o.stderr)
 }
 
+// tests: create container, run container
+#[test]
+fn a_container_a_must_rule_keeps_off_its_host_is_not_made() {
+    let e = Estate::new();
+    let vift = e.d.path().join("aoex-vift");
+    let ask = |strength: &str| {
+        std::fs::write(&vift, format!("#!/bin/sh\necho '{{\"rules\":[{{\"name\":\"no-cache\",\"rule\":\"on\",\"workloads\":[\"app=cache\"],\"hosts\":[\"elsewhere\"],\"strength\":\"{strength}\"}}]}}'\n")).unwrap();
+        std::fs::set_permissions(&vift, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+        e.cmd(&["create", "container", "--container", "podman:///user/c1", "--image", "docker.io/library/ubuntu:24.04", "--label", "app=cache"]).env("AOEX_VIFT_BIN", &vift).output().unwrap()
+    };
+    let o = ask("must");
+    assert!(o.status.code() == Some(1) && text(&o).contains("the rule no-cache: it runs on elsewhere only"), "{}", text(&o));
+    assert!(!e.calls().contains("create|"), "{}", e.calls());
+    let o = ask("should");
+    assert!(o.status.success() && text(&o).contains("a should rule"), "{}", text(&o));
+}
+
 #[test]
 fn a_container_from_an_image_the_engine_lacks_pulls_it_verified() {
     let e = Estate::new();
