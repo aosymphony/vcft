@@ -31,7 +31,7 @@ for at in "i|incus:///system?socket=$work/i/incus.sock/web1|POST /1.0/instances/
     test "$(jq -r '"\(.ok)|\(.name)|\(.kind)"' "$work/made.json")" = 'true|before|engine'
     grep -qF "$call " "$d/calls"
     "$bin" list snapshots --container "$c" --output json 2> /dev/null | jq -e '.snapshots | length == 1 and .[0].name == "before" and .[0].at == "2026-01-02T03:04:05Z" and .[0].retention != ""' > /dev/null
-    "$bin" show snapshot --container "$c" --name before 2> /dev/null | grep -q 'kept by its engine'
+    "$bin" show snapshot --container "$c" --name before > "$work/show.txt" 2> /dev/null; grep -q 'kept by its engine' "$work/show.txt"
     refused 'exists already' create snapshot --container "$c" --name before
     refused 'rootful Podman engine' create snapshot --container "$c" --name other --snapshot-kind checkpoint
     refused 'other' revert snapshot --container "$c" --name other
