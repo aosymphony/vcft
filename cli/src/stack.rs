@@ -545,7 +545,98 @@ pub(crate) fn kept_definition(engine: &str, name: &str) -> Option<Value> {
 /// The containers of a stack on its engine now.
 pub(crate) fn containers_of(on: &On) -> Result<Vec<String>, String> {
     let cs = on.engine.containers().map_err(|e| e.message)?;
-    Ok(rows(&on.entry, &cs).into_iter().find(|v| v["name"] == on.name.as_str()).map(|v| v["containers"].as_array().into_iter().flatten().filter_map(|c| c["name"].as_str().map(str::to_string)).collect()).unwrap_or_default())
+    let mut l: Vec<String> = rows(&on.entry, &cs).into_iter().find(|v| v["name"] == on.name.as_str()).map(|v| v["containers"].as_array().into_iter().flatten().filter_map(|c| c["name"].as_str().map(str::to_string)).collect()).unwrap_or_default();
+    // in the order they start
+    let order = load(&on.entry.uri, &on.name, "current").map(|s| s.compose.services.into_iter().map(|x| x.container).collect::<Vec<_>>()).unwrap_or_default();
+    l.sort_by_key(|n| order.iter().position(|o| o == n).unwrap_or(order.len()));
+    Ok(l)
+}
+
+// ── a move (moving.rs) ─────────────────────────────────────────────────
+
+/// What speaks against moving a stack with this definition and these
+/// containers of it: only a compose stack that is up whole is vcft's to move.
+pub(crate) fn against_move(def: &Value, there: &[String]) -> Result<Vec<String>, String> {
+    let s: Stack = serde_json::from_value(def.clone()).map_err(|x| format!("the stack's definition: {x}"))?;
+    let mut no = Vec::new();
+    match s.kind.as_str() {
+        "compose" => {}
+        "kube" => no.push(format!("it is a Kubernetes YAML's: `aoex vcft migrate pod` moves its pods ({}), or `aoex vcft apply stack` brings it up there", s.pods.join(", "))),
+        k => no.push(format!("it is a {k} stack: systemd of this host runs it — `aoex vcft apply stack` brings it up there, `aoex vcft delete stack` takes it off here")),
+    }
+    if s.down {
+        no.push("it is down: there is nothing to move — `aoex vcft apply stack` brings it up on the other host".into());
+    } else {
+        no.extend(s.compose.services.iter().filter(|x| !there.contains(&x.container)).map(|x| format!("the service {} has no container here: `aoex vcft update stack` brings it back first", x.name)));
+        no.extend(there.iter().filter(|c| s.kind == "compose" && !s.compose.services.iter().any(|x| x.container == **c)).map(|c| format!("the container {c} is of no service of it: delete it first")));
+    }
+    Ok(no)
+}
+
+/// Asked on the other host: a stack of that name, a secret it needs.
+pub(crate) fn against_arrival(e: &Engine, engine: &str, name: &str, def: &Value) -> Result<Vec<String>, String> {
+    let s: Stack = serde_json::from_value(def.clone()).map_err(|x| format!("the stack's definition: {x}"))?;
+    let mut no = Vec::new();
+    if load(engine, name, "current").is_some() {
+        no.push(format!("a stack {name} is kept there already: `aoex vcft delete stack` there first"));
+    }
+    no.extend(s.compose.secrets.iter().filter(|(n, _)| e.call(&["secret".into(), "exists".into(), n.clone()]).is_err()).map(|(n, _)| format!("the secret {n} is not there")));
+    Ok(no)
+}
+
+/// ITS CONTAINERS MADE there from the stack's definition, not started, each
+/// of the image `pulls` names for it.
+pub(crate) fn make_there(e: &Engine, name: &str, def: &Value, pulls: &BTreeMap<String, String>, undo: &mut Vec<Vec<String>>) -> Result<(), String> {
+    let s: Stack = serde_json::from_value(def.clone()).map_err(|x| format!("the stack's definition: {x}"))?;
+    let up = Up { e, name, limit: Duration::ZERO, pinned: false };
+    for x in &s.compose.services {
+        let image = pulls.get(&x.container).ok_or_else(|| format!("the image of {} is not known", x.container))?;
+        up.made(x, image, &x.container).map_err(|w| format!("{}: {w}", x.container))?;
+        undo.push(plan::rm(&x.container, true));
+    }
+    Ok(())
+}
+
+/// The networks its definition makes, where they are not.
+pub(crate) fn networks_there(e: &Engine, def: &Value, undo: &mut Vec<Vec<String>>) -> Result<(), String> {
+    let s: Stack = serde_json::from_value(def.clone()).map_err(|x| format!("the stack's definition: {x}"))?;
+    for o in s.compose.networks.iter().filter(|o| !o.create.is_empty()) {
+        if e.call(&["network".into(), "exists".into(), o.name.clone()]).is_err() {
+            e.call(&o.create).map_err(|x| format!("the network {}: {}", o.name, x.message))?;
+            undo.push(plan::network_rm(&o.name, false));
+        }
+    }
+    Ok(())
+}
+
+/// A moved stack runs here now: its definition is this engine's to keep.
+pub(crate) fn arrived(e: &Engine, engine: &str, name: &str, def: &Value) -> Result<(), String> {
+    let mut s: Stack = serde_json::from_value(def.clone()).map_err(|x| format!("the stack's definition: {x}"))?;
+    for x in &s.compose.services {
+        if let Some(i) = raw(e, "container", &x.container).ok().and_then(|c| c["Image"].as_str().map(str::to_string)) {
+            s.images.insert(x.name.clone(), i);
+        }
+    }
+    s.applied = events::now();
+    store(engine, name, "current", &s)
+}
+
+/// What is kept of a stack is gone with it: it moved away, or its arrival
+/// is taken back.
+pub(crate) fn forget(engine: &str, name: &str) -> Result<(), String> {
+    match std::fs::remove_dir_all(dir(engine, name)) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
+        _ => Ok(()),
+    }
+}
+
+/// The networks its definition made, removed where nothing uses them.
+pub(crate) fn networks_away(e: &Engine, def: &Value) {
+    if let Ok(s) = serde_json::from_value::<Stack>(def.clone()) {
+        for o in s.compose.networks.iter().filter(|o| !o.create.is_empty()) {
+            let _ = e.call(&plan::network_rm(&o.name, false));
+        }
+    }
 }
 
 /// A FAILED-OVER STACK brought up on this node from the definition the
