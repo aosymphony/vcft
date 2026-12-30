@@ -74,3 +74,28 @@ printf 'services: {a: {image: x, gpus: all}}\n' > shop/compose.yaml
 rc=0; "$bin" apply stack --source shop > "$work/key.txt" 2>&1 || rc=$?
 test "$rc" = 1
 grep -q 'services.a.gpus is not carried over' "$work/key.txt"
+
+# a container of a service's name that somebody else made: left as it is, whatever the stack does
+printf 'services:\n  web: {image: docker.io/library/nginx:1.27}\n  db: {image: docker.io/library/postgres:17}\n' > shop/compose.yaml
+container shop-db-1 running com.docker.compose.project=payroll
+rc=0; "$bin" apply stack --source shop --engine "$e" > "$work/foreign.txt" 2>&1 || rc=$?
+test "$rc" = 1; grep -q "shop-db-1 is there that is not this stack's" "$work/foreign.txt"
+test "$(cstate shop-db-1)" = running; test ! -e "$STUB_DIR/c.shop-web-1"
+rm "$STUB_DIR/c.shop-db-1" "$STUB_DIR/l.shop-db-1"
+"$bin" apply stack --source shop --engine "$e" > /dev/null 2>&1
+# it takes the name while the stack is up: stop and delete leave it
+container shop-db-1 running com.docker.compose.project=payroll
+"$bin" stop stack --stack "$t" > "$work/stop-foreign.txt" 2>&1
+test "$(cstate shop-db-1)" = running; test ! -e "$STUB_DIR/c.shop-web-1"
+"$bin" delete stack --stack "$t" --force true > /dev/null 2>&1
+test "$(cstate shop-db-1)" = running
+# what does not go is said: a volume the engine keeps is no deleted stack
+printf 'services:\n  web: {image: docker.io/library/nginx:1.27, volumes: ["data:/d"]}\nvolumes: {data: {}}\n' > shop/compose.yaml
+"$bin" apply stack --source shop --engine "$e" > /dev/null 2>&1
+"$bin" stop stack --stack "$t" > /dev/null 2>&1
+echo "permission denied" > "$STUB_DIR/fail.volume@shop_data"
+rc=0; "$bin" delete stack --stack "$t" > "$work/stays.txt" 2>&1 || rc=$?
+test "$rc" = 1; test -e "$STUB_DIR/v.shop_data"
+rm "$STUB_DIR/fail.volume@shop_data"
+"$bin" delete stack --stack "$t" > /dev/null 2>&1
+test ! -e "$STUB_DIR/v.shop_data"

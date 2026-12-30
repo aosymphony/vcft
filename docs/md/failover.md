@@ -212,3 +212,10 @@ topic: failover
 - A definition kept true by itself after a change of the container (`add failover` again).
 - A stack vcft did not bring up (a compose project another program made): its containers fail over one by one, or `apply stack` takes it over first.
 - A container of an engine other than a node's own Podman (Docker Engine, Incus, Proxmox LXC).
+
+## What counts as down
+
+- A workload is down here only when its engine says so: what cannot be stopped or removed is said and alerted (`vcft.failover.double`), and the watch tries again every round.
+- A stack's units are stopped first, then its containers; a container that only has the name of one of them stays.
+- A host that stood still holds its failover containers, pods and stacks (paused) until the store says where they run, also while the store does not answer.
+- One engine that does not answer keeps no other engine of the node from its round.
