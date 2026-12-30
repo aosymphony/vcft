@@ -413,7 +413,7 @@ mod tests {
         assert_eq!(label(&m.labels, "").map(String::as_str), Some("s0"));
         assert_eq!(label(&m.labels, "of").map(String::as_str), Some("podman:///user/web"));
         assert_eq!(label(&m.labels, "at").map(String::as_str), Some("2026-11-01T10:00:00Z"));
-        assert!(vcft_podman::plan::prune(false).windows(2).any(|w| w == ["--filter", "label!=ao.csmg.snapshot"]), "never pruned");
+        assert!(vcft_podman::plan::prune().windows(2).any(|w| w == ["--filter", "label!=ao.csmg.snapshot"]), "never pruned");
         assert!(image_of("web", "s1").starts_with("localhost/vcft-snapshot/"), "written under the new name");
         let plain = vcft_podman::json::Image { names: vec!["localhost/csmg-snapshot/web:x".into()], ..Default::default() };
         assert!(!is_snapshot_image(&plain), "a name alone is no snapshot");

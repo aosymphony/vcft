@@ -922,9 +922,13 @@ pub fn taken_along(ctx: &Ctx, target: &str, users: &[&pm::json::Container]) -> R
 
 /// The containers that use a volume, stopped ones too. What cannot be read is an error, never "none".
 fn users_of_volume<'a>(on: &On, all: &'a [pm::json::Container]) -> Result<Vec<&'a pm::json::Container>, String> {
+    volume_users(&on.engine, &on.name, all)
+}
+
+pub fn volume_users<'a>(engine: &pm::Engine, name: &str, all: &'a [pm::json::Container]) -> Result<Vec<&'a pm::json::Container>, String> {
     let ids: Vec<&str> = all.iter().filter(|c| !c.infra).map(|c| c.id.as_str()).collect();
-    let details = on.engine.inspect_all(&ids).map_err(|e| format!("which containers use {} is not known: {}", on.name, e.message))?;
-    let names: Vec<&str> = details.iter().filter(|d| d.mounts.iter().any(|m| m["name"] == on.name.as_str())).map(|d| d.name.as_str()).collect();
+    let details = engine.inspect_all(&ids).map_err(|e| format!("which containers use {name} is not known: {}", e.message))?;
+    let names: Vec<&str> = details.iter().filter(|d| d.mounts.iter().any(|m| m["name"] == name)).map(|d| d.name.as_str()).collect();
     Ok(all.iter().filter(|c| names.contains(&c.name.as_str())).collect())
 }
 

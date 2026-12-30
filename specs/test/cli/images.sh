@@ -79,3 +79,12 @@ grep -qx 'image|prune|--force|--filter|label!=ao.vcft.snapshot|--filter|label!=a
 "$bin" prune images --all true --dry-run true > "$work/prune-dry.txt" 2>&1
 grep -q 'DRY RUN' "$work/prune-dry.txt"
 if grep -q 'image|prune|.*|--all' <<<"$(calls)"; then echo 'the dry run pruned' >&2; exit 1; fi
+
+# --all deletes every unused image but those a way back needs, and none by force
+for n in localhost/vcft-previous/web:latest docker.io/library/old:1; do k="$(printf '%s' "$n" | tr '/:' '__')"; echo "sha256:$(printf '%064d' 5)" > "$STUB_DIR/i.$k"; echo "$n" > "$STUB_DIR/n.$k"; done
+"$bin" prune images --all true --dry-run true > "$work/prune-all-dry.txt" 2>&1
+grep -q 'rmi docker.io/library/old:1' "$work/prune-all-dry.txt"
+if grep -q 'vcft-previous' "$work/prune-all-dry.txt"; then echo 'a rollback would lose its image' >&2; exit 1; fi
+"$bin" prune images --all true --output json > "$work/prune-all.json" 2> /dev/null
+jq -e '.ok and (.pruned | index("docker.io/library/old:1") != null)' "$work/prune-all.json" > /dev/null
+"$bin" list images --output json 2> /dev/null | grep -q 'localhost/vcft-previous/web:latest'

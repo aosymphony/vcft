@@ -188,6 +188,10 @@ pub fn rm(name: &str, force: bool) -> Vec<String> {
     a.push(name.into());
     a
 }
+/// what starts a container by itself: `no`, `always`, `unless-stopped`, `on-failure[:n]`
+pub fn restart_policy(name: &str, policy: &str) -> Vec<String> {
+    v(&["update", "--restart", policy, name])
+}
 pub fn update(name: &str, cpus: &str, memory: &str) -> Vec<String> {
     let mut a = v(&["update"]);
     if !cpus.is_empty() {
@@ -282,15 +286,12 @@ pub fn save(image: &str, archive: &str) -> Vec<String> {
 pub fn save_docker(image: &str, archive: &str) -> Vec<String> {
     v(&["save", "--format", "docker-archive", "--output", archive, image])
 }
-/// the unused images; a snapshot's never — one taken before the family's
+/// the untagged unused images (every unused one is `aoex vcft prune images
+/// --all`'s own list); a snapshot's never — one taken before the family's
 /// rename (its old label) neither (label filters of podman are exclusive:
 /// an image is pruned only when it carries neither)
-pub fn prune(all: bool) -> Vec<String> {
-    let mut a = v(&["image", "prune", "--force", "--filter", "label!=ao.vcft.snapshot", "--filter", "label!=ao.csmg.snapshot"]);
-    if all {
-        a.push("--all".into());
-    }
-    a
+pub fn prune() -> Vec<String> {
+    v(&["image", "prune", "--force", "--filter", "label!=ao.vcft.snapshot", "--filter", "label!=ao.csmg.snapshot"])
 }
 
 // ── volumes, networks, pods ────────────────────────────────────────────
@@ -451,7 +452,7 @@ mod tests {
         assert_eq!(build("/srv/ctx", "", "localhost/a:1", &[], &[]), v(&["build", "--quiet", "--tag", "localhost/a:1", "/srv/ctx"]), "no --file: the context's own Containerfile");
         assert_eq!(load("/t/a.tar"), v(&["load", "--input", "/t/a.tar"]));
         assert_eq!(save("localhost/a:1", "/t/a.tar"), v(&["save", "--format", "oci-archive", "--output", "/t/a.tar", "localhost/a:1"]));
-        assert_eq!(prune(true).last().map(String::as_str), Some("--all"));
+        assert_eq!(restart_policy("web", "on-failure:3"), v(&["update", "--restart", "on-failure:3", "web"]));
         assert_eq!(push("localhost/a:1", "localhost/a:1"), v(&["push", "--quiet", "localhost/a:1"]), "the same name: no destination");
         assert!(is_long(&pull("x")) && is_long(&build("c", "", "t", &[], &[])) && is_long(&save("i", "a")) && is_long(&load("a")) && !is_long(&tag("a", "b")));
     }
@@ -490,7 +491,7 @@ mod tests {
         assert_eq!(commit("web", "localhost/vcft-snapshot/web:s1", &[("ao.vcft.snapshot".into(), "s1".into())]), v(&["commit", "--quiet", "--change", "LABEL ao.vcft.snapshot=s1", "web", "localhost/vcft-snapshot/web:s1"]));
         assert_eq!(checkpoint("web", "/a/c.tar.gz", true).last().unwrap(), "web");
         assert!(checkpoint("web", "/a/c.tar.gz", true).contains(&"--leave-running".to_string()));
-        assert_eq!(prune(false), v(&["image", "prune", "--force", "--filter", "label!=ao.vcft.snapshot", "--filter", "label!=ao.csmg.snapshot"]));
+        assert_eq!(prune(), v(&["image", "prune", "--force", "--filter", "label!=ao.vcft.snapshot", "--filter", "label!=ao.csmg.snapshot"]));
         assert_eq!(push("localhost/web:1", "quay.io/t/web:1"), v(&["push", "--quiet", "localhost/web:1", "docker://quay.io/t/web:1"]));
         assert!(is_long(&pull("alpine")) && is_long(&checkpoint("w", "a", true)) && !is_long(&start("w")));
     }

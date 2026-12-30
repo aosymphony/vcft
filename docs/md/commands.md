@@ -249,7 +249,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `push` | `image` | execute | Push an image to a registry (its credentials are the engine's) | built |
 | `load` | `image` | execute | Load an image from an archive (OCI or docker archive) | built |
 | `save` | `image` | execute | Save an image to an archive (OCI archive) | built |
-| `prune` | `images` | execute | Delete the images no container uses (the untagged ones; --all every unused one; a snapshot's never) | built |
+| `prune` | `images` | execute | Delete the images no container uses (the untagged ones; --all every unused one; a snapshot's and a former image's never) | built |
 | `copy` | `image` | execute | Copy an image from one registry to another | built |
 | `convert` | `image` | execute | Convert an OCI image of an engine to a file an HPC runtime starts: SIF (Apptainer, SingularityCE) or an Enroot squashfs | built |
 | `sign` | `image` | execute | Sign an image with a key | built |

@@ -471,25 +471,65 @@ pub fn save(ctx: &Ctx, target: Option<&String>, archive: Option<&String>) -> Don
     Ok(())
 }
 
+/// Is the image one that vcft keeps for a way back: the former image of an
+/// updated container or stack, or a snapshot's?
+fn kept(m: &vcft_podman::json::Image) -> bool {
+    crate::snapshot::is_snapshot_labelled(&m.labels) || m.names.iter().any(|n| n.starts_with("localhost/vcft-previous/") || n.starts_with("localhost/vcft-snapshot/"))
+}
+
+/// The names `prune images --all` deletes: of every image no container uses,
+/// without those a rollback or a revert needs.
+fn unused(images: &[vcft_podman::json::Image]) -> Vec<String> {
+    images.iter().filter(|m| m.containers == 0 && !m.dangling && !kept(m)).flat_map(|m| if m.names.is_empty() { vec![m.id.clone()] } else { m.names.clone() }).collect()
+}
+
 pub fn prune(ctx: &Ctx, target: Option<&String>, all: bool) -> Done {
     let reg = registry()?;
     let (e, x) = ops::engine_of(&reg, target)?;
-    let calls = vec![plan::prune(all)];
+    let images = if all || ctx.dry { x.images().map_err(|w| engine_failed(&ctx.command, &e.uri, &e.uri, "image", "", &w))? } else { Vec::new() };
+    let names = if all { unused(&images) } else { Vec::new() };
+    let calls: Vec<Vec<String>> = std::iter::once(plan::prune()).chain(names.iter().map(|n| plan::rmi(n, false))).collect();
     if ctx.dry {
-        let n = x.images().map(|ims| ims.iter().filter(|m| m.containers == 0 && !crate::snapshot::is_snapshot_labelled(&m.labels) && (all || m.dangling)).count()).unwrap_or(0);
+        let n = names.len() + images.iter().filter(|m| m.containers == 0 && m.dangling && !kept(m)).count();
         return preview(ctx, &x, &e.uri, &calls, "", &format!("{n} image(s) no container uses would be deleted"));
     }
-    let out = run_calls(ctx, &x, &e.uri, &calls)?;
-    let n = out.lines().filter(|l| !l.trim().is_empty()).count();
+    let out = run_calls(ctx, &x, &e.uri, &calls[..1])?;
+    let mut gone: Vec<String> = out.lines().map(str::trim).filter(|l| !l.is_empty()).map(str::to_string).collect();
+    let mut left = Vec::new();
+    // one that came into use meanwhile stays: it is not deleted by force
+    for (n, c) in names.iter().zip(&calls[1..]) {
+        match x.call(c) {
+            Ok(_) => gone.push(n.clone()),
+            Err(w) => left.push(json!({ "image": n, "reason": w.message })),
+        }
+    }
+    let n = gone.len();
+    let stay = if left.is_empty() { String::new() } else { format!("; {} not deleted: {}", left.len(), left.iter().map(|l| format!("{} ({})", l["image"].as_str().unwrap_or(""), l["reason"].as_str().unwrap_or(""))).collect::<Vec<_>>().join(", ")) };
     say(msgs::PRUNED, &[("count", &n.to_string()), ("engine", &e.uri)]);
-    events::record(&ctx.command, &e.uri, "ok", &format!("{n} image(s) pruned"));
-    ctx.report(&json!({ "ok": true, "engine": e.uri, "pruned": out.lines().filter(|l| !l.trim().is_empty()).collect::<Vec<_>>() }), &format!("{n} image(s) pruned on {}", e.uri));
-    Ok(())
+    events::record(&ctx.command, &e.uri, if left.is_empty() { "ok" } else { "failed" }, &format!("{n} image(s) pruned{stay}"));
+    ctx.report(&json!({ "ok": left.is_empty(), "engine": e.uri, "pruned": gone, "not_deleted": left }), &format!("{n} image(s) pruned on {}{stay}", e.uri));
+    if left.is_empty() {
+        Ok(())
+    } else {
+        Err(1)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // tests: prune images, rollback container, rollback stack
+    #[test]
+    fn what_a_way_back_needs_is_never_pruned() {
+        let m = |name: &str, containers: u64| vcft_podman::json::Image { id: format!("id-{name}"), names: vec![name.into()], containers, ..Default::default() };
+        let mut two = m("localhost/shop:2", 0);
+        two.names.push("localhost/vcft-previous/shop:latest".into());
+        let mut snap = m("localhost/x:1", 0);
+        snap.labels.insert("ao.vcft.snapshot".into(), "s1".into());
+        let images = [m("docker.io/library/nginx:1.26", 0), m("docker.io/library/nginx:1.27", 1), m("localhost/vcft-previous/web:latest", 0), two, snap];
+        assert_eq!(unused(&images), ["docker.io/library/nginx:1.26"]);
+    }
 
     // tests: create image, build image, load image
     #[test]

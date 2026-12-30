@@ -95,4 +95,4 @@ A registry is `oci://<host>[:<port>]`, a repository `oci://<host>/<repository>`,
 
 - `create container --image` takes any image of the engine, by its reference or its id; a reference the engine does not hold is pulled first, verified the same way.
 - A snapshot of kind commit is an image (`localhost/vcft-snapshot/<container>:<name>`), labelled with its container; `list images` shows it, `list snapshots` names it.
-- `prune images` deletes the images no container uses, a snapshot image never (it carries the label `ao.vcft.snapshot`).
+- `prune images` deletes the images no container uses, a snapshot image never (it carries the label `ao.vcft.snapshot`). `--all true` deletes every unused one, but not the former image a `rollback` of a container or a stack needs (`localhost/vcft-previous/…`); one that came into use meanwhile stays and is named.
