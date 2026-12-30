@@ -6,7 +6,7 @@ name: show file
 kind: atomic
 group: execute
 after_loss: repeatable
-permission: read
+permission: operate
 description: |-
   Show one file of a container, read only — or copy it out to a file of this host
 runner: shell

@@ -392,7 +392,7 @@ aoex vcft pull image --source docker.io/library/ubuntu:24.04
 aoex vcft create container --container podman:///user/ao-example-ctr --image docker.io/library/ubuntu:24.04
 aoex vcft start container --container podman:///user/ao-example-ctr
 aoex vcft exec container --container podman:///user/ao-example-ctr --command 'cat /etc/os-release'
-aoex vcft list files --container podman:///user/ao-example-ctr --path /etc                  # read only: copied out, never exec (a viewer's)
+aoex vcft list files --container podman:///user/ao-example-ctr --path /etc                  # read only: copied out, never exec; needs `operate`: what is in a container is what a console in it shows
 aoex vcft show file --container podman:///user/ao-example-ctr --path /etc/os-release
 aoex vcft show file --container podman:///user/ao-example-ctr --path /var/log/app.log --file ./app.log   # copied out, a new file 0600
 aoex vcft create snapshot --container podman:///user/ao-example-ctr --name before-patch

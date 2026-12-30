@@ -5,6 +5,7 @@
 //! | operations | permission |
 //! |---|---|
 //! | list, show, status, logs, top, stats, verify, probe, info, docs, config, check | read |
+//! | list files, show file (what is inside a container: its configuration, its secrets) | operate |
 //! | start, stop, restart, scale, kill, pause, unpause, exec, attach (the console), detect, scan | operate |
 //! | create, run, update, rollback, delete, commit, revert, pull, build, tag, push, load, save, sign, prune, export, import, backup, restore, verify backup | change |
 //! | add engine, remove engine, add platform, remove platform, import platforms (credentials move into the estate store), add registry, update registry, remove registry, add runtime, remove runtime, create image-rule, delete image-rule | configure |
@@ -26,6 +27,8 @@ pub fn permission(path: &[String]) -> &'static str {
     let object = path.get(1).map(String::as_str).unwrap_or("");
     match verb {
         "verify" if object == "backup" => "change",
+        // what is inside a container is what a console in it shows
+        "list" | "show" if matches!(object, "files" | "file") => "operate",
         "list" | "show" | "status" | "logs" | "top" | "stats" | "verify" | "probe" | "info" | "docs" | "config" | "check" | "help" | "" => "read",
         // a stopped stack loses its containers (they are removed, its volumes stay): a change, as before its rename
         "stop" if object == "stack" => "change",
@@ -96,7 +99,8 @@ mod tests {
                 assert!(s.permission.is_some(), "{w} {o}");
             }
         }
-        assert_eq!(top["list"].subcommands.values().filter(|s| s.permission.as_deref() != Some("read")).count(), 0);
+        let not_read: Vec<&str> = top["list"].subcommands.iter().filter(|(_, s)| s.permission.as_deref() != Some("read")).map(|(o, _)| o.as_str()).collect();
+        assert_eq!(not_read, ["files"]);
     }
 
     // tests: attach container, exec container
@@ -104,9 +108,9 @@ mod tests {
     fn each_operation_needs_its_permission() {
         assert_eq!(permission(&v(&["list", "containers"])), "read");
         assert_eq!(permission(&v(&["logs", "container"])), "read");
-        // a viewer's file browser: copied out, never exec — read; exec and attach stay operate
-        assert_eq!(permission(&v(&["list", "files"])), "read");
-        assert_eq!(permission(&v(&["show", "file"])), "read");
+        // a container's files hold its passwords and keys: as a console in it
+        assert_eq!(permission(&v(&["list", "files"])), "operate");
+        assert_eq!(permission(&v(&["show", "file"])), "operate");
         assert_eq!(permission(&v(&["exec", "container"])), "operate");
         assert_eq!(permission(&v(&["attach", "container"])), "operate");
         assert_eq!(permission(&v(&["start", "container"])), "operate");
