@@ -27,7 +27,7 @@ test "$rc" != 0
 : > "$STUB_DIR/calls"
 "$bin" revert snapshot --container "$e/web" --name before-patch > "$work/revert.txt" 2>&1
 grep -q 'reverted to snapshot before-patch (commit)' "$work/revert.txt"
-test "$(calls | grep -E '^(tag|container\|clone|rm|rename|start)\|' | cut -d'|' -f1 | paste -sd,)" = 'tag,container,rm,rename,start'
+test "$(calls | grep -E '^(tag|container\|clone|rm|rename|start)\|' | cut -d'|' -f1 | paste -sd,)" = 'tag,container,rename,rename,start,rm'
 test "$(cstate web)" = running
 rc=0; "$bin" revert snapshot --container "$e/web" --name nosuch > "$work/revert-none.txt" 2>&1 || rc=$?
 test "$rc" != 0
@@ -49,3 +49,23 @@ grep -q 'snapshot before-patch deleted' "$work/delete.txt"
 grep -qx 'rmi|localhost/vcft-snapshot/web:before-patch' <<<"$(calls)"
 rc=0; "$bin" delete snapshot --container "$e/web" --name before-patch > "$work/delete-none.txt" 2>&1 || rc=$?
 test "$rc" != 0
+
+# a revert that breaks off leaves the container as it was: nothing of it is deleted first
+container keep running
+"$bin" create snapshot --container keep --name k1 > /dev/null 2>&1
+echo "no space left on device" > "$STUB_DIR/fail.start"
+rc=0; "$bin" revert snapshot --container keep --name k1 > "$work/broken.txt" 2>&1 || rc=$?
+rm "$STUB_DIR/fail.start"
+test "$rc" = 1; grep -q 'no space left on device' "$work/broken.txt"
+test -e "$STUB_DIR/c.keep"; test ! -e "$STUB_DIR/c.keep-vcft-aside"
+test "$(cat "$STUB_DIR/img.keep")" = docker.io/library/ubuntu:24.04
+# a checkpoint whose archive is gone is refused before the container is touched
+touch "$STUB_DIR/rootful"
+"$bin" start container --container keep > /dev/null 2>&1
+"$bin" create snapshot --container keep --name cp1 --snapshot-kind checkpoint > /dev/null 2>&1
+find "$AO_DATA" -name cp1.tar.gz -delete
+: > "$STUB_DIR/calls"
+rc=0; "$bin" revert snapshot --container keep --name cp1 > "$work/gone.txt" 2>&1 || rc=$?
+test "$rc" = 1; grep -q 'cp1.tar.gz is not there' "$work/gone.txt"
+test "$(cstate keep)" = running
+if grep -Eq '^(rm|stop|rename)' <<<"$(calls)"; then echo 'snapshots.sh: the container was touched' >&2; exit 1; fi

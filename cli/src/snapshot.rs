@@ -69,10 +69,11 @@ pub fn checkpoint_dir(on: &On) -> PathBuf {
 
 /// The snapshots of a container (`uri`) on its engine: commits from the
 /// images, checkpoints from their records; newest first.
-pub fn of(engine: &Engine, uri_: &str, dir: Option<&PathBuf>) -> Vec<Value> {
+/// (An engine whose images are not read is an error: "no snapshot" would let
+/// a second one of the same name take the first one's image name away.)
+pub fn of(engine: &Engine, uri_: &str, dir: Option<&PathBuf>) -> vcft_podman::Result<Vec<Value>> {
     let mut out: Vec<Value> = engine
-        .images()
-        .unwrap_or_default()
+        .images()?
         .into_iter()
         .filter(|m| label(&m.labels, "of").map(String::as_str) == Some(uri_) && is_snapshot_image(m))
         .map(|m| {
@@ -95,7 +96,7 @@ pub fn of(engine: &Engine, uri_: &str, dir: Option<&PathBuf>) -> Vec<Value> {
         }
     }
     out.sort_by(|a, b| b["at"].as_str().unwrap_or("").cmp(a["at"].as_str().unwrap_or("")));
-    out
+    Ok(out)
 }
 
 pub fn table(rows: &[Value]) -> String {
@@ -108,18 +109,23 @@ pub fn table(rows: &[Value]) -> String {
 
 pub fn list(ctx: &Ctx, target: Option<&String>) -> Done {
     let reg = registry()?;
+    let mut unreached: Vec<Value> = Vec::new();
     let rows: Vec<Value> = match target.map(|t| t.trim()).filter(|t| !t.is_empty()) {
         Some(_) => {
             let on = resolve(&reg, target, "container")?;
             let dir = checkpoint_dir(&on);
-            of(&on.engine, &on.uri, Some(&dir))
+            of(&on.engine, &on.uri, Some(&dir)).map_err(|e| ops::engine_failed(&ctx.command, &on.uri, &on.entry.uri, "container", &on.name, &e))?
         }
         None => {
             // every container's: the commits by their label, the checkpoints by their records
             let mut all = Vec::new();
             for e in reg.listed() {
                 if let Ok((en, x)) = ops::podman(&reg, &e.uri) {
-                    for m in x.images().unwrap_or_default().into_iter().filter(is_snapshot_image) {
+                    let images = x.images().unwrap_or_else(|f| {
+                        unreached.push(json!({ "engine": en.uri, "reason": f.to_string() }));
+                        Vec::new()
+                    });
+                    for m in images.into_iter().filter(is_snapshot_image) {
                         let uri_ = label(&m.labels, "of").cloned().unwrap_or_default();
                         let l = |k: &str| label(&m.labels, k).cloned().unwrap_or_default();
                         all.push(json!({ "name": label(&m.labels, "").cloned().unwrap_or_default(), "kind": "commit", "of": uri_, "at": l("at"), "by": l("by"), "retention": l("retention"), "image": m.names.first().cloned().unwrap_or_default(), "bytes": m.size }));
@@ -138,9 +144,9 @@ pub fn list(ctx: &Ctx, target: Option<&String>) -> Done {
             all
         }
     };
-    let of_txt = target.map(|t| format!(" of {}", t.trim())).unwrap_or_default();
+    let of_txt = format!("{}{}", target.map(|t| format!(" of {}", t.trim())).unwrap_or_default(), ops::unreached_note(&unreached));
     say(msgs::SNAPSHOTS, &[("count", &rows.len().to_string()), ("of", &of_txt)]);
-    ctx.report(&json!({ "snapshots": rows }), &if rows.is_empty() { "no snapshot".to_string() } else { table(&rows) });
+    ctx.report(&json!({ "snapshots": rows, "unreached": unreached }), &if rows.is_empty() { "no snapshot".to_string() } else { table(&rows) });
     Ok(())
 }
 
@@ -153,14 +159,14 @@ pub fn snapshot_name(name: Option<&String>) -> Result<String, u8> {
 }
 
 /// The snapshot of that name, if the container has one.
-fn lookup(on: &On, name: &str) -> Option<Value> {
+fn lookup(ctx: &Ctx, on: &On, name: &str) -> Result<Option<Value>, u8> {
     let dir = checkpoint_dir(on);
-    of(&on.engine, &on.uri, Some(&dir)).into_iter().find(|s| s["name"] == name)
+    Ok(of(&on.engine, &on.uri, Some(&dir)).map_err(|e| ops::engine_failed(&ctx.command, &on.uri, &on.entry.uri, "container", &on.name, &e))?.into_iter().find(|s| s["name"] == name))
 }
 
 /// The snapshot of that name, or exit 1 saying there is none.
-fn find(on: &On, name: &str) -> Result<Value, u8> {
-    lookup(on, name).ok_or_else(|| {
+fn find(ctx: &Ctx, on: &On, name: &str) -> Result<Value, u8> {
+    lookup(ctx, on, name)?.ok_or_else(|| {
         say(msgs::NO_SNAPSHOT, &[("name", name), ("target", &on.uri)]);
         1
     })
@@ -170,7 +176,7 @@ pub fn show(ctx: &Ctx, target: Option<&String>, name: Option<&String>) -> Done {
     let reg = registry()?;
     let on = resolve(&reg, target, "container")?;
     let n = snapshot_name(name)?;
-    let s = find(&on, &n)?;
+    let s = find(ctx, &on, &n)?;
     let text = format!(
         "{} of {} — {}\ntaken {} by {}\nretention: {}\n{}: {} ({})",
         n,
@@ -221,7 +227,7 @@ pub fn create(ctx: &Ctx, target: Option<&String>, name: Option<&String>, kind: O
     }
     let d = container::read(ctx, &on)?;
     not_owned(ctx, &on.uri, &d.labels)?;
-    if lookup(&on, &n).is_some() {
+    if lookup(ctx, &on, &n)?.is_some() {
         return Err(refuse(ctx, &on.uri, &format!("a snapshot {n} exists already")));
     }
     let by = events::caller();
@@ -260,7 +266,13 @@ pub fn create(ctx: &Ctx, target: Option<&String>, name: Option<&String>, kind: O
     std::fs::create_dir_all(&dir).map_err(|e| bad("name", &n, &format!("{}: {e}", dir.display())))?;
     run_calls(ctx, &on.engine, &on.uri, &calls)?;
     let rec = json!({ "name": n, "kind": "checkpoint", "of": on.uri, "at": at, "by": by, "retention": r, "archive": archive, "leave_running": lr, "image": d.image });
-    let _ = std::fs::write(dir.join(format!("{n}.json")), serde_json::to_string_pretty(&rec).unwrap_or_default());
+    // without its record nothing lists the archive
+    fndn_prim::durable::atomic_write(&dir.join(format!("{n}.json")), serde_json::to_string_pretty(&rec).unwrap_or_default().as_bytes(), 0o600).map_err(|e| {
+        let why = format!("{archive} is taken, its record is not written: {e}");
+        say(msgs::FAILED, &[("command", &ctx.command), ("target", &on.uri), ("reason", &why)]);
+        events::record(&ctx.command, &on.uri, "failed", &why);
+        1u8
+    })?;
     say(msgs::SNAPSHOT_DONE, &[("name", &n), ("target", &on.uri), ("done", &format!("taken (checkpoint, {archive})"))]);
     events::record_with(&ctx.command, &on.uri, "ok", &format!("snapshot {n} taken (checkpoint)"), json!({ "snapshot": n, "kind": "checkpoint", "archive": archive }));
     ctx.report(&rec, &format!("{}: snapshot {n} taken (checkpoint → {archive})", on.uri));
@@ -272,7 +284,7 @@ pub fn act(ctx: &Ctx, target: Option<&String>, name: Option<&String>, revert: bo
     let reg = registry()?;
     let on = resolve(&reg, target, "container")?;
     let n = snapshot_name(name)?;
-    let s = find(&on, &n)?;
+    let s = find(ctx, &on, &n)?;
     let kind = s["kind"].as_str().unwrap_or("commit").to_string();
     if !revert {
         if kind == "commit" {
@@ -299,26 +311,79 @@ pub fn act(ctx: &Ctx, target: Option<&String>, name: Option<&String>, revert: bo
     let d = container::read(ctx, &on)?;
     not_owned(ctx, &on.uri, &d.labels)?;
     let was_running = d.state == "running" || d.state == "paused";
-    let calls: Vec<Vec<String>> = if kind == "commit" {
+    // the container as it is stands aside until the snapshot's is there
+    let aside = format!("{}-vcft-aside", on.name);
+    if on.engine.container_exists(&aside) {
+        return Err(refuse(ctx, &on.uri, &format!("a container {aside} is there, left by a revert that was broken off: look at it, then delete it")));
+    }
+    let mut calls: Vec<Vec<String>> = Vec::new();
+    let from: usize;
+    if kind == "commit" {
         // the container is made from a name of its own on the snapshot's
         // image, so the snapshot can still be deleted (its name goes, the
         // image stays while the container uses it)
         let image = s["image"].as_str().unwrap_or("").to_string();
         let base = format!("localhost/vcft/{}:reverted-{n}", on.name);
         let tmp = format!("{}-vcft-revert", on.name);
-        let mut c = vec![plan::tag(&image, &base), plan::clone(&on.name, &tmp, &base), plan::rm(&on.name, true), plan::rename(&tmp, &on.name)];
+        calls.extend([plan::tag(&image, &base), plan::clone(&on.name, &tmp, &base)]);
+        from = calls.len();
         if was_running {
-            c.push(plan::start(&on.name));
+            calls.push(plan::stop(&on.name, 10));
         }
-        c
+        calls.extend([plan::rename(&on.name, &aside), plan::rename(&tmp, &on.name)]);
+        if was_running {
+            calls.push(plan::start(&on.name));
+        }
     } else {
         rootful(ctx, &on)?;
-        vec![plan::rm(&on.name, true), plan::restore(&on.name, s["archive"].as_str().unwrap_or(""))]
-    };
+        let archive = s["archive"].as_str().unwrap_or("");
+        if !std::fs::metadata(archive).is_ok_and(|m| m.is_file() && m.len() > 0) {
+            return Err(refuse(ctx, &on.uri, &format!("the checkpoint archive {archive} is not there: the container is left as it is")));
+        }
+        from = 0;
+        if was_running {
+            calls.push(plan::stop(&on.name, 10));
+        }
+        calls.extend([plan::rename(&on.name, &aside), plan::restore(&on.name, archive)]);
+    }
+    calls.push(plan::rm(&aside, true));
     if ctx.dry {
         return preview(ctx, &on.engine, &on.uri, &calls, &d.state, &format!("the container would be made again from snapshot {n} ({kind}); its volumes stay as they are"));
     }
-    run_calls(ctx, &on.engine, &on.uri, &calls)?;
+    for (i, c) in calls.iter().enumerate() {
+        let Err(e) = on.engine.call(c) else { continue };
+        let last = i + 1 == calls.len();
+        let mut tail = String::new();
+        if last {
+            tail = format!("; the snapshot is back, the former container stays as {aside}");
+        } else if i >= from {
+            // back as it was: what is in its place goes, it gets its name again
+            let mut back: Vec<Vec<String>> = Vec::new();
+            if on.engine.container_exists(&aside) {
+                if on.engine.container_exists(&on.name) {
+                    back.push(plan::rm(&on.name, true));
+                }
+                back.push(plan::rename(&aside, &on.name));
+            }
+            if was_running {
+                back.push(plan::start(&on.name));
+            }
+            tail = match back.iter().try_for_each(|c| on.engine.call(c).map(|_| ())) {
+                Ok(()) => "; the container is as it was".into(),
+                Err(x) => format!("; the container is NOT as it was: {} (it is {aside} or {})", x.message, on.name),
+            };
+        }
+        if kind == "commit" && !last {
+            let tmp = format!("{}-vcft-revert", on.name);
+            if on.engine.container_exists(&tmp) {
+                let _ = on.engine.call(&plan::rm(&tmp, true));
+            }
+        }
+        let why = format!("{}{tail}", e.message);
+        say(msgs::FAILED, &[("command", &ctx.command), ("target", &on.uri), ("reason", &why)]);
+        events::record(&ctx.command, &on.uri, "failed", &why);
+        return Err(1);
+    }
     let after = on.engine.container(&on.name).map(|x| x.state).unwrap_or_else(|_| "unknown".into());
     say(msgs::SNAPSHOT_DONE, &[("name", &n), ("target", &on.uri), ("done", &format!("brought back ({kind}): {} → {after}", d.state))]);
     events::record_with(&ctx.command, &on.uri, "ok", &format!("reverted to snapshot {n} ({kind}); {} → {after}", d.state), json!({ "snapshot": n, "kind": kind }));
@@ -354,7 +419,7 @@ mod tests {
         assert_eq!(label(&m.labels, "").map(String::as_str), Some("s0"));
         assert_eq!(label(&m.labels, "of").map(String::as_str), Some("podman:///user/web"));
         assert_eq!(label(&m.labels, "at").map(String::as_str), Some("2026-11-01T10:00:00Z"));
-        assert!(vcft_podman::plan::prune(false).windows(2).any(|w| w == ["--filter", "label!=ao.csmg.snapshot"]), "never pruned");
+        assert!(vcft_podman::plan::prune().windows(2).any(|w| w == ["--filter", "label!=ao.csmg.snapshot"]), "never pruned");
         assert!(image_of("web", "s1").starts_with("localhost/vcft-snapshot/"), "written under the new name");
         let plain = vcft_podman::json::Image { names: vec!["localhost/csmg-snapshot/web:x".into()], ..Default::default() };
         assert!(!is_snapshot_image(&plain), "a name alone is no snapshot");

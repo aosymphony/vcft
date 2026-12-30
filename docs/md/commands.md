@@ -249,7 +249,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `push` | `image` | execute | Push an image to a registry (its credentials are the engine's) | built |
 | `load` | `image` | execute | Load an image from an archive (OCI or docker archive) | built |
 | `save` | `image` | execute | Save an image to an archive (OCI archive) | built |
-| `prune` | `images` | execute | Delete the images no container uses (the untagged ones; --all every unused one; a snapshot's never) | built |
+| `prune` | `images` | execute | Delete the images no container uses (the untagged ones; --all every unused one; a snapshot's and a former image's never) | built |
 | `copy` | `image` | execute | Copy an image from one registry to another | built |
 | `convert` | `image` | execute | Convert an OCI image of an engine to a file an HPC runtime starts: SIF (Apptainer, SingularityCE) or an Enroot squashfs | built |
 | `sign` | `image` | execute | Sign an image with a key | built |
@@ -392,7 +392,7 @@ aoex vcft pull image --source docker.io/library/ubuntu:24.04
 aoex vcft create container --container podman:///user/ao-example-ctr --image docker.io/library/ubuntu:24.04
 aoex vcft start container --container podman:///user/ao-example-ctr
 aoex vcft exec container --container podman:///user/ao-example-ctr --command 'cat /etc/os-release'
-aoex vcft list files --container podman:///user/ao-example-ctr --path /etc                  # read only: copied out, never exec (a viewer's)
+aoex vcft list files --container podman:///user/ao-example-ctr --path /etc                  # read only: copied out, never exec; needs `operate`: what is in a container is what a console in it shows
 aoex vcft show file --container podman:///user/ao-example-ctr --path /etc/os-release
 aoex vcft show file --container podman:///user/ao-example-ctr --path /var/log/app.log --file ./app.log   # copied out, a new file 0600
 aoex vcft create snapshot --container podman:///user/ao-example-ctr --name before-patch

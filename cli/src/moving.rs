@@ -458,6 +458,17 @@ pub fn migrate(ctx: &Ctx, kind: &str, g: &Given) -> Done {
             }
         }
     }
+    // a copied volume is copied while nothing writes to it: its other users would go on
+    if !d.copied.is_empty() {
+        let mine: Vec<String> = d.containers.iter().map(name_of).collect();
+        let all = on.engine.containers().map_err(|x| no(format!("which containers use its volumes is not known: {}", x.message)))?;
+        for v in &d.copied {
+            let others: Vec<String> = ops::volume_users(&on.engine, v, &all).map_err(no)?.iter().filter(|c| c.state != "exited" && c.state != "created" && !mine.contains(&c.name)).map(|c| c.name.clone()).collect();
+            if !others.is_empty() {
+                against.push(format!("the volume {v} is written to by {} too: a copy made meanwhile is not whole, and the two would go apart — stop it first", others.join(", ")));
+            }
+        }
+    }
     // the suite's placement rules
     let node = estate::node_engine(there.uri()).map(|n| n.node).unwrap_or_else(|| host_of(there.uri()));
     let me = vvft_failover::rules::Placed { id: on.uri.clone(), name: on.name.clone(), labels: d.containers.first().and_then(|c| serde_json::from_value(c.pointer("/Config/Labels")?.clone()).ok()).unwrap_or_default(), node: String::new() };
@@ -531,8 +542,14 @@ pub fn migrate(ctx: &Ctx, kind: &str, g: &Given) -> Done {
         return Err(update::failed(ctx, &on.uri, &format!("it stays here: {why}")));
     }
     // STOPPED HERE, STARTED THERE
+    let policies: Vec<(String, String)> = m.definition.containers.iter().filter_map(|c| policy_of(c).map(|p| (name_of(c), p))).collect();
     let began = Instant::now();
     let ran = (|| -> Result<String, String> {
+        // from here on nothing starts it here by itself: should this host fail
+        // now, its next boot must not bring up a second one
+        for (n, _) in &policies {
+            let _ = on.engine.call(&plan::restart_policy(n, "no"));
+        }
         if running {
             on.engine.call(&stopped).map_err(|x| format!("it is not stopped: {}", x.message))?;
         }
@@ -552,6 +569,11 @@ pub fn migrate(ctx: &Ctx, kind: &str, g: &Given) -> Done {
                 return Err(update::failed(ctx, &on.uri, &said));
             }
             let _ = settle(false);
+            for (n, p) in &policies {
+                if let Err(x) = on.engine.call(&plan::restart_policy(n, p)) {
+                    said.push_str(&format!("; {n}'s restart policy {p} is not set again: {}", x.message));
+                }
+            }
             if running {
                 let back = if kind == "pod" { plan::pod_act("start", &on.name) } else { plan::start(&on.name) };
                 said.push_str(&match on.engine.call(&back) {
@@ -583,6 +605,18 @@ pub fn migrate(ctx: &Ctx, kind: &str, g: &Given) -> Done {
     ops::done(ctx, &on.uri, if running { "running" } else { "not running" }, &state, &detail, json!({ "moved_to": moved_to, "down_seconds": if running { json!((away * 10.0).round() / 10.0) } else { Value::Null }, "copied_volumes": m.definition.copied, "copied_images": m.definition.copied_images, "notes": notes }))
 }
 
+/// A container's restart policy as `podman update --restart` takes it; none
+/// where nothing starts it by itself.
+fn policy_of(c: &Value) -> Option<String> {
+    let p = s(c, "/HostConfig/RestartPolicy/Name");
+    let n = c.pointer("/HostConfig/RestartPolicy/MaximumRetryCount").and_then(Value::as_u64).unwrap_or(0);
+    match p {
+        "" | "no" => None,
+        "on-failure" if n > 0 => Some(format!("{p}:{n}")),
+        _ => Some(p.into()),
+    }
+}
+
 fn pod_name(e: &Engine, id: &str) -> String {
     update::raw(e, "pod", id).ok().map(|p| s(&p, "/Name").to_string()).filter(|n| !n.is_empty()).unwrap_or_else(|| id.chars().take(12).collect())
 }
@@ -600,6 +634,16 @@ mod tests {
         assert!(own_changes(r#"{"changed":["/var"],"added":["/var/lib"]}"#, &["/var/lib".into()]).is_empty(), "a mount point");
         assert!(own_changes("{}", &[]).is_empty() && own_changes("", &[]).is_empty());
         assert_eq!(own_changes(r#"{"added":["/running"]}"#, &[]), ["/running"], "a path is whole words");
+    }
+
+    // tests: migrate container, migrate pod
+    #[test]
+    fn a_restart_policy_is_read_as_it_is_set_again() {
+        let c = |name: &str, n: u64| json!({ "HostConfig": { "RestartPolicy": { "Name": name, "MaximumRetryCount": n } } });
+        assert_eq!(policy_of(&c("always", 0)).as_deref(), Some("always"));
+        assert_eq!(policy_of(&c("on-failure", 3)).as_deref(), Some("on-failure:3"));
+        assert_eq!(policy_of(&c("on-failure", 0)).as_deref(), Some("on-failure"));
+        assert!(policy_of(&c("no", 0)).is_none() && policy_of(&c("", 0)).is_none() && policy_of(&json!({})).is_none());
     }
 
     // tests: migrate container, migrate pod, receive container

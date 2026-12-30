@@ -69,3 +69,18 @@ rc=0; "$bin" backup pod --source shop > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0; grep -q '1 container(s), 0 volume(s)' "$work/o.txt"
 rc=0; "$bin" restore pod --target shop2 --source "$chains/pod-shop" > "$work/o.txt" 2>&1 || rc=$?
 test "$rc" = 0; test -e "$STUB_DIR/p.shop2"; test "$(cstate shop2-member)" = created
+
+# a run that died while it held a container still: the next one lets it go on
+mkdir -p "$AO_DATA/vcft/backup/container-old.4242"
+touch "$AO_DATA/vcft/backup/container-old.4242.lock"
+container old paused
+printf '{"engine":"podman:///user","go_on":"unpause","names":["old"]}' > "$AO_DATA/vcft/backup/container-old.4242.held"
+"$bin" create volume --volume late > /dev/null 2>&1
+"$bin" backup volume --source late > "$work/o.txt" 2>&1
+test "$(cstate old)" = running
+test -z "$(ls "$AO_DATA/vcft/backup")"
+# the chain of a name belongs to the engine its first backup came from: another engine's has its own
+mkdir -p "$chains/.of"
+printf 'podman:///system/volume/late' > "$chains/.of/volume-late"
+"$bin" backup volume --source late --output json > "$work/o.json" 2> /dev/null
+jq -e '.chain | endswith("/volume-late@podman____user")' "$work/o.json" > /dev/null

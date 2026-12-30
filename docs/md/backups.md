@@ -65,3 +65,13 @@ aoex vcft restore container --target web2 --source $AO_DATA/prot/chains/containe
 ## What it works on
 
 - Podman engines of this host, or reached over ssh. On another node of the estate the command is run there.
+
+## What a broken-off run leaves
+
+- Each run writes down which containers it holds still, before it holds them. A run that dies (killed, the host restarted) leaves them paused or stopped; the next `aoex vcft backup …` on this host lets them go on and removes what was left.
+- Two backups at once have a directory each.
+
+## Two objects of one name
+
+- The chain `<name>` belongs to the object its first backup came from. An object of the same name on another engine gets the chain `<name>@<engine>`.
+- A restore or a check without `--source` refuses a backup of another object than the one named.

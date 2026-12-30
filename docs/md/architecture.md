@@ -81,6 +81,7 @@ kind: architecture
 | Operations | Permission |
 |---|---|
 | list, show, status, logs, top, stats, verify, probe, info, docs, config, check | read |
+| list files, show file (what is inside a container: its configuration, its secrets) | operate |
 | start, stop, restart, kill, pause, unpause, exec, attach (the console) | operate (console until it exists) |
 | create, run, update, delete, commit, revert, pull, build, tag, push, load, save, prune, export, import (containers, pods, images, volumes, networks, snapshots) | change |
 | add engine, remove engine, add platform, remove platform, import platforms, add registry, update registry, remove registry, create image-rule, delete image-rule | configure |

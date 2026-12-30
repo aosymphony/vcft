@@ -54,6 +54,12 @@ no '/etc/mine' container --container "$a/web" --host host:ao02 --copy-storage tr
 echo running > "$stub2/c.web"; echo "$img" > "$stub2/img.web"; : > "$stub2/l.web"
 no 'a container web is there already' container --container "$a/web" --host host:ao02 --copy-storage true --discard-changes true
 rm "$stub2/c.web" "$stub2/img.web" "$stub2/l.web"
+# another container writes to the volume: its copy would not be whole
+"$bin" create container --container "$a/writer" --image "$img" --volume web-data:/in > /dev/null 2>&1
+"$bin" start container --container "$a/writer" > /dev/null 2>&1
+no 'the volume web-data is written to by writer too' container --container "$a/web" --host host:ao02 --copy-storage true --discard-changes true
+"$bin" delete container --container "$a/writer" --force true > /dev/null 2>&1
+before="$(changed "$STUB_DIR")"
 
 # 2 the dry run
 "$bin" migrate container --container "$a/web" --host host:ao02 --copy-storage true --discard-changes true --dry-run true --output json > "$work/dry.json" 2> /dev/null

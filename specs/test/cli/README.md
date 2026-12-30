@@ -20,7 +20,7 @@ Its containers, images, volumes, networks and pods are files under `$STUB_DIR`, 
 | `container-settings` | `create container` with its user, working directory, host name, DNS, CPU pinning and weight, memory reservation, swap, process limit, devices and GPU, capabilities, read-only root, security options, logging, stop signal and timeout; the refusals |
 | `sessions` | `exec container`, `attach container` |
 | `files` | `list files`, `show file` — a container's files copied out (cp <name>:<path> -), never exec: entries, text shown, a binary copied out (0600), the refusals |
-| `viewer-access` | an estate with accounts (AO_ACCESS_CLI=enforce): a viewer reads (`show container`, `status container`, `logs container`, `top container`, `stats container`, `list files`, `show file`) and is refused `exec container`, `attach container`, `stop container`, `kill container` with exit 3, the engine never asked; the operator's exec goes through |
+| `viewer-access` | an estate with accounts (AO_ACCESS_CLI=enforce): a viewer reads (`show container`, `status container`, `logs container`, `top container`, `stats container`) and is refused `list files`, `show file`, `exec container`, `attach container`, `stop container`, `kill container` with exit 3, the engine never asked; the operator's exec goes through |
 | `image-rules` | `create image-rule`, `list image-rules`, `delete image-rule`, `sign image`, `verify image` — and the starts they refuse |
 | `image-scans` | `scan image`, `scan images`, `list scans`, `show scan`, `show sbom` — and the starts a rule refuses by them |
 | `backups` | `backup`, `restore` `container`, `volume`, `pod`, `list backups`, `verify backup` |

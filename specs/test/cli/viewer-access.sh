@@ -3,7 +3,7 @@
 # needs: aoex usrm on PATH (the accounts of the case's own estate)
 # A VIEWER LOOKS, NEVER EXECS (user 2026-12-03, the permission read and
 # view-sessions): an account with the role viewer reads a container — show,
-# status, logs, top, stats, list files, show file — and is refused exec,
+# status, logs, top, stats — and is refused its files, exec,
 # attach and every power act with exit 3, before the engine is asked (the
 # stand-in records no exec); the operator's exec goes through.
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
@@ -28,19 +28,19 @@ mkdir -p "$STUB_DIR/fs.web/etc"; echo 'ID=alpine' > "$STUB_DIR/fs.web/etc/os-rel
 for c in "show container" "status container" "logs container" "top container" "stats container"; do
     AO_SESSION="$vera" "$bin" $c --container "$e/web" > "$work/read.txt" 2>&1 || { echo "viewer-access.sh: a viewer could not $c" >&2; cat "$work/read.txt" >&2; exit 1; }
 done
-AO_SESSION="$vera" "$bin" list files --container "$e/web" --path /etc > "$work/files.txt" 2>&1
-grep -q 'os-release' "$work/files.txt"
-AO_SESSION="$vera" "$bin" show file --container "$e/web" --path /etc/os-release > "$work/file.txt" 2>&1
-grep -qx 'ID=alpine' "$work/file.txt"
-# what a viewer never does: exec, attach, a power act — exit 3, the engine not asked
-for c in "exec container --command id" "attach container" "stop container" "kill container"; do
+# what a viewer never does: look into its files, exec, attach, a power act — exit 3, the engine not asked
+for c in "list files --path /etc" "show file --path /etc/os-release" "exec container --command id" "attach container" "stop container" "kill container"; do
     rc=0; AO_SESSION="$vera" "$bin" $c --container "$e/web" > "$work/refused.txt" 2>&1 || rc=$?
     test "$rc" = 3 || { echo "viewer-access.sh: a viewer's $c ended $rc" >&2; cat "$work/refused.txt" >&2; exit 1; }
     grep -q 'operate' "$work/refused.txt"
 done
-if grep -Eq '^(exec|attach|stop|kill)' <<<"$(calls)"; then echo "viewer-access.sh: the engine was asked for a viewer's act" >&2; exit 1; fi
+if grep -Eq '^(cp|exec|attach|stop|kill)' <<<"$(calls)"; then echo "viewer-access.sh: the engine was asked for a viewer's act" >&2; exit 1; fi
 test "$(cstate web)" = running
-# the operator execs
+# the operator looks into its files and execs
+AO_SESSION="$olga" "$bin" list files --container "$e/web" --path /etc > "$work/files.txt" 2>&1
+grep -q 'os-release' "$work/files.txt"
+AO_SESSION="$olga" "$bin" show file --container "$e/web" --path /etc/os-release > "$work/file.txt" 2>&1
+grep -qx 'ID=alpine' "$work/file.txt"
 AO_SESSION="$olga" "$bin" exec container --container "$e/web" --command id > "$work/exec.txt" 2>&1
 grep -q 'exec-output' "$work/exec.txt"
 echo "viewer-access: ok"

@@ -31,8 +31,11 @@ case "$1" in
   container)
     case "$2" in
       exists) [ -e "$D/c.$3" ] || exit 1 ;;
-      inspect) [ -e "$D/c.$3" ] || nosuch "$3"; s="$(cat "$D/c.$3")"; r=false; [ "$s" = running ] && r=true; p=false; [ "$s" = paused ] && p=true
-        printf '[{"Id":"id-%s","Name":"%s","ImageName":"%s","Image":"img","State":{"Status":"%s","Running":%s,"Paused":%s,"ExitCode":0,"StartedAt":"2026-11-18T10:00:00Z","FinishedAt":"0001-01-01T00:00:00Z"},"Config":{"Cmd":["/bin/bash"],"Tty":true,"Env":["PATH=/bin"],"Labels":%s},"HostConfig":{"Memory":1073741824,"NanoCpus":0},"Mounts":[],"NetworkSettings":{"Networks":{"podman":{"IPAddress":"10.88.0.2"}}}}]\n' "$3" "$3" "$(cat "$D/img.$3" 2>/dev/null)" "$s" $r $p "$(labels_json "$3")" ;;
+      inspect) # one container, or several by name or id
+        shift 2; printf '['; first=1
+        for a in "$@"; do set -- x x "${a#id-}"; [ -e "$D/c.$3" ] || nosuch "$3"; s="$(cat "$D/c.$3")"; r=false; [ "$s" = running ] && r=true; p=false; [ "$s" = paused ] && p=true
+        [ $first = 1 ] || printf ','; first=0
+        printf '{"Id":"id-%s","Name":"%s","ImageName":"%s","Image":"img","State":{"Status":"%s","Running":%s,"Paused":%s,"ExitCode":0,"StartedAt":"2026-11-18T10:00:00Z","FinishedAt":"0001-01-01T00:00:00Z"},"Config":{"Cmd":["/bin/bash"],"Tty":true,"Env":["PATH=/bin"],"Labels":%s},"HostConfig":{"Memory":1073741824,"NanoCpus":0},"Mounts":[],"NetworkSettings":{"Networks":{"podman":{"IPAddress":"10.88.0.2"}}}}' "$3" "$3" "$(cat "$D/img.$3" 2>/dev/null)" "$s" $r $p "$(labels_json "$3")"; done; echo ']' ;;
       clone) [ -e "$D/c.$3" ] || nosuch "$3"; echo created > "$D/c.$4"; echo "$5" > "$D/img.$4"; cp "$D/l.$3" "$D/l.$4" 2>/dev/null; echo "id-$4" ;;
       checkpoint) if [ "$rootless" = true ]; then echo "Error: checkpointing a container requires root" >&2; exit 125; fi; touch "$4" ;;
       *) echo "Error: stub: container $2" >&2; exit 125 ;;

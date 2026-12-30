@@ -932,47 +932,56 @@ fn locals(e: &Engine) -> Result<Vec<(String, bool, bool)>, String> {
     Ok(e.containers().map_err(|x| x.message)?.into_iter().filter(|c| !c.infra).map(|c| (c.name.clone(), c.state == "running" || c.state == "paused", vvft_failover::marked(&c.labels))).collect())
 }
 
-/// The containers of a workload on an engine here.
-fn members(e: &Engine, w: &Workload, d: Option<&Definition>) -> Vec<String> {
-    match w.kind.as_str() {
-        "container" => vec![w.name.clone()],
-        _ => d.map(|d| d.containers.iter().map(|c| s(c, "/Name").trim_start_matches('/').to_string()).collect::<Vec<_>>()).unwrap_or_default().into_iter().filter(|n| e.container_exists(n)).collect(),
-    }
+/// Is the container `live` one of the stack's own, not another one that has
+/// the name of `def`'s? By the mark of what brought it up (its compose
+/// project, its systemd unit), where the definition carries one.
+fn same_stack(def: &Value, live: &BTreeMap<String, String>) -> bool {
+    ["com.docker.compose.project", "PODMAN_SYSTEMD_UNIT"].iter().all(|l| def.pointer("/Config/Labels").and_then(|m| m.get(*l)).and_then(Value::as_str).is_none_or(|v| live.get(*l).is_some_and(|x| x == v)))
 }
 
 /// Put a workload down here: stopped and removed (`remove`), or stopped.
+/// `Ok` only when it is down: what the engine refused is the error, for
+/// the estate counts on it that nothing of it runs here any more.
 fn put_down(e: &Engine, w: &Workload, remove: bool) -> Result<usize, String> {
-    let d = definition(w).ok();
-    let mut n = 0;
-    if w.kind == "stack" {
-        if let Some(def) = &d {
-            let names: Vec<String> = def.containers.iter().map(|c| s(c, "/Name").trim_start_matches('/').to_string()).collect();
-            for c in names.iter().filter(|c| e.container_exists(c)) {
-                let _ = e.call(&plan::stop(c, 10));
-                if remove {
-                    let _ = e.call(&plan::rm(c, true));
-                }
-                n += 1;
-            }
-            crate::stack::stop_units(e, &def.stack, &w.name, remove);
+    let off = |stop: Vec<String>, rm: Vec<String>, there: &dyn Fn() -> bool| -> Result<(), String> {
+        let stopped = e.call(&stop).map(|_| ()).map_err(|x| x.message);
+        if remove {
+            // a removal by force stops it too
+            return e.call(&rm).map(|_| ()).or_else(|x| if there() { Err(x.message) } else { Ok(()) });
         }
-        return Ok(n);
+        stopped.or_else(|x| if there() { Err(x) } else { Ok(()) })
+    };
+    if w.kind == "stack" {
+        let def = definition(w)?;
+        let mut errs = Vec::new();
+        // systemd first: it would start its containers again
+        if let Err(x) = crate::stack::stop_units(e, &def.stack, &w.name, false) {
+            errs.push(x);
+        }
+        let mut n = 0;
+        for d in &def.containers {
+            let c = s(d, "/Name").trim_start_matches('/').to_string();
+            if !e.container_exists(&c) || !e.container(&c).is_ok_and(|l| same_stack(d, &l.labels)) {
+                continue;
+            }
+            match off(plan::stop(&c, 10), plan::rm(&c, true), &|| e.container_exists(&c)) {
+                Ok(()) => n += 1,
+                Err(x) => errs.push(format!("{c}: {x}")),
+            }
+        }
+        if remove {
+            if let Err(x) = crate::stack::stop_units(e, &def.stack, &w.name, true) {
+                errs.push(x);
+            }
+        }
+        return if errs.is_empty() { Ok(n) } else { Err(errs.join("; ")) };
     }
     if w.kind == "pod" {
-        let _ = e.call(&plan::pod_act("stop", &w.name));
-        if remove {
-            let _ = e.call(&plan::pod_rm(&w.name, true));
-        }
+        off(plan::pod_act("stop", &w.name), plan::pod_rm(&w.name, true), &|| e.pod(&w.name).map_or_else(|x| x.kind != vcft_podman::ErrorKind::NotFound, |_| true))?;
         return Ok(1);
     }
-    for c in members(e, w, d.as_ref()) {
-        e.call(&plan::stop(&c, 10)).map_err(|x| x.message)?;
-        if remove {
-            e.call(&plan::rm(&c, true)).map_err(|x| x.message)?;
-        }
-        n += 1;
-    }
-    Ok(n)
+    off(plan::stop(&w.name, 10), plan::rm(&w.name, true), &|| e.container_exists(&w.name))?;
+    Ok(1)
 }
 
 /// Is the workload running here?
@@ -1120,6 +1129,15 @@ fn parts(st: &State, me: &str) -> BTreeSet<String> {
     st.containers.values().filter(|w| w.host == me || w.from == me || marked_here().iter().any(|m| m.split('/').nth(1) == Some(w.part.as_str()))).map(|w| w.part.clone()).collect()
 }
 
+/// A workload that had to go down and did not: said and alerted, once per reason.
+fn not_down(about: &str, what: &str) {
+    static SAID: Mutex<BTreeMap<String, String>> = Mutex::new(BTreeMap::new());
+    if SAID.lock().unwrap_or_else(|p| p.into_inner()).insert(about.into(), what.into()).as_deref() != Some(what) {
+        tell(what);
+        alert("double", "critical", about, what, false);
+    }
+}
+
 /// EVERY FAILOVER WORKLOAD HERE GOES DOWN (the host watch put this node's
 /// down, or this host is fenced) — remembered, to start again once the
 /// estate lets this node in.
@@ -1129,12 +1147,20 @@ fn stop_own(st: Option<&State>, why: &str) {
     let mut l = std::fs::read_to_string(stopped_file()).unwrap_or_default();
     let mut n = 0;
     for part in parts(st, &me) {
-        let Ok((_, e)) = engine_here(&part) else { continue };
-        let Ok(loc) = locals(&e) else { continue };
+        let (e, loc) = match engine_here(&part).and_then(|(_, e)| locals(&e).map(|l| (e, l))) {
+            Ok(x) => x,
+            Err(x) => {
+                not_down(&format!("engine {part}"), &format!("what runs on its engine {part} is NOT put down ({why}): {x}"));
+                continue;
+            }
+        };
         for (id, w) in st.containers.iter().filter(|(_, w)| w.part == part && runs_here(&e, w, &loc)) {
-            if put_down(&e, w, false).is_ok() {
-                l.push_str(&format!("{id}\n"));
-                n += 1;
+            match put_down(&e, w, false) {
+                Ok(_) => {
+                    l.push_str(&format!("{id}\n"));
+                    n += 1;
+                }
+                Err(x) => not_down(id, &format!("the {} {} is NOT put down ({why}), it may run on another host too: {x}", w.kind, w.name)),
             }
         }
     }
@@ -1203,7 +1229,17 @@ fn round(ctx: &Ctx, seq: u64, mem: &mut Mem) -> Result<(), String> {
                 continue;
             }
         };
-        let loc = locals(&e)?;
+        let loc = match locals(&e) {
+            Ok(l) => l,
+            // one engine that does not answer keeps no other from its round
+            Err(why) => {
+                if mem.once(&format!("engine {part}"), &why) {
+                    tell(&format!("the engine {part} does not answer: {why}"));
+                }
+                continue;
+            }
+        };
+        mem.said.remove(&format!("engine {part}"));
         // A COPY THAT IS ANOTHER HOST'S: put down and removed at once (a
         // planned move brings one here: `to`)
         for (id, w) in st.containers.iter().filter(|(_, w)| w.part == part && (w.free || (w.host != me && w.to != me))) {
@@ -1255,6 +1291,12 @@ fn round(ctx: &Ctx, seq: u64, mem: &mut Mem) -> Result<(), String> {
                     tell(&format!("the {} {} does not start here (try {n}): {why}", w.kind, w.name));
                     if *n >= 3 {
                         mem.tries.remove(id);
+                        // another host takes it only when nothing of it is left here: a start
+                        // that was not answered in time may still end
+                        if let Err(x) = put_down(&e, w, true) {
+                            not_down(id, &format!("the {} {} does not start on {me} and is NOT put down there: it is given to no other host: {x}", w.kind, w.name));
+                            continue;
+                        }
                         change("not started", |s| {
                             decide::give_back(s, id, &me, &why);
                             Ok(())
@@ -1295,6 +1337,23 @@ fn round(ctx: &Ctx, seq: u64, mem: &mut Mem) -> Result<(), String> {
     Ok(())
 }
 
+/// The workload an id of this node's own list names.
+fn of_id(id: &str) -> Option<Workload> {
+    let mut p = id.splitn(3, '/');
+    let (kind, part, name) = (p.next()?, p.next()?, p.next()?);
+    (!name.is_empty()).then(|| Workload { kind: kind.into(), part: part.into(), name: name.into(), ..Workload::default() })
+}
+
+/// How a workload is held still, and goes on: a container and a pod by one
+/// call, a stack by its containers.
+fn held_still(w: &Workload, d: Option<&Definition>) -> Vec<[Vec<String>; 2]> {
+    match w.kind.as_str() {
+        "container" => vec![[plan::pause(&w.name), plan::unpause(&w.name)]],
+        "pod" => vec![[plan::pod_act("pause", &w.name), plan::pod_act("unpause", &w.name)]],
+        _ => d.map(|d| d.containers.iter().map(|c| s(c, "/Name").trim_start_matches('/').to_string()).map(|n| [plan::pause(&n), plan::unpause(&n)]).collect()).unwrap_or_default(),
+    }
+}
+
 /// A HOST THAT STOOD STILL may have been fenced meanwhile and its containers
 /// started elsewhere: they are paused at once, until the store says where
 /// this host stands (the host watch does the same for its VMs).
@@ -1308,22 +1367,36 @@ fn guard(after: Duration) {
             continue;
         }
         let Ok(d) = dir() else { continue };
-        let Ok(st) = vvft_failover::read_at(&d) else { continue };
-        let ours: Vec<(Engine, String)> = st.containers.values().filter(|w| w.host == me && w.kind == "container").filter_map(|w| engine_here(&w.part).ok().map(|(_, e)| (e, w.name.clone()))).collect();
-        tell(&format!("this host stood still for {} s: {} container(s) are paused until the store says where they run", still.as_secs(), ours.len()));
-        for (e, n) in &ours {
-            let _ = e.call(&plan::pause(n));
+        let st = vvft_failover::read_at(&d);
+        // the store does not answer either: what this node itself wrote down as failing over
+        let mine: Vec<Workload> = match &st {
+            Ok(st) => st.containers.values().filter(|w| w.host == me).cloned().collect(),
+            Err(_) => marked_here().iter().filter_map(|id| of_id(id)).collect(),
+        };
+        let mut ours: Vec<(Engine, [Vec<String>; 2])> = Vec::new();
+        for w in &mine {
+            let Ok((_, e)) = engine_here(&w.part) else { continue };
+            for c in held_still(w, definition(w).ok().as_ref()) {
+                // one that was paused before stays so: it is not among those that go on
+                if e.call(&c[0]).is_ok() {
+                    ours.push((e.clone(), c));
+                }
+            }
         }
+        tell(&format!("this host stood still for {} s: {} failover container(s), pod(s) and stack(s) are paused until the store says where they run", still.as_secs(), mine.len()));
         loop {
             match vvft_failover::standing(&me, &d) {
                 Standing::In => {
-                    for (e, n) in &ours {
-                        let _ = e.call(&plan::unpause(n));
+                    for (e, c) in &ours {
+                        if let Err(x) = e.call(&c[1]) {
+                            tell(&format!("{} is still paused: {}", c[1].last().map(String::as_str).unwrap_or(""), x.message));
+                        }
                     }
                     break;
                 }
                 Standing::Fenced => {
-                    stop_own(Some(&st), "this host was fenced");
+                    let now = st.as_ref().ok().cloned().or_else(|| vvft_failover::read_at(&d).ok());
+                    stop_own(now.as_ref(), "this host was fenced");
                     break;
                 }
                 Standing::Unknown => std::thread::sleep(Duration::from_secs(1)),
@@ -1395,6 +1468,42 @@ mod tests {
     }
     fn image() -> Value {
         json!({ "RepoDigests": ["docker.io/library/nginx@sha256:1111111111111111111111111111111111111111111111111111111111111111"] })
+    }
+
+    // tests: watch failovers
+    #[test]
+    fn a_host_that_stood_still_holds_pods_and_stacks_too() {
+        let w = |id: &str| of_id(id).unwrap();
+        assert_eq!(held_still(&w("container/system/web"), None), vec![[plan::pause("web"), plan::unpause("web")]]);
+        assert_eq!(held_still(&w("pod/system/shop"), None), vec![[vec!["pod".to_string(), "pause".into(), "shop".into()], vec!["pod".to_string(), "unpause".into(), "shop".into()]]]);
+        let d = Definition { containers: vec![json!({ "Name": "/shop-db-1" }), json!({ "Name": "shop-web-1" })], ..Definition::default() };
+        assert_eq!(held_still(&w("stack/user/shop"), Some(&d)).iter().map(|c| c[0].last().unwrap().as_str()).collect::<Vec<_>>(), ["shop-db-1", "shop-web-1"]);
+        assert!(of_id("container/system").is_none() && of_id("").is_none());
+        // a container of the name that another project made is not the stack's
+        let def = json!({ "Config": { "Labels": { "com.docker.compose.project": "shop" } } });
+        assert!(same_stack(&def, &BTreeMap::from([("com.docker.compose.project".to_string(), "shop".to_string())])));
+        assert!(!same_stack(&def, &BTreeMap::new()) && !same_stack(&def, &BTreeMap::from([("com.docker.compose.project".to_string(), "other".to_string())])));
+        assert!(same_stack(&json!({}), &BTreeMap::new()), "a pod's containers carry no mark");
+    }
+
+    // tests: watch failovers
+    #[test]
+    fn a_workload_that_does_not_go_down_is_never_reported_as_down() {
+        use std::os::unix::fs::PermissionsExt;
+        let d = tempfile::tempdir().unwrap();
+        // an engine on which nothing can be stopped or removed, and everything is there
+        let p = d.path().join("podman");
+        std::fs::write(&p, "#!/bin/sh\ncase \"$*\" in *exists*) exit 0 ;; *'pod inspect'*) echo '[{\"Id\":\"p1\",\"Name\":\"shop\",\"State\":\"Running\",\"Containers\":[]}]' ;; *) echo 'Error: device or resource busy' >&2; exit 125 ;; esac\n").unwrap();
+        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let tools = vcft_podman::Tools { podman: p, ..crate::ops::tools() };
+        let e = Engine::new("podman:///user", tools).unwrap();
+        for id in ["container/user/web", "pod/user/shop"] {
+            for remove in [true, false] {
+                assert!(put_down(&e, &of_id(id).unwrap(), remove).unwrap_err().contains("busy"), "{id} {remove}");
+            }
+        }
+        // a stack whose definition cannot be read is not down either
+        assert!(put_down(&e, &of_id("stack/user/shop").unwrap(), true).is_err());
     }
 
     // tests: add failover

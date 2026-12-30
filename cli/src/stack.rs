@@ -59,15 +59,7 @@ fn load(engine: &str, name: &str, which: &str) -> Option<Stack> {
 
 /// A file of this account only (a definition may hold passwords).
 fn write(p: &Path, t: &str) -> Result<(), String> {
-    use std::io::Write as _;
-    use std::os::unix::fs::OpenOptionsExt as _;
-    let d = p.parent().unwrap_or(p);
-    let tmp = d.join(format!(".{}-{}", p.file_name().and_then(|f| f.to_str()).unwrap_or(""), std::process::id()));
-    std::fs::create_dir_all(d)
-        .and_then(|_| std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(&tmp))
-        .and_then(|mut f| f.write_all(t.as_bytes()))
-        .and_then(|_| std::fs::rename(&tmp, p))
-        .map_err(|e| format!("{}: {e}", p.display()))
+    std::fs::create_dir_all(p.parent().unwrap_or(p)).map_err(|e| e.to_string()).and_then(|_| fndn_prim::durable::atomic_write(p, t.as_bytes(), 0o600).map_err(|e| e.to_string())).map_err(|e| format!("{}: {e}", p.display()))
 }
 
 fn store(engine: &str, name: &str, which: &str, s: &Stack) -> Result<(), String> {
@@ -166,6 +158,28 @@ fn references(s: &Stack) -> Vec<String> {
     l
 }
 
+/// The names `podman kube play` gives the pods of a Kubernetes YAML: a Pod's
+/// own, a workload's with `-pod`.
+fn pod_names(yaml: &str) -> Vec<String> {
+    use serde::Deserialize as _;
+    serde_yaml::Deserializer::from_str(yaml)
+        .filter_map(|d| serde_yaml::Value::deserialize(d).ok())
+        .filter_map(|v| {
+            let n = v.get("metadata")?.get("name")?.as_str()?.to_string();
+            match v.get("kind")?.as_str()? {
+                "Pod" => Some(n),
+                "Deployment" | "DaemonSet" | "Job" => Some(format!("{n}-pod")),
+                _ => None,
+            }
+        })
+        .collect()
+}
+
+/// The engine's words for a thing another one still uses.
+fn in_use(why: &str) -> bool {
+    ["in use", "being used", "associated containers", "active endpoints"].iter().any(|w| why.contains(w))
+}
+
 // ── up ─────────────────────────────────────────────────────────────────
 
 /// Wait until a container is what is asked: started (its health where it has
@@ -249,8 +263,20 @@ impl Up<'_> {
         r.map(|_| ())
     }
 
+    /// Is the container of this name, if there is one, this stack's? One the
+    /// engine does not describe is not.
+    fn is_own(&self, container: &str) -> bool {
+        self.e.container(container).is_ok_and(|d| d.labels.get(PROJECT).is_some_and(|p| p == self.name))
+    }
+
     fn compose(&self, old: Option<&Stack>, s: &mut Stack) -> Result<Report, String> {
         let c = s.compose.clone();
+        // before anything is made: a name somebody else's container has
+        for x in &c.services {
+            if self.e.container_exists(&x.container) && !self.is_own(&x.container) {
+                return Err(format!("a container {} is there that is not this stack's: it is left as it is", x.container));
+            }
+        }
         let there = |kind: &str, n: &str| self.call(&[kind.into(), "inspect".into(), n.into()]).is_ok();
         for (kind, o) in c.networks.iter().map(|o| ("network", o)).chain(c.volumes.iter().map(|o| ("volume", o))) {
             if !there(kind, &o.name) {
@@ -314,7 +340,7 @@ impl Up<'_> {
         }
         // the services the new definition does not have any more
         for y in old.map(|o| o.compose.services.as_slice()).unwrap_or_default().iter().filter(|y| !c.services.iter().any(|x| x.container == y.container)) {
-            if self.e.container_exists(&y.container) {
+            if self.is_own(&y.container) {
                 self.call(&plan::rm(&y.container, true))?;
                 said.push((y.name.clone(), "removed".into()));
             }
@@ -356,7 +382,7 @@ impl Up<'_> {
             let _ = std::fs::remove_file(d.join(f));
         }
         for (f, t) in &s.files {
-            std::fs::create_dir_all(&d).and_then(|_| std::fs::write(d.join(f), t)).map_err(|e| format!("{}: {e}", d.join(f).display()))?;
+            std::fs::create_dir_all(&d).and_then(|_| fndn_prim::durable::atomic_write(&d.join(f), t.as_bytes(), 0o644).map_err(|e| std::io::Error::other(e.to_string()))).map_err(|e| format!("{}: {e}", d.join(f).display()))?;
         }
         self.systemctl(&["daemon-reload"])?;
         for (f, t) in &s.files {
@@ -382,6 +408,14 @@ impl Up<'_> {
 
     fn kube(&self, old: Option<&Stack>, s: &mut Stack) -> Result<Report, String> {
         let mut t = s.files.get("kube.yaml").cloned().unwrap_or_default();
+        // `--replace` takes away whatever pod has the name
+        for n in pod_names(&t) {
+            if let Ok(p) = self.e.pod(&n) {
+                if !old.is_some_and(|o| o.pod_ids.contains(&p.id)) && !s.pod_ids.contains(&p.id) {
+                    return Err(format!("a pod {n} is there that is not this stack's: it is left as it is"));
+                }
+            }
+        }
         for r in references(s) {
             let id = self.image_of(s, &r, &r)?;
             if self.pinned {
@@ -418,47 +452,85 @@ impl Up<'_> {
         Ok(said)
     }
 
-    /// Everything of it stopped and removed; the volumes on demand only.
-    fn down(&self, s: &Stack, volumes: bool) -> Result<(), String> {
+    /// Everything of it stopped and removed, the volumes on demand only: only
+    /// what is this stack's, by its mark, not by its name. What another
+    /// container still uses stays and is named; everything else that stays is
+    /// the error, when all of it was tried. `fresh`: a first start that failed
+    /// — its pods are known by their names alone.
+    fn down(&self, s: &Stack, volumes: bool, fresh: bool) -> Result<Vec<String>, String> {
+        let (mut left, mut errs): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
+        let mut away = |what: String, kind: &str, name: &str, c: &[String]| {
+            if let Err(w) = self.call(c) {
+                if self.call(&[kind, "inspect", name].map(String::from)).is_err() {
+                    // not there (any more)
+                } else if in_use(&w) {
+                    left.push(what);
+                } else {
+                    errs.push(format!("{what}: {w}"));
+                }
+            }
+        };
         match s.kind.as_str() {
             "compose" => {
-                for x in s.compose.services.iter().rev().filter(|x| self.e.container_exists(&x.container)) {
-                    self.call(&plan::rm(&x.container, true))?;
+                for x in s.compose.services.iter().rev().filter(|x| self.is_own(&x.container)) {
+                    away(format!("the container {}", x.container), "container", &x.container, &plan::rm(&x.container, true));
                 }
                 let made = |l: &[compose::Object]| l.iter().filter(|o| !o.create.is_empty()).map(|o| o.name.clone()).collect::<Vec<_>>();
                 for n in made(&s.compose.networks) {
-                    // one another container is on stays
-                    let _ = self.call(&plan::network_rm(&n, false));
+                    away(format!("the network {n}"), "network", &n, &plan::network_rm(&n, false));
                 }
                 if volumes {
                     for v in made(&s.compose.volumes) {
-                        let _ = self.call(&plan::volume_rm(&v, false));
+                        away(format!("the volume {v}"), "volume", &v, &plan::volume_rm(&v, false));
                     }
                     for (n, _) in &s.compose.secrets {
-                        let _ = self.call(&["secret", "rm", n].map(String::from));
+                        away(format!("the secret {n}"), "secret", n, &["secret", "rm", n].map(String::from));
                     }
                 }
             }
             "quadlet" => {
+                let mut stay = Vec::new();
                 for u in s.files.keys().filter_map(|f| unit(f)) {
-                    let _ = self.systemctl(&["stop", &u]);
+                    if let Err(w) = self.systemctl(&["stop", &u]) {
+                        // a unit systemd does not run (never made, ended) is stopped
+                        if self.systemctl(&["is-active", &u]).is_ok() {
+                            stay.push(format!("{u} runs on: {w}"));
+                        }
+                    }
                 }
-                let _ = std::fs::remove_dir_all(self.units_dir());
+                if !stay.is_empty() {
+                    // its files stay with it: systemd still knows how to stop it
+                    return Err(stay.join("; "));
+                }
+                match std::fs::remove_dir_all(self.units_dir()) {
+                    Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("{}: {e}", self.units_dir().display())),
+                    _ => {}
+                }
                 self.systemctl(&["daemon-reload"])?;
                 if volumes {
                     for v in s.files.iter().filter(|(f, _)| f.ends_with(".volume")) {
                         let n = v.1.lines().find_map(|l| l.trim().strip_prefix("VolumeName=")).map(|n| n.trim().to_string()).unwrap_or_else(|| format!("systemd-{}", v.0.trim_end_matches(".volume")));
-                        let _ = self.call(&plan::volume_rm(&n, false));
+                        away(format!("the volume {n}"), "volume", &n, &plan::volume_rm(&n, false));
                     }
                 }
             }
             _ => {
-                for p in &s.pods {
-                    let _ = self.call(&plan::pod_rm(p, true));
+                let mut pods = s.pods.clone();
+                if fresh {
+                    pods.extend(pod_names(s.files.get("kube.yaml").map(String::as_str).unwrap_or("")));
+                    pods.sort();
+                    pods.dedup();
+                }
+                for p in &pods {
+                    // another pod that has taken the name since is not this stack's
+                    let other = !fresh && !s.pod_ids.is_empty() && self.e.pod(p).is_ok_and(|x| !s.pod_ids.contains(&x.id));
+                    if !other {
+                        away(format!("the pod {p}"), "pod", p, &plan::pod_rm(p, true));
+                    }
                 }
             }
         }
-        Ok(())
+        if errs.is_empty() { Ok(left) } else { Err(format!("still there: {}", errs.join("; "))) }
     }
 }
 
@@ -487,16 +559,22 @@ pub(crate) fn bring_up(ctx: &Ctx, entry: &Entry, e: &Engine, name: &str, def: &V
 
 /// A failover stack's units stopped (a quadlet's: systemd would start them
 /// again); `remove` = taken down as `stop stack` does, its volumes kept.
-pub(crate) fn stop_units(e: &Engine, def: &Value, name: &str, remove: bool) {
-    let Ok(s) = serde_json::from_value::<Stack>(def.clone()) else { return };
+pub(crate) fn stop_units(e: &Engine, def: &Value, name: &str, remove: bool) -> Result<(), String> {
+    let s = serde_json::from_value::<Stack>(def.clone()).map_err(|x| format!("the definition of the stack {name} is not read: {x}"))?;
     let up = Up { e, name, limit: Duration::from_secs(60), pinned: false };
     if remove {
-        let _ = up.down(&s, false);
-    } else if s.kind == "quadlet" {
+        return up.down(&s, false, false).map(|_| ());
+    }
+    if s.kind == "quadlet" {
         for u in s.files.keys().filter_map(|f| unit(f)) {
-            let _ = up.systemctl(&["stop", &u]);
+            if let Err(w) = up.systemctl(&["stop", &u]) {
+                if up.systemctl(&["is-active", &u]).is_ok() {
+                    return Err(format!("{u} runs on: {w}"));
+                }
+            }
         }
     }
+    Ok(())
 }
 
 /// The unit systemd makes of a quadlet.
@@ -578,8 +656,8 @@ fn change(ctx: &Ctx, on: &On, mut s: Stack, pull: bool, pinned: bool, limit: Dur
                     Ok(_) => "; the former definition is back".to_string(),
                     Err(e) => format!("; the former definition did not come back either: {e}"),
                 },
-                None => match up.down(&s, false) {
-                    Ok(()) => "; what had started is removed".to_string(),
+                None => match up.down(&s, false, true) {
+                    Ok(_) => "; what had started is removed".to_string(),
                     Err(e) => format!("; what had started is not removed: {e}"),
                 },
             };
@@ -651,14 +729,15 @@ pub fn down(ctx: &Ctx, target: Option<&String>, delete: bool, force: bool) -> Do
         return preview(ctx, &on.engine, &on.uri, &calls, before, what);
     }
     let no = |why: String| failed(ctx, &on.uri, &why);
-    Up { e: &on.engine, name: &on.name, limit: Duration::ZERO, pinned: false }.down(&s, delete).map_err(no)?;
+    let left = Up { e: &on.engine, name: &on.name, limit: Duration::ZERO, pinned: false }.down(&s, delete, false).map_err(no)?;
+    let left = if left.is_empty() { String::new() } else { format!("{} stay: another container uses them", left.join(", ")) };
     if delete {
         std::fs::remove_dir_all(dir(&on.entry.uri, &on.name)).map_err(|e| no(e.to_string()))?;
-        return done(ctx, &on.uri, before, "deleted", "", Value::Null);
+        return done(ctx, &on.uri, before, "deleted", &left, Value::Null);
     }
     s.down = true;
     store(&on.entry.uri, &on.name, "current", &s).map_err(no)?;
-    done(ctx, &on.uri, before, "down", "its volumes and its definition stay", Value::Null)
+    done(ctx, &on.uri, before, "down", &format!("its volumes and its definition stay{}{left}", if left.is_empty() { "" } else { "; " }), Value::Null)
 }
 
 /// One engine's stacks: vcft's own, the compose projects and the systemd
@@ -746,6 +825,15 @@ mod tests {
         assert_eq!((of("shop")["kind"].as_str(), of("shop")["state"].as_str(), of("shop")["by"].as_str()), (Some("compose"), Some("1/2 running"), Some("others")));
         assert_eq!(of("shop")["containers"][0]["service"], "web");
         assert_eq!((of("job")["kind"].as_str(), of("job")["state"].as_str()), (Some("unit"), Some("0/1 running")));
+    }
+
+    // tests: apply stack
+    #[test]
+    fn the_pods_a_kubernetes_yaml_makes_are_known_by_name() {
+        let y = "apiVersion: v1\nkind: Pod\nmetadata: {name: web}\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api\n---\nkind: ConfigMap\nmetadata: {name: c}\n---\n";
+        assert_eq!(pod_names(y), ["web", "api-pod"]);
+        assert!(pod_names("").is_empty());
+        assert!(in_use("Error: volume data is being used by the following container(s): x") && !in_use("permission denied"));
     }
 
     // tests: apply stack, update stack, rollback stack

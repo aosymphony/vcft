@@ -2651,13 +2651,14 @@ commands:
 
           Copied out of the container by its engine (podman cp / docker cp
           <container>:<path> -, a tar stream read here) — nothing runs
-          in the container, no exec, no attach: what a viewer (the
-          permission read) may look at. A container stopped or running
-          alike. The listing stops after 64 MiB of the container's files
+          in the container, no exec, no attach. It asks for the
+          permission operate, as a console in the container does: a
+          container's files hold its passwords and keys. A container
+          stopped or running alike. The listing stops after 64 MiB of the container's files
           and says so — name a deeper directory. Podman and Docker; a
           Kubernetes container's files are copied through exec, so they
           are not offered there.
-        permission: read
+        permission: operate
         parameters:
           container:
             help: |-
@@ -6077,12 +6078,12 @@ commands:
 
           Copied out by the container's engine (podman cp / docker cp
           <container>:<path> -) — nothing runs in the container, no
-          exec: a viewer's way to read a configuration or a log file. Text
+          exec: the way to read a configuration or a log file. Text
           up to 1 MiB is shown; --file copies any file up to 1 GiB to a
           new file of this host (mode 0600). A directory is listed with
           `list files`; a link says where it points. Podman and Docker;
           not a Kubernetes container (its files are copied through exec).
-        permission: read
+        permission: operate
         parameters:
           container:
             help: |-
