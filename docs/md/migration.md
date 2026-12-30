@@ -13,7 +13,7 @@ topic: migration
 
 ## 1 · What it is
 
-- `migrate container` and `migrate pod` move a container, or a pod with its containers, to another Podman host.
+- `migrate container` and `migrate pod` move a container, or a pod with its containers, to another Podman host; `migrate stack` moves a compose stack that `apply stack` brought up.
 - It is a stop here and a start there: its processes start anew. Its memory and its open connections are not carried.
 - It is made there from the definition podman keeps of it — the one a failover starts it from — and compared with the one here.
 - It is removed here only after it runs there, and is healthy there where it has a health check.
@@ -64,23 +64,34 @@ topic: migration
 | Refused | What to do |
 |---|---|
 | a container in a pod | `migrate pod` |
-| a container of a compose project | `apply stack` on the other host, `delete stack` here |
+| a container of a compose project | `migrate stack` |
+| a stack of quadlets or of a Kubernetes YAML | `apply stack` on the other host, `delete stack` here; `migrate pod` for a pod of the YAML |
+| a stack that is down, or with a service that has no container | `update stack` first |
 | a container systemd makes (a quadlet) | its quadlet goes to the other host |
 | one started with `--rm`, one podman has no record of, one with a device of this host, a paused one | named with the reason |
 | a container whose class does not allow it (`estm.class.<class>.acts`, `estm.class.<class>.nodes`) | the estate's rule |
 | an AO family's own container | its family moves it |
 | a container of Kubernetes, OpenShift or Docker | its orchestrator reschedules it; a migration between Docker engines is not built |
 
-## 5 · A container that fails over
+## 5 · A stack
+
+- All its containers go in one move, with one way back: what fails for one of them takes back all of them there and starts all of them here again.
+- They are stopped here from the last to the first and started there in the order of the definition, each when the one before it runs (and is healthy). The services are down between the first stop and the last start.
+- They are made there from the stack's definition, which goes along: `update stack`, `stop stack` and `delete stack` work there from then on. The definition before the present one does not go along: `rollback stack` has none until the next change.
+- The networks it made are made there with the same words, and removed here. A secret it uses must be there.
+- A container that had ended (a one-time job) is made there and not run again.
+
+## 6 · A container that fails over
 
 - The estate names the one host that may run it. The move is said to the estate before anything is made there, and settled after it: the gate and the container watches of both nodes follow.
 - It goes only to a node whose container watch runs (`watch failovers`).
 - When its host fails during the move, the other host has it.
 
-## 6 · Examples
+## 7 · Examples
 
 ```sh
 aoex vcft migrate container --container podman+node://node1/system/web --host host:node2 --dry-run true
 aoex vcft migrate container --container podman+node://node1/system/web --host host:node2 --copy-storage true
 aoex vcft migrate pod --pod podman://kvm1/pod/shop --host podman://kvm2 --timeout 5m
+aoex vcft migrate stack --stack podman+node://node1/system/stack/shop --host host:node2 --copy-storage true
 ```

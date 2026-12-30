@@ -464,7 +464,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
                 timeout: one(sm, "timeout"),
             },
         ),
-        "migrate container" | "migrate pod" => moving::migrate(&ctx, path.rsplit(' ').next().unwrap_or("container"), &moving::Given { target: t, host: one(sm, "host"), copy: switch(sm, "copy-storage"), discard: switch(sm, "discard-changes"), timeout: one(sm, "timeout") }),
+        "migrate container" | "migrate pod" | "migrate stack" => moving::migrate(&ctx, path.rsplit(' ').next().unwrap_or("container"), &moving::Given { target: t, host: one(sm, "host"), copy: switch(sm, "copy-storage"), discard: switch(sm, "discard-changes"), timeout: one(sm, "timeout") }),
         "receive container" => moving::receive(&ctx, t, one(sm, "move"), one(sm, "step"), one(sm, "timeout")),
         "rollback container" => update::rollback(&ctx, t, one(sm, "timeout")),
         "update pod" => update::pod(&ctx, t, &many(sm, "image"), switch(sm, "pull"), one(sm, "timeout")),

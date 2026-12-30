@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # kinds: integration
-# tests: migrate container, migrate pod, receive container
+# tests: migrate container, migrate pod, migrate stack, receive container
 # A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one
 # estate (AO_NODE), each a stand-in engine; ao02 does its steps itself, asked
 # through its node API (fixtures/node-api-stand-in.py checks the signature as
@@ -108,6 +108,36 @@ no 'migrate pod' container --container "$a/app-a" --host host:ao02
 test ! -e "$STUB_DIR/p.app"
 test -e "$stub2/p.app"
 test -e "$stub2/c.app-a"
+
+# a stack moves as a whole, its definition with it; one of its containers alone does not
+mkdir -p shop
+printf 'services:\n  web:\n    image: docker.io/library/ubuntu:24.04\n    environment: {PASSWORD: hush-hush}\n    depends_on: [db]\n  db: {image: "docker.io/library/ubuntu:24.04", volumes: ["data:/data"]}\nvolumes: {data: {}}\n' > shop/compose.yaml
+"$bin" apply stack --source shop --engine "$a" > "$work/stack.txt" 2>&1 || { cat "$work/stack.txt" >&2; exit 1; }
+echo 'the orders' > "$STUB_DIR/vd.shop_data"
+no 'migrate stack' container --container "$a/shop-web-1" --host host:ao02 --copy-storage true
+no 'the volume shop_data is on this host' stack --stack "$a/stack/shop" --host host:ao02
+no 'vcft did not bring it up' stack --stack "$a/stack/nosuch" --host host:ao02 --copy-storage true
+"$bin" migrate stack --stack "$a/stack/shop" --host host:ao02 --copy-storage true --dry-run true > "$work/stack-dry.txt" 2>&1
+test ! -e "$stub2/c.shop-db-1"
+test "$(cstate shop-db-1) $(cstate shop-web-1)" = 'running running'
+# what does not start there: all of it is taken back, all of it runs here again
+echo 'the port is taken' > "$stub2/fail.start"
+no 'it runs here again' stack --stack "$a/stack/shop" --host host:ao02 --copy-storage true --timeout 5s
+rm "$stub2/fail.start"
+test "$(cstate shop-db-1) $(cstate shop-web-1)" = 'running running'
+test ! -e "$stub2/c.shop-db-1"; test ! -e "$stub2/c.shop-web-1"; test ! -e "$stub2/v.shop_data"
+from="$(wc -l < "$STUB_DIR/calls")"; from2="$(wc -l < "$stub2/calls")"
+"$bin" migrate stack --stack "$a/stack/shop" --host host:ao02 --copy-storage true --timeout 10s --output json > "$work/stack.json" 2> "$work/stack.txt" || { cat "$work/stack.txt" >&2; exit 1; }
+test "$(jq -r '"\(.ok)|\(.moved_to)|\(.copied_volumes[0])"' "$work/stack.json")" = "true|$b/stack/shop|shop_data"
+test "$(cat "$stub2/c.shop-db-1") $(cat "$stub2/c.shop-web-1")" = 'running running'
+test "$(cat "$stub2/vd.shop_data")" = 'the orders'
+test ! -e "$STUB_DIR/c.shop-db-1"; test ! -e "$STUB_DIR/c.shop-web-1"
+# stopped from the last to the first, started from the first to the last
+test "$(tail -n +$((from + 1)) "$STUB_DIR/calls" | grep '^stop' | grep -o 'shop-[a-z]*-1' | paste -sd' ')" = 'shop-web-1 shop-db-1'
+test "$(tail -n +$((from2 + 1)) "$stub2/calls" | grep '^start' | grep -o 'shop-[a-z]*-1' | paste -sd' ')" = 'shop-db-1 shop-web-1'
+! grep -q hush-hush "$STUB_DIR/calls" "$stub2/calls" "$work/stack.json" "$work/stack.txt" || exit 1
+"$bin" list stacks --engine "$a" --output json 2> /dev/null | jq -e '[.stacks[] | select(.name == "shop")] == []' > /dev/null
+test -n "$(find "$tmp" -path '*stacks*ao02*shop/current.json')"
 
 # 5 the steps on the other node
 for args in "--move ../x --step check" "--move nosuch --step check" "--move x --step all"; do
