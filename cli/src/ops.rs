@@ -875,11 +875,29 @@ pub fn show_volume(ctx: &Ctx, target: Option<&String>) -> Done {
     let reg = registry()?;
     let on = resolve(&reg, target, "volume")?;
     let v = on.engine.volume(&on.name).map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "volume", &on.name, &e))?;
-    let users: Vec<String> = on.engine.containers().map(|cs| cs.into_iter().filter(|c| c.mounts.iter().any(|_| true)).map(|c| c.name).collect()).unwrap_or_default();
-    // the containers that mount it, from their inspect (ps names the destinations only)
-    let mounted: Vec<String> = users.into_iter().filter(|n| on.engine.container(n).map(|d| d.mounts.iter().any(|m| m["name"] == on.name.as_str())).unwrap_or(false)).collect();
-    let text = format!("{} — {}\ndriver: {}\nmount point: {}\ncreated: {}\nlabels: {}\nmounted by: {}", on.name, on.uri, v.driver, v.mountpoint, v.created, fmt_labels(&v.labels), if mounted.is_empty() { "no container".into() } else { mounted.join(", ") });
-    ctx.report(&json!({ "uri": on.uri, "engine": on.entry.uri, "volume": v, "containers": mounted }), &text);
+    // the containers that mount it, from their inspect (ps names the destinations only);
+    // one that is not read is not "none"
+    let (mut mounted, mut unread) = (Vec::<String>::new(), String::new());
+    match on.engine.containers() {
+        Ok(cs) => {
+            for n in cs.into_iter().filter(|c| !c.mounts.is_empty()).map(|c| c.name) {
+                match on.engine.container(&n) {
+                    Ok(d) if d.mounts.iter().any(|m| m["name"] == on.name.as_str()) => mounted.push(n),
+                    Ok(_) => {}
+                    Err(e) if e.kind == vcft_podman::ErrorKind::NotFound => {}
+                    Err(e) => unread = format!("{n}: {e}"),
+                }
+            }
+        }
+        Err(e) => unread = e.to_string(),
+    }
+    let text = format!("{} — {}\ndriver: {}\nmount point: {}\ncreated: {}\nlabels: {}\nmounted by: {}", on.name, on.uri, v.driver, v.mountpoint, v.created, fmt_labels(&v.labels), match (mounted.is_empty(), unread.is_empty()) {
+        (true, true) => "no container".to_string(),
+        (true, false) => format!("not read: {unread}"),
+        (false, true) => mounted.join(", "),
+        (false, false) => format!("{} (more may; not read: {unread})", mounted.join(", ")),
+    });
+    ctx.report(&json!({ "uri": on.uri, "engine": on.entry.uri, "volume": v, "containers": mounted, "containers_unread": unread }), &text);
     Ok(())
 }
 

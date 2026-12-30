@@ -63,7 +63,11 @@ pub fn show_image(ctx: &Ctx, target: Option<&String>) -> Done {
     let reg = registry()?;
     let on = resolve(&reg, target, "image")?;
     let d = on.engine.image(&on.name).map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "image", &on.name, &e))?;
-    let users: Vec<String> = on.engine.containers().map(|cs| cs.into_iter().filter(|c| !c.infra && (c.image_id == d.id || d.repo_tags.contains(&c.image))).map(|c| c.name).collect()).unwrap_or_default();
+    // containers that are not read are not "none": who deletes the image reads this line
+    let (users, unread): (Vec<String>, String) = match on.engine.containers() {
+        Ok(cs) => (cs.into_iter().filter(|c| !c.infra && (c.image_id == d.id || d.repo_tags.contains(&c.image))).map(|c| c.name).collect(), String::new()),
+        Err(e) => (Vec::new(), e.to_string()),
+    };
     let software = crate::software::public("", &d.id);
     let text = format!(
         "{} — {}\nid: {}\ndigest: {}\nnames: {}\n{}/{}, {}, {} layer(s), created {}\ncommand: {}\nlabels: {}\ncontainers: {}\nsoftware: {}",
@@ -79,10 +83,10 @@ pub fn show_image(ctx: &Ctx, target: Option<&String>) -> Done {
         d.created,
         [d.entrypoint.join(" "), d.command.join(" ")].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(" "),
         ops::fmt_labels(&d.labels),
-        if users.is_empty() { "none".into() } else { users.join(", ") },
+        if !unread.is_empty() { format!("not read: {unread}") } else if users.is_empty() { "none".into() } else { users.join(", ") },
         crate::software::line(&software)
     );
-    ctx.report(&json!({ "uri": on.uri, "engine": on.entry.uri, "image": d, "containers": users, "software": software }), &text);
+    ctx.report(&json!({ "uri": on.uri, "engine": on.entry.uri, "image": d, "containers": users, "containers_unread": unread, "software": software }), &text);
     Ok(())
 }
 

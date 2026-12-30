@@ -52,6 +52,24 @@ rm "$STUB_DIR/fail.commit"
 "$bin" list snapshots --container "$e/web" > "$work/snapshots.txt" 2>&1
 grep -qx 'no snapshot' "$work/snapshots.txt"
 
+# the containers are not read: an image or a volume is not called unused
+echo 'reading the store: input/output error' > "$STUB_DIR/fail.ps"
+"$bin" create volume --volume "$e/volume/kept" > /dev/null 2>&1
+"$bin" show volume --volume "$e/volume/kept" > "$work/volume.txt" 2>&1
+grep -q 'mounted by: not read: .*input/output error' "$work/volume.txt"
+rm "$STUB_DIR/fail.ps"
+# the images are not read: no snapshot is overwritten, "no snapshot" is not said
+"$bin" create snapshot --container "$e/web" --name kept > /dev/null 2>&1
+echo 'reading the store: input/output error' > "$STUB_DIR/fail.images"
+: > "$STUB_DIR/calls"
+rc=0; "$bin" create snapshot --container "$e/web" --name kept > "$work/again.txt" 2>&1 || rc=$?
+test "$rc" = 1
+if grep -Eq '(^|\|)commit\|' "$STUB_DIR/calls"; then echo "engine-failures.sh: the snapshot kept was overwritten" >&2; exit 1; fi
+rc=0; "$bin" list snapshots --container "$e/web" > "$work/unread.txt" 2>&1 || rc=$?
+test "$rc" = 1
+rm "$STUB_DIR/fail.images"
+"$bin" delete snapshot --container "$e/web" --name kept > /dev/null 2>&1
+
 # the socket is gone: every command names the engine and its reason
 touch "$STUB_DIR/unreachable"
 rc=0; "$bin" stop container --container "$e/web" > "$work/gone-stop.txt" 2>&1 || rc=$?

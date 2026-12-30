@@ -69,10 +69,11 @@ pub fn checkpoint_dir(on: &On) -> PathBuf {
 
 /// The snapshots of a container (`uri`) on its engine: commits from the
 /// images, checkpoints from their records; newest first.
-pub fn of(engine: &Engine, uri_: &str, dir: Option<&PathBuf>) -> Vec<Value> {
+/// (An engine whose images are not read is an error: "no snapshot" would let
+/// a second one of the same name take the first one's image name away.)
+pub fn of(engine: &Engine, uri_: &str, dir: Option<&PathBuf>) -> vcft_podman::Result<Vec<Value>> {
     let mut out: Vec<Value> = engine
-        .images()
-        .unwrap_or_default()
+        .images()?
         .into_iter()
         .filter(|m| label(&m.labels, "of").map(String::as_str) == Some(uri_) && is_snapshot_image(m))
         .map(|m| {
@@ -95,7 +96,7 @@ pub fn of(engine: &Engine, uri_: &str, dir: Option<&PathBuf>) -> Vec<Value> {
         }
     }
     out.sort_by(|a, b| b["at"].as_str().unwrap_or("").cmp(a["at"].as_str().unwrap_or("")));
-    out
+    Ok(out)
 }
 
 pub fn table(rows: &[Value]) -> String {
@@ -108,18 +109,23 @@ pub fn table(rows: &[Value]) -> String {
 
 pub fn list(ctx: &Ctx, target: Option<&String>) -> Done {
     let reg = registry()?;
+    let mut unreached: Vec<Value> = Vec::new();
     let rows: Vec<Value> = match target.map(|t| t.trim()).filter(|t| !t.is_empty()) {
         Some(_) => {
             let on = resolve(&reg, target, "container")?;
             let dir = checkpoint_dir(&on);
-            of(&on.engine, &on.uri, Some(&dir))
+            of(&on.engine, &on.uri, Some(&dir)).map_err(|e| ops::engine_failed(&ctx.command, &on.uri, &on.entry.uri, "container", &on.name, &e))?
         }
         None => {
             // every container's: the commits by their label, the checkpoints by their records
             let mut all = Vec::new();
             for e in reg.listed() {
                 if let Ok((en, x)) = ops::podman(&reg, &e.uri) {
-                    for m in x.images().unwrap_or_default().into_iter().filter(is_snapshot_image) {
+                    let images = x.images().unwrap_or_else(|f| {
+                        unreached.push(json!({ "engine": en.uri, "reason": f.to_string() }));
+                        Vec::new()
+                    });
+                    for m in images.into_iter().filter(is_snapshot_image) {
                         let uri_ = label(&m.labels, "of").cloned().unwrap_or_default();
                         let l = |k: &str| label(&m.labels, k).cloned().unwrap_or_default();
                         all.push(json!({ "name": label(&m.labels, "").cloned().unwrap_or_default(), "kind": "commit", "of": uri_, "at": l("at"), "by": l("by"), "retention": l("retention"), "image": m.names.first().cloned().unwrap_or_default(), "bytes": m.size }));
@@ -138,9 +144,9 @@ pub fn list(ctx: &Ctx, target: Option<&String>) -> Done {
             all
         }
     };
-    let of_txt = target.map(|t| format!(" of {}", t.trim())).unwrap_or_default();
+    let of_txt = format!("{}{}", target.map(|t| format!(" of {}", t.trim())).unwrap_or_default(), ops::unreached_note(&unreached));
     say(msgs::SNAPSHOTS, &[("count", &rows.len().to_string()), ("of", &of_txt)]);
-    ctx.report(&json!({ "snapshots": rows }), &if rows.is_empty() { "no snapshot".to_string() } else { table(&rows) });
+    ctx.report(&json!({ "snapshots": rows, "unreached": unreached }), &if rows.is_empty() { "no snapshot".to_string() } else { table(&rows) });
     Ok(())
 }
 
@@ -153,14 +159,14 @@ pub fn snapshot_name(name: Option<&String>) -> Result<String, u8> {
 }
 
 /// The snapshot of that name, if the container has one.
-fn lookup(on: &On, name: &str) -> Option<Value> {
+fn lookup(ctx: &Ctx, on: &On, name: &str) -> Result<Option<Value>, u8> {
     let dir = checkpoint_dir(on);
-    of(&on.engine, &on.uri, Some(&dir)).into_iter().find(|s| s["name"] == name)
+    Ok(of(&on.engine, &on.uri, Some(&dir)).map_err(|e| ops::engine_failed(&ctx.command, &on.uri, &on.entry.uri, "container", &on.name, &e))?.into_iter().find(|s| s["name"] == name))
 }
 
 /// The snapshot of that name, or exit 1 saying there is none.
-fn find(on: &On, name: &str) -> Result<Value, u8> {
-    lookup(on, name).ok_or_else(|| {
+fn find(ctx: &Ctx, on: &On, name: &str) -> Result<Value, u8> {
+    lookup(ctx, on, name)?.ok_or_else(|| {
         say(msgs::NO_SNAPSHOT, &[("name", name), ("target", &on.uri)]);
         1
     })
@@ -170,7 +176,7 @@ pub fn show(ctx: &Ctx, target: Option<&String>, name: Option<&String>) -> Done {
     let reg = registry()?;
     let on = resolve(&reg, target, "container")?;
     let n = snapshot_name(name)?;
-    let s = find(&on, &n)?;
+    let s = find(ctx, &on, &n)?;
     let text = format!(
         "{} of {} — {}\ntaken {} by {}\nretention: {}\n{}: {} ({})",
         n,
@@ -221,7 +227,7 @@ pub fn create(ctx: &Ctx, target: Option<&String>, name: Option<&String>, kind: O
     }
     let d = container::read(ctx, &on)?;
     not_owned(ctx, &on.uri, &d.labels)?;
-    if lookup(&on, &n).is_some() {
+    if lookup(ctx, &on, &n)?.is_some() {
         return Err(refuse(ctx, &on.uri, &format!("a snapshot {n} exists already")));
     }
     let by = events::caller();
@@ -278,7 +284,7 @@ pub fn act(ctx: &Ctx, target: Option<&String>, name: Option<&String>, revert: bo
     let reg = registry()?;
     let on = resolve(&reg, target, "container")?;
     let n = snapshot_name(name)?;
-    let s = find(&on, &n)?;
+    let s = find(ctx, &on, &n)?;
     let kind = s["kind"].as_str().unwrap_or("commit").to_string();
     if !revert {
         if kind == "commit" {
