@@ -5,6 +5,7 @@
 name: list base-images
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   List the catalogue of official base images (ubuntu, debian, alpine, fedora, rockylinux, almalinux, opensuse)

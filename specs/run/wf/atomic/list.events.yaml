@@ -5,6 +5,7 @@
 name: list events
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   List vcft's own events: every change it made or refused, every console session, who asked, how it ended

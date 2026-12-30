@@ -5,6 +5,7 @@
 name: show container
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   One container: its image, state, command, limits, mounts, ports, networks, labels and owner

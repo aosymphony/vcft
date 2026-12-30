@@ -5,6 +5,7 @@
 name: probe engine
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   Ask an engine whether it runs (running, stopped, not installed, unknown)

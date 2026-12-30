@@ -5,6 +5,7 @@
 name: show registry
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   One registry: its address, its connection, its kind (Harbor, Quay, else the distribution API)

@@ -5,6 +5,7 @@
 name: list containers
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   List the containers of the estate in one table: node, engine, container, image and digest, state, uptime, ports, CPU and memory, pod or workload, class, owner, labels

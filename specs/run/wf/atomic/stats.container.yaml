@@ -5,6 +5,7 @@
 name: stats container
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   A container's CPU, memory, I/O and network use

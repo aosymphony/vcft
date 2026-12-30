@@ -5,6 +5,7 @@
 name: show image
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   One image: its digest, size, layers, labels, history, the containers made from it

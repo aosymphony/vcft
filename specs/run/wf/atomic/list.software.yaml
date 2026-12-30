@@ -5,6 +5,7 @@
 name: list software
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   List the software of a container or an image as it was last read: its operating system, its application, its packages, each with where its version was read

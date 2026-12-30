@@ -5,6 +5,7 @@
 name: status container
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   A container's state, its exit code and its health check

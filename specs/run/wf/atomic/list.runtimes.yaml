@@ -5,6 +5,7 @@
 name: list runtimes
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   List the runtime classes of an engine (crun, runc, kata, runsc, youki, wasm …)

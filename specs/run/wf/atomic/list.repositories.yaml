@@ -5,6 +5,7 @@
 name: list repositories
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   The repositories a registry holds

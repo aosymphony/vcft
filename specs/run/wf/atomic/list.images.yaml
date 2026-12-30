@@ -5,6 +5,7 @@
 name: list images
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   List the images of the registered engines

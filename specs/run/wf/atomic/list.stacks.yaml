@@ -5,6 +5,7 @@
 name: list stacks
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   List the stacks an engine runs (compose projects, quadlet units, kube plays)

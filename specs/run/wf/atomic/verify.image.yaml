@@ -5,6 +5,7 @@
 name: verify image
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   Check that an image is signed with a key

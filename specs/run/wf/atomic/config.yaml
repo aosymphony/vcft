@@ -5,6 +5,7 @@
 name: config
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   The settings of vcft and the value each has here

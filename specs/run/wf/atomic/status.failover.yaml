@@ -5,6 +5,7 @@
 name: status failover
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   The hosts of container failover, their container watches, and the orchestrators that reschedule by themselves

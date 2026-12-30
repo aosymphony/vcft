@@ -5,6 +5,7 @@
 name: list platforms
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   List the platforms — the container engines under management — and every provider vcft offers

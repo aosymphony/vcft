@@ -5,6 +5,7 @@
 name: show network
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   One network: its driver, subnet and the containers on it

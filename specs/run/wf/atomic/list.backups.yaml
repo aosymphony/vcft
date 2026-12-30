@@ -5,6 +5,7 @@
 name: list backups
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   List the backups prot holds of the containers, volumes and pods

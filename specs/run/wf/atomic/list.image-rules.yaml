@@ -5,6 +5,7 @@
 name: list image-rules
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   List the image rules: what an image must have before a container starts from it

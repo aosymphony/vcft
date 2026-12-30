@@ -5,6 +5,7 @@
 name: info
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   What vcft is, and which of its commands are built

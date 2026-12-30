@@ -5,6 +5,7 @@
 name: list engines
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   List the engines vcft manages and the state of each

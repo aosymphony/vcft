@@ -5,6 +5,7 @@
 name: show snapshot
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   One snapshot: its kind, when, what it holds, its owner and retention

@@ -5,6 +5,7 @@
 name: show pod
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   One pod: its containers, its network, its state

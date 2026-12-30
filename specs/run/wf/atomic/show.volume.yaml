@@ -5,6 +5,7 @@
 name: show volume
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   One volume: its driver, its mount point, the containers that mount it
