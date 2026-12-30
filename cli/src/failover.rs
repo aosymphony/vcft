@@ -1291,6 +1291,12 @@ fn round(ctx: &Ctx, seq: u64, mem: &mut Mem) -> Result<(), String> {
                     tell(&format!("the {} {} does not start here (try {n}): {why}", w.kind, w.name));
                     if *n >= 3 {
                         mem.tries.remove(id);
+                        // another host takes it only when nothing of it is left here: a start
+                        // that was not answered in time may still end
+                        if let Err(x) = put_down(&e, w, true) {
+                            not_down(id, &format!("the {} {} does not start on {me} and is NOT put down there: it is given to no other host: {x}", w.kind, w.name));
+                            continue;
+                        }
                         change("not started", |s| {
                             decide::give_back(s, id, &me, &why);
                             Ok(())
