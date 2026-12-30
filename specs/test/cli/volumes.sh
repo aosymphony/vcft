@@ -44,3 +44,19 @@ grep -q 'volume podman:///user/volume/data1 deleted' "$work/delete.txt"
 test ! -e "$STUB_DIR/v.data1"
 rc=0; "$bin" delete volume --volume data1 > "$work/delete-none.txt" 2>&1 || rc=$?
 test "$rc" = 1
+
+# a volume containers use: refused; with --force they are named, and an AO family's own keep it
+"$bin" create volume --volume used > /dev/null 2>&1
+"$bin" run container --container app --image docker.io/library/ubuntu:24.04 --volume used:/d > /dev/null 2>&1
+rc=0; "$bin" delete volume --volume used > "$work/used.txt" 2>&1 || rc=$?
+test "$rc" = 1; grep -q 'containers use it (app)' "$work/used.txt"
+"$bin" delete volume --volume used --force true --dry-run true > "$work/used-dry.txt" 2>&1
+grep -q 'with it the containers app (running)' "$work/used-dry.txt"; test -e "$STUB_DIR/c.app"
+rc=0; "$bin" import volume --volume used --source "$work/in.tar" > "$work/used-import.txt" 2>&1 || rc=$?
+test "$rc" = 1; grep -q 'running containers use it (app)' "$work/used-import.txt"; test ! -e "$STUB_DIR/vd.used"
+echo 'ao.owner=prot' > "$STUB_DIR/l.app"
+rc=0; "$bin" delete volume --volume used --force true > "$work/used-owned.txt" 2>&1 || rc=$?
+test "$rc" = 1; test -e "$STUB_DIR/c.app"; test -e "$STUB_DIR/v.used"
+rm "$STUB_DIR/l.app"
+"$bin" delete volume --volume used --force true > "$work/used-gone.txt" 2>&1
+test ! -e "$STUB_DIR/v.used"; test ! -e "$STUB_DIR/c.app"

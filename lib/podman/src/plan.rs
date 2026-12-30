@@ -339,6 +339,10 @@ pub fn network_rm(name: &str, force: bool) -> Vec<String> {
     a.push(name.into());
     a
 }
+/// a container taken off a network (it stays, as it is)
+pub fn network_disconnect(network: &str, container: &str) -> Vec<String> {
+    v(&["network", "disconnect", "--force", network, container])
+}
 pub fn pod_create(name: &str, publish: &[String], labels: &[(String, String)]) -> Vec<String> {
     let mut a = v(&["pod", "create", "--name", name]);
     for x in publish {

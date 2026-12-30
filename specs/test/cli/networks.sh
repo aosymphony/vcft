@@ -31,3 +31,12 @@ grep -q 'network podman:///user/network/net1 deleted' "$work/delete.txt"
 test ! -e "$STUB_DIR/net.net1"
 rc=0; "$bin" delete network --network net1 > "$work/delete-none.txt" 2>&1 || rc=$?
 test "$rc" = 1
+
+# --force takes the containers off the network: they stay
+"$bin" create network --network busy > /dev/null 2>&1
+container app running; echo app > "$STUB_DIR/netc.busy"
+rc=0; "$bin" delete network --network busy > "$work/busy.txt" 2>&1 || rc=$?
+test "$rc" = 1; grep -q 'containers are on it (app)' "$work/busy.txt"
+"$bin" delete network --network busy --force true > "$work/busy-gone.txt" 2>&1
+test ! -e "$STUB_DIR/net.busy"; test "$(cstate app)" = running
+grep -qx 'network|disconnect|--force|busy|app' <<<"$(calls)"

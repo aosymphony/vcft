@@ -10,7 +10,7 @@
 #               n.<key> its name; il.<key> its labels
 #   diff.<name> what it wrote into its own layer (podman diff's JSON)
 #   v.<name>    a volume — its labels; vd.<name> its data (what import put)
-#   net.<name>  a network — its subnet
+#   net.<name>  a network — its subnet; netc.<name> the containers on it (a line each)
 #   p.<name>    a pod — its state word
 # $STUB_DIR/unreachable makes every call fail as a socket that is not
 # there; $STUB_DIR/rootful makes the engine rootful; $STUB_DIR/index-digest
@@ -152,23 +152,30 @@ case "$1" in
       create) shift 2; : > "$D/v.pending"; while [ $# -gt 1 ]; do [ "$1" = --label ] && { echo "$2" >> "$D/v.pending"; shift 2; continue; }; shift; done
         [ -e "$D/v.$1" ] && { rm -f "$D/v.pending"; echo "Error: volume with name $1 already exists: volume already exists" >&2; exit 125; }
         mv "$D/v.pending" "$D/v.$1"; echo "$1" ;;
-      rm) n="${@: -1}"; [ -e "$D/v.$n" ] || { echo "Error: no such volume $n" >&2; exit 1; }; rm -f "$D/v.$n" "$D/vd.$n"; echo "$n" ;;
+      rm) n="${@: -1}"; [ -e "$D/v.$n" ] || { echo "Error: no such volume $n" >&2; exit 1; }
+        # --force deletes the containers that use it, as podman does; without it they keep it
+        for f in "$D"/w.*; do [ -f "$f" ] && grep -qE -e "^(--volume=)?$n:" "$f" || continue; c="${f##*/w.}"
+          case " $* " in *" --force "*) rm -f "$D/c.$c" "$D/l.$c" "$D/img.$c" "$D/w.$c" "$D/e.$c" ;; *) echo "Error: volume $n is being used by the following container(s): $c: volume is being used" >&2; exit 2 ;; esac; done
+        rm -f "$D/v.$n" "$D/vd.$n"; echo "$n" ;;
       export) n="${@: -1}"; [ -e "$D/v.$n" ] || { echo "Error: no such volume $n" >&2; exit 125; }
         if [ -e "$D/vd.$n" ]; then cp "$D/vd.$n" "$4"; else printf 'volume %s\n' "$n" > "$4"; fi ;;
       import) [ -e "$D/v.$3" ] || { echo "Error: no such volume $3" >&2; exit 125; }; [ -r "$4" ] || { echo "Error: open $4: no such file or directory" >&2; exit 125; }; cp "$4" "$D/vd.$3" ;;
       *) echo "Error: stub: volume $2" >&2; exit 125 ;;
     esac ;;
   network)
-    net_json() { printf '{"name":"%s","id":"netid-%s","driver":"bridge","network_interface":"podman1","created":"2026-11-18T12:58:45.535006121+01:00","subnets":[{"subnet":"%s","gateway":"%s"}],"ipv6_enabled":false,"internal":%s,"dns_enabled":true,"labels":{},"containers":{}}' "$1" "$1" "$(sed -n 1p "$D/net.$1")" "$(sed -n 1p "$D/net.$1" | sed 's|0/[0-9]*$|1|')" "$(sed -n 2p "$D/net.$1")"; }
+    net_json() { printf '{"name":"%s","id":"netid-%s","driver":"bridge","network_interface":"podman1","created":"2026-11-18T12:58:45.535006121+01:00","subnets":[{"subnet":"%s","gateway":"%s"}],"ipv6_enabled":false,"internal":%s,"dns_enabled":true,"labels":{},"containers":{%s}}' "$1" "$1" "$(sed -n 1p "$D/net.$1")" "$(sed -n 1p "$D/net.$1" | sed 's|0/[0-9]*$|1|')" "$(sed -n 2p "$D/net.$1")" "$(awk '{printf "%s\"id-%s\":{\"name\":\"%s\",\"interfaces\":{}}", (NR > 1 ? "," : ""), $1, $1}' "$D/netc.$1" 2>/dev/null)"; }
     case "$2" in
       ls) printf '['; first=1; for f in "$D"/net.*; do [ -e "$f" ] || continue; [ $first = 1 ] || printf ','; first=0; net_json "${f##*/net.}"; done; echo ']' ;;
       inspect) [ -e "$D/net.$3" ] || { echo "Error: unable to find network with name or ID $3: network not found" >&2; exit 125; }; printf '['; net_json "$3"; echo ']' ;;
       exists) [ -e "$D/net.$3" ] || exit 1 ;;
+      disconnect) n="${@: -2:1}"; c="${@: -1}"; grep -vx "$c" "$D/netc.$n" > "$D/netc.left" 2>/dev/null; mv "$D/netc.left" "$D/netc.$n" ;;
       create) shift 2; subnet="10.89.0.0/24"; internal=false
         while [ $# -gt 1 ]; do case "$1" in --*=*) shift ;; --subnet) subnet="$2"; shift 2 ;; --internal) internal=true; shift ;; --label) shift 2 ;; *) shift ;; esac; done
         [ -e "$D/net.$1" ] && { echo "Error: network name $1 already used: network already exists" >&2; exit 125; }
         printf '%s\n%s\n' "$subnet" "$internal" > "$D/net.$1"; echo "$1" ;;
-      rm) n="${@: -1}"; [ -e "$D/net.$n" ] || { echo "Error: unable to find network with name or ID $n: network not found" >&2; exit 1; }; rm -f "$D/net.$n"; echo "$n" ;;
+      rm) n="${@: -1}"; [ -e "$D/net.$n" ] || { echo "Error: unable to find network with name or ID $n: network not found" >&2; exit 1; }
+        if [ -s "$D/netc.$n" ]; then case " $* " in *" --force "*) while read -r c; do rm -f "$D/c.$c"; done < "$D/netc.$n" ;; *) echo "Error: \"$n\" has associated containers with it: network is being used" >&2; exit 2 ;; esac; fi
+        rm -f "$D/net.$n" "$D/netc.$n"; echo "$n" ;;
       *) echo "Error: stub: network $2" >&2; exit 125 ;;
     esac ;;
   pod)

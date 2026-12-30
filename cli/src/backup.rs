@@ -96,11 +96,36 @@ fn chains() -> PathBuf {
     ops::data_dir("", "prot/chains/container")
 }
 
-fn chain_of(given: Option<&String>, kind: &str, name: &str) -> String {
+/// Whose the chain `<name>` is: the URI of the object whose backup made it.
+fn owner_file(name: &str) -> PathBuf {
+    chains().join(".of").join(name)
+}
+
+/// The chain given, else the object's own under prot's chains: `<name>`, and
+/// for an object of the same name on ANOTHER engine `<name>@<engine>` — two
+/// containers of one name are two containers.
+fn chain_of(given: Option<&String>, kind: &str, on: &On) -> String {
     match text(given) {
-        c if c.is_empty() => chains().join(if kind == "container" { name.to_string() } else { format!("{kind}-{name}") }).display().to_string(),
+        c if c.is_empty() => {
+            let n = if kind == "container" { on.name.clone() } else { format!("{kind}-{}", on.name) };
+            let other = std::fs::read_to_string(owner_file(&n)).is_ok_and(|o| !o.trim().is_empty() && o.trim() != on.uri);
+            let e: String = on.entry.uri.chars().map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' }).collect();
+            chains().join(if other { format!("{n}@{e}") } else { n }).display().to_string()
+        }
         c => c,
     }
+}
+
+/// The chain's owner written down by its first backup.
+fn owned_by(chain: &str, uri: &str) -> Result<(), String> {
+    let c = Path::new(chain);
+    let (Some(n), true) = (c.file_name().and_then(|n| n.to_str()), c.parent() == Some(chains().as_path())) else { return Ok(()) };
+    let f = owner_file(n);
+    if f.exists() {
+        return Ok(());
+    }
+    std::fs::create_dir_all(f.parent().unwrap_or(&f)).map_err(|e| format!("{}: {e}", f.display()))?;
+    fndn_prim::durable::atomic_write(&f, uri.as_bytes(), 0o644).map_err(|e| format!("{}: {e}", f.display()))
 }
 
 /// A container's, a volume's or a pod's URI, or `<name>`, `volume/<name>`, `pod/<name>`.
@@ -111,15 +136,27 @@ fn kind_of(t: &str) -> (&'static str, String) {
     }
 }
 
-/// A directory of this run's own, gone with it.
-struct Place(PathBuf);
+/// A directory of this run's own, gone with it. Its lock is held as long as
+/// the run lives: a directory whose lock is free was left by one that died.
+struct Place(PathBuf, #[allow(dead_code)] std::fs::File);
 impl Place {
     fn new(what: &str) -> Result<Place, String> {
         use std::os::unix::fs::DirBuilderExt;
-        let p = ops::data_dir("", "vcft/backup").join(what);
+        let base = ops::data_dir("", "vcft/backup");
+        std::fs::DirBuilder::new().recursive(true).mode(0o700).create(&base).map_err(|e| format!("{}: {e}", base.display()))?;
+        let p = base.join(format!("{what}.{}", std::process::id()));
+        // the lock lies beside it: it is not part of what is backed up
+        let f = base.join(format!("{what}.{}.lock", std::process::id()));
+        let said = |e: std::io::Error| format!("{}: {e}", p.display());
+        let lock = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(&f).map_err(said)?;
+        lock.try_lock().map_err(|e| format!("{}: {e}", f.display()))?;
         let _ = std::fs::remove_dir_all(&p);
-        std::fs::DirBuilder::new().recursive(true).mode(0o700).create(&p).map_err(|e| format!("{}: {e}", p.display()))?;
-        Ok(Place(p))
+        std::fs::DirBuilder::new().mode(0o700).create(&p).map_err(said)?;
+        Ok(Place(p, lock))
+    }
+    /// Which containers this run holds still, on which engine — beside it.
+    fn held(&self) -> PathBuf {
+        self.0.with_extension(format!("{}.held", std::process::id()))
     }
     fn at(&self, f: &str) -> String {
         self.0.join(f).display().to_string()
@@ -128,6 +165,44 @@ impl Place {
 impl Drop for Place {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
+        let _ = std::fs::remove_file(self.held());
+        let _ = std::fs::remove_file(self.0.with_extension(format!("{}.lock", std::process::id())));
+    }
+}
+
+/// AFTER A RUN THAT DIED (killed, the host restarted): the containers it held
+/// still go on, its directory goes. Only one whose lock is free.
+fn sweep(reg: &crate::registry::Registry) {
+    let base = ops::data_dir("", "vcft/backup");
+    for f in std::fs::read_dir(&base).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "lock")) {
+        let Ok(l) = std::fs::OpenOptions::new().write(true).open(&f) else { continue };
+        if l.try_lock().is_err() {
+            continue;
+        }
+        let place = f.with_extension("");
+        let held = f.with_extension("held");
+        let mut went_on = true;
+        if let Some(h) = std::fs::read(&held).ok().and_then(|t| serde_json::from_slice::<Value>(&t).ok()) {
+            let engine = ops::engine_of(reg, Some(&s(&h, "/engine").to_string())).ok();
+            for n in h["names"].as_array().into_iter().flatten().filter_map(Value::as_str) {
+                let done = engine.as_ref().map(|(_, e)| match e.container(n) {
+                    // only one that is still as the run left it
+                    Ok(d) if matches!((s(&h, "/go_on"), d.state.as_str()), ("unpause", "paused") | ("start", "exited" | "stopped")) => e.call(&to(&[s(&h, "/go_on"), n])).map(|_| ()).map_err(|x| x.message),
+                    Ok(_) => Ok(()),
+                    Err(x) if x.kind == vcft_podman::ErrorKind::NotFound => Ok(()),
+                    Err(x) => Err(x.message),
+                });
+                if let Some(Err(why)) = &done {
+                    say(msgs::FAILED, &[("command", s(&h, "/go_on")), ("target", n), ("reason", why)]);
+                }
+                went_on &= matches!(done, Some(Ok(())));
+            }
+        }
+        if went_on {
+            let _ = std::fs::remove_dir_all(&place);
+            let _ = std::fs::remove_file(&held);
+            let _ = std::fs::remove_file(&f);
+        }
     }
 }
 
@@ -150,7 +225,7 @@ impl Drop for Held<'_> {
 }
 
 /// Every running container that uses one of these volumes held still.
-fn hold<'a>(e: &'a Engine, volumes: &BTreeMap<String, String>, consistency: &str) -> Result<Held<'a>, String> {
+fn hold<'a>(e: &'a Engine, engine: &str, place: &Place, volumes: &BTreeMap<String, String>, consistency: &str) -> Result<Held<'a>, String> {
     let (act, go_on) = if consistency == "stop" { ("stop", "start") } else { ("pause", "unpause") };
     let mut h = Held { engine: e, go_on, names: Vec::new() };
     if consistency == "crash" {
@@ -159,6 +234,9 @@ fn hold<'a>(e: &'a Engine, volumes: &BTreeMap<String, String>, consistency: &str
     for v in volumes.keys() {
         for id in call(e, &to(&["ps", "--quiet", "--filter", &format!("volume={v}"), "--filter", "status=running"]))?.split_whitespace() {
             if !h.names.iter().any(|n| n == id) {
+                // written down before it is done: a run that dies here is made good by the next one
+                let names: Vec<&str> = h.names.iter().map(String::as_str).chain([id]).collect();
+                fndn_prim::durable::atomic_write(&place.held(), json!({ "engine": engine, "go_on": go_on, "names": names }).to_string().as_bytes(), 0o600).map_err(|x| format!("{}: {x}", place.held().display()))?;
                 call(e, &to(&[act, id])).map_err(|w| format!("the container {id} could not be held still for a consistent backup ({w}); --consistency stop stops it, crash takes it as it runs"))?;
                 h.names.push(id.to_string());
             }
@@ -219,18 +297,23 @@ pub fn backup(ctx: &Ctx, kind: &str, source: Option<&String>, chain: Option<&Str
         c if matches!(c.as_str(), "auto" | "stop" | "crash") => c,
         c => return Err(bad("consistency", &c, "auto · stop · crash")),
     };
-    let chain = chain_of(chain, kind, &on.name);
+    let given = !text(chain).is_empty();
+    let chain = chain_of(chain, kind, &on);
     let no = |why: String| failed(ctx, &on.uri, &why);
     let r = record(&on, kind, &c).map_err(no)?;
     if ctx.dry {
         return preview(ctx, &on.engine, &on.uri, &r.volumes.iter().map(|(v, f)| plan::volume_export(v, f)).collect::<Vec<_>>(), "", &format!("{} would be backed up into {chain}", said(&r)));
     }
+    sweep(&reg);
     let run = || -> Result<(), String> {
         let place = Place::new(&format!("{kind}-{}", on.name))?;
+        if !given {
+            owned_by(&chain, &on.uri)?;
+        }
         for p in r.containers.iter().filter(|p| !p.archive.is_empty()) {
             call(&on.engine, &plan::save(s(&p.made, "/ImageName"), &place.at(&p.archive)))?;
         }
-        let held = hold(&on.engine, &r.volumes, &c)?;
+        let held = hold(&on.engine, &on.entry.uri, &place, &r.volumes, &c)?;
         for (v, f) in &r.volumes {
             call(&on.engine, &plan::volume_export(v, &place.at(f)))?;
         }
@@ -250,12 +333,12 @@ pub fn list(ctx: &Ctx, target: Option<&String>) -> Done {
     let reg = registry()?;
     let t = text(target);
     let dirs: Vec<String> = if t.is_empty() {
-        let mut l: Vec<String> = std::fs::read_dir(chains()).into_iter().flatten().flatten().map(|e| e.path().display().to_string()).collect();
+        let mut l: Vec<String> = std::fs::read_dir(chains()).into_iter().flatten().flatten().filter(|e| !e.file_name().to_string_lossy().starts_with('.')).map(|e| e.path().display().to_string()).collect();
         l.sort();
         l
     } else {
         let (kind, t) = kind_of(&t);
-        vec![chain_of(None, kind, &resolve(&reg, Some(&t), kind)?.name)]
+        vec![chain_of(None, kind, &resolve(&reg, Some(&t), kind)?)]
     };
     let (mut rows, mut l) = (Vec::new(), Vec::new());
     for d in dirs.iter().filter(|d| Path::new(d).exists()) {
@@ -398,7 +481,7 @@ fn renamed(made: &mut Made, now: &mut Value, part: &dyn Fn(&str) -> String) {
 
 /// The backup unpacked by prot, and its record.
 fn unpacked(chain: &str, id: &str) -> Result<(Place, Record), String> {
-    let place = Place::new(&format!("restore-{}", std::process::id()))?;
+    let place = Place::new("restore")?;
     prot(&["restore", "--source", chain, "--target", &place.0.display().to_string(), "--package-id", id])?;
     let t = std::fs::read_to_string(place.at(RECORD)).map_err(|_| format!("{chain}#{id} is no backup of a container, a volume or a pod"))?;
     let r = serde_json::from_str(&t).map_err(|e| format!("{chain}#{id}: {e}"))?;
@@ -417,7 +500,8 @@ fn point(chain: &str, id: Option<&String>) -> Result<String, String> {
 pub fn restore(ctx: &Ctx, kind: &str, target: Option<&String>, chain: Option<&String>, id: Option<&String>) -> Done {
     let reg = registry()?;
     let on = resolve(&reg, target, kind)?;
-    let chain = chain_of(chain, kind, &on.name);
+    let given = !text(chain).is_empty();
+    let chain = chain_of(chain, kind, &on);
     let no = |why: String| failed(ctx, &on.uri, &why);
     let id = point(&chain, id).map_err(no)?;
     let from = format!("{chain}#{id}");
@@ -427,6 +511,9 @@ pub fn restore(ctx: &Ctx, kind: &str, target: Option<&String>, chain: Option<&St
     let (place, r) = unpacked(&chain, &id).map_err(no)?;
     if r.kind != kind {
         return Err(no(format!("{from} is a backup of a {}", r.kind)));
+    }
+    if !given && r.uri != on.uri {
+        return Err(no(format!("{from} is a backup of {}, not of {}: name the chain (--source {chain}) if it is the one meant", r.uri, on.uri)));
     }
     let mut m = Making { on: &on, from: from.clone(), undo: Vec::new() };
     let mut run = || -> Result<String, String> {
@@ -459,7 +546,8 @@ pub fn verify(ctx: &Ctx, target: Option<&String>, chain: Option<&String>, id: Op
     let reg = registry()?;
     let (kind, t) = kind_of(&text(target));
     let on = resolve(&reg, Some(&t), kind)?;
-    let chain = chain_of(chain, kind, &on.name);
+    let given = !text(chain).is_empty();
+    let chain = chain_of(chain, kind, &on);
     let no = |why: String| failed(ctx, &on.uri, &why);
     let id = point(&chain, id).map_err(no)?;
     let from = format!("{chain}#{id}");
@@ -467,6 +555,9 @@ pub fn verify(ctx: &Ctx, target: Option<&String>, chain: Option<&String>, id: Op
         return preview(ctx, &on.engine, &on.uri, &[], "", &format!("{from} would be restored without a network, started, checked and taken away"));
     }
     let (place, r) = unpacked(&chain, &id).map_err(no)?;
+    if !given && r.uri != on.uri {
+        return Err(no(format!("{from} is a backup of {}, not of {}: name the chain (--source {chain}) if it is the one meant", r.uri, on.uri)));
+    }
     let mut m = Making { on: &on, from: from.clone(), undo: Vec::new() };
     let e = &on.engine;
     let mut run = || -> Result<String, String> {

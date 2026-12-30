@@ -910,17 +910,42 @@ pub fn create_volume(ctx: &Ctx, target: Option<&String>, labels_: &[String]) -> 
     Ok(())
 }
 
+/// WHAT A DELETE WITH --force TAKES ALONG: the containers `users` names. An
+/// AO family's own among them refuses it (only that family deletes them);
+/// they are named in the dry run and in the result.
+pub fn taken_along(ctx: &Ctx, target: &str, users: &[&pm::json::Container]) -> Result<String, u8> {
+    for c in users {
+        not_owned(ctx, target, &c.labels)?;
+    }
+    Ok(users.iter().map(|c| format!("{} ({})", c.name, c.state)).collect::<Vec<_>>().join(", "))
+}
+
+/// The containers that use a volume, stopped ones too. What cannot be read is an error, never "none".
+fn users_of_volume<'a>(on: &On, all: &'a [pm::json::Container]) -> Result<Vec<&'a pm::json::Container>, String> {
+    let ids: Vec<&str> = all.iter().filter(|c| !c.infra).map(|c| c.id.as_str()).collect();
+    let details = on.engine.inspect_all(&ids).map_err(|e| format!("which containers use {} is not known: {}", on.name, e.message))?;
+    let names: Vec<&str> = details.iter().filter(|d| d.mounts.iter().any(|m| m["name"] == on.name.as_str())).map(|d| d.name.as_str()).collect();
+    Ok(all.iter().filter(|c| names.contains(&c.name.as_str())).collect())
+}
+
 pub fn delete_volume(ctx: &Ctx, target: Option<&String>, force: bool) -> Done {
     let reg = registry()?;
     let on = resolve(&reg, target, "volume")?;
     let v = on.engine.volume(&on.name).map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "volume", &on.name, &e))?;
     not_owned(ctx, &on.uri, &v.labels)?;
+    let all = on.engine.containers().map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "volume", &on.name, &e))?;
+    let users = users_of_volume(&on, &all).map_err(|w| refuse(ctx, &on.uri, &w))?;
+    if !users.is_empty() && !force {
+        return Err(refuse(ctx, &on.uri, &format!("containers use it ({}) — --force true deletes them with it", users.iter().map(|c| c.name.as_str()).collect::<Vec<_>>().join(", "))));
+    }
+    let along = taken_along(ctx, &on.uri, &users)?;
+    let with = if along.is_empty() { String::new() } else { format!(", and with it the containers {along}") };
     let calls = vec![pm::plan::volume_rm(&on.name, force)];
     if ctx.dry {
-        return preview(ctx, &on.engine, &on.uri, &calls, "present", "the volume and its data would be deleted");
+        return preview(ctx, &on.engine, &on.uri, &calls, "present", &format!("the volume and its data would be deleted{with}"));
     }
     run_calls(ctx, &on.engine, &on.uri, &calls)?;
-    say(msgs::DELETED, &[("kind", "volume"), ("target", &on.uri), ("detail", "")]);
+    say(msgs::DELETED, &[("kind", "volume"), ("target", &on.uri), ("detail", &with)]);
     events::record(&ctx.command, &on.uri, "ok", "deleted");
     ctx.report(&json!({ "ok": true, "target": on.uri, "kind": "volume" }), &format!("volume {} deleted", on.uri));
     Ok(())
@@ -960,12 +985,27 @@ pub fn import_volume(ctx: &Ctx, target: Option<&String>, source: Option<&String>
         return Err(bad("source", &src, "no such file here"));
     }
     let mut calls = Vec::new();
-    if on.engine.volume(&on.name).is_err() {
-        calls.push(pm::plan::volume_create(&on.name, &[]));
-    }
+    let there = match on.engine.volume(&on.name) {
+        Ok(v) => {
+            not_owned(ctx, &on.uri, &v.labels)?;
+            // files written under a program that reads them: neither the one content nor the other
+            let all = on.engine.containers().map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "volume", &on.name, &e))?;
+            let users = users_of_volume(&on, &all).map_err(|w| refuse(ctx, &on.uri, &w))?;
+            let run: Vec<&str> = users.iter().filter(|c| matches!(c.state.as_str(), "running" | "paused")).map(|c| c.name.as_str()).collect();
+            if !run.is_empty() {
+                return Err(refuse(ctx, &on.uri, &format!("running containers use it ({}) — stop them first, or import into another volume", run.join(", "))));
+            }
+            true
+        }
+        Err(e) if e.kind == pm::ErrorKind::NotFound => {
+            calls.push(pm::plan::volume_create(&on.name, &[]));
+            false
+        }
+        Err(e) => return Err(engine_failed(&ctx.command, &on.uri, &on.entry.uri, "volume", &on.name, &e)),
+    };
     calls.push(pm::plan::volume_import(&on.name, &src));
     if ctx.dry {
-        return preview(ctx, &on.engine, &on.uri, &calls, "", &format!("{src} would be imported into the volume"));
+        return preview(ctx, &on.engine, &on.uri, &calls, if there { "present" } else { "absent" }, &format!("{src} would be imported into the volume{}", if there { ": its files of the same names are written over, the others stay" } else { "" }));
     }
     run_calls(ctx, &on.engine, &on.uri, &calls)?;
     say(msgs::IMPORTED, &[("target", &on.uri), ("source", &src)]);
@@ -1052,9 +1092,14 @@ pub fn delete_network(ctx: &Ctx, target: Option<&String>, force: bool) -> Done {
     if !n.containers.is_empty() && !force {
         return Err(refuse(ctx, &on.uri, &format!("containers are on it ({}) — --force takes them off and deletes it", n.containers.keys().cloned().collect::<Vec<_>>().join(", "))));
     }
-    let calls = vec![pm::plan::network_rm(&on.name, force)];
+    // taken off one by one: the engine's own --force DELETES the containers of a network
+    let all = on.engine.containers().map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "network", &on.name, &e))?;
+    let users: Vec<&pm::json::Container> = all.iter().filter(|c| n.containers.contains_key(&c.name)).collect();
+    let along = taken_along(ctx, &on.uri, &users)?;
+    let mut calls: Vec<Vec<String>> = n.containers.keys().map(|c| pm::plan::network_disconnect(&on.name, c)).collect();
+    calls.push(pm::plan::network_rm(&on.name, false));
     if ctx.dry {
-        return preview(ctx, &on.engine, &on.uri, &calls, "present", "the network would be deleted");
+        return preview(ctx, &on.engine, &on.uri, &calls, "present", &if along.is_empty() { "the network would be deleted".to_string() } else { format!("the containers {along} would be taken off the network and it would be deleted") });
     }
     run_calls(ctx, &on.engine, &on.uri, &calls)?;
     say(msgs::DELETED, &[("kind", "network"), ("target", &on.uri), ("detail", "")]);

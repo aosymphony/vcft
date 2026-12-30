@@ -411,16 +411,20 @@ pub fn delete(ctx: &Ctx, target: Option<&String>, force: bool) -> Done {
     let on = resolve(&reg, target, "image")?;
     let d = on.engine.image(&on.name).map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "image", &on.name, &e))?;
     not_owned(ctx, &on.uri, &d.labels)?;
-    let users: Vec<String> = on.engine.containers().map(|cs| cs.into_iter().filter(|c| !c.infra && c.image_id == d.id).map(|c| c.name).collect()).unwrap_or_default();
+    let all = on.engine.containers().map_err(|e| engine_failed(&ctx.command, &on.uri, &on.entry.uri, "image", &on.name, &e))?;
+    let bare = |i: &str| i.trim_start_matches("sha256:").to_string();
+    let users: Vec<&vcft_podman::json::Container> = all.iter().filter(|c| !c.infra && !c.image_id.is_empty() && bare(&c.image_id) == bare(&d.id)).collect();
     if !users.is_empty() && !force {
-        return Err(refuse(ctx, &on.uri, &format!("containers are made from it ({}) — --force deletes them with it", users.join(", "))));
+        return Err(refuse(ctx, &on.uri, &format!("containers are made from it ({}) — --force true deletes them with it", users.iter().map(|c| c.name.as_str()).collect::<Vec<_>>().join(", "))));
     }
+    let along = ops::taken_along(ctx, &on.uri, &users)?;
+    let with = if along.is_empty() { String::new() } else { format!(", and with it the containers {along}") };
     let calls = vec![plan::rmi(&on.name, force)];
     if ctx.dry {
-        return preview(ctx, &on.engine, &on.uri, &calls, "present", "the image would be deleted");
+        return preview(ctx, &on.engine, &on.uri, &calls, "present", &format!("the image would be deleted{with}"));
     }
     run_calls(ctx, &on.engine, &on.uri, &calls)?;
-    say(msgs::DELETED, &[("kind", "image"), ("target", &on.uri), ("detail", "")]);
+    say(msgs::DELETED, &[("kind", "image"), ("target", &on.uri), ("detail", &with)]);
     events::record(&ctx.command, &on.uri, "ok", "deleted");
     ctx.report(&json!({ "ok": true, "target": on.uri, "kind": "image" }), &format!("image {} deleted", on.uri));
     Ok(())

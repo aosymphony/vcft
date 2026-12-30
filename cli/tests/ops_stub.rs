@@ -287,7 +287,7 @@ fn snapshots_commit_and_revert_and_a_rootless_checkpoint_is_refused() {
     assert_eq!(v["state"], "running", "{v}");
     let c = e.calls();
     let order: Vec<&str> = c.lines().filter(|l| ["tag|", "container|clone|", "rm|", "rename|", "start|"].iter().any(|p| l.starts_with(p))).collect();
-    assert_eq!(order, vec!["tag|localhost/vcft-snapshot/web:before-patch|localhost/vcft/web:reverted-before-patch", "container|clone|web|web-vcft-revert|localhost/vcft/web:reverted-before-patch", "rm|--force|--time|0|web", "rename|web-vcft-revert|web", "start|web"], "{c}");
+    assert_eq!(order, vec!["tag|localhost/vcft-snapshot/web:before-patch|localhost/vcft/web:reverted-before-patch", "container|clone|web|web-vcft-revert|localhost/vcft/web:reverted-before-patch", "rename|web|web-vcft-aside", "rename|web-vcft-revert|web", "start|web", "rm|--force|--time|0|web-vcft-aside"], "{c}");
     e.forget_calls();
     let o = e.run(&["create", "snapshot", "--container", "web", "--name", "cp1", "--snapshot-kind", "checkpoint"]);
     assert_eq!(o.status.code(), Some(1));

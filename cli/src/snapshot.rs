@@ -260,7 +260,13 @@ pub fn create(ctx: &Ctx, target: Option<&String>, name: Option<&String>, kind: O
     std::fs::create_dir_all(&dir).map_err(|e| bad("name", &n, &format!("{}: {e}", dir.display())))?;
     run_calls(ctx, &on.engine, &on.uri, &calls)?;
     let rec = json!({ "name": n, "kind": "checkpoint", "of": on.uri, "at": at, "by": by, "retention": r, "archive": archive, "leave_running": lr, "image": d.image });
-    let _ = std::fs::write(dir.join(format!("{n}.json")), serde_json::to_string_pretty(&rec).unwrap_or_default());
+    // without its record nothing lists the archive
+    fndn_prim::durable::atomic_write(&dir.join(format!("{n}.json")), serde_json::to_string_pretty(&rec).unwrap_or_default().as_bytes(), 0o600).map_err(|e| {
+        let why = format!("{archive} is taken, its record is not written: {e}");
+        say(msgs::FAILED, &[("command", &ctx.command), ("target", &on.uri), ("reason", &why)]);
+        events::record(&ctx.command, &on.uri, "failed", &why);
+        1u8
+    })?;
     say(msgs::SNAPSHOT_DONE, &[("name", &n), ("target", &on.uri), ("done", &format!("taken (checkpoint, {archive})"))]);
     events::record_with(&ctx.command, &on.uri, "ok", &format!("snapshot {n} taken (checkpoint)"), json!({ "snapshot": n, "kind": "checkpoint", "archive": archive }));
     ctx.report(&rec, &format!("{}: snapshot {n} taken (checkpoint → {archive})", on.uri));
@@ -299,26 +305,79 @@ pub fn act(ctx: &Ctx, target: Option<&String>, name: Option<&String>, revert: bo
     let d = container::read(ctx, &on)?;
     not_owned(ctx, &on.uri, &d.labels)?;
     let was_running = d.state == "running" || d.state == "paused";
-    let calls: Vec<Vec<String>> = if kind == "commit" {
+    // the container as it is stands aside until the snapshot's is there
+    let aside = format!("{}-vcft-aside", on.name);
+    if on.engine.container_exists(&aside) {
+        return Err(refuse(ctx, &on.uri, &format!("a container {aside} is there, left by a revert that was broken off: look at it, then delete it")));
+    }
+    let mut calls: Vec<Vec<String>> = Vec::new();
+    let from: usize;
+    if kind == "commit" {
         // the container is made from a name of its own on the snapshot's
         // image, so the snapshot can still be deleted (its name goes, the
         // image stays while the container uses it)
         let image = s["image"].as_str().unwrap_or("").to_string();
         let base = format!("localhost/vcft/{}:reverted-{n}", on.name);
         let tmp = format!("{}-vcft-revert", on.name);
-        let mut c = vec![plan::tag(&image, &base), plan::clone(&on.name, &tmp, &base), plan::rm(&on.name, true), plan::rename(&tmp, &on.name)];
+        calls.extend([plan::tag(&image, &base), plan::clone(&on.name, &tmp, &base)]);
+        from = calls.len();
         if was_running {
-            c.push(plan::start(&on.name));
+            calls.push(plan::stop(&on.name, 10));
         }
-        c
+        calls.extend([plan::rename(&on.name, &aside), plan::rename(&tmp, &on.name)]);
+        if was_running {
+            calls.push(plan::start(&on.name));
+        }
     } else {
         rootful(ctx, &on)?;
-        vec![plan::rm(&on.name, true), plan::restore(&on.name, s["archive"].as_str().unwrap_or(""))]
-    };
+        let archive = s["archive"].as_str().unwrap_or("");
+        if !std::fs::metadata(archive).is_ok_and(|m| m.is_file() && m.len() > 0) {
+            return Err(refuse(ctx, &on.uri, &format!("the checkpoint archive {archive} is not there: the container is left as it is")));
+        }
+        from = 0;
+        if was_running {
+            calls.push(plan::stop(&on.name, 10));
+        }
+        calls.extend([plan::rename(&on.name, &aside), plan::restore(&on.name, archive)]);
+    }
+    calls.push(plan::rm(&aside, true));
     if ctx.dry {
         return preview(ctx, &on.engine, &on.uri, &calls, &d.state, &format!("the container would be made again from snapshot {n} ({kind}); its volumes stay as they are"));
     }
-    run_calls(ctx, &on.engine, &on.uri, &calls)?;
+    for (i, c) in calls.iter().enumerate() {
+        let Err(e) = on.engine.call(c) else { continue };
+        let last = i + 1 == calls.len();
+        let mut tail = String::new();
+        if last {
+            tail = format!("; the snapshot is back, the former container stays as {aside}");
+        } else if i >= from {
+            // back as it was: what is in its place goes, it gets its name again
+            let mut back: Vec<Vec<String>> = Vec::new();
+            if on.engine.container_exists(&aside) {
+                if on.engine.container_exists(&on.name) {
+                    back.push(plan::rm(&on.name, true));
+                }
+                back.push(plan::rename(&aside, &on.name));
+            }
+            if was_running {
+                back.push(plan::start(&on.name));
+            }
+            tail = match back.iter().try_for_each(|c| on.engine.call(c).map(|_| ())) {
+                Ok(()) => "; the container is as it was".into(),
+                Err(x) => format!("; the container is NOT as it was: {} (it is {aside} or {})", x.message, on.name),
+            };
+        }
+        if kind == "commit" && !last {
+            let tmp = format!("{}-vcft-revert", on.name);
+            if on.engine.container_exists(&tmp) {
+                let _ = on.engine.call(&plan::rm(&tmp, true));
+            }
+        }
+        let why = format!("{}{tail}", e.message);
+        say(msgs::FAILED, &[("command", &ctx.command), ("target", &on.uri), ("reason", &why)]);
+        events::record(&ctx.command, &on.uri, "failed", &why);
+        return Err(1);
+    }
     let after = on.engine.container(&on.name).map(|x| x.state).unwrap_or_else(|_| "unknown".into());
     say(msgs::SNAPSHOT_DONE, &[("name", &n), ("target", &on.uri), ("done", &format!("brought back ({kind}): {} → {after}", d.state))]);
     events::record_with(&ctx.command, &on.uri, "ok", &format!("reverted to snapshot {n} ({kind}); {} → {after}", d.state), json!({ "snapshot": n, "kind": kind }));
