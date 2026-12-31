@@ -60,24 +60,33 @@ pub fn path() -> PathBuf {
 }
 
 fn load() -> Result<Vec<Entry>, String> {
-    let p = path();
-    match std::fs::read_to_string(&p) {
+    load_from(&path())
+}
+
+fn load_from(p: &std::path::Path) -> Result<Vec<Entry>, String> {
+    match std::fs::read_to_string(p) {
         Ok(t) => serde_yaml::from_str::<File>(&t).map(|f| f.registries).map_err(|e| format!("{}: {e}", p.display())),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
         Err(e) => Err(format!("{}: {e}", p.display())),
     }
 }
 
-fn save(registries: Vec<Entry>) -> Result<(), String> {
-    let p = path();
+/// THE LIST CHANGED: read, changed and written under its lock. What a command read before it asked a registry may be
+/// old by then.
+fn change(p: &std::path::Path, with: impl FnOnce(&mut Vec<Entry>)) -> Result<(), String> {
+    let _lock = fndn_prim::durable::StoreLock::exclusive(p).map_err(|e| format!("{}: {e}", p.display()))?;
+    let mut all = load_from(p)?;
+    with(&mut all);
+    save(p, all)
+}
+
+fn save(p: &std::path::Path, registries: Vec<Entry>) -> Result<(), String> {
     let no = |e: std::io::Error| format!("{}: {e}", p.display());
     if let Some(d) = p.parent() {
         std::fs::create_dir_all(d).map_err(no)?;
     }
     let text = serde_yaml::to_string(&File { registries }).map_err(|e| e.to_string())?;
-    let tmp = p.with_extension("yaml.new");
-    std::fs::write(&tmp, text).map_err(no)?;
-    std::fs::rename(&tmp, &p).map_err(no)
+    fndn_prim::durable::atomic_write(p, text.as_ref(), 0o666).map_err(no)
 }
 
 /// What an `oci://` address names.
@@ -266,8 +275,8 @@ pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credential
     let a = registry_only(ctx, target)?;
     let uri = a.registry_uri();
     let reference = checked_ref(credentials)?;
-    let mut all = load().map_err(|e| store_failed(&e))?;
-    let (mut e, at, word) = entry_of(&all, &a, name, reference, update).map_err(|why| refuse(ctx, &uri, &why))?;
+    let all = load().map_err(|e| store_failed(&e))?;
+    let (mut e, _, word) = entry_of(&all, &a, name, reference, update).map_err(|why| refuse(ctx, &uri, &why))?;
     let summary = format!("registry {} {word}: its name {}, its login {}", uri, e.name, credentials_word(&e));
     if ctx.dry {
         say(8120, &[("command", &format!("aoex vcft {}", ctx.command)), ("summary", &summary.replace(word, &format!("would be {word}")))]);
@@ -278,11 +287,11 @@ pub fn add(ctx: &Ctx, target: Option<&String>, name: Option<&String>, credential
     let said = asked(fndn_http::Http::blocking(), Some(&e), &a).map_err(|err| failed(ctx, &uri, &err))?;
     e.added = events::now();
     e.by = events::caller();
-    match at {
+    change(&path(), |all| match all.iter().position(|x| x.uri == e.uri) {
         Some(i) => all[i] = e.clone(),
         None => all.push(e.clone()),
-    }
-    save(all).map_err(|err| store_failed(&err))?;
+    })
+    .map_err(|err| store_failed(&err))?;
     say(msgs::SUMMARY, &[("target", &uri), ("summary", &format!("{word}: its name {}, its login {} — it answers ({}, {})", e.name, credentials_word(&e), said["kind"].as_str().unwrap_or(""), if said["signed_in"] == true { "the login taken" } else { "the login NOT taken" }))]);
     events::record(&ctx.command, &uri, "ok", &summary);
     ctx.report(&json!({ "ok": true, "command": ctx.command, "target": uri, "registry": row(&e), "now": said, "changed": true }), &summary);
@@ -298,7 +307,7 @@ fn removed_at(all: &[Entry], a: &Address) -> Result<usize, String> {
 pub fn remove(ctx: &Ctx, target: Option<&String>) -> Done {
     let a = registry_only(ctx, target)?;
     let uri = a.registry_uri();
-    let mut all = load().map_err(|e| store_failed(&e))?;
+    let all = load().map_err(|e| store_failed(&e))?;
     let i = removed_at(&all, &a).map_err(|why| refuse(ctx, &uri, &why))?;
     let summary = format!("registry {uri} ({}) removed from vcft's registries — the registry and its images are untouched", all[i].name);
     if ctx.dry {
@@ -306,8 +315,7 @@ pub fn remove(ctx: &Ctx, target: Option<&String>) -> Done {
         ctx.report(&json!({ "dry_run": true, "command": ctx.command, "target": uri, "changed": false }), &format!("DRY RUN — {}; nothing was changed", summary.replace("removed", "would be removed")));
         return Ok(());
     }
-    all.remove(i);
-    save(all).map_err(|e| store_failed(&e))?;
+    change(&path(), |all| all.retain(|e| e.uri != uri)).map_err(|e| store_failed(&e))?;
     say(msgs::SUMMARY, &[("target", &uri), ("summary", "removed from vcft's registries — the registry and its images are untouched")]);
     events::record(&ctx.command, &uri, "ok", &summary);
     ctx.report(&json!({ "ok": true, "command": ctx.command, "target": uri, "changed": true }), &summary);
@@ -498,6 +506,25 @@ pub fn copy(ctx: &Ctx, source: Option<&String>, target: Option<&String>) -> Done
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn many_calls_at_once_lose_no_registry() {
+        let d = std::env::temp_dir().join(format!("ao-vcft-reg-many-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        std::thread::scope(|s| {
+            for i in 0..8u64 {
+                let d = &d;
+                s.spawn(move || {
+                    for k in 0..10u64 {
+                        change(&d.join("r.yaml"), |all| all.push(Entry { uri: format!("oci://h{i}-{k}"), ..Entry::default() })).unwrap();
+                    }
+                });
+            }
+        });
+        assert_eq!(load_from(&d.join("r.yaml")).unwrap().len(), 80);
+        let _ = std::fs::remove_dir_all(&d);
+    }
 
     fn a(registry: &str, repository: &str, reference: &str) -> Address {
         Address { registry: registry.into(), repository: repository.into(), reference: reference.into() }

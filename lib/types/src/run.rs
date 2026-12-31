@@ -2,9 +2,10 @@
 //! a time limit ([`Real`]), or its recorded answers replayed ([`Replay`]:
 //! the tests of an engine this host does not have).
 
-use std::io::Read;
-use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+use fndn_prim::call::Call;
+use fndn_prim::run::{self, NoAnswer};
 
 use crate::{failed, ErrorKind, Result};
 
@@ -23,43 +24,13 @@ impl Runner for Real {
         let Some((bin, args)) = argv.split_first() else {
             return Err(failed(ErrorKind::Failed, "an empty call"));
         };
-        let mut child = Command::new(bin).args(args).env("LC_ALL", "C").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| {
-            if e.kind() == std::io::ErrorKind::NotFound {
-                failed(ErrorKind::NotInstalled, format!("{bin} is not installed here"))
-            } else {
-                failed(ErrorKind::Failed, format!("{bin}: {e}"))
-            }
+        let no = |kind, why: &str| failed(kind, format!("{bin} {why}"));
+        let a = run::ask(Call::program(bin).args(args).env("LC_ALL", "C"), timeout).map_err(|e| match &e {
+            NoAnswer::NotInstalled(_) => no(ErrorKind::NotInstalled, "is not installed here"),
+            NoAnswer::TooLate(_) => no(ErrorKind::Timeout, &format!("gave no answer within {} s", timeout.as_secs())),
+            NoAnswer::NotStarted(why) | NoAnswer::TooLong(why) => no(ErrorKind::Failed, &format!("gave no answer: {why}")),
         })?;
-        let mut so = child.stdout.take();
-        let mut se = child.stderr.take();
-        let t_out = std::thread::spawn(move || {
-            let mut s = Vec::new();
-            if let Some(o) = so.as_mut() {
-                let _ = o.read_to_end(&mut s);
-            }
-            String::from_utf8_lossy(&s).into_owned()
-        });
-        let t_err = std::thread::spawn(move || {
-            let mut s = Vec::new();
-            if let Some(e) = se.as_mut() {
-                let _ = e.read_to_end(&mut s);
-            }
-            String::from_utf8_lossy(&s).into_owned()
-        });
-        let deadline = Instant::now() + timeout;
-        let status = loop {
-            match child.try_wait() {
-                Ok(Some(st)) => break st,
-                Ok(None) if Instant::now() >= deadline => {
-                    let _ = child.kill();
-                    let _ = child.wait();
-                    return Err(failed(ErrorKind::Timeout, format!("{bin} gave no answer within {} s", timeout.as_secs())));
-                }
-                Ok(None) => std::thread::sleep(Duration::from_millis(10)),
-                Err(e) => return Err(failed(ErrorKind::Failed, format!("{bin}: {e}"))),
-            }
-        };
-        Ok((status.code(), t_out.join().unwrap_or_default(), t_err.join().unwrap_or_default()))
+        Ok((a.code, a.stdout, a.stderr))
     }
 }
 
@@ -102,5 +73,18 @@ impl Runner for Replay {
             Some(r) => Ok((Some(r.code), r.stdout.clone(), r.stderr.clone())),
             None => Err(failed(ErrorKind::Failed, format!("no recorded answer for: {}", argv.join(" ")))),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_real_programs_keep_the_laws_of_a_runner() {
+        fndn_prim::run_laws::assert_laws("vcft-types", &|w, limit| match Real.run(w, limit) {
+            Ok((code, stdout, _)) => fndn_prim::run_laws::Seen { ok: code == Some(0), stdout: Some(stdout) },
+            Err(_) => fndn_prim::run_laws::Seen { ok: false, stdout: None },
+        });
     }
 }
