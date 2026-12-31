@@ -19,6 +19,7 @@
 
 #![forbid(unsafe_code)]
 
+mod moves;
 pub mod swarm;
 pub mod uri;
 
@@ -376,6 +377,22 @@ impl Docker {
             demux(&mut o.body, out)
         };
         r.map_err(|e| err(ErrorKind::Failed, format!("logs {name}: {e}")))
+    }
+
+    /// The engine's events of its containers, one JSON object a line, from
+    /// now on or since `since` (seconds since the epoch, its clock). Read
+    /// until it ends, or is silent for longer than the engine's time limit:
+    /// ask again with the time of the last one.
+    pub fn events(&self, since: Option<i64>) -> Result<http::Opened> {
+        let path = format!("/events?filters={}{}", enc(r#"{"type":["container"]}"#), since.map(|s| format!("&since={s}")).unwrap_or_default());
+        let st = self.endpoint.dial(self.timeout).map_err(|e| self.unreached(e))?;
+        let mut o = http::open(st, &self.endpoint.host(), &Req::new("GET", path)).map_err(|e| self.unreached(e))?;
+        if !o.head.ok() {
+            let mut b = Vec::new();
+            let _ = (&mut o.body).take(4096).read_to_end(&mut b);
+            return Err(self.failed("events", &Resp { head: o.head.clone(), body: b }));
+        }
+        Ok(o)
     }
 
     /// Make an exec in a running container; its id.
