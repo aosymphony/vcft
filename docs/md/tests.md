@@ -13,26 +13,26 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | suite | where | tests |
 |---|---|---|
-| CLI scenarios | `specs/test/cli/scenarios.tab` | 42 cases in 42 scenario files |
+| CLI scenarios | `specs/test/cli/scenarios.tab` | 43 cases in 43 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 7 |
-| CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 34 |
+| CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 35 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 298 |
-| integration tests | `#[test]` in the crates' `tests/` | 104 |
+| unit tests | `#[test]` in the crates' `src/` | 301 |
+| integration tests | `#[test]` in the crates' `tests/` | 105 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 120 | 86 | 0 |
+| `aoex-vcft` | 122 | 86 | 0 |
 | `aoex-vcft-enterprise` | 4 | 1 | 0 |
 | `vcft-docker` | 14 | 0 | 0 |
 | `vcft-engines` | 34 | 0 | 0 |
 | `vcft-images` | 11 | 0 | 0 |
-| `vcft-kube` | 23 | 13 | 0 |
+| `vcft-kube` | 23 | 14 | 0 |
 | `vcft-lib-core` | 17 | 0 | 0 |
-| `vcft-nomad` | 5 | 0 | 0 |
+| `vcft-nomad` | 6 | 0 | 0 |
 | `vcft-podman` | 29 | 1 | 0 |
 | `vcft-proxmox` | 4 | 0 | 0 |
 | `vcft-types` | 34 | 0 | 0 |
@@ -77,12 +77,14 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `add platform` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `add platform` | cli | `docker-events` | exit | kinds: integration tests: watch events, list events A DOCKER ENGINE'S OWN EVENTS, FOLLOWED AS THEY HAPPEN — against the stand-in Docker engine, whose stream is a file the case appends to. |
 | `add platform` | cli | `engine-lists` | exit | tests: watch events, list events AN ENGINE BESIDE PODMAN, FOLLOWED BY ITS LISTS — against the stand-in Docker engine: its containers are listed again and again, and what changed between two lists is an event. |
+| `add platform` | cli | `cluster-events` | exit | kinds: integration tests: watch events, list events A CLUSTER THAT SAYS WHEN SOMETHING CHANGED — against the stand-in Kubernetes API: its containers are listed every ten minutes here, so what is recorded within seconds… |
 | `add platform` | cli | `migrate-docker` | exit | kinds: integration tests: migrate container A container moved between two Docker engines, over their APIs, against two stand-in engines: refused with every reason named and nothing changed (its volume without --copy-sto… |
 | `add platform` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
 | `add platform` | unit | `aoex-vcft` `a_platform_is_an_api_engine_split_from_its_container` | test | a platform is an api engine split from its container |
 | `add platform` | unit | `aoex-vcft` `credentials_are_checked_by_their_keys_never_said_by_value` | test | credentials are checked by their keys never said by value |
 | `add platform` | unit | `aoex-vcft` `credentials_written_are_the_credentials_read` | test | credentials written are the credentials read |
 | `add platform` | integration | `docker-events` | exit | kinds: integration tests: watch events, list events A DOCKER ENGINE'S OWN EVENTS, FOLLOWED AS THEY HAPPEN — against the stand-in Docker engine, whose stream is a file the case appends to. |
+| `add platform` | integration | `cluster-events` | exit | kinds: integration tests: watch events, list events A CLUSTER THAT SAYS WHEN SOMETHING CHANGED — against the stand-in Kubernetes API: its containers are listed every ten minutes here, so what is recorded within seconds… |
 | `add platform` | integration | `migrate-docker` | exit | kinds: integration tests: migrate container A container moved between two Docker engines, over their APIs, against two stand-in engines: refused with every reason named and nothing changed (its volume without --copy-sto… |
 | `add platform` | integration | `aoex-vcft` `a_cluster_is_a_platform_with_its_credentials_in_the_platforms_store` | test | a cluster is a platform with its credentials in the platforms store |
 | `add platform` | integration | `aoex-vcft` `a_platform_is_added_with_its_credentials_listed_edited_and_removed` | test | a platform is added with its credentials listed edited and removed |
@@ -105,6 +107,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `apply stack` | unit | `aoex-vcft` `a_file_is_read_whole` | test | a file is read whole |
 | `apply stack` | unit | `aoex-vcft` `the_pods_a_kubernetes_yaml_makes_are_known_by_name` | test | the pods a kubernetes yaml makes are known by name |
 | `apply stack` | unit | `aoex-vcft` `a_containers_mark_changes_with_its_definition_and_holds_no_value` | test | a containers mark changes with its definition and holds no value |
+| `apply stack` | unit | `aoex-vcft` `a_stacks_definition_is_whole_on_the_disk_before_it_has_its_name` | test | a stacks definition is whole on the disk before it has its name |
 | `apply stack` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `apply stack` | integration | `aoex-vcft` `a_stack_is_brought_up_changed_taken_back_and_deleted` | test | a stack is brought up changed taken back and deleted |
 | `attach container` | cli | `sessions` | asserted | A session into a container is opened and closed by name and recorded: exec container runs a command and returns its exit code, attach container joins the main process |
@@ -400,6 +403,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list events` | cli | `engine-events` | asserted | tests: watch events, list events AN ENGINE'S OWN EVENTS, FOLLOWED AND RECORDED — against the stand-in engine, whose event stream is a file the case appends to. |
 | `list events` | cli | `docker-events` | asserted | kinds: integration tests: watch events, list events A DOCKER ENGINE'S OWN EVENTS, FOLLOWED AS THEY HAPPEN — against the stand-in Docker engine, whose stream is a file the case appends to. |
 | `list events` | cli | `engine-lists` | asserted | tests: watch events, list events AN ENGINE BESIDE PODMAN, FOLLOWED BY ITS LISTS — against the stand-in Docker engine: its containers are listed again and again, and what changed between two lists is an event. |
+| `list events` | cli | `cluster-events` | asserted | kinds: integration tests: watch events, list events A CLUSTER THAT SAYS WHEN SOMETHING CHANGED — against the stand-in Kubernetes API: its containers are listed every ten minutes here, so what is recorded within seconds… |
 | `list events` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `list events` | unit | `aoex-vcft` `the_shipped_rules_are_valid_and_a_named_file_that_is_not_there_is_an_error` | test | the shipped rules are valid and a named file that is not there is an error |
 | `list events` | unit | `aoex-vcft` `a_lost_engine_and_its_containers_that_ended_are_one_correlated_event` | test | a lost engine and its containers that ended are one correlated event |
@@ -409,6 +413,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list events` | unit | `aoex-vcft` `events_are_read_newest_first_for_a_target_up_to_the_limit` | test | events are read newest first for a target up to the limit |
 | `list events` | unit | 1 more in `aoex-vcft` | test | |
 | `list events` | integration | `docker-events` | asserted | kinds: integration tests: watch events, list events A DOCKER ENGINE'S OWN EVENTS, FOLLOWED AS THEY HAPPEN — against the stand-in Docker engine, whose stream is a file the case appends to. |
+| `list events` | integration | `cluster-events` | asserted | kinds: integration tests: watch events, list events A CLUSTER THAT SAYS WHEN SOMETHING CHANGED — against the stand-in Kubernetes API: its containers are listed every ten minutes here, so what is recorded within seconds… |
 | `list events` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `list events` | integration | `aoex-vcft` `a_systemd_nspawn_host_through_the_command` | test | a systemd nspawn host through the command |
 | `list events` | integration | `aoex-vcft` `a_container_is_read_updated_restarted_and_attached_to` | test | a container is read updated restarted and attached to |
@@ -1029,14 +1034,16 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `watch events` | cli | `engine-events` | asserted | tests: watch events, list events AN ENGINE'S OWN EVENTS, FOLLOWED AND RECORDED — against the stand-in engine, whose event stream is a file the case appends to. |
 | `watch events` | cli | `docker-events` | asserted | kinds: integration tests: watch events, list events A DOCKER ENGINE'S OWN EVENTS, FOLLOWED AS THEY HAPPEN — against the stand-in Docker engine, whose stream is a file the case appends to. |
 | `watch events` | cli | `engine-lists` | asserted | tests: watch events, list events AN ENGINE BESIDE PODMAN, FOLLOWED BY ITS LISTS — against the stand-in Docker engine: its containers are listed again and again, and what changed between two lists is an event. |
+| `watch events` | cli | `cluster-events` | asserted | kinds: integration tests: watch events, list events A CLUSTER THAT SAYS WHEN SOMETHING CHANGED — against the stand-in Kubernetes API: its containers are listed every ten minutes here, so what is recorded within seconds… |
 | `watch events` | unit | `aoex-vcft` `a_watch_started_again_goes_on_with_what_is_still_open` | test | a watch started again goes on with what is still open |
 | `watch events` | unit | `aoex-vcft` `a_watchs_troubles_carry_one_key_per_correlated_event` | test | a watchs troubles carry one key per correlated event |
+| `watch events` | unit | `aoex-vcft` `a_cluster_that_says_something_changed_shortens_the_pause_and_one_that_is_silent_does_not` | test | a cluster that says something changed shortens the pause and one that is silent does not |
 | `watch events` | unit | `aoex-vcft` `a_line_of_the_engines_stream_is_read_and_anything_else_passed_over` | test | a line of the engines stream is read and anything else passed over |
 | `watch events` | unit | `aoex-vcft` `a_line_of_a_docker_engines_stream_is_the_same_event` | test | a line of a docker engines stream is the same event |
 | `watch events` | unit | `aoex-vcft` `vcfts_own_operation_shortly_before_or_just_after_explains_an_end` | test | vcfts own operation shortly before or just after explains an end |
-| `watch events` | unit | `aoex-vcft` `what_nobody_asked_for_is_a_notice_of_its_container_or_its_engine` | test | what nobody asked for is a notice of its container or its engine |
-| `watch events` | unit | 1 more in `aoex-vcft` | test | |
+| `watch events` | unit | 3 more in `aoex-vcft`, `vcft-nomad` | test | |
 | `watch events` | integration | `docker-events` | asserted | kinds: integration tests: watch events, list events A DOCKER ENGINE'S OWN EVENTS, FOLLOWED AS THEY HAPPEN — against the stand-in Docker engine, whose stream is a file the case appends to. |
+| `watch events` | integration | `cluster-events` | asserted | kinds: integration tests: watch events, list events A CLUSTER THAT SAYS WHEN SOMETHING CHANGED — against the stand-in Kubernetes API: its containers are listed every ten minutes here, so what is recorded within seconds… |
 | `watch events` | integration | `aoex-vcft` `two_watches_under_a_burst_lose_no_event_and_tear_no_line` | test | two watches under a burst lose no event and tear no line |
 | `watch events` | integration | `aoex-vcft` `a_watch_that_records_slower_than_its_time_still_records_every_event` | test | a watch that records slower than its time still records every event |
 | `watch events` | stress | `aoex-vcft` `two_watches_under_a_burst_lose_no_event_and_tear_no_line` | test | two watches under a burst lose no event and tear no line |
