@@ -2651,10 +2651,10 @@ commands:
 
           Copied out of the container by its engine (podman cp / docker cp
           <container>:<path> -, a tar stream read here) — nothing runs
-          in the container, no exec, no attach. It asks for the
-          permission operate, as a console in the container does: a
-          container's files hold its passwords and keys. A container
-          stopped or running alike. The listing stops after 64 MiB of the container's files
+          in the container, no exec, no attach. It asks for the permission
+          operate, as a console in the container does: a container's files
+          hold its passwords and keys. A container stopped or running
+          alike. The listing stops after 64 MiB of the container's files
           and says so — name a deeper directory. Podman and Docker; a
           Kubernetes container's files are copied through exec, so they
           are not offered there.
@@ -3185,7 +3185,7 @@ commands:
             - text
             - json
   migrate:
-    about: 'Move to another host: container, pod'
+    about: 'Move to another host: container, pod, stack'
     compiled: true
     commands:
       container:
@@ -5060,6 +5060,7 @@ commands:
             - detect software
             - migrate container
             - migrate pod
+            - migrate stack
             - receive container
             - rollback container
             - rollback pod
@@ -5630,6 +5631,17 @@ commands:
             - discard-changes
             - timeout
             - output
+          migrate stack:
+            about: |-
+              Move a compose stack to another host: its containers, networks,
+              volumes and its definition, with one way back
+            parameters:
+            - stack
+            - host
+            - copy-storage
+            - discard-changes
+            - timeout
+            - output
           pause container:
             about: Pause a container's processes (they stay in memory)
             parameters:
@@ -6163,11 +6175,11 @@ commands:
 
           Copied out by the container's engine (podman cp / docker cp
           <container>:<path> -) — nothing runs in the container, no
-          exec: the way to read a configuration or a log file. Text
-          up to 1 MiB is shown; --file copies any file up to 1 GiB to a
-          new file of this host (mode 0600). A directory is listed with
-          `list files`; a link says where it points. Podman and Docker;
-          not a Kubernetes container (its files are copied through exec).
+          exec: the way to read a configuration or a log file. Text up to
+          1 MiB is shown; --file copies any file up to 1 GiB to a new file
+          of this host (mode 0600). A directory is listed with `list
+          files`; a link says where it points. Podman and Docker; not a
+          Kubernetes container (its files are copied through exec).
         permission: operate
         parameters:
           container:
@@ -7482,32 +7494,34 @@ commands:
           Follow an engine's own events and record them: a container that
           ended unexpectedly, the engine lost.
 
-          A standing command. It follows a Podman engine's event stream
-          (podman events) — and lists the containers of every other
-          registered engine (Docker, containerd, Kubernetes, Swarm, Nomad,
-          the system containers …) every vcft.events.poll seconds, what
-          changed between two lists being the event — and writes what
-          happens there into vcft's event record (`list events`), marked
-          source: engine — a container created, started, paused,
-          unpaused, renamed, removed, checkpointed or restored, one that
-          ended as asked through vcft or by itself with exit 0 (outcome
-          event); a container that ended with another exit code and that
-          nobody stopped through vcft, one killed for memory, a health
-          check that turned unhealthy (outcome unexpected); a container
-          the engine started again; the stream ended before its time or
-          three lists in a row unanswered, which is the engine not reached
-          (outcome lost, exit 1). An end is asked for where vcft itself
-          was stopping, killing, restarting, deleting, updating, rolling
-          back or reverting the container when it ended; it is recorded
-          ten seconds after it was heard, when vcft's own event had the
-          time to arrive. What the engine does for itself — a command
+          A standing command. It follows the event stream of a Podman
+          engine (podman events) or of a registered Docker engine (its
+          API; a stream that is cut is asked for again from the last event
+          on) — and lists the containers of every other registered
+          engine (containerd, Kubernetes, Swarm, Nomad, the system
+          containers …) every vcft.events.poll seconds, what changed
+          between two lists being the event — and writes what happens
+          there into vcft's event record (`list events`), marked source:
+          engine — a container created, started, paused, unpaused,
+          renamed, removed, checkpointed or restored, one that ended as
+          asked through vcft or by itself with exit 0 (outcome event); a
+          container that ended with another exit code and that nobody
+          stopped through vcft, one killed for memory, a health check that
+          turned unhealthy (outcome unexpected); a container the engine
+          started again; the stream ended before its time or three lists
+          in a row unanswered, which is the engine not reached (outcome
+          lost, exit 1). An end is asked for where vcft itself was
+          stopping, killing, restarting, deleting, updating, rolling back
+          or reverting the container when it ended; it is recorded ten
+          seconds after it was heard, when vcft's own event had the time
+          to arrive. What the engine does for itself — a command
           executed in a container, a mount, the cleanup after an end —
           is not recorded. What is unexpected or lost is told through the
           notifier (ntfr): the notice vcft.engine.container-unexpected of
           the container, vcft.engine.lost of the engine, critical; who
           gets it is ntfr's routing. Only what happens while the command
-          runs is heard. Between two lists of an engine beside Podman an
-          end and a start are seen in its count of restarts alone.
+          runs is heard. Between two lists of an engine an end and a start
+          are seen in its count of restarts alone.
         permission: operate
         parameters:
           engine:
