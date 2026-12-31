@@ -3,8 +3,10 @@
 on a unix socket (argv[1]), its containers held in memory (web running, job
 exited), every request line appended to argv[2]. No engine is asked. A case
 changes the list while it runs: <argv[2]>.list holds {name: [state, status]};
-while <argv[2]>.down is there every answer is 500."""
-import json, os, socket, sys, threading
+while <argv[2]>.down is there every answer is 500. <argv[2]>.events, where it
+is there, is the engine's event stream: a line a case appends goes to whoever
+reads it; <argv[2]>.cut ends the streams that are open, once."""
+import json, os, socket, sys, threading, time
 
 sock_path, log_path = sys.argv[1], sys.argv[2]
 state = {"web": "running", "job": "exited"}
@@ -57,6 +59,25 @@ def answer(method, path):
     return b"HTTP/1.1 404 Not Found\r\nContent-Length: %d\r\n\r\n" % len(b) + b
 
 
+def stream(c, path):
+    """GET /events: what is appended from now on, or everything since `since`."""
+    since = [int(x[6:]) for x in path.split("?", 1)[-1].split("&") if x.startswith("since=")]
+    c.sendall(b"HTTP/1.1 200 OK\r\nDate: " + time.strftime("%a, %d %b %Y %H:%M:%S GMT", time.gmtime()).encode() + b"\r\nTransfer-Encoding: chunked\r\n\r\n")
+    with open(log_path + ".events") as f:
+        if not since:
+            f.seek(0, 2)
+        while not os.path.exists(log_path + ".down"):
+            if os.path.exists(log_path + ".cut"):
+                os.rename(log_path + ".cut", log_path + ".was-cut")
+                return
+            line = f.readline()
+            if not line:
+                time.sleep(0.02)
+            elif not since or json.loads(line)["time"] >= since[0]:
+                b = line.encode()
+                c.sendall(b"%x\r\n" % len(b) + b + b"\r\n")
+
+
 def serve(c):
     try:
         f = c.makefile("rb")
@@ -73,7 +94,11 @@ def serve(c):
         with lock:
             with open(log_path, "a") as l:
                 l.write(f"{method} {path}\n")
-            c.sendall(answer(method, path))
+            follows = path.startswith("/events") and os.path.exists(log_path + ".events") and not os.path.exists(log_path + ".down")
+            if not follows:
+                c.sendall(answer(method, path))
+        if follows:
+            stream(c, path)
     finally:
         c.close()
 

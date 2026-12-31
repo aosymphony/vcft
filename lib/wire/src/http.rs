@@ -33,6 +33,12 @@ impl Req {
     }
     /// The request's bytes.
     pub fn bytes(&self, host: &str, upgrade: Option<&str>) -> Vec<u8> {
+        let body = self.body.as_deref().unwrap_or(&[]);
+        let mut b = self.head(host, upgrade, (self.body.is_some() || self.method == "POST" || self.method == "PUT").then_some(body.len() as u64));
+        b.extend_from_slice(body);
+        b
+    }
+    fn head(&self, host: &str, upgrade: Option<&str>, length: Option<u64>) -> Vec<u8> {
         let mut t = format!("{} {} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: aoex-vcft\r\n", self.method, self.path);
         match upgrade {
             Some(u) => t.push_str(&format!("Connection: Upgrade\r\nUpgrade: {u}\r\n")),
@@ -41,14 +47,11 @@ impl Req {
         for (k, v) in &self.headers {
             t.push_str(&format!("{k}: {v}\r\n"));
         }
-        let body = self.body.as_deref().unwrap_or(&[]);
-        if self.body.is_some() || self.method == "POST" || self.method == "PUT" {
-            t.push_str(&format!("Content-Length: {}\r\n", body.len()));
+        if let Some(n) = length {
+            t.push_str(&format!("Content-Length: {n}\r\n"));
         }
         t.push_str("\r\n");
-        let mut b = t.into_bytes();
-        b.extend_from_slice(body);
-        b
+        t.into_bytes()
     }
 }
 
@@ -201,7 +204,8 @@ pub struct Opened {
     pub body: Body<BufReader<Box<dyn Read + Send>>>,
     // an ssh or TLS tool whose input closed would end before its answer was read
     _w: Box<dyn Write + Send>,
-    _closer: crate::Closer,
+    /// what ends it from elsewhere: a reader blocked on the body returns
+    pub closer: crate::Closer,
 }
 
 /// Send the request; the answer's head, and its body as a reader.
@@ -212,7 +216,7 @@ pub fn open(s: Stream, host: &str, req: &Req) -> Result<Opened, String> {
     let mut r = BufReader::new(r);
     let head = read_head(&mut r).map_err(&with)?;
     let body = Body::of(&head, &req.method, r);
-    Ok(Opened { head, body, _w: w, _closer: closer })
+    Ok(Opened { head, body, _w: w, closer })
 }
 
 /// Send the request and read the whole answer (at most `limit` bytes).
@@ -221,6 +225,27 @@ pub fn call(s: Stream, host: &str, req: &Req, limit: usize) -> Result<Resp, Stri
     let mut b = Vec::new();
     (&mut o.body).take(limit as u64).read_to_end(&mut b).map_err(|e| format!("the answer's body: {e}"))?;
     Ok(Resp { head: o.head.clone(), body: b })
+}
+
+/// Send the request with `length` bytes of `body` (a file: an archive is
+/// never held in memory) and read the answer, at most `limit` bytes of it.
+pub fn send(s: Stream, host: &str, req: &Req, body: &mut dyn Read, length: u64, limit: usize) -> Result<Resp, String> {
+    let with = s.reason();
+    let (r, mut w, _closer) = s.split();
+    let sent = w.write_all(&req.head(host, None, Some(length))).and_then(|_| std::io::copy(&mut body.take(length), &mut w)).and_then(|n| w.flush().map(|_| n));
+    let mut r = BufReader::new(r);
+    // an engine that refuses the archive answers before it has read it all
+    let head = match (read_head(&mut r), &sent) {
+        (Ok(h), _) => h,
+        (Err(_), Err(e)) => return Err(with(format!("the request: {e}"))),
+        (Err(e), Ok(_)) => return Err(with(e)),
+    };
+    let mut b = Vec::new();
+    Body::of(&head, &req.method, r).take(limit as u64).read_to_end(&mut b).map_err(|e| format!("the answer's body: {e}"))?;
+    match sent {
+        Ok(n) if n < length && head.ok() => Err(format!("the request: {n} of {length} bytes were sent")),
+        _ => Ok(Resp { head, body: b }),
+    }
 }
 
 /// What an upgrade leaves: the raw stream both ways.

@@ -112,7 +112,7 @@ pub fn engine_on(reg: &Registry, from: &str, host: &str) -> Result<String, Strin
     }
 }
 
-fn host_of(uri: &str) -> String {
+pub(crate) fn host_of(uri: &str) -> String {
     let a = uri.split_once("://").map(|(_, r)| r).unwrap_or("").split(['/', '?']).next().unwrap_or("");
     let a = a.rsplit('@').next().unwrap_or(a);
     match a.rsplit_once(':') {
@@ -172,7 +172,7 @@ fn published(made: &Value) -> Vec<(u32, String)> {
 }
 
 /// Is a port one of a row's published ones (`0.0.0.0:8080-8081->80-81/tcp`)?
-fn taken(row: &str, port: u32, proto: &str) -> bool {
+pub(crate) fn taken(row: &str, port: u32, proto: &str) -> bool {
     let Some((outer, inner)) = row.split_once("->") else { return false };
     if inner.rsplit('/').next() != Some(proto) {
         return false;
@@ -455,7 +455,7 @@ pub struct Given<'a> {
 }
 
 /// The move's files, gone with it.
-struct Files(PathBuf, bool);
+pub(crate) struct Files(pub(crate) PathBuf, pub(crate) bool);
 
 impl Drop for Files {
     fn drop(&mut self) {

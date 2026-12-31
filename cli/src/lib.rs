@@ -46,6 +46,7 @@ pub mod failover;
 pub mod ext;
 mod image;
 mod inventory;
+mod docker_move;
 mod moving;
 mod kube;
 mod msgs;
@@ -369,6 +370,10 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
     // the snapshots of a system container, which its engine keeps
     if let Some(r) = system_snapshots::route(&ctx, &path, t, &|k| one(sm, k).cloned()) {
         return r;
+    }
+    // a Docker engine's container moves to another Docker engine
+    if let Some(t) = t.filter(|t| path == "migrate container" && t.trim().starts_with("docker")) {
+        return docker_move::migrate(&ctx, t, &moving::Given { target: Some(t), host: one(sm, "host"), copy: switch(sm, "copy-storage"), discard: switch(sm, "discard-changes"), timeout: one(sm, "timeout") });
     }
     // a container command on a platform reached over its API (Docker
     // Engine, Proxmox LXC)

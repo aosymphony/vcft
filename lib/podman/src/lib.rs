@@ -83,7 +83,7 @@ pub fn classify(stderr: &str, code: Option<i32>) -> Error {
         .any(|p| l.contains(p))
     {
         ErrorKind::Unreachable
-    } else if ["no such container", "no such pod", "no such volume", "no such image", "image not known", "network not found", "unable to find network", "no container with name or id", "no pod with name or id", "no such object"]
+    } else if ["no such container", "no such pod", "no such volume", "no such image", "image not known", "network not found", "unable to find network", "no container with name or id", "no pod with name or id", "no such object", "no such secret", "no secret with name or id"]
         .iter()
         .any(|p| l.contains(p))
     {

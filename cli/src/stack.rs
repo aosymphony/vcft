@@ -461,7 +461,8 @@ impl Up<'_> {
         let (mut left, mut errs): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
         let mut away = |what: String, kind: &str, name: &str, c: &[String]| {
             if let Err(w) = self.call(c) {
-                if self.call(&[kind, "inspect", name].map(String::from)).is_err() {
+                // only the engine's word that it is not there: an engine that does not answer has not said so
+                if self.e.call(&[kind, "inspect", name].map(String::from)).is_err_and(|x| x.kind == pm::ErrorKind::NotFound) {
                     // not there (any more)
                 } else if in_use(&w) {
                     left.push(what);
