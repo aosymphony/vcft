@@ -3356,6 +3356,91 @@ commands:
             possible_values:
             - text
             - json
+      stack:
+        about: |-
+          Move a compose stack to another host: its containers, networks,
+          volumes and its definition, with one way back
+        about_long: |-
+          Move a compose stack to another host: its containers, networks,
+          volumes and its definition, with one way back.
+
+          docs/md/migration.md. A stack that `apply stack` brought up from
+          a compose file. All its containers are made on the other host,
+          then stopped here from the last to the first and started there
+          in the order of the definition, each when the one before it is
+          well; the definition goes along, so `update stack` and `delete
+          stack` work there. What fails on the way takes back all of it
+          there and starts all of it here again. Its services are down
+          between the first stop and the last start. A secret must be
+          there already; its volumes stay here. A quadlet or Kubernetes
+          stack is refused with what to do instead. --dry-run true ends
+          after the checks of both hosts.
+        permission: change
+        parameters:
+          stack:
+            help: |-
+              the stack — <engine-uri>/stack/<name>
+            type: string
+            value: STACK
+            required: true
+          host:
+            help: |-
+              the host it moves to — host:<name>: the same engine of
+              that node of the estate, else that host's registered
+              Podman engine; or the engine's endpoint URI there
+              (podman://kvm2)
+            type: string
+            value: HOST
+            required: true
+          copy-storage:
+            help: |-
+              copy its volumes of this host's disk, and an image no
+              registry has, with the move; without it such a move is
+              refused
+            type: enum
+            value: COPY_STORAGE
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          discard-changes:
+            help: |-
+              what it wrote into its own layer may go (a move takes
+              its volumes along, never its layer); without it such a
+              move is refused, naming the paths
+            type: enum
+            value: DISCARD_CHANGES
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          timeout:
+            help: |-
+              how long it has to run and become healthy on the other
+              host before it is taken back and started here again —
+              30s, 2m; a bare number = seconds (default 2m)
+            type: string
+            value: TIMEOUT
+            default: 2m
+          dry-run:
+            help: |-
+              true = change nothing: say what would be done (the
+              engine's calls, the state now); false (default) = do it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   pause:
     about: Pause a container
     compiled: true
