@@ -23,21 +23,21 @@ readme       = "README.md"
 
 [workspace.dependencies]
 # THE CORRELATOR (crlt, open): `list events --correlated`, one notice per correlated event
-crlt-lib     = { git = "https://github.com/aosymphony/crlt.git", tag = "v1.1.92" }
+crlt-lib     = { git = "https://github.com/aosymphony/crlt.git", tag = "v1.1.93" }
 chrono       = { version = "0.4", default-features = false, features = ["std", "clock"] }
-command-spec = { git = "https://github.com/aosymphony/clap.git", tag = "v1.1.92", features = ["clap-bridge"] }
-msgh-lib     = { git = "https://github.com/aosymphony/msgh.git", tag = "v1.1.92" }
-vvft-remote  = { git = "https://github.com/aosymphony/vvft.git", tag = "v1.1.92" }
+command-spec = { git = "https://github.com/aosymphony/clap.git", tag = "v1.1.93", features = ["clap-bridge"] }
+msgh-lib     = { git = "https://github.com/aosymphony/msgh.git", tag = "v1.1.93" }
+vvft-remote  = { git = "https://github.com/aosymphony/vvft.git", tag = "v1.1.93" }
 # THE ESTATE'S FAILOVER CORE (vvft's lib/failover): the one failover state of
 # VMs and containers, its store and its rules — container failover is built on it
-vvft-failover = { git = "https://github.com/aosymphony/vvft.git", tag = "v1.1.92" }
-estm-lib     = { git = "https://github.com/aosymphony/invt.git", tag = "v1.1.92" }
+vvft-failover = { git = "https://github.com/aosymphony/vvft.git", tag = "v1.1.93" }
+estm-lib     = { git = "https://github.com/aosymphony/invt.git", tag = "v1.1.93" }
 # THE HTTP LEG (fndn-http, open): the node API's signature and transport
-fndn-http    = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.92" }
+fndn-http    = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.93" }
 # THE FLEET'S TLS (fndn-tls, open): the streams under a terminal and an engine's API
-fndn-tls     = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.92" }
+fndn-tls     = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.93" }
 # the fleet's value kinds: a size carries its unit (Bytes), tools get their own form
-fndn-prim    = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.92" }
+fndn-prim    = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.93" }
 clap         = { version = "4", features = ["derive", "env", "string"] }
 clap_mangen  = "0.2"
 serde        = { version = "1", features = ["derive"] }
