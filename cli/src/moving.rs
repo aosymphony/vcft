@@ -1,5 +1,7 @@
-//! A CONTAINER OR A POD MOVED TO ANOTHER HOST (`migrate container`,
-//! `migrate pod`): made there again from the definition podman keeps of it —
+//! A CONTAINER, A POD OR A STACK MOVED TO ANOTHER HOST (`migrate container`,
+//! `migrate pod`, `migrate stack` — a compose stack: all its containers in
+//! one move, stopped here from the last to the first, started there in the
+//! order of its definition, which goes along): made there again from the definition podman keeps of it —
 //! the one a failover starts it from (failover.rs) — and taken off here. It
 //! is stopped here and started there: its processes start anew, its memory
 //! and its open connections are not carried.
@@ -181,9 +183,9 @@ fn taken(row: &str, port: u32, proto: &str) -> bool {
 }
 
 /// ASKED THERE, changing nothing: what speaks against the move there.
-fn check(e: &Engine, here: bool, m: &Move) -> Result<Vec<String>, String> {
+fn check(entry: &Entry, e: &Engine, here: bool, m: &Move) -> Result<Vec<String>, String> {
     let d = &m.definition;
-    let mut no = Vec::new();
+    let mut no = if m.kind == "stack" { crate::stack::against_arrival(e, &entry.uri, &m.name, &d.stack)? } else { Vec::new() };
     let there = e.containers().map_err(|x| x.message)?;
     for c in d.containers.iter().map(name_of) {
         if there.iter().any(|t| t.name == c) {
@@ -279,8 +281,16 @@ fn make(ctx: &Ctx, entry: &Entry, e: &Engine, dir: &Path, m: &mut Move) -> Resul
     images_there(ctx, entry, e, dir, m)?;
     let mut undo = Vec::new();
     let made = (|| {
+        if m.kind == "stack" {
+            crate::stack::networks_there(e, &m.definition.stack, &mut undo)?;
+        }
         failover::networks_and_volumes(e, &m.definition, "move", &mut undo)?;
-        failover::make(ctx, entry, e, &m.kind, &m.name, &m.definition, &[], &mut undo)?;
+        if m.kind == "stack" {
+            let pulls = m.definition.containers.iter().map(name_of).zip(m.definition.pulls.iter().cloned()).collect();
+            crate::stack::make_there(e, &m.name, &m.definition.stack, &pulls, &mut undo)?;
+        } else {
+            failover::make(ctx, entry, e, &m.kind, &m.name, &m.definition, &[], &mut undo)?;
+        }
         let change = Change { image: "moved".into(), ..Change::default() };
         for old in &m.definition.containers {
             let n = name_of(old);
@@ -307,19 +317,62 @@ fn make(ctx: &Ctx, entry: &Entry, e: &Engine, dir: &Path, m: &mut Move) -> Resul
     }
 }
 
+/// The names of what runs, in the order it starts.
+fn runs(m: &Move) -> Vec<String> {
+    m.definition.containers.iter().filter(|c| s(c, "/State/Status") == "running").map(name_of).collect()
+}
+
+/// What starts it — there after the move, here again when it is taken back.
+fn start_calls(m: &Move) -> Vec<Vec<String>> {
+    match m.kind.as_str() {
+        "pod" => vec![plan::pod_act("start", &m.name)],
+        "stack" => runs(m).iter().map(|n| plan::start(n)).collect(),
+        _ => vec![plan::start(&m.name)],
+    }
+}
+
+/// What stops it here: a stack from its last to its first.
+fn stop_calls(m: &Move) -> Vec<Vec<String>> {
+    let secs = |c: &Value| c.pointer("/Config/StopTimeout").and_then(Value::as_u64);
+    match m.kind.as_str() {
+        "pod" => vec![plan::pod_act("stop", &m.name)],
+        "stack" => m.definition.containers.iter().rev().filter(|c| s(c, "/State/Status") == "running").map(|c| plan::stop(&name_of(c), secs(c).unwrap_or(10))).collect(),
+        _ => vec![plan::stop(&m.name, m.definition.containers.iter().filter_map(secs).max().unwrap_or(10))],
+    }
+}
+
+/// What takes it off here.
+fn gone_calls(m: &Move) -> Vec<Vec<String>> {
+    match m.kind.as_str() {
+        "pod" => vec![plan::pod_rm(&m.name, true)],
+        "stack" => m.definition.containers.iter().rev().map(|c| plan::rm(&name_of(c), true)).collect(),
+        _ => vec![plan::rm(&m.name, true)],
+    }
+}
+
 /// STARTED THERE: the copied volumes filled first.
-fn start(e: &Engine, dir: &Path, m: &Move, limit: Duration) -> Result<String, String> {
+fn start(entry: &Entry, e: &Engine, dir: &Path, m: &Move, limit: Duration) -> Result<String, String> {
     for (i, v) in m.definition.copied.iter().enumerate() {
         e.call(&plan::volume_import(v, &dir.join(file_of("volume", i, v)).display().to_string())).map_err(|x| format!("the volume {v}: {}", x.message))?;
     }
     if !m.running {
         return Ok("created".into());
     }
-    let call = if m.kind == "pod" { plan::pod_act("start", &m.name) } else { plan::start(&m.name) };
-    e.call(&call).map_err(|x| x.message)?;
     let mut state = String::new();
-    for c in m.definition.containers.iter().filter(|c| s(c, "/State/Status") == "running").map(name_of) {
-        state = update::wait(e, &c, limit, 0).map_err(|w| format!("{c}: {w}"))?;
+    for c in &start_calls(m) {
+        e.call(c).map_err(|x| if m.kind == "stack" { format!("{}: {}", c.last().map(String::as_str).unwrap_or(""), x.message) } else { x.message })?;
+        // a stack's next one starts when this one is well
+        if m.kind == "stack" {
+            let n = c.last().cloned().unwrap_or_default();
+            state = update::wait(e, &n, limit, 0).map_err(|w| format!("{n}: {w}"))?;
+        }
+    }
+    if m.kind == "stack" {
+        crate::stack::arrived(e, &entry.uri, &m.name, &m.definition.stack)?;
+    } else {
+        for c in m.definition.containers.iter().filter(|c| s(c, "/State/Status") == "running").map(name_of) {
+            state = update::wait(e, &c, limit, 0).map_err(|w| format!("{c}: {w}"))?;
+        }
     }
     if !m.failover.is_empty() {
         failover::set_marked(&m.failover, true);
@@ -334,16 +387,20 @@ fn step(ctx: &Ctx, entry: &Entry, e: &Engine, here: bool, dir: &Path, what: &str
     let lock = std::fs::OpenOptions::new().create(true).truncate(false).write(true).mode(0o600).open(dir.join("lock")).map_err(|x| format!("{}: {x}", dir.display()))?;
     lock.lock().map_err(|x| format!("{}: {x}", dir.display()))?;
     match what {
-        "check" => Ok(json!({ "refused": check(e, here, &read(dir, "move.json")?)? })),
+        "check" => Ok(json!({ "refused": check(entry, e, here, &read(dir, "move.json")?)? })),
         "make" => {
             make(ctx, entry, e, dir, &mut read(dir, "move.json")?)?;
             Ok(json!({}))
         }
-        "start" => Ok(json!({ "state": start(e, dir, &read(dir, "move.json")?, limit)? })),
+        "start" => Ok(json!({ "state": start(entry, e, dir, &read(dir, "move.json")?, limit)? })),
         "undo" => {
             if dir.join("undo.json").exists() {
                 let m: Move = read(dir, "move.json")?;
                 take_back(e, &read::<Vec<Vec<String>>>(dir, "undo.json")?)?;
+                // check found none of that name kept there: what is, is this move's
+                if m.kind == "stack" {
+                    crate::stack::forget(&entry.uri, &m.name)?;
+                }
                 if !m.failover.is_empty() {
                     failover::set_marked(&m.failover, false);
                 }
@@ -431,11 +488,11 @@ pub fn migrate(ctx: &Ctx, kind: &str, g: &Given) -> Done {
             return Err(no(format!("it is in the pod {}: `aoex vcft migrate pod` moves the pod", pod_name(&on.engine, p))));
         }
     }
-    let mut against = Vec::new();
+    let mut against = if kind == "stack" { crate::stack::against_move(&d.stack, &d.containers.iter().map(name_of).collect::<Vec<_>>()).map_err(no)? } else { Vec::new() };
     for c in d.containers.iter() {
         let labels: BTreeMap<String, String> = c.pointer("/Config/Labels").and_then(|l| serde_json::from_value(l.clone()).ok()).unwrap_or_default();
-        if let Some(p) = labels.get("com.docker.compose.project").or(labels.get("io.podman.compose.project")).filter(|p| !p.is_empty()) {
-            against.push(format!("{} is of the stack {p}: the stack is brought up on the other host (`aoex vcft apply stack`) and deleted here", name_of(c)));
+        if let Some(p) = labels.get("com.docker.compose.project").or(labels.get("io.podman.compose.project")).filter(|p| !p.is_empty() && kind != "stack") {
+            against.push(format!("{} is of the stack {p}: `aoex vcft migrate stack` moves the stack", name_of(c)));
         }
         if s(c, "/State/Status") == "paused" {
             against.push(format!("{} is paused: resume it first", name_of(c)));
@@ -518,15 +575,13 @@ pub fn migrate(ctx: &Ctx, kind: &str, g: &Given) -> Done {
     }
     let moved_to = uri::object_uri(there.uri(), kind, &on.name);
     let carried = [(&m.definition.copied, "volume"), (&m.definition.copied_images, "image")].iter().filter(|(l, _)| !l.is_empty()).map(|(l, w)| format!("{} {w}(s) copied ({})", l.len(), l.join(", "))).collect::<Vec<_>>().join(", ");
-    let stop = m.definition.containers.iter().filter_map(|c| c.pointer("/Config/StopTimeout").and_then(Value::as_u64)).max().unwrap_or(10);
-    let stopped = if kind == "pod" { plan::pod_act("stop", &on.name) } else { plan::stop(&on.name, stop) };
-    let gone = if kind == "pod" { plan::pod_rm(&on.name, true) } else { plan::rm(&on.name, true) };
+    let (stopped, gone) = (stop_calls(&m), gone_calls(&m));
     if ctx.dry {
         let mut calls = Vec::new();
         calls.extend(m.definition.copied_images.iter().enumerate().map(|(i, n)| plan::save(n, &dir.join(file_of("image", i, n)).display().to_string())));
-        calls.extend(running.then(|| stopped.clone()));
+        calls.extend(running.then(|| stopped.clone()).into_iter().flatten());
         calls.extend(m.definition.copied.iter().enumerate().map(|(i, v)| plan::volume_export(v, &dir.join(file_of("volume", i, v)).display().to_string())));
-        calls.push(gone);
+        calls.extend(gone);
         return ops::preview(ctx, &on.engine, &on.uri, &calls, if running { "running" } else { "not running" }, &format!("it would be made on {} from its definition{}{}", there.uri(), if running { ", stopped here and started there" } else { "" }, if carried.is_empty() { String::new() } else { format!("; {carried}") }));
     }
     // MADE THERE while it still runs here
@@ -551,7 +606,9 @@ pub fn migrate(ctx: &Ctx, kind: &str, g: &Given) -> Done {
             let _ = on.engine.call(&plan::restart_policy(n, "no"));
         }
         if running {
-            on.engine.call(&stopped).map_err(|x| format!("it is not stopped: {}", x.message))?;
+            for c in &stopped {
+                on.engine.call(c).map_err(|x| format!("it is not stopped: {}", x.message))?;
+            }
         }
         for (i, v) in m.definition.copied.iter().enumerate() {
             on.engine.call(&plan::volume_export(v, &dir.join(file_of("volume", i, v)).display().to_string())).map_err(|x| format!("the volume {v}: {}", x.message))?;
@@ -575,11 +632,8 @@ pub fn migrate(ctx: &Ctx, kind: &str, g: &Given) -> Done {
                 }
             }
             if running {
-                let back = if kind == "pod" { plan::pod_act("start", &on.name) } else { plan::start(&on.name) };
-                said.push_str(&match on.engine.call(&back) {
-                    Ok(_) => "; it runs here again".to_string(),
-                    Err(x) => format!("; AND IT DOES NOT START HERE: {}", x.message),
-                });
+                let left: Vec<String> = start_calls(&m).iter().filter_map(|c| on.engine.call(c).err().map(|x| x.message)).collect();
+                said.push_str(&if left.is_empty() { "; it runs here again".to_string() } else { format!("; AND IT DOES NOT START HERE: {}", left.join("; ")) });
             }
             return Err(update::failed(ctx, &on.uri, &said));
         }
@@ -591,11 +645,22 @@ pub fn migrate(ctx: &Ctx, kind: &str, g: &Given) -> Done {
     }
     // TAKEN OFF HERE, with what an update set aside; its volumes stay
     let former = update::previous(&on.name);
-    for c in std::iter::once(gone).chain((kind == "container" && on.engine.container_exists(&former)).then(|| plan::rm(&former, false))) {
+    let mut stays = false;
+    for c in gone.into_iter().chain((kind == "container" && on.engine.container_exists(&former)).then(|| plan::rm(&former, false))) {
         if let Err(x) = on.engine.call(&c).map_err(|x| x.message) {
-            if update::raw(&on.engine, kind, &on.name).is_ok() {
+            let of = if kind == "stack" { c.last().cloned().unwrap_or_default() } else { on.name.clone() };
+            if update::raw(&on.engine, if kind == "stack" { "container" } else { kind }, &of).is_ok() {
+                stays = true;
                 notes.push(format!("it is stopped here but not removed ({x}): `aoex vcft delete {kind}` removes it"));
             }
+        }
+    }
+    if kind == "stack" && !stays {
+        // the definition went along; the one before it stays nowhere
+        crate::stack::networks_away(&on.engine, &m.definition.stack);
+        match crate::stack::forget(&on.entry.uri, &on.name) {
+            Ok(()) => notes.push("the definition before this one did not go along: `rollback stack` has none there until its next change".into()),
+            Err(x) => notes.push(format!("what this node keeps of the stack is not removed: {x}")),
         }
     }
     if !m.definition.copied.is_empty() {

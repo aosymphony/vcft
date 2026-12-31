@@ -112,6 +112,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | platform (1) | `import platforms` |
 | pod (3) | `backup pod` · `restore pod` · `migrate pod` |
 | snapshot (1) | `revert snapshot` |
+| stack (1) | `migrate stack` |
 | volume (4) | `backup volume` · `restore volume` · `export volume` · `import volume` |
 
 ### Decide (1) — approve, sign, hand over
@@ -235,6 +236,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `update` | `node` | execute | Set the availability of a Docker Swarm's or a Nomad cluster's node: active, pause or drain | built |
 | `migrate` | `container` | execute | Move a container to another host: made there from its definition, stopped here, started there | built |
 | `migrate` | `pod` | execute | Move a pod with its containers to another host: made there from its definition, stopped here, started there | built |
+| `migrate` | `stack` | execute | Move a compose stack to another host: its containers, networks, volumes and its definition, with one way back | built |
 | `receive` | `container` | execute | One step of a move to this node, asked by the node the container or pod comes from | built |
 | `rollback` | `container` | execute | Put the former container back — the one the last update kept | built |
 | `rollback` | `pod` | execute | Make a pod's containers again from the images they had before the last update | built |
@@ -298,7 +300,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `update container` | `--container` | every other one empty = unchanged; a list (`--publish`, `--volume`, `--network`, `--secret`) replaces the one it has, `none` empties it; `--timeout 2m` |
 | `update pod` | `--pod` and `--image <container>=<image>` or `--pull true` | `--timeout 2m` |
 | `update workload` | `--workload`, `--image` (`<container>=<image>` where it has several) | `--timeout 2m` |
-| `migrate container`, `migrate pod` | `--container` or `--pod`, `--host` | `--copy-storage true`, `--discard-changes true` ([migration.md](migration.md)) |
+| `migrate container`, `migrate pod`, `migrate stack` | `--container`, `--pod` or `--stack`, `--host` | `--copy-storage true`, `--discard-changes true` ([migration.md](migration.md)) |
 | `rollback container`, `rollback pod`, `rollback stack`, `rollback workload` | `--container`, `--pod`, `--stack`, `--workload` (each its own) | `rollback workload --revision` empty = the one before |
 | `apply stack` | `--source` (a compose file, a quadlet directory, a Kubernetes YAML) | `--engine` empty = the default engine, `--name` empty = the one its file says, else its directory's or its file's |
 | `update`, `show`, `down`, `delete` `stack` | `--stack` (`<engine-uri>/stack/<name>`) | `delete stack --force` false = only one that is down |

@@ -561,7 +561,10 @@ pub fn gather(ctx: &Ctx, kind: &str, on: &crate::ops::On, part: &str, how: For) 
             if d.stack.get("down").and_then(Value::as_bool) == Some(true) {
                 f.notes.push("it is down now: it is started on another host only when it runs".into());
             }
-            fit_stack(&d.stack, &mi, how == (For::Failover { empty_ok: true }), &mut f);
+            // a move takes its containers as they are; the definition's own words are a failover's
+            if !moves {
+                fit_stack(&d.stack, &mi, how == (For::Failover { empty_ok: true }), &mut f);
+            }
             crate::stack::containers_of(on).map_err(one)?
         }
         _ => vec![on.name.clone()],
