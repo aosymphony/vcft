@@ -3,7 +3,8 @@
 //! containers …). Podman has a stream vcft holds open
 //! ([`crate::engine_events`]); of these the containers are listed every
 //! `vcft.events.poll` seconds — the same rows as `list containers` — and
-//! what changed between two lists is the event:
+//! what changed between two lists is the event. A Kubernetes or Nomad
+//! cluster says when something changed, and is listed then:
 //!
 //! | change | recorded as |
 //! |---|---|

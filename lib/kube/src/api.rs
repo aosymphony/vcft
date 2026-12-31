@@ -561,6 +561,15 @@ impl Client {
         self.http.stream(&r, sink).map_err(|e| failed(ErrorKind::Unreachable, e))
     }
 
+    /// The changes of the pods as they happen, one JSON object a line (the
+    /// first ones say what is there), until the cluster ends the answer —
+    /// after `seconds` at the latest — or `sink` says stop.
+    pub fn watch_pods(&self, ns: Option<&str>, seconds: u32, sink: &mut dyn FnMut(&[u8]) -> bool) -> Result<()> {
+        let at = ns.map_or_else(|| "/api/v1/pods".to_string(), |ns| format!("/api/v1/namespaces/{}/pods", enc(ns)));
+        let r = self.req("GET", &format!("{at}?watch=true&timeoutSeconds={seconds}"))?;
+        self.http.stream(&r, sink).map_err(|e| failed(ErrorKind::Unreachable, e))
+    }
+
     /// Ask the cluster for one right (a SelfSubjectAccessReview — a
     /// question: the cluster stores nothing).
     pub fn may(&self, r: &Right, namespace: Option<&str>) -> Result<bool> {
