@@ -112,7 +112,6 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | platform (1) | `import platforms` |
 | pod (3) | `backup pod` · `restore pod` · `migrate pod` |
 | snapshot (1) | `revert snapshot` |
-| stack (1) | `migrate stack` |
 | volume (4) | `backup volume` · `restore volume` · `export volume` · `import volume` |
 
 ### Decide (1) — approve, sign, hand over
