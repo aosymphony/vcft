@@ -97,13 +97,6 @@ pub struct Ping {
     pub kind: &'static str,
 }
 
-/// The next page a `Link: <…>; rel="next"` header names.
-fn next_page(link: Option<&str>, base: &str) -> Option<String> {
-    let l = link?.split(',').find(|p| p.contains("rel=\"next\""))?;
-    let u = l.split_once('<')?.1.split_once('>')?.0;
-    Some(if u.starts_with("http://") || u.starts_with("https://") { u.to_string() } else { format!("{base}{u}") })
-}
-
 fn said(r: &Response) -> String {
     let v: Value = serde_json::from_slice(&r.body).unwrap_or(Value::Null);
     let m = v.pointer("/errors/0/message").and_then(Value::as_str).unwrap_or("").trim();
@@ -175,22 +168,25 @@ impl<'t> Client<'t> {
 
     /// The names under `key` of a paged list, at most `limit`; whether more are there.
     fn names(&self, first: String, key: &str, limit: usize) -> Result<(Vec<String>, bool), String> {
-        let (mut out, mut url) = (Vec::new(), Some(first));
-        while let Some(u) = url.take() {
+        let no_end = |e: fndn_http::paging::PagingError| format!("{first}: {e}");
+        let (mut out, mut walk) = (Vec::new(), fndn_http::paging::Links::from(&first).map_err(no_end)?);
+        while let Some(u) = walk.at().map(str::to_string) {
             let a = self.call(Request::get(&u).map_err(|e| e.to_string())?.header("Accept", "application/json"))?;
             if !a.is_success() {
                 return Err(format!("{u}: {}", said(&a)));
             }
             let v: Value = serde_json::from_slice(&a.body).map_err(|e| format!("{u}: no JSON ({e})"))?;
             out.extend(v[key].as_array().into_iter().flatten().filter_map(|n| n.as_str().map(str::to_string)));
-            url = next_page(a.header("link"), &self.base);
+            // the login goes with every call: a page at another host is not asked
+            let further = walk.next_link(a.header("link"));
             if out.len() > limit {
                 out.truncate(limit);
                 return Ok((out, true));
             }
-            if out.len() == limit && url.is_some() {
+            if out.len() == limit && (further.is_err() || walk.at().is_some()) {
                 return Ok((out, true));
             }
+            further.map_err(no_end)?;
         }
         Ok((out, false))
     }
@@ -456,6 +452,21 @@ mod tests {
         let m = Mock::new();
         m.answer(200, "{\"name\":\"x\",\"tags\":null}");
         assert_eq!(Client::with(&m, "registry.example.net/x", None).tags(10).unwrap(), (vec![], false));
+    }
+
+    #[test]
+    fn a_page_at_another_host_is_not_asked_and_a_page_named_again_is_an_error() {
+        let m = Mock::new();
+        m.answer_with(200, &[("Link", "<https://elsewhere.example.net/v2/_catalog?last=b>; rel=\"next\"")], "{\"repositories\":[\"a\"]}");
+        let e = Client::of_registry(&m, "registry.example.net", Some(("u".into(), "p".into()))).catalog(100).unwrap_err();
+        assert!(e.contains("elsewhere.example.net"), "{e}");
+        assert_eq!(m.seen().len(), 1, "nothing is sent there");
+        let m = Mock::new();
+        for _ in 0..3 {
+            m.answer_with(200, &[("Link", "</v2/_catalog?last=a>; rel=next")], "{\"repositories\":[\"a\"]}");
+        }
+        assert!(Client::of_registry(&m, "registry.example.net", None).catalog(100).is_err());
+        assert_eq!(m.seen().len(), 2);
     }
 
     // tests: copy image
