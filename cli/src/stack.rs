@@ -958,4 +958,13 @@ mod tests {
         assert!(no(&Stack { kind: "quadlet".into(), ..Default::default() }, &[])[0].contains("systemd of this host runs it"));
         assert!(against_move(&json!("no stack"), &[]).is_err());
     }
+
+    // tests: apply stack
+    #[test]
+    fn a_stacks_definition_is_whole_on_the_disk_before_it_has_its_name() {
+        let d = tempfile::tempdir().unwrap();
+        let before = fndn_prim::durable::written_here();
+        write(&d.path().join("e/shop/now.json"), "{}").unwrap();
+        assert!(fndn_prim::durable::written_here() > before, "not written through fndn_prim::durable");
+    }
 }
