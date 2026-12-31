@@ -87,4 +87,5 @@ grep -q 'rmi docker.io/library/old:1' "$work/prune-all-dry.txt"
 if grep -q 'vcft-previous' "$work/prune-all-dry.txt"; then echo 'a rollback would lose its image' >&2; exit 1; fi
 "$bin" prune images --all true --output json > "$work/prune-all.json" 2> /dev/null
 jq -e '.ok and (.pruned | index("docker.io/library/old:1") != null)' "$work/prune-all.json" > /dev/null
-"$bin" list images --output json 2> /dev/null | grep -q 'localhost/vcft-previous/web:latest'
+"$bin" list images --output json > "$work/kept-images.json" 2> /dev/null
+grep -q 'localhost/vcft-previous/web:latest' "$work/kept-images.json"

@@ -938,4 +938,24 @@ mod tests {
             assert_ne!(m, mark(&other));
         }
     }
+
+    // tests: migrate stack
+    #[test]
+    fn a_stack_moves_only_whole_and_only_when_it_is_a_compose_file_s_and_up() {
+        let service = |n: &str| Service { name: n.into(), container: format!("shop-{n}-1"), ..Default::default() };
+        let shop = Stack { kind: "compose".into(), compose: Compose { services: vec![service("db"), service("web")], ..Default::default() }, ..Default::default() };
+        let no = |s: &Stack, there: &[&str]| against_move(&json!(s), &there.iter().map(|c| c.to_string()).collect::<Vec<_>>()).unwrap();
+        let both = ["shop-db-1", "shop-web-1"];
+        assert!(no(&shop, &both).is_empty());
+        let l = no(&shop, &["shop-web-1"]);
+        assert!(l.len() == 1 && l[0].contains("the service db has no container here"), "{l:?}");
+        let l = no(&shop, &["shop-db-1", "shop-web-1", "shop-old-1"]);
+        assert!(l.len() == 1 && l[0].contains("the container shop-old-1 is of no service of it"), "{l:?}");
+        let l = no(&Stack { down: true, ..shop.clone() }, &[]);
+        assert!(l.len() == 1 && l[0].contains("it is down"), "{l:?}");
+        let l = no(&Stack { kind: "kube".into(), pods: vec!["api-pod".into()], ..Default::default() }, &["api-pod-api"]);
+        assert!(l.len() == 1 && l[0].contains("migrate pod") && l[0].contains("api-pod"), "{l:?}");
+        assert!(no(&Stack { kind: "quadlet".into(), ..Default::default() }, &[])[0].contains("systemd of this host runs it"));
+        assert!(against_move(&json!("no stack"), &[]).is_err());
+    }
 }
