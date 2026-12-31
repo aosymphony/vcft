@@ -17,7 +17,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 7 |
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 34 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 292 |
+| unit tests | `#[test]` in the crates' `src/` | 297 |
 | integration tests | `#[test]` in the crates' `tests/` | 104 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
@@ -25,17 +25,17 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 117 | 86 | 0 |
+| `aoex-vcft` | 119 | 86 | 0 |
 | `aoex-vcft-enterprise` | 4 | 1 | 0 |
 | `vcft-docker` | 14 | 0 | 0 |
-| `vcft-engines` | 33 | 0 | 0 |
-| `vcft-images` | 10 | 0 | 0 |
+| `vcft-engines` | 34 | 0 | 0 |
+| `vcft-images` | 11 | 0 | 0 |
 | `vcft-kube` | 23 | 13 | 0 |
 | `vcft-lib-core` | 17 | 0 | 0 |
 | `vcft-nomad` | 5 | 0 | 0 |
 | `vcft-podman` | 29 | 1 | 0 |
 | `vcft-proxmox` | 4 | 0 | 0 |
-| `vcft-types` | 33 | 0 | 0 |
+| `vcft-types` | 34 | 0 | 0 |
 | `vcft-wire` | 3 | 3 | 0 |
 
 ## 2. The commands and their tests
