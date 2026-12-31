@@ -61,8 +61,7 @@ fn keep(id: &str, s: &Software) -> Result<(), String> {
     let p = file(id).ok_or("it has no id")?;
     let d = p.parent().unwrap_or(&p);
     std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
-    let tmp = d.join(format!(".{}", std::process::id()));
-    std::fs::write(&tmp, serde_json::to_string(s).unwrap_or_default()).and_then(|_| std::fs::rename(&tmp, &p)).map_err(|e| format!("{}: {e}", p.display()))
+    fndn_prim::durable::atomic_write(&p, serde_json::to_string(s).unwrap_or_default().as_ref(), 0o666).map_err(|e| format!("{}: {e}", p.display()))
 }
 
 /// The container's own answer, else its image's; the second says which.

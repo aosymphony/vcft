@@ -121,9 +121,7 @@ impl Kept {
     fn write(&self, r: &Record) -> Result<()> {
         let io = |e: std::io::Error| failed(ErrorKind::Failed, format!("{}: {e}", self.dir().display()));
         std::fs::create_dir_all(self.dir()).map_err(io)?;
-        let tmp = self.dir().join(format!(".{}.{}.tmp", r.name, std::process::id()));
-        std::fs::write(&tmp, serde_json::to_string_pretty(r).unwrap_or_default()).map_err(io)?;
-        std::fs::rename(&tmp, self.dir().join(format!("{}.json", r.name))).map_err(io)
+        fndn_prim::durable::atomic_write(&self.dir().join(format!("{}.json", r.name)), serde_json::to_string_pretty(r).unwrap_or_default().as_ref(), 0o666).map_err(io)
     }
 
     fn plan_for(&self, r: Record, calls: Vec<Call>) -> Vec<Call> {

@@ -85,10 +85,7 @@ fn copy_0600(from: &Path, to: &Path) -> Result<(), String> {
         let _ = std::fs::set_permissions(d, std::os::unix::fs::PermissionsExt::from_mode(0o700));
     }
     let data = std::fs::read(from).map_err(|e| format!("{}: {e}", from.display()))?;
-    let tmp = to.with_extension(format!("{}.tmp", std::process::id()));
-    let mut f = std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(&tmp).map_err(|e| format!("{}: {e}", tmp.display()))?;
-    std::io::Write::write_all(&mut f, &data).map_err(|e| format!("{}: {e}", tmp.display()))?;
-    std::fs::rename(&tmp, to).map_err(|e| format!("{}: {e}", to.display()))
+    fndn_prim::durable::atomic_write(to, &data, 0o600).map_err(|e| format!("{}: {e}", to.display()))
 }
 
 /// `import platforms [--node <node>] [--reach <node>]`.
@@ -212,6 +209,17 @@ pub fn check(ctx: &Ctx, tree: &clap::Command) -> Done {
 mod tests {
     use super::*;
     use std::collections::BTreeMap;
+
+    #[test]
+    fn what_is_kept_is_on_the_disk_before_it_has_its_name() {
+        let d = std::env::temp_dir().join(format!("ao-vcft-estate_ops-durable-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let before = fndn_prim::durable::written_here();
+        std::fs::write(d.join("from"), "x").unwrap();
+        copy_0600(&d.join("from"), &d.join("to")).unwrap();
+        assert!(fndn_prim::durable::written_here() > before, "not written through fndn_prim::durable");
+        let _ = std::fs::remove_dir_all(&d);
+    }
 
     // tests: import platforms
     #[test]
