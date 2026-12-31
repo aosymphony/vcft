@@ -470,18 +470,25 @@ impl Nomad {
         for (n, kind) in [(2u8, "stderr"), (1, "stdout")] {
             let path = format!("/v1/client/fs/logs/{}?task={}&type={kind}&plain=true&origin=start&namespace={}", enc(&t.allocation), enc(&t.name), enc(&t.namespace));
             let mut b = Vec::new();
-            self.stream(&path, false, &mut |c| b.extend_from_slice(c))?;
+            self.stream(&path, "the task's log", false, &mut |c| b.extend_from_slice(c))?;
             let from = tail.map_or(0, |k| tail_at(&b, k as usize));
             out(n, &b[from..]);
             if follow && n == 1 {
                 let path = format!("/v1/client/fs/logs/{}?task={}&type=stdout&plain=true&follow=true&origin=start&offset={}&namespace={}", enc(&t.allocation), enc(&t.name), b.len(), enc(&t.namespace));
-                self.stream(&path, true, &mut |c| out(1, c))?;
+                self.stream(&path, "the task's log", true, &mut |c| out(1, c))?;
             }
         }
         Ok(())
     }
 
-    fn stream(&self, path: &str, follow: bool, out: &mut dyn FnMut(&[u8])) -> Result<()> {
+    /// The changes of the allocations as they happen, one JSON object a line
+    /// (`{}` = the cluster's sign that it is still there), until the cluster
+    /// ends the answer.
+    pub fn watch_allocations(&self, out: &mut dyn FnMut(&[u8])) -> Result<()> {
+        self.stream("/v1/event/stream?topic=Allocation&namespace=*", "the event stream", true, out)
+    }
+
+    fn stream(&self, path: &str, what: &str, follow: bool, out: &mut dyn FnMut(&[u8])) -> Result<()> {
         let st = self.endpoint.dial(self.timeout).map_err(|e| self.unreached(e))?;
         if follow {
             st.no_timeout();
@@ -490,14 +497,14 @@ impl Nomad {
         if !o.head.ok() {
             let mut b = Vec::new();
             let _ = (&mut o.body).take(4096).read_to_end(&mut b);
-            return Err(Self::failed("the task's log", &Resp { head: o.head.clone(), body: b }));
+            return Err(Self::failed(what, &Resp { head: o.head.clone(), body: b }));
         }
         let mut buf = [0u8; 8192];
         loop {
             match o.body.read(&mut buf) {
                 Ok(0) => return Ok(()),
                 Ok(n) => out(&buf[..n]),
-                Err(e) => return Err(err(ErrorKind::Failed, format!("the task's log: {e}"))),
+                Err(e) => return Err(err(ErrorKind::Failed, format!("{what}: {e}"))),
             }
         }
     }
@@ -551,6 +558,35 @@ mod tests {
 
     fn rec() -> Value {
         serde_json::from_str(include_str!("../fixtures/nomad.json")).unwrap()
+    }
+
+    // tests: watch events
+    #[test]
+    fn the_allocations_changes_come_as_they_happen_and_a_refusal_is_said() {
+        use std::io::Write as _;
+        let ask = |answer: &'static str| {
+            let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let url = format!("http://{}", l.local_addr().unwrap());
+            let served = std::thread::spawn(move || {
+                let (mut s, _) = l.accept().unwrap();
+                let (mut asked, mut b) = (Vec::new(), [0u8; 512]);
+                while !asked.windows(4).any(|w| w == b"\r\n\r\n") {
+                    let n = s.read(&mut b).unwrap();
+                    asked.extend_from_slice(&b[..n]);
+                }
+                s.write_all(answer.as_bytes()).unwrap();
+                String::from_utf8(asked).unwrap()
+            });
+            let ep = endpoint("nomad://lab", &BTreeMap::from([("URL".to_string(), url)])).unwrap();
+            let mut got = Vec::new();
+            let r = Nomad::new(ep, Duration::from_secs(5), "t0k").watch_allocations(&mut |c| got.extend_from_slice(c));
+            (served.join().unwrap(), String::from_utf8(got).unwrap(), r.map_err(|e| e.message))
+        };
+        let (asked, got, r) = ask("HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n{}\n{\"Index\":7,\"Events\":[{\"Topic\":\"Allocation\"}]}\n");
+        assert!(asked.starts_with("GET /v1/event/stream?topic=Allocation&namespace=* ") && asked.contains("X-Nomad-Token: t0k"), "{asked}");
+        assert_eq!((got.lines().count(), r), (2, Ok(())));
+        let (_, _, r) = ask("HTTP/1.1 403 Forbidden\r\nContent-Length: 17\r\nConnection: close\r\n\r\nPermission denied");
+        assert!(r.unwrap_err().contains("the event stream: HTTP 403"));
     }
 
     #[test]

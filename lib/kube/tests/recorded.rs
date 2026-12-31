@@ -261,3 +261,18 @@ fn a_rollout_that_stands_still_says_why() {
     late["status"]["conditions"] = serde_json::json!([{ "reason": "ProgressDeadlineExceeded", "message": "has timed out progressing" }]);
     assert_eq!(vcft_kube::api::rolled_out(WorkloadKind::Deployment, &late), Err("has timed out progressing".into()));
 }
+
+#[test]
+fn the_watch_of_the_pods_is_handed_on_until_its_reader_has_enough() {
+    let two = "{\"type\":\"ADDED\"}\n{\"type\":\"DELETED\"}\n";
+    let (c, r) = client_of(recorded().answer("GET", "/api/v1/namespaces/shop/pods?watch=true&timeoutSeconds=300", 200, two).answer("GET", "/api/v1/pods?watch=true&timeoutSeconds=9", 403, "{}"));
+    let mut n = 0;
+    c.watch_pods(Some("shop"), 300, &mut |_| {
+        n += 1;
+        n < 2
+    })
+    .unwrap();
+    assert_eq!(n, 2);
+    assert!(c.watch_pods(None, 9, &mut |_| true).is_err(), "a cluster that refuses the watch");
+    assert!(r.made().iter().any(|m| m == "GET /api/v1/namespaces/shop/pods?watch=true&timeoutSeconds=300"));
+}

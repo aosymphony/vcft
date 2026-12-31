@@ -291,6 +291,71 @@ fn poll_secs() -> u64 {
     vcft_lib_core::setting(&vcft_lib_core::surface::FAMILY, "vcft.events.poll").and_then(|v| v.trim().parse().ok()).filter(|n| (1..=3600).contains(n)).unwrap_or(10)
 }
 
+/// How long a cluster's watch is asked for (s): it ends it then, and is asked again.
+const WATCHED: u32 = 300;
+
+/// A CLUSTER THAT SAYS WHEN SOMETHING CHANGES: its stream (Kubernetes: the
+/// watch of its pods, Nomad: the events of its allocations) wakes the next
+/// list, which says what it was — a container that ended is recorded at
+/// once, not at the end of the pause between two lists. One that gives no
+/// stream, or whose stream breaks, is still listed every `poll` seconds.
+/// `None`: this engine has none vcft follows.
+fn waker(engine: &str, poll: u64) -> Option<mpsc::Receiver<()>> {
+    // one waiting sign is enough, however many changes it stands for
+    let (tx, rx) = mpsc::sync_channel::<()>(1);
+    let gone = |e: mpsc::TrySendError<()>| matches!(e, mpsc::TrySendError::Disconnected(()));
+    let mut once: Box<dyn FnMut() -> bool + Send> = if vcft_kube::is(engine) {
+        let (platform, path) = vcft_kube::split(engine).ok()?;
+        let ns = match vcft_kube::object(&path).ok()? {
+            vcft_kube::Obj::Platform => None,
+            vcft_kube::Obj::Namespace(ns) => Some(ns),
+            _ => return None,
+        };
+        let c = crate::kube::client(&platform).ok()?;
+        Box::new(move || {
+            let mut open = true;
+            let _ = c.watch_pods(ns.as_deref(), WATCHED, &mut |b| {
+                open = !(signs(b) && tx.try_send(()).is_err_and(gone));
+                open
+            });
+            open
+        })
+    } else if let Some((cluster, vcft_nomad::Obj::Cluster)) = vcft_nomad::split(engine) {
+        let c = crate::nomad::client(&cluster).ok()?;
+        Box::new(move || {
+            let mut open = true;
+            let _ = c.watch_allocations(&mut |b| {
+                open &= !(signs(b) && tx.try_send(()).is_err_and(gone));
+            });
+            open
+        })
+    } else {
+        return None;
+    };
+    std::thread::spawn(move || {
+        while once() {
+            std::thread::sleep(Duration::from_secs(poll.min(10)));
+        }
+    });
+    Some(rx)
+}
+
+/// Does what came on the stream name a change (an empty object is only the sign of life)?
+fn signs(b: &[u8]) -> bool {
+    b.iter().any(|c| !c.is_ascii_whitespace() && !matches!(c, b'{' | b'}'))
+}
+
+/// Until the next list: its time, or — at the earliest a second after the
+/// last one — what the cluster says.
+fn pause(woken: Option<&mpsc::Receiver<()>>, wait: Duration) {
+    let Some(rx) = woken else { return std::thread::sleep(wait) };
+    let least = Duration::from_secs(1).min(wait);
+    std::thread::sleep(least);
+    if let Err(mpsc::RecvTimeoutError::Disconnected) = rx.recv_timeout(wait - least) {
+        std::thread::sleep(wait - least);
+    }
+}
+
 /// `watch events` of an engine beside Podman: its lists compared.
 fn watch_lists(ctx: &Ctx, reg: &crate::registry::Registry, engine: &str, limit: Option<u64>) -> Done {
     use crate::engine_lists as el;
@@ -311,8 +376,9 @@ fn watch_lists(ctx: &Ctx, reg: &crate::registry::Registry, engine: &str, limit: 
         1u8
     })?;
     let poll = poll_secs();
+    let woken = waker(engine, poll);
     let started = Instant::now();
-    say(msgs::SUMMARY, &[("target", engine), ("summary", &format!("following {} container(s), listed every {poll} s{}", before.len(), limit.map(|s| format!(" for {s} s")).unwrap_or_else(|| " until this command is stopped".into())))]);
+    say(msgs::SUMMARY, &[("target", engine), ("summary", &format!("following {} container(s), listed every {poll} s{}{}", before.len(), if woken.is_some() { " and when the cluster says that one changed" } else { "" }, limit.map(|s| format!(" for {s} s")).unwrap_or_else(|| " until this command is stopped".into())))]);
     let mut c = counts(engine);
     let mut waiting: Vec<(Heard, Instant, i64)> = Vec::new();
     let settle = |waiting: &mut Vec<(Heard, Instant, i64)>, c: &mut Counts, all: bool| {
@@ -331,7 +397,7 @@ fn watch_lists(ctx: &Ctx, reg: &crate::registry::Registry, engine: &str, limit: 
     let (mut misses, mut lost) = (0, None);
     while lost.is_none() && limit.is_none_or(|s| started.elapsed() < Duration::from_secs(s)) {
         let left = limit.map(|s| Duration::from_secs(s).saturating_sub(started.elapsed())).unwrap_or(Duration::MAX);
-        std::thread::sleep(Duration::from_secs(poll).min(left));
+        pause(woken.as_ref(), Duration::from_secs(poll).min(left));
         match list() {
             Err(why) => {
                 misses += 1;
@@ -570,6 +636,25 @@ fn report(ctx: &Ctx, engine: &str, seconds: u64, c: &Counts, lost: bool) -> Done
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // tests: watch events
+    #[test]
+    fn a_cluster_that_says_something_changed_shortens_the_pause_and_one_that_is_silent_does_not() {
+        assert!(signs(br#"{"type":"MODIFIED","object":{}}"#));
+        assert!(!signs(b"{}\n") && !signs(b"\n"));
+        let (tx, rx) = mpsc::sync_channel::<()>(1);
+        tx.send(()).unwrap();
+        let t = Instant::now();
+        pause(Some(&rx), Duration::from_secs(60));
+        assert!(t.elapsed() < Duration::from_secs(10) && t.elapsed() >= Duration::from_secs(1), "{:?}", t.elapsed());
+        // the stream's thread is gone, or there never was one: the lists keep their pause
+        drop(tx);
+        for w in [Some(&rx), None] {
+            let t = Instant::now();
+            pause(w, Duration::from_millis(1500));
+            assert!(t.elapsed() >= Duration::from_millis(1500));
+        }
+    }
 
     fn line(status: &str, extra: &str) -> String {
         format!(r#"{{"ID":"5c2a","Image":"docker.io/library/alpine:latest","Name":"web","Status":"{status}","time":1797098520,"timeNano":1797098520660914807,"Type":"container","Attributes":{{"lab":"bs29"}}{extra}}}"#)

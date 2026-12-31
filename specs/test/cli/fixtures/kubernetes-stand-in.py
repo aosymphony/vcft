@@ -11,6 +11,7 @@ import http.server
 import json
 import os
 import sys
+import time
 
 FIX, DIR = sys.argv[1], sys.argv[2]
 POD = "web-d7d9dff85-k8cfm"
@@ -62,13 +63,16 @@ class Api(http.server.BaseHTTPRequestHandler):
         with open(os.path.join(DIR, "calls"), "a") as f:
             f.write(f"{self.command} {self.path} {body}\n")
         path = self.path.split("?")[0]
+        if path == "/api/v1/pods" and "watch=true" in self.path:
+            return self.watch()
         reader = os.path.exists(os.path.join(DIR, "reader"))
         if self.headers.get("Authorization") != "Bearer stand-in-token":
             status, text = 401, '{"kind":"Status","status":"Failure","message":"Unauthorized","reason":"Unauthorized","code":401}'
         elif self.command == "GET" and path == "/api/v1/nodes":
             status, text = 200, '{"kind":"NodeList","items":[{"metadata":{"name":"node-1"}}]}'
         elif self.command == "GET" and path in GET:
-            status, text = 200, fixture(GET[path])
+            now = os.path.join(DIR, os.path.basename(path) + ".json")  # the scenario's own list
+            status, text = 200, open(now).read() if os.path.exists(now) else fixture(GET[path])
         elif self.command == "POST" and path.endswith("/selfsubjectaccessreviews"):
             a = json.loads(body)["spec"]["resourceAttributes"]
             reads = a["verb"] in ("list", "get") and a.get("subresource") != "exec"
@@ -87,6 +91,25 @@ class Api(http.server.BaseHTTPRequestHandler):
         self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(data)
+
+    def watch(self):
+        """The watch of the pods: each line that comes into <dir>/watch is handed on."""
+        at = os.path.join(DIR, "watch")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        sent = 0
+        try:
+            while True:
+                text = open(at).read() if os.path.exists(at) else ""
+                if len(text) > sent:
+                    self.wfile.write(text[sent:].encode())
+                    self.wfile.flush()
+                    sent = len(text)
+                time.sleep(0.05)
+        except OSError:
+            pass
 
     do_GET = do_POST = do_PATCH = do_DELETE = answer
 
