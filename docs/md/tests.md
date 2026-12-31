@@ -40,7 +40,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 ## 2. The commands and their tests
 
-138 commands; 132 have every test kind their class requires.
+139 commands; 132 have every test kind their class requires.
 One row per command and test: the kind, the test, what it proves.
 A scenario with cases names them; `exit` in the check column means only the exit code is checked, `asserted` that the outcome is.
 `<family>:<scenario>` is a scenario of another family that calls the command.
@@ -569,6 +569,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `migrate pod` | unit | `aoex-vcft` `a_published_port_is_taken_by_the_row_that_has_it` | test | a published port is taken by the row that has it |
 | `migrate pod` | unit | `aoex-vcft` `the_host_is_a_registered_engines_or_a_uri` | test | the host is a registered engines or a uri |
 | `migrate pod` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `migrate stack` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `migrate stack` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `pause container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `pause container` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `pause container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
@@ -1072,6 +1074,7 @@ A required kind without a test, and the rule that requires it.
 |---|---|---|
 | `copy image` | integration | the endpoint parameter --source, --target |
 | `list repositories` | integration | the endpoint parameter --registry |
+| `migrate stack` | unit | a spec command of a family with Rust crates |
 | `show registry` | integration | the endpoint parameter --registry |
 
 ## 5. Called, the result not checked
