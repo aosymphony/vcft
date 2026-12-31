@@ -30,7 +30,8 @@
 //! the kind. Who gets it is ntfr's routing; an estate without a notifier is
 //! told nothing, and a notifier that fails is a line of the watch.
 //!
-//! Every other engine is followed by its lists ([`crate::engine_lists`]):
+//! A Docker engine is followed the same way, by the stream of its API
+//! (`GET /events`). Every other engine is followed by its lists ([`crate::engine_lists`]):
 //! what changed between two of them is the event, recorded and told the
 //! same way; an engine that does not answer [`MISSES`] times in a row is
 //! `lost`.
@@ -86,6 +87,27 @@ pub fn heard(line: &str) -> Option<Heard> {
         return None;
     }
     Some(Heard { status, name, image: s("Image"), exit: v["ContainerExitCode"].as_i64(), health: s("HealthStatus"), at: v["time"].as_i64().unwrap_or(0) })
+}
+
+/// One line of a Docker engine's stream (`GET /events`), and its time in
+/// nanoseconds: the same event is not read twice when the stream is asked
+/// for again. None as for [`heard`].
+pub fn heard_docker(line: &str) -> Option<(Heard, i64)> {
+    let v: Value = serde_json::from_str(line.trim()).ok()?;
+    if v["Type"].as_str() != Some("container") {
+        return None;
+    }
+    let of = |k: &str| v.pointer("/Actor/Attributes").and_then(|a| a[k].as_str()).unwrap_or("").to_string();
+    // `health_status: unhealthy`, `exec_create: sh -c …`
+    let (word, more) = v["Action"].as_str()?.split_once(": ").map(|(a, b)| (a, b.trim())).unwrap_or((v["Action"].as_str()?, ""));
+    let status = match word {
+        "die" => "died",
+        "destroy" => "remove",
+        w => w,
+    };
+    let at = v["time"].as_i64().unwrap_or(0);
+    let h = Heard { status: status.into(), name: of("name"), image: of("image"), exit: of("exitCode").parse().ok(), health: if word == "health_status" { more.into() } else { String::new() }, at };
+    (!h.name.is_empty() && !h.status.is_empty()).then_some((h, v["timeNano"].as_i64().unwrap_or(at.saturating_mul(1_000_000_000))))
 }
 
 /// What an event is to the record.
@@ -357,6 +379,10 @@ pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> D
     };
     let reg = registry()?;
     if let Some(e) = target.map(|t| t.trim().trim_end_matches('/')).filter(|t| t.contains("://") && !t.starts_with("podman")) {
+        // a Docker engine says what happens as it happens
+        if let Some(done) = Some(e).filter(|e| e.starts_with("docker") && reg.find(e).is_some()).and_then(|e| watch_docker(ctx, e, limit)) {
+            return done;
+        }
         return watch_lists(ctx, &reg, e, limit);
     }
     let (_, engine) = engine_of(&reg, target)?;
@@ -367,29 +393,120 @@ pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> D
         say(msgs::FAILED, &[("command", &ctx.command), ("target", &engine.uri), ("reason", &format!("{}: {err}", engine.tools.podman.display()))]);
         1u8
     })?;
-    let (tx, rx) = mpsc::channel::<String>();
+    let (tx, rx) = mpsc::channel::<Heard>();
     let out = child.stdout.take().expect("piped");
     std::thread::spawn(move || {
-        for l in std::io::BufReader::new(out).lines().map_while(Result::ok) {
-            if tx.send(l).is_err() {
+        for h in std::io::BufReader::new(out).lines().map_while(Result::ok).filter_map(|l| heard(&l)) {
+            if tx.send(h).is_err() {
                 break;
             }
         }
     });
     let err = child.stderr.take().expect("piped");
     let said = std::thread::spawn(move || std::io::read_to_string(err).unwrap_or_default());
+    let child = std::cell::RefCell::new(child);
+    let end = || {
+        let _ = child.borrow_mut().kill();
+    };
+    let why = || {
+        let status = child.borrow_mut().wait().ok();
+        let stderr = said.join().unwrap_or_default();
+        let why = stderr.lines().map(|l| l.trim().trim_start_matches("Error: ")).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("; ");
+        if why.is_empty() { status.map(|s| format!(" ({s})")).unwrap_or_default() } else { format!(" — {why}") }
+    };
+    follow(ctx, &engine.uri, limit, rx, end, why)
+}
+
+/// `watch events` of a Docker engine: its event stream. One that ends, or
+/// is silent for longer than the engine's time limit, is asked for again
+/// from the last event on — none is missed, none is read twice; an engine
+/// that does not answer [`MISSES`] times in a row is lost. `None`: this
+/// engine gives no stream, it is followed by its lists.
+fn watch_docker(ctx: &Ctx, engine: &str, limit: Option<u64>) -> Option<Done> {
+    let Ok(crate::platform::Api::Docker(d)) = crate::platform::client(engine) else { return None };
+    let mut open = d.events(None).ok()?;
+    // the engine's own clock: what happens until the first event is asked for from here
+    let mut last = (open.head.get("date").and_then(http_secs).unwrap_or_else(now_secs).saturating_mul(1_000_000_000), String::new());
+    let (tx, rx) = mpsc::channel::<Heard>();
+    let shared = std::sync::Arc::new(std::sync::Mutex::new((false, None, String::new())));
+    let mine = shared.clone();
+    let wait = Duration::from_secs(poll_secs());
+    std::thread::spawn(move || loop {
+        {
+            let mut s = mine.lock().unwrap_or_else(|e| e.into_inner());
+            if s.0 {
+                return;
+            }
+            s.1 = Some(open.closer);
+        }
+        let began = Instant::now();
+        for line in std::io::BufReader::new(open.body).lines().map_while(Result::ok) {
+            let Some((h, nano)) = heard_docker(&line) else { continue };
+            if nano < last.0 || (nano == last.0 && line == last.1) {
+                continue;
+            }
+            last = (nano, line);
+            if tx.send(h).is_err() {
+                return;
+            }
+        }
+        // one that is closed as soon as it is opened is not asked for without a pause
+        if began.elapsed() < Duration::from_secs(1) {
+            std::thread::sleep(Duration::from_secs(1));
+        }
+        let mut misses = 0;
+        open = loop {
+            if mine.lock().map(|s| s.0).unwrap_or(true) {
+                return;
+            }
+            match d.events(Some(last.0 / 1_000_000_000)) {
+                Ok(o) => break o,
+                Err(e) => {
+                    misses += 1;
+                    if misses >= MISSES {
+                        if let Ok(mut s) = mine.lock() {
+                            s.2 = format!(" — {}", e.message);
+                        }
+                        return;
+                    }
+                    std::thread::sleep(wait);
+                }
+            }
+        };
+    });
+    let end = || {
+        let mut s = shared.lock().unwrap_or_else(|e| e.into_inner());
+        s.0 = true;
+        s.1 = None;
+    };
+    let why = || shared.lock().map(|s| s.2.clone()).unwrap_or_default();
+    Some(follow(ctx, engine, limit, rx, end, why))
+}
+
+/// Seconds since the epoch of an HTTP `Date` (`Wed, 30 Dec 2026 18:00:00 GMT`).
+fn http_secs(d: &str) -> Option<i64> {
+    let w: Vec<&str> = d.split([' ', ':']).filter(|x| !x.is_empty()).collect();
+    let [_, day, month, year, h, m, s, "GMT"] = w.as_slice() else { return None };
+    let month = 1 + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].iter().position(|x| x == month)? as u32;
+    let n = |x: &str| x.parse::<i64>().ok();
+    Some(fndn_prim::time::days_from_civil(n(year)?, month, n(day)? as u32) * 86_400 + n(h)? * 3600 + n(m)? * 60 + n(s)?)
+}
+
+/// What an engine's stream says, recorded and told until its time is over
+/// (`end` ends the stream) or the stream ends by itself (`why`: its reason).
+fn follow(ctx: &Ctx, uri: &str, limit: Option<u64>, rx: mpsc::Receiver<Heard>, end: impl Fn(), why: impl FnOnce() -> String) -> Done {
     let started = Instant::now();
-    say(msgs::SUMMARY, &[("target", &engine.uri), ("summary", &format!("following the engine's events{}", limit.map(|s| format!(" for {s} s")).unwrap_or_else(|| " until this command is stopped".into())))]);
-    let mut c = counts(&engine.uri);
+    say(msgs::SUMMARY, &[("target", uri), ("summary", &format!("following the engine's events{}", limit.map(|s| format!(" for {s} s")).unwrap_or_else(|| " until this command is stopped".into())))]);
+    let mut c = counts(uri);
     // the ends still waiting for vcft's own event: (heard, since, when on this host's clock)
     let mut waiting: Vec<(Heard, Instant, i64)> = Vec::new();
     let settle = |waiting: &mut Vec<(Heard, Instant, i64)>, c: &mut Counts, all: bool| {
         let (due, later): (Vec<_>, Vec<_>) = std::mem::take(waiting).into_iter().partition(|(_, since, _)| all || since.elapsed() >= Duration::from_secs(GRACE));
         *waiting = later;
         for (h, _, at) in due {
-            let own = events::read(Some(&format!("{}/{}", engine.uri, h.name)), 50);
+            let own = events::read(Some(&format!("{}/{}", uri, h.name)), 50);
             let (unexpected, why) = end_of(&h, asked(&own, at));
-            write(&engine.uri, &h, unexpected, &why, c);
+            write(uri, &h, unexpected, &why, c);
         }
     };
     let mut over = false;
@@ -400,15 +517,13 @@ pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> D
     let mut last = Instant::now();
     while !ended {
         match rx.recv_timeout(Duration::from_millis(500)) {
-            Ok(line) => {
+            Ok(h) => {
                 last = Instant::now();
-                if let Some(h) = heard(&line) {
-                    match class(&h) {
-                        Class::Skip => {}
-                        Class::Event => write(&engine.uri, &h, false, "", &mut c),
-                        Class::Unexpected => write(&engine.uri, &h, true, if h.status == "oom" { "killed for memory" } else { "unhealthy" }, &mut c),
-                        Class::End => waiting.push((h, Instant::now(), now_secs())),
-                    }
+                match class(&h) {
+                    Class::Skip => {}
+                    Class::Event => write(uri, &h, false, "", &mut c),
+                    Class::Unexpected => write(uri, &h, true, if h.status == "oom" { "killed for memory" } else { "unhealthy" }, &mut c),
+                    Class::End => waiting.push((h, Instant::now(), now_secs())),
                 }
             }
             Err(mpsc::RecvTimeoutError::Timeout) => ended = over && last.elapsed() >= Duration::from_secs(DRAINED),
@@ -417,7 +532,7 @@ pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> D
         settle(&mut waiting, &mut c, false);
         // its time over: the stream is this command's own, and is ended here
         if !ended && !over && limit.is_some_and(|s| started.elapsed() >= Duration::from_secs(s)) {
-            let _ = child.kill();
+            end();
             over = true;
             last = Instant::now();
         }
@@ -426,20 +541,18 @@ pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> D
         std::thread::sleep(Duration::from_secs(GRACE));
         settle(&mut waiting, &mut c, true);
     }
-    let status = child.wait().ok();
-    let stderr = said.join().unwrap_or_default();
+    let why = why();
     let seconds = started.elapsed().as_secs();
     // ended by its time: the watch's end; by itself: the engine is gone
     let lost = !over;
     if lost {
-        let why = stderr.lines().map(|l| l.trim().trim_start_matches("Error: ")).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("; ");
-        let detail = format!("the engine's event stream ended after {seconds} s: the engine is not reached{}", if why.is_empty() { status.map(|s| format!(" ({s})")).unwrap_or_default() } else { format!(" — {why}") });
-        say(msgs::FAILED, &[("command", &ctx.command), ("target", &engine.uri), ("reason", &detail)]);
-        events::record_with("watch events", &engine.uri, "lost", &detail, json!({ "source": "engine", "event": "connection" }));
-        let n = keyed(&mut c, &engine.uri, None, "lost", "connection", &detail);
-        tell(&n, &engine.uri, &mut c);
+        let detail = format!("the engine's event stream ended after {seconds} s: the engine is not reached{why}");
+        say(msgs::FAILED, &[("command", &ctx.command), ("target", uri), ("reason", &detail)]);
+        events::record_with("watch events", uri, "lost", &detail, json!({ "source": "engine", "event": "connection" }));
+        let n = keyed(&mut c, uri, None, "lost", "connection", &detail);
+        tell(&n, uri, &mut c);
     }
-    report(ctx, &engine.uri, seconds, &c, lost)
+    report(ctx, uri, seconds, &c, lost)
 }
 
 /// The watch's end: its counts, and exit 1 where the engine was lost.
@@ -472,6 +585,19 @@ mod tests {
         assert_eq!(heard(r#"{"Status":"prune","Type":"container","time":1}"#), None, "names no container");
         assert_eq!(heard("Error: cannot connect"), None);
         assert_eq!(heard(""), None);
+    }
+
+    // tests: watch events
+    #[test]
+    fn a_line_of_a_docker_engines_stream_is_the_same_event() {
+        let l = |a: &str, x: &str| format!(r#"{{"Type":"container","Action":"{a}","Actor":{{"ID":"ab","Attributes":{{"name":"web","image":"nginx:1.27"{x}}}}},"time":1800000000,"timeNano":1800000000000000007}}"#);
+        let (h, at) = heard_docker(&l("die", r#","exitCode":"137""#)).unwrap();
+        assert_eq!((h.status.as_str(), h.name.as_str(), h.exit, h.at, at), ("died", "web", Some(137), 1_800_000_000, 1_800_000_000_000_000_007));
+        assert_eq!(heard_docker(&l("health_status: unhealthy", "")).unwrap().0.health, "unhealthy");
+        assert_eq!(class(&heard_docker(&l("destroy", "")).unwrap().0), Class::Event);
+        assert_eq!(class(&heard_docker(&l("exec_create: sh -c true", "")).unwrap().0), Class::Skip);
+        assert!(heard_docker(r#"{"Type":"network","Action":"connect"}"#).is_none());
+        assert_eq!(http_secs("Fri, 15 Jan 2027 08:00:00 GMT"), Some(1_800_000_000));
     }
 
     #[test]
