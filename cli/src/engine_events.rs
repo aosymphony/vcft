@@ -397,7 +397,9 @@ fn watch_lists(ctx: &Ctx, reg: &crate::registry::Registry, engine: &str, limit: 
     let (mut misses, mut lost) = (0, None);
     while lost.is_none() && limit.is_none_or(|s| started.elapsed() < Duration::from_secs(s)) {
         let left = limit.map(|s| Duration::from_secs(s).saturating_sub(started.elapsed())).unwrap_or(Duration::MAX);
-        pause(woken.as_ref(), Duration::from_secs(poll).min(left));
+        // what ended is written after its grace, not only at the next list
+        let next = if waiting.is_empty() { poll } else { poll.min(GRACE) };
+        pause(woken.as_ref(), Duration::from_secs(next).min(left));
         match list() {
             Err(why) => {
                 misses += 1;

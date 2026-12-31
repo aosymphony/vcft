@@ -17,13 +17,17 @@ export AO_NOTIFY_BIN="$work/notifier" AO_VCFT_EVENTS_POLL=600
 (umask 077; printf 'URL=http://127.0.0.1:%s\nTOKEN=stand-in-token\n' "$port" > "$work/cluster.env")
 "$bin" add platform --platform "$k" --name cluster --credentials "$work/cluster.env" > /dev/null 2>&1
 
-"$bin" watch events --engine "$k" --duration 8s --output json > "$work/watch.json" 2> "$work/watch.err" & watch=$!
+"$bin" watch events --engine "$k" --duration 25s --output json > "$work/watch.json" 2> "$work/watch.err" & watch=$!
 until grep -q '^GET /api/v1/pods?watch=true' "$api/calls"; do kill -0 "$watch"; sleep 0.05; done
-grep -q 'listed every 600 s and when the cluster says that one changed for 8 s' "$work/watch.err"
+grep -q 'listed every 600 s and when the cluster says that one changed for 25 s' "$work/watch.err"
 jq -c '.items |= map(if .metadata.name == "bare" then .status.phase = "Failed" | .status.containerStatuses[0].state = {"terminated": {"exitCode": 137, "reason": "Error", "startedAt": "2026-11-25T21:52:22Z", "finishedAt": "2026-11-25T22:52:22Z"}} | .status.containerStatuses[0].ready = false else . end)' \
     "$root/lib/kube/tests/fixtures/pods.json" > "$api/pods.new"
 mv "$api/pods.new" "$api/pods.json"
 echo '{"type":"MODIFIED","object":{"kind":"Pod","metadata":{"name":"bare","namespace":"vcft-test"}}}' >> "$api/watch"
+# the last list at the end of the duration would see it too: it must be there long before
+told() { "$bin" list events --output json 2> /dev/null | jq -e --arg t "$k/vcft-test/bare/main" 'any(.events[]; .source == "engine" and .target == $t)' > /dev/null; }
+since=$SECONDS; until told; do test $((SECONDS - since)) -lt 20; sleep 0.2; done
+kill -0 "$watch"
 wait "$watch"
 test "$(jq -r '"\(.ok)|\(.events)|\(.unexpected)|\(.lost)"' "$work/watch.json")" = 'true|1|1|false'
 "$bin" list events --output json > "$work/events.json" 2> /dev/null
