@@ -640,6 +640,12 @@ fn on(target: &str) -> Result<OnApi, u8> {
     Ok(OnApi { uri: t.to_string(), engine, api, path })
 }
 
+/// The same for a module of its own: (its URI, its engine's, the engine's API, its path there).
+pub fn on_api(target: &str) -> Result<(String, String, Api, String), u8> {
+    let o = on(target)?;
+    Ok((o.uri, o.engine, o.api, o.path))
+}
+
 fn docker_failed(ctx: &Ctx, o: &OnApi, e: &dk::Error) -> u8 {
     match e.kind {
         dk::ErrorKind::NotFound => say(msgs::NO_CONTAINER, &[("name", &o.path), ("engine", &o.engine)]),

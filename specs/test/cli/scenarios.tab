@@ -46,3 +46,4 @@ engine-events            journey-fake  engine-events.sh
 engine-lists             journey-fake  engine-lists.sh
 container-failover       journey-fake  container-failover.sh
 migrate-container        journey-fake  migrate-container.sh
+migrate-docker           journey-fake  migrate-docker.sh

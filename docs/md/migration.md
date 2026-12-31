@@ -71,9 +71,19 @@ topic: migration
 | one started with `--rm`, one podman has no record of, one with a device of this host, a paused one | named with the reason |
 | a container whose class does not allow it (`estm.class.<class>.acts`, `estm.class.<class>.nodes`) | the estate's rule |
 | an AO family's own container | its family moves it |
-| a container of Kubernetes, OpenShift or Docker | its orchestrator reschedules it; a migration between Docker engines is not built |
+| a container of Kubernetes, OpenShift or a Docker Swarm | its orchestrator reschedules it |
+| a Docker container of a compose project, with a directory of the host, a device or a link | bring the project up there; the API does not say whether a directory is shared |
 
-## 5 · A stack
+## 5 · Between two Docker engines
+
+- `migrate container --container docker://<engine>/<name> --host host:<name>` moves a container to another registered Docker engine, over the APIs of both; this node need not be either of them.
+- It is made there from what its engine says of it, and compared: a setting the other engine does not take refuses the move while it still runs here.
+- Its image goes along as an archive when it is not there; the same name for another image refuses the move. A named network it is in is made there with its addresses when it is not there.
+- The content of its volumes goes through this node, in a directory of mode 0700 that is deleted afterwards (`--copy-storage true`). A volume that mounts a network share (NFS, SMB, Ceph) is made there with the same options, its content is not copied.
+- It gets its restart policy there only when it runs, and loses it here before it stops: no boot starts a second one.
+- State: tested against two stand-in engines, not on two real Docker hosts.
+
+## 6 · A stack
 
 - All its containers go in one move, with one way back: what fails for one of them takes back all of them there and starts all of them here again.
 - They are stopped here from the last to the first and started there in the order of the definition, each when the one before it runs (and is healthy). The services are down between the first stop and the last start.
@@ -81,13 +91,13 @@ topic: migration
 - The networks it made are made there with the same words, and removed here. A secret it uses must be there.
 - A container that had ended (a one-time job) is made there and not run again.
 
-## 6 · A container that fails over
+## 7 · A container that fails over
 
 - The estate names the one host that may run it. The move is said to the estate before anything is made there, and settled after it: the gate and the container watches of both nodes follow.
 - It goes only to a node whose container watch runs (`watch failovers`).
 - When its host fails during the move, the other host has it.
 
-## 7 · Examples
+## 8 · Examples
 
 ```sh
 aoex vcft migrate container --container podman+node://node1/system/web --host host:node2 --dry-run true

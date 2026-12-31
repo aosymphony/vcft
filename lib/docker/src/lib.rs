@@ -19,6 +19,7 @@
 
 #![forbid(unsafe_code)]
 
+mod moves;
 pub mod swarm;
 pub mod uri;
 
