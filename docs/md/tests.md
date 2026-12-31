@@ -17,7 +17,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 7 |
 | CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 34 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 297 |
+| unit tests | `#[test]` in the crates' `src/` | 298 |
 | integration tests | `#[test]` in the crates' `tests/` | 104 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
@@ -25,7 +25,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 119 | 86 | 0 |
+| `aoex-vcft` | 120 | 86 | 0 |
 | `aoex-vcft-enterprise` | 4 | 1 | 0 |
 | `vcft-docker` | 14 | 0 | 0 |
 | `vcft-engines` | 34 | 0 | 0 |
@@ -40,7 +40,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 ## 2. The commands and their tests
 
-139 commands; 132 have every test kind their class requires.
+139 commands; 133 have every test kind their class requires.
 One row per command and test: the kind, the test, what it proves.
 A scenario with cases names them; `exit` in the check column means only the exit code is checked, `asserted` that the outcome is.
 `<family>:<scenario>` is a scenario of another family that calls the command.
@@ -570,6 +570,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `migrate pod` | unit | `aoex-vcft` `the_host_is_a_registered_engines_or_a_uri` | test | the host is a registered engines or a uri |
 | `migrate pod` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `migrate stack` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `migrate stack` | unit | `aoex-vcft` `a_stack_moves_only_whole_and_only_when_it_is_a_compose_file_s_and_up` | test | a stack moves only whole and only when it is a compose file s and up |
 | `migrate stack` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `pause container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `pause container` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
@@ -1074,7 +1075,6 @@ A required kind without a test, and the rule that requires it.
 |---|---|---|
 | `copy image` | integration | the endpoint parameter --source, --target |
 | `list repositories` | integration | the endpoint parameter --registry |
-| `migrate stack` | unit | a spec command of a family with Rust crates |
 | `show registry` | integration | the endpoint parameter --registry |
 
 ## 5. Called, the result not checked
