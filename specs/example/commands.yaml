@@ -8,8 +8,9 @@ commands:
   - title: 'Register an engine vcft manages, by its endpoint URI'
     call: 'aoex vcft add engine --engine podman://h1'
     shows: 'the shortest call'
+    result: 'The engine and the file it is registered in'
     proof: parsed
-  - title: 'By its name'
+  - title: 'Under a name you choose'
     call: 'aoex vcft add engine --engine podman://h1.example.internal --name h1'
     shows: '`--name`'
     result: 'The text `podman://h1.example.internal`'
@@ -29,6 +30,7 @@ commands:
   - title: 'Start a container, pod or stack on another host when its host fails'
     call: 'aoex vcft add failover'
     shows: 'the shortest call'
+    result: 'The container''s definition is in the estate store; `list failovers` shows it with its host and state'
     proof: parsed
   - title: 'See what would happen, and change nothing'
     call: 'aoex vcft add failover --dry-run true'
@@ -40,15 +42,16 @@ commands:
     shows: '`--output json`'
     proof: parsed
   - title: 'The container'
-    call: 'aoex vcft add failover --container web'
+    call: 'aoex vcft add failover --container podman+node://node01/system/web'
     shows: '`--container`'
     proof: parsed
   add platform:
   - title: 'Put a container engine under management'
     call: 'aoex vcft add platform --platform docker://lab'
     shows: 'the shortest call'
+    result: 'The platform is registered; its credentials are kept as a reference, never as a value'
     proof: parsed
-  - title: 'The answer as JSON, for a script; by its name'
+  - title: 'The answer as JSON, for a script; under a name you choose'
     call: 'aoex vcft add platform --platform docker://lab --name lab --credentials safe://demo/api --output json'
     shows: '`--name`, `--credentials`, `--output json`'
     proof: run
@@ -61,49 +64,59 @@ commands:
     scenario: platforms
   add registry:
   - title: 'Add a registry with its connection'
-    call: 'aoex vcft add registry --registry ''<registry>'''
+    call: 'aoex vcft add registry --registry oci://registry.example.com'
     shows: 'the shortest call'
-    proof: parsed
+    result: 'The registry and the file of its row; the login stays a reference'
+    proof: run
+    scenario: registries
+  - title: 'The answer as JSON, for a script; under a name you choose'
+    call: 'aoex vcft add registry --registry oci://registry.example.com --name rega --output json'
+    shows: '`--name`, `--output json`'
+    proof: run
+    scenario: registries
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft add registry --registry ''<registry>'' --dry-run true'
+    call: 'aoex vcft add registry --registry oci://registry.example.com --name rega --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
-    proof: parsed
-  - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft add registry --registry ''<registry>'' --output json'
-    shows: '`--output json`'
-    proof: parsed
+    proof: run
+    scenario: registries
   add runtime:
   - title: 'Add a runtime class to an engine'
-    call: 'aoex vcft add runtime --name demo --binary ''<binary>'''
-    shows: 'the shortest call'
-    proof: parsed
+    call: 'aoex vcft add runtime --engine podman://h1 --name sandbox --binary /usr/bin/kata-runtime'
+    shows: '`--engine`, `--name`, `--binary`'
+    result: 'The class is written as a configuration file of its own; `create container --runtime <name>` can use it'
+    proof: run
+    scenario: runtimes
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft add runtime --name demo --binary ''<binary>'' --dry-run true'
+    call: 'aoex vcft add runtime --engine podman://h1 --name sandbox --binary /usr/bin/kata-runtime --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
-    proof: parsed
+    proof: run
+    scenario: runtimes
   - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft add runtime --name demo --binary ''<binary>'' --output json'
+    call: 'aoex vcft add runtime --name demo --binary /usr/bin/kata-runtime --output json'
     shows: '`--output json`'
     proof: parsed
   apply stack:
   - title: 'Bring a stack up, or change it, from its compose file, quadlet directory or kube YAML'
-    call: 'aoex vcft apply stack --source /srv/demo/source'
-    shows: 'the shortest call'
-    proof: parsed
+    call: 'aoex vcft apply stack --source shop --engine podman://h1'
+    shows: '`--source`, `--engine`'
+    result: 'The text `down → up — db started, web started`'
+    proof: run
+    scenario: stacks
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft apply stack --source /srv/demo/source --dry-run true'
+    call: 'aoex vcft apply stack --source shop --engine podman://h1 --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
-    proof: parsed
+    proof: run
+    scenario: stacks
   - title: 'The answer as JSON, for a script'
     call: 'aoex vcft apply stack --source /srv/demo/source --output json'
     shows: '`--output json`'
     proof: parsed
   attach container:
   - title: 'Attach to a container''s console'
-    call: 'aoex vcft attach container --container /srv/demo/web'
+    call: 'aoex vcft attach container --container podman+node://node01/system/web'
     shows: 'the shortest call'
     result: 'The text `attached to web`'
     proof: run
@@ -112,6 +125,7 @@ commands:
   - title: 'Back up a container'
     call: 'aoex vcft backup container --source web'
     shows: 'the shortest call'
+    result: 'What went into the chain: the definition, the image by its digest, the volumes; host directories it uses are named, not saved'
     proof: parsed
   - title: 'See what would happen, and change nothing'
     call: 'aoex vcft backup container --source web --dry-run true'
@@ -126,6 +140,7 @@ commands:
   - title: 'Back up a pod, its containers and their volumes'
     call: 'aoex vcft backup pod --source shop'
     shows: 'the shortest call'
+    result: 'What went into the chain for the pod, each of its containers and their volumes'
     proof: parsed
   - title: 'See what would happen, and change nothing'
     call: 'aoex vcft backup pod --source shop --dry-run true'
@@ -140,6 +155,7 @@ commands:
   - title: 'Back up a volume'
     call: 'aoex vcft backup volume --source late'
     shows: 'the shortest call'
+    result: 'The volume and the package it is in'
     proof: run
     scenario: backups
   - title: 'The answer as JSON, for a script'
@@ -156,6 +172,7 @@ commands:
   - title: 'Build an image from a Containerfile directory'
     call: 'aoex vcft build image --source /srv/demo/source'
     shows: 'the shortest call'
+    result: 'The image that was built and its size'
     proof: parsed
   - title: 'The image built; a label k=v (env=prod, owner=team-a); repeatable'
     call: 'aoex vcft build image --source /srv/demo/ctx --image localhost/built:1 --label team=a --build-arg V=1'
@@ -172,6 +189,7 @@ commands:
   - title: 'The self-test'
     call: 'aoex vcft check'
     shows: 'the shortest call'
+    result: 'One row per container that breaks a rule of its class, and the engines that were not reached'
     proof: run
     scenario: family
   - title: 'The answer as JSON, for a script'
@@ -181,11 +199,12 @@ commands:
     scenario: estate
   commit container:
   - title: 'Make an image of a container''s filesystem'
-    call: 'aoex vcft commit container --container web'
+    call: 'aoex vcft commit container --container podman+node://node01/system/web'
     shows: 'the shortest call'
+    result: 'The container and the new image'
     proof: parsed
-  - title: 'By its name'
-    call: 'aoex vcft commit container --container /srv/demo/c2 --name localhost/c2-image:1'
+  - title: 'Under a name you choose'
+    call: 'aoex vcft commit container --container podman+node://node01/system/web --name localhost/c2-image:1'
     shows: '`--name`'
     result: 'The text `podman:///user/c2: committed as localhost/c2-image:1`'
     proof: run
@@ -206,6 +225,7 @@ commands:
   - title: 'Convert an OCI image of an engine to a file an HPC runtime starts'
     call: 'aoex vcft convert image --image registry.example.com/demo/web:1.4 --archive /srv/demo/u.sqsh'
     shows: '`--image`, `--archive`'
+    result: '`image <name> converted to <format>` with the archive and its size'
     proof: run
     scenario: image-convert
   - title: 'The answer as JSON, for a script'
@@ -223,25 +243,34 @@ commands:
   - title: 'Copy an image from one registry to another'
     call: 'aoex vcft copy image --source shop --target web'
     shows: 'the shortest call'
-    proof: parsed
+    result: 'The image and where it is now; every platform of it is copied'
+    proof: run
+    scenario: registries
+  - title: 'The answer as JSON, for a script'
+    call: 'aoex vcft copy image --source shop --target web --output json'
+    shows: '`--output json`'
+    proof: run
+    scenario: registries
   - title: 'See what would happen, and change nothing'
     call: 'aoex vcft copy image --source shop --target web --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
-    proof: parsed
+    proof: run
+    scenario: registries
   create container:
   - title: 'Create a container from an image, without starting it'
-    call: 'aoex vcft create container --container /srv/demo/db --image registry.example.com/demo/web:1.4'
+    call: 'aoex vcft create container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4'
     shows: 'the shortest call'
+    result: 'The container, its image by digest, and its state: it is made, not started'
     proof: run
     scenario: migrate-container
   - title: 'The answer as JSON, for a script; the memory limit, with its unit'
-    call: 'aoex vcft create container --container /srv/demo/c1 --image registry.example.com/demo/web:1.4 --memory 1GiB --label env=test --output json'
+    call: 'aoex vcft create container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --memory 1GiB --label env=test --output json'
     shows: '`--memory`, `--label`, `--output json`'
     proof: run
     scenario: container-lifecycle
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft create container --container /srv/demo/c1 --image registry.example.com/demo/web:1.4 --env A=1 --publish 8081:80 --label env=test --command ''sleep 60'' --dry-run true'
+    call: 'aoex vcft create container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --env A=1 --publish 8081:80 --label env=test --command ''sleep 60'' --dry-run true'
     shows: '`--env`, `--publish`, `--command`, `--dry-run true`'
     result: 'The text `DRY RUN: nothing changed`'
     proof: run
@@ -252,26 +281,27 @@ commands:
     proof: run
     scenario: backups
   - title: 'A mount: <volume-or-path>:<path-inside>[:ro]; repeatable'
-    call: 'aoex vcft create container --container /srv/demo/writer --image registry.example.com/demo/web:1.4 --volume web-data:/in'
+    call: 'aoex vcft create container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --volume web-data:/in'
     shows: '`--volume`'
     proof: run
     scenario: migrate-container
   - title: 'A terminal and stdin kept open'
-    call: 'aoex vcft create container --container web --image registry.example.com/demo/web:1.4 --tty ubuntu'
+    call: 'aoex vcft create container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --tty ubuntu'
     shows: '`--tty`'
     proof: parsed
   - title: 'A network the container joins'
-    call: 'aoex vcft create container --container web --image registry.example.com/demo/web:1.4 --network demo-net'
+    call: 'aoex vcft create container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --network demo-net'
     shows: '`--network`'
     proof: parsed
   - title: 'A secret of the engine'
-    call: 'aoex vcft create container --container web --image registry.example.com/demo/web:1.4 --secret safe://demo/secret'
+    call: 'aoex vcft create container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --secret safe://demo/secret'
     shows: '`--secret`'
     proof: parsed
   create image:
   - title: 'Create an image'
     call: 'aoex vcft create image --source docker.io/library/ubuntu:24.04'
     shows: 'the shortest call'
+    result: 'The image, verified by its digest'
     proof: run
     scenario: images
   - title: 'The image made'
@@ -289,6 +319,7 @@ commands:
   - title: 'Create an image rule'
     call: 'aoex vcft create image-rule --image registry.example.com/demo/web:1.4'
     shows: 'the shortest call'
+    result: 'The rule is in force for every start through vcft; an older rule for the same source is replaced'
     proof: parsed
   - title: 'What happens with an image that is not signed with a key of the rule'
     call: 'aoex vcft create image-rule --image docker.io --unsigned allow --vulnerable refuse --severity critical --scan-age 7d'
@@ -304,6 +335,7 @@ commands:
   - title: 'Create a network'
     call: 'aoex vcft create network --network net2'
     shows: 'the shortest call'
+    result: '`network <name> created` with its subnet'
     proof: run
     scenario: networks
   - title: 'A network with no route out of the host; the network''s subnet in CIDR'
@@ -321,6 +353,7 @@ commands:
   - title: 'Create a pod'
     call: 'aoex vcft create pod --pod shop'
     shows: 'the shortest call'
+    result: '`pod <name> created`'
     proof: run
     scenario: backups
   - title: 'Publish: a published port; a label k=v (env=prod, owner=team-a); repeatable'
@@ -336,19 +369,19 @@ commands:
     proof: parsed
   create snapshot:
   - title: 'Take a snapshot of a container'
-    call: 'aoex vcft create snapshot --container web --name s1'
+    call: 'aoex vcft create snapshot --container podman+node://node01/system/web --name s1'
     shows: 'the shortest call'
     result: 'The text `snapshot s1 taken` and `running → exited`'
     proof: run
     scenario: parallel-operations
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft create snapshot --container web --name before --retention 7d --dry-run true'
+    call: 'aoex vcft create snapshot --container podman+node://node01/system/web --name before --retention 7d --dry-run true'
     shows: '`--retention`, `--dry-run true`'
     result: 'The text `nothing was changed`'
     proof: run
     scenario: system-snapshots
   - title: 'The answer as JSON, for a script; commit = the container''s filesystem as an image'
-    call: 'aoex vcft create snapshot --container /srv/demo/web --name cp2 --snapshot-kind checkpoint --output json'
+    call: 'aoex vcft create snapshot --container podman+node://node01/system/web --name cp2 --snapshot-kind checkpoint --output json'
     shows: '`--snapshot-kind`, `--output json`'
     proof: run
     scenario: snapshots
@@ -356,29 +389,30 @@ commands:
   - title: 'Create a volume'
     call: 'aoex vcft create volume --volume data'
     shows: 'the shortest call'
+    result: '`volume <name> created`'
     proof: run
     scenario: backups
   - title: 'A label k=v (env=prod, owner=team-a); repeatable'
-    call: 'aoex vcft create volume --volume /srv/demo/data1 --label env=test'
+    call: 'aoex vcft create volume --volume podman+node://node01/system/volume/data --label env=test'
     shows: '`--label`'
     result: 'The text `volume podman:///user/volume/data1 created`'
     proof: run
     scenario: volumes
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft create volume --volume /srv/demo/data1 --label env=test --dry-run true'
+    call: 'aoex vcft create volume --volume podman+node://node01/system/volume/data --label env=test --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: run
     scenario: volumes
   delete container:
   - title: 'Delete a container'
-    call: 'aoex vcft delete container --container /srv/demo/c1'
+    call: 'aoex vcft delete container --container podman+node://node01/system/web'
     shows: 'the shortest call'
     result: 'The text `container podman:///user/c1 deleted`'
     proof: run
     scenario: container-lifecycle
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft delete container --container /srv/demo/c2 --force true --dry-run true'
+    call: 'aoex vcft delete container --container podman+node://node01/system/web --force true --dry-run true'
     shows: '`--force true`, `--dry-run true`'
     result: 'The text `DRY RUN: nothing changed`'
     proof: run
@@ -399,6 +433,7 @@ commands:
   - title: 'Delete an image rule'
     call: 'aoex vcft delete image-rule --image registry.example.com/demo/web:1.4'
     shows: 'the shortest call'
+    result: 'The rule is gone; images it held back can start'
     proof: parsed
   - title: 'See what would happen, and change nothing'
     call: 'aoex vcft delete image-rule --image registry.example.com/demo/web:1.4 --dry-run true'
@@ -427,6 +462,7 @@ commands:
   - title: 'Delete a pod and its containers'
     call: 'aoex vcft delete pod --pod pod1'
     shows: 'the shortest call'
+    result: 'The pod and the containers that went with it'
     proof: run
     scenario: kubernetes
   - title: 'See what would happen, and change nothing'
@@ -442,26 +478,28 @@ commands:
     scenario: pods
   delete snapshot:
   - title: 'Delete a snapshot'
-    call: 'aoex vcft delete snapshot --container /srv/demo/web --name before-patch'
+    call: 'aoex vcft delete snapshot --container podman+node://node01/system/web --name before-patch'
     shows: 'the shortest call'
     result: 'The text `snapshot before-patch deleted`'
     proof: run
     scenario: snapshots
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft delete snapshot --container web --name demo --dry-run true'
+    call: 'aoex vcft delete snapshot --container podman+node://node01/system/web --name demo --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: parsed
   delete stack:
   - title: 'Delete a stack with its volumes'
-    call: 'aoex vcft delete stack --stack ''<stack>'''
+    call: 'aoex vcft delete stack --stack podman+node://node01/system/stack/shop'
     shows: 'the shortest call'
-    proof: parsed
-  - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft delete stack --stack ''<stack>'' --dry-run true'
-    shows: '`--dry-run true`'
-    result: 'What it would do; nothing is changed'
-    proof: parsed
+    result: 'The stack''s containers and its volumes are gone'
+    proof: run
+    scenario: stacks
+  - title: 'Do it although something speaks against it'
+    call: 'aoex vcft delete stack --stack podman+node://node01/system/stack/shop --force true'
+    shows: '`--force true`'
+    proof: run
+    scenario: stacks
   delete volume:
   - title: 'Delete a volume'
     call: 'aoex vcft delete volume --volume data1'
@@ -479,6 +517,7 @@ commands:
   - title: 'Delete a service of a Docker Swarm or stop a Nomad job, with its tasks'
     call: 'aoex vcft delete workload --workload swarm://m1/service/shop_web'
     shows: 'the shortest call'
+    result: 'The service or job and its tasks are gone; volumes, networks, secrets and configs stay'
     proof: run
     scenario: swarm
   - title: 'See what would happen, and change nothing'
@@ -491,14 +530,15 @@ commands:
   - title: 'Read which operating system, application and packages a container or an image has, in their exact versions'
     call: 'aoex vcft detect software'
     shows: 'the shortest call'
+    result: 'The operating system, the application and the number of packages, each with its exact version'
     proof: parsed
   - title: 'The answer as JSON, for a script; the container'
-    call: 'aoex vcft detect software --container web --output json'
+    call: 'aoex vcft detect software --container podman+node://node01/system/web --output json'
     shows: '`--container`, `--output json`'
     proof: run
     scenario: updates
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft detect software --container web --dry-run true'
+    call: 'aoex vcft detect software --container podman+node://node01/system/web --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: run
@@ -507,6 +547,7 @@ commands:
   - title: 'The documents of vcft, or one of them'
     call: 'aoex vcft docs'
     shows: 'the shortest call'
+    result: 'The list of the documents; with a name the document itself'
     proof: parsed
   - title: 'The answer as JSON, for a script'
     call: 'aoex vcft docs --output json'
@@ -514,21 +555,22 @@ commands:
     proof: parsed
   exec container:
   - title: 'Run a command inside a container'
-    call: 'aoex vcft exec container --container /srv/demo/web --command id'
+    call: 'aoex vcft exec container --container podman+node://node01/system/web --command id'
     shows: '`--container`, `--command`'
     result: 'The text `exec-output`'
     proof: run
     scenario: viewer-access
   - title: 'An interactive terminal'
-    call: 'aoex vcft exec container --container web --command ''hostname; freebsd-version -u'' --tty false'
+    call: 'aoex vcft exec container --container podman+node://node01/system/web --command ''hostname; freebsd-version -u'' --tty false'
     shows: '`--tty`'
     proof: run
     scenario: jail-live
     live: true
   export volume:
   - title: 'Export a volume''s content to an archive'
-    call: 'aoex vcft export volume --volume data01'
+    call: 'aoex vcft export volume --volume podman+node://node01/system/volume/data'
     shows: 'the shortest call'
+    result: '`volume <name> exported to <archive>` with its size'
     proof: parsed
   - title: 'The archive written'
     call: 'aoex vcft export volume --volume data1 --archive /srv/demo/out.tar'
@@ -555,7 +597,7 @@ commands:
     proof: run
     scenario: volumes
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft import volume --volume data01 --source /srv/demo/source --dry-run true'
+    call: 'aoex vcft import volume --volume podman+node://node01/system/volume/data --source /srv/demo/source --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: parsed
@@ -573,18 +615,21 @@ commands:
     scenario: family
   kill container:
   - title: 'Send a signal to a container''s processes'
-    call: 'aoex vcft kill container --container web'
+    call: 'aoex vcft kill container --container podman+node://node01/system/web'
     shows: 'the shortest call'
+    result: 'The container and its state after the signal'
     proof: parsed
-  - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft kill container --container web --dry-run true'
-    shows: '`--dry-run true`'
-    result: 'What it would do; nothing is changed'
-    proof: parsed
+  - title: 'The signal sent'
+    call: 'aoex vcft kill container --container podman+node://node01/system/web --signal TERM'
+    shows: '`--signal`'
+    result: 'The text `running → exited — SIGTERM`'
+    proof: run
+    scenario: container-power
   list backups:
   - title: 'List the backups prot holds of the containers, volumes and pods'
     call: 'aoex vcft list backups'
     shows: 'the shortest call'
+    result: 'One row per backup: the container, volume or pod, its chain and its package'
     proof: parsed
   - title: 'The answer as JSON, for a script'
     call: 'aoex vcft list backups --output json'
@@ -606,6 +651,7 @@ commands:
   - title: 'List the names of the Docker Swarms'' configs'
     call: 'aoex vcft list configs'
     shows: 'the shortest call'
+    result: 'One row per config: its name, its stack and when it was made, never its content'
     proof: run
     scenario: swarm
   - title: 'The answer as JSON, for a script; the Docker Swarm'
@@ -630,20 +676,21 @@ commands:
     shows: '`--class`'
     proof: run
     scenario: estate
-  - title: 'A label k=v (env=prod, owner=team-a); repeatable'
-    call: 'aoex vcft list containers --label ao.owner=wlen --output json'
-    shows: '`--label`'
+  - title: 'For one node'
+    call: 'aoex vcft list containers --node node02 --output json'
+    shows: '`--node`'
     proof: run
-    scenario: container-power
-  - title: 'The platform — its endpoint URI (podman:///user, podman:///system, podman://h1'
-    call: 'aoex vcft list containers --platform docker://lab --output json'
-    shows: '`--platform`'
+    scenario: estate
+  - title: 'Keep the containers of this engine'
+    call: 'aoex vcft list containers --engine podman://h1 --output json'
+    shows: '`--engine`'
     proof: run
-    scenario: platforms
+    scenario: system-snapshots
   list engines:
   - title: 'List the engines vcft manages and the state of each'
     call: 'aoex vcft list engines'
     shows: 'the shortest call'
+    result: 'One row per engine with its provider, its state and which one is the default'
     proof: run
     scenario: engines
   - title: 'The answer as JSON, for a script'
@@ -655,7 +702,6 @@ commands:
   - title: 'List vcft''s own events'
     call: 'aoex vcft list events'
     shows: 'the shortest call'
-    result: 'The text ` engine +watch events +podman:///user/web +unexpected ` and ` vcft +stop container +podman:///user/db +ok`'
     proof: run
     scenario: engine-events
   - title: 'Only the first rows'
@@ -671,7 +717,7 @@ commands:
     proof: run
     scenario: migrate-container
   - title: 'Dedup: repeated events; a container — its endpoint URI; empty = every event; or --pod or --stack or --engine'
-    call: 'aoex vcft list events --container /srv/demo/db --dedup true'
+    call: 'aoex vcft list events --container podman+node://node01/system/web --dedup true'
     shows: '`--container`, `--dedup true`'
     proof: run
     scenario: container-power
@@ -684,6 +730,7 @@ commands:
   - title: 'List the containers, pods and stacks that are started on another host when their host fails'
     call: 'aoex vcft list failovers'
     shows: 'the shortest call'
+    result: 'One row per container, pod or stack: host, state (running, off, starting, recovering, pending, unfenced), priority'
     proof: run
     scenario: container-failover
   - title: 'The answer as JSON, for a script'
@@ -693,17 +740,18 @@ commands:
     scenario: container-failover
   list files:
   - title: 'List a directory of a container, read only'
-    call: 'aoex vcft list files --container web'
+    call: 'aoex vcft list files --container podman+node://node01/system/web'
     shows: 'the shortest call'
+    result: 'One row per entry: name, kind, size, mode, owner and time'
     proof: parsed
   - title: 'The directory in the container, absolute'
-    call: 'aoex vcft list files --container /srv/demo/web --path /etc'
+    call: 'aoex vcft list files --container podman+node://node01/system/web --path /etc'
     shows: '`--path`'
     result: 'The text `os-release`'
     proof: run
     scenario: viewer-access
   - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft list files --container /srv/demo/web --output json'
+    call: 'aoex vcft list files --container podman+node://node01/system/web --output json'
     shows: '`--output json`'
     proof: run
     scenario: files
@@ -711,6 +759,7 @@ commands:
   - title: 'List the image rules'
     call: 'aoex vcft list image-rules'
     shows: 'the shortest call'
+    result: 'One row per rule with what it asks for; without a rule every image starts'
     proof: parsed
   - title: 'The answer as JSON, for a script'
     call: 'aoex vcft list image-rules --output json'
@@ -720,6 +769,7 @@ commands:
   - title: 'List the images of the registered engines'
     call: 'aoex vcft list images'
     shows: 'the shortest call'
+    result: 'One row per image, then the engines that were not reached'
     proof: run
     scenario: container-lifecycle
   - title: 'The answer as JSON, for a script'
@@ -737,6 +787,7 @@ commands:
   - title: 'List the networks of the registered engines'
     call: 'aoex vcft list networks'
     shows: 'the shortest call'
+    result: 'One row per network: engine, driver, subnets, whether it is internal'
     proof: run
     scenario: networks
   - title: 'The answer as JSON, for a script'
@@ -748,6 +799,7 @@ commands:
   - title: 'List the nodes of the Docker Swarms and the Nomad clusters'
     call: 'aoex vcft list nodes'
     shows: 'the shortest call'
+    result: 'One row per node: role, availability, state and the containers on it'
     proof: run
     scenario: swarm
   - title: 'The platform — a Docker Swarm (swarm://<manager>) or a Nomad cluster (nomad://<server>);'
@@ -759,6 +811,7 @@ commands:
   - title: 'List the platforms'
     call: 'aoex vcft list platforms'
     shows: 'the shortest call'
+    result: 'One row per platform with its provider, its transport and whether credentials are stored'
     proof: run
     scenario: platforms
   - title: 'The answer as JSON, for a script'
@@ -770,17 +823,19 @@ commands:
   - title: 'List the pods of the registered engines'
     call: 'aoex vcft list pods'
     shows: 'the shortest call'
+    result: 'One row per pod with its state and its containers'
     proof: run
     scenario: pods
-  - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft list pods --output json'
-    shows: '`--output json`'
+  - title: 'The answer as JSON, for a script; the engine — its endpoint URI (podman:///user, podman:///system'
+    call: 'aoex vcft list pods --engine podman://h1 --output json'
+    shows: '`--engine`, `--output json`'
     proof: run
-    scenario: pods
+    scenario: kubernetes
   list registries:
   - title: 'List the registries vcft knows'
     call: 'aoex vcft list registries'
     shows: 'the shortest call'
+    result: 'One row per registry: address, short name and where its login is kept'
     proof: run
     scenario: registries
   - title: 'The answer as JSON, for a script'
@@ -790,17 +845,20 @@ commands:
     scenario: registries
   list repositories:
   - title: 'The repositories a registry holds'
-    call: 'aoex vcft list repositories --registry ''<registry>'''
+    call: 'aoex vcft list repositories --registry oci://registry.example.com'
     shows: 'the shortest call'
+    result: 'One row per repository, then how many there are and whether more follow'
     proof: parsed
-  - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft list repositories --registry ''<registry>'' --output json'
-    shows: '`--output json`'
-    proof: parsed
+  - title: 'The answer as JSON, for a script; only the first rows'
+    call: 'aoex vcft list repositories --registry oci://registry.example.com --limit 2 --output json'
+    shows: '`--limit`, `--output json`'
+    proof: run
+    scenario: registries
   list runtimes:
   - title: 'List the runtime classes of an engine'
     call: 'aoex vcft list runtimes'
     shows: 'the shortest call'
+    result: 'One row per runtime class with its binary'
     proof: parsed
   - title: 'The answer as JSON, for a script; the engine — its endpoint URI (podman:///user, podman:///system'
     call: 'aoex vcft list runtimes --engine podman://root@other.example --output json'
@@ -811,6 +869,7 @@ commands:
   - title: 'List the scanned images'
     call: 'aoex vcft list scans'
     shows: 'the shortest call'
+    result: 'One row per image: the known vulnerabilities by severity and the date of the database'
     proof: parsed
   - title: 'The answer as JSON, for a script'
     call: 'aoex vcft list scans --output json'
@@ -820,6 +879,7 @@ commands:
   - title: 'List the names of the Docker Swarms'' secrets'
     call: 'aoex vcft list secrets'
     shows: 'the shortest call'
+    result: 'One row per secret: its name, its stack and when it was made, never its content'
     proof: parsed
   - title: 'The answer as JSON, for a script'
     call: 'aoex vcft list secrets --output json'
@@ -834,7 +894,7 @@ commands:
     proof: run
     scenario: snapshots
   - title: 'The container whose snapshots'
-    call: 'aoex vcft list snapshots --container /srv/demo/web'
+    call: 'aoex vcft list snapshots --container podman+node://node01/system/web'
     shows: '`--container`'
     result: 'The text `no snapshot`'
     proof: run
@@ -848,9 +908,10 @@ commands:
   - title: 'List the software of a container or an image as it was last read'
     call: 'aoex vcft list software'
     shows: 'the shortest call'
+    result: 'One row per operating system, application and package with its version and where the version was read'
     proof: parsed
   - title: 'The answer as JSON, for a script; the container'
-    call: 'aoex vcft list software --container web --output json'
+    call: 'aoex vcft list software --container podman+node://node01/system/web --output json'
     shows: '`--container`, `--output json`'
     proof: run
     scenario: updates
@@ -858,15 +919,18 @@ commands:
   - title: 'List the stacks an engine runs'
     call: 'aoex vcft list stacks'
     shows: 'the shortest call'
+    result: 'One row per stack: who made it, its state and its containers'
     proof: parsed
-  - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft list stacks --output json'
-    shows: '`--output json`'
-    proof: parsed
+  - title: 'The answer as JSON, for a script; the engine — its endpoint URI (podman:///user, podman:///system'
+    call: 'aoex vcft list stacks --engine podman://h1 --output json'
+    shows: '`--engine`, `--output json`'
+    proof: run
+    scenario: stacks
   list tags:
   - title: 'The tags of one repository'
     call: 'aoex vcft list tags --repository /srv/demo/web'
     shows: 'the shortest call'
+    result: 'One row per tag, then how many there are and whether more follow'
     proof: run
     scenario: registries
   - title: 'The answer as JSON, for a script'
@@ -878,6 +942,7 @@ commands:
   - title: 'List the volumes of the registered engines'
     call: 'aoex vcft list volumes'
     shows: 'the shortest call'
+    result: 'One row per volume: engine, driver, mount point, when it was made'
     proof: run
     scenario: volumes
   - title: 'The answer as JSON, for a script'
@@ -911,70 +976,74 @@ commands:
     proof: parsed
   logs container:
   - title: 'A container''s log'
-    call: 'aoex vcft logs container --container /srv/demo/web --tail 5'
+    call: 'aoex vcft logs container --container docker://lab/web --tail 5'
     shows: '`--container`, `--tail`'
-    result: 'The text `line two`'
+    result: 'The text `a warning`'
     proof: run
-    scenario: container-power
+    scenario: platforms
   - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft logs container --container web --output json'
+    call: 'aoex vcft logs container --container podman+node://node01/system/web --output json'
     shows: '`--output json`'
     proof: parsed
   migrate container:
   - title: 'Move a container to another host'
-    call: 'aoex vcft migrate container --container web --host server01.example.com'
+    call: 'aoex vcft migrate container --container podman+node://node01/system/web --host host:node02'
     shows: 'the shortest call'
+    result: 'The container runs on the other host; the one here is stopped and kept as the way back'
     proof: parsed
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft migrate container --container podman+node://node1/system/web --host host:node2 --dry-run true'
-    shows: '`--dry-run true`'
+    call: 'aoex vcft migrate container --container podman+node://node01/system/web --host host:node02 --copy-storage true --discard-changes true --dry-run true --output json'
+    shows: '`--copy-storage true`, `--discard-changes true`, `--dry-run true`, `--output json`'
     result: 'The text `volume export`'
-    proof: parsed
-    from: 'docs/md/migration.md'
-  - title: 'Copy its volumes of this host''s disk, and an image no registry has, with the move'
-    call: 'aoex vcft migrate container --container podman+node://node1/system/web --host host:node2 --copy-storage true'
-    shows: '`--copy-storage true`'
-    proof: parsed
-    from: 'docs/md/migration.md'
+    proof: run
+    scenario: migrate-container
+  - title: 'Wait no longer than this'
+    call: 'aoex vcft migrate container --container podman+node://node01/system/web --host host:node02 --copy-storage true --discard-changes true --timeout 10s --output json'
+    shows: '`--timeout`'
+    proof: run
+    scenario: migrate-container
   migrate pod:
   - title: 'Move a pod with its containers to another host'
-    call: 'aoex vcft migrate pod --pod pod1 --host server01.example.com'
+    call: 'aoex vcft migrate pod --pod pod1 --host host:node02'
     shows: 'the shortest call'
+    result: 'The pod runs on the other host; the one here is stopped and kept as the way back'
     proof: parsed
+  - title: 'The answer as JSON, for a script'
+    call: 'aoex vcft migrate pod --pod /srv/demo/app --host host:node02 --output json'
+    shows: '`--output json`'
+    proof: run
+    scenario: migrate-container
   - title: 'Wait no longer than this'
     call: 'aoex vcft migrate pod --pod podman://kvm1/pod/shop --host podman://kvm2 --timeout 5m'
     shows: '`--timeout`'
     proof: parsed
     from: 'docs/md/migration.md'
-  - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft migrate pod --pod pod1 --host server01.example.com --dry-run true'
-    shows: '`--dry-run true`'
-    result: 'What it would do; nothing is changed'
-    proof: parsed
   migrate stack:
   - title: 'Move a compose stack to another host'
-    call: 'aoex vcft migrate stack --stack ''<stack>'' --host server01.example.com'
+    call: 'aoex vcft migrate stack --stack podman+node://node01/system/stack/shop --host host:node02'
     shows: 'the shortest call'
+    result: 'The stack runs on the other host; the containers here are stopped and kept as the way back'
     proof: parsed
   - title: 'Copy its volumes of this host''s disk, and an image no registry has, with the move'
-    call: 'aoex vcft migrate stack --stack podman+node://node1/system/stack/shop --host host:node2 --copy-storage true'
-    shows: '`--copy-storage true`'
-    proof: parsed
-    from: 'docs/md/migration.md'
+    call: 'aoex vcft migrate stack --stack podman+node://node01/system/stack/shop --host host:node02 --copy-storage true --timeout 10s --output json'
+    shows: '`--copy-storage true`, `--timeout`, `--output json`'
+    proof: run
+    scenario: migrate-container
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft migrate stack --stack ''<stack>'' --host server01.example.com --dry-run true'
+    call: 'aoex vcft migrate stack --stack podman+node://node01/system/stack/shop --host host:node02 --copy-storage true --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
-    proof: parsed
+    proof: run
+    scenario: migrate-container
   pause container:
   - title: 'Pause a container''s processes'
-    call: 'aoex vcft pause container --container /srv/demo/db'
+    call: 'aoex vcft pause container --container podman+node://node01/system/web'
     shows: 'the shortest call'
     result: 'The text `running → paused`'
     proof: run
     scenario: container-power
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft pause container --container web --dry-run true'
+    call: 'aoex vcft pause container --container podman+node://node01/system/web --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: parsed
@@ -982,6 +1051,7 @@ commands:
   - title: 'Ask an engine whether it runs'
     call: 'aoex vcft probe engine'
     shows: 'the shortest call'
+    result: 'The state: running, stopped, not installed or unknown'
     proof: run
     scenario: engines
   - title: 'The answer as JSON, for a script; the engine — its endpoint URI (podman:///user, podman:///system'
@@ -1012,6 +1082,7 @@ commands:
   - title: 'Pull an image into an engine, verified by its digest'
     call: 'aoex vcft pull image --source docker.io/library/alpine:3'
     shows: 'the shortest call'
+    result: 'The image and the digest it was verified with'
     proof: run
     scenario: container-lifecycle
   - title: 'The answer as JSON, for a script'
@@ -1019,17 +1090,18 @@ commands:
     shows: '`--output json`'
     proof: run
     scenario: container-lifecycle
-  - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft pull image --source docker.io/library/alpine:3 --dry-run true'
-    shows: '`--dry-run true`'
-    result: 'What it would do; nothing is changed'
-    proof: parsed
+  - title: 'The engine — its endpoint URI (podman:///user, podman:///system'
+    call: 'aoex vcft pull image --engine podman://h1 --source docker.io/library/alpine:3'
+    shows: '`--engine`'
+    proof: run
+    scenario: migrate-container
   push image:
   - title: 'Push an image to a registry'
     call: 'aoex vcft push image --image registry.example.com/demo/web:1.4'
     shows: 'the shortest call'
+    result: 'The image and where it was pushed'
     proof: parsed
-  - title: 'By its name'
+  - title: 'Under another name'
     call: 'aoex vcft push image --image localhost/built:1 --name registry.example.org/team/built:1'
     shows: '`--name`'
     result: 'The text `localhost/built:1 pushed to registry.example.org/team/built:1`'
@@ -1037,22 +1109,24 @@ commands:
     scenario: images
   receive container:
   - title: 'One step of a move to this node, asked by the node the container or pod comes from'
-    call: 'aoex vcft receive container --move ''<move>'' --step ''<step>'''
+    call: 'aoex vcft receive container --move web-20270101 --step check'
     shows: 'the shortest call'
+    result: 'What the step found or did; `check` changes nothing'
     proof: parsed
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft receive container --move ''<move>'' --step ''<step>'' --dry-run true'
+    call: 'aoex vcft receive container --move web-20270101 --step check --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: parsed
   - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft receive container --move ''<move>'' --step ''<step>'' --output json'
+    call: 'aoex vcft receive container --move web-20270101 --step check --output json'
     shows: '`--output json`'
     proof: parsed
   remove engine:
   - title: 'Take an engine off vcft''s registry'
     call: 'aoex vcft remove engine --engine podman://h1'
     shows: 'the shortest call'
+    result: 'The engine is off the registry; its containers keep running'
     proof: run
     scenario: engines
   - title: 'See what would happen, and change nothing'
@@ -1064,14 +1138,15 @@ commands:
   - title: 'Leave a container, pod or stack down when its host fails'
     call: 'aoex vcft remove failover'
     shows: 'the shortest call'
+    result: '`<container>: stays down when its host fails`'
     proof: parsed
   - title: 'The answer as JSON, for a script; the container'
-    call: 'aoex vcft remove failover --container web --output json'
+    call: 'aoex vcft remove failover --container podman+node://node01/system/web --output json'
     shows: '`--container`, `--output json`'
     proof: run
     scenario: container-failover
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft remove failover --container web --dry-run true'
+    call: 'aoex vcft remove failover --container podman+node://node01/system/web --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: run
@@ -1090,33 +1165,39 @@ commands:
     scenario: platforms
   remove registry:
   - title: 'Remove a registry'
-    call: 'aoex vcft remove registry --registry oci://192.0.2.10:9'
+    call: 'aoex vcft remove registry --registry oci://registry.example.com'
     shows: 'the shortest call'
+    result: 'The text `removed from`'
     proof: run
-    scenario: vift:events-members
+    scenario: registries
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft remove registry --registry ''<registry>'' --dry-run true'
+    call: 'aoex vcft remove registry --registry oci://registry.example.com --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
-    proof: parsed
+    proof: run
+    scenario: registries
   remove runtime:
   - title: 'Remove a runtime class from an engine'
-    call: 'aoex vcft remove runtime --name demo'
-    shows: 'the shortest call'
-    proof: parsed
+    call: 'aoex vcft remove runtime --engine podman://h1 --name sandbox'
+    shows: '`--engine`, `--name`'
+    result: 'The class is gone; one that vcft did not add is refused'
+    proof: run
+    scenario: runtimes
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft remove runtime --name demo --dry-run true'
+    call: 'aoex vcft remove runtime --engine podman://h1 --name sandbox --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
-    proof: parsed
+    proof: run
+    scenario: runtimes
   restart container:
   - title: 'Restart a container'
-    call: 'aoex vcft restart container --container web'
+    call: 'aoex vcft restart container --container podman+node://node01/system/web'
     shows: 'the shortest call'
+    result: 'The container and its state'
     proof: run
     scenario: kubernetes
   - title: 'Wait no longer than this'
-    call: 'aoex vcft restart container --container /srv/demo/db --timeout 2'
+    call: 'aoex vcft restart container --container podman+node://node01/system/web --timeout 2'
     shows: '`--timeout`'
     proof: run
     scenario: container-power
@@ -1124,6 +1205,7 @@ commands:
   - title: 'Restart a pod''s containers'
     call: 'aoex vcft restart pod --pod pod1'
     shows: 'the shortest call'
+    result: 'The pod''s containers, each with its state'
     proof: run
     scenario: pods
   - title: 'See what would happen, and change nothing'
@@ -1133,18 +1215,19 @@ commands:
     proof: parsed
   restart workload:
   - title: 'Restart a workload of an orchestrator'
-    call: 'aoex vcft restart workload --workload /srv/demo/web'
+    call: 'aoex vcft restart workload --workload swarm://m1/service/shop_web'
     shows: 'the shortest call'
+    result: 'The rolling restart is done, one task after the other'
     proof: run
     scenario: kubernetes
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft restart workload --workload /srv/demo/web --dry-run true'
+    call: 'aoex vcft restart workload --workload swarm://m1/service/shop_web --dry-run true'
     shows: '`--dry-run true`'
     result: 'The text `nothing was changed`'
     proof: run
     scenario: kubernetes
   - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft restart workload --workload /srv/demo/web --output json'
+    call: 'aoex vcft restart workload --workload swarm://m1/service/shop_web --output json'
     shows: '`--output json`'
     proof: run
     scenario: kubernetes-live
@@ -1153,6 +1236,7 @@ commands:
   - title: 'Restore a container from its backup'
     call: 'aoex vcft restore container --target web'
     shows: 'the shortest call'
+    result: 'The container made from its backup; under its own name it runs again when it ran'
     proof: parsed
   - title: 'The prot chain the restore reads'
     call: 'aoex vcft restore container --target web2 --source /srv/demo/web'
@@ -1168,6 +1252,7 @@ commands:
   - title: 'Restore a pod, its containers and their volumes from their backup'
     call: 'aoex vcft restore pod --target shop2'
     shows: 'the shortest call'
+    result: 'The pod, its containers and volumes made from their backup'
     proof: parsed
   - title: 'See what would happen, and change nothing'
     call: 'aoex vcft restore pod --target shop2 --dry-run true'
@@ -1182,6 +1267,7 @@ commands:
   - title: 'Restore a volume from its backup'
     call: 'aoex vcft restore volume --target data3'
     shows: 'the shortest call'
+    result: 'The volume made from its backup; one that is there already is refused'
     proof: parsed
   - title: 'See what would happen, and change nothing'
     call: 'aoex vcft restore volume --target data3 --dry-run true'
@@ -1194,37 +1280,38 @@ commands:
     proof: parsed
   resume container:
   - title: 'Resume a paused container'
-    call: 'aoex vcft resume container --container /srv/demo/db'
+    call: 'aoex vcft resume container --container podman+node://node01/system/web'
     shows: 'the shortest call'
     result: 'The text `paused → running`'
     proof: run
     scenario: container-power
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft resume container --container web --dry-run true'
+    call: 'aoex vcft resume container --container podman+node://node01/system/web --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: parsed
   revert snapshot:
   - title: 'Revert a container to a snapshot'
-    call: 'aoex vcft revert snapshot --container /srv/demo/web --name before-patch'
+    call: 'aoex vcft revert snapshot --container podman+node://node01/system/web --name before-patch'
     shows: 'the shortest call'
     result: 'The text `reverted to snapshot before-patch (commit)`'
     proof: run
     scenario: snapshots
   - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft revert snapshot --container web --name s1 --output json'
+    call: 'aoex vcft revert snapshot --container podman+node://node01/system/web --name s1 --output json'
     shows: '`--output json`'
     proof: run
     scenario: podman-live
     live: true
   rollback container:
   - title: 'Put the former container back'
-    call: 'aoex vcft rollback container --container web'
+    call: 'aoex vcft rollback container --container podman+node://node01/system/web'
     shows: 'the shortest call'
+    result: 'The former container runs again; the one of now is kept, so a second rollback goes forward'
     proof: run
     scenario: updates
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft rollback container --container web --dry-run true'
+    call: 'aoex vcft rollback container --container podman+node://node01/system/web --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: parsed
@@ -1232,6 +1319,7 @@ commands:
   - title: 'Make a pod''s containers again from the images they had before the last update'
     call: 'aoex vcft rollback pod --pod pod1'
     shows: 'the shortest call'
+    result: 'The pod''s containers, each with the image it had before'
     proof: parsed
   - title: 'See what would happen, and change nothing'
     call: 'aoex vcft rollback pod --pod pod1 --dry-run true'
@@ -1240,18 +1328,19 @@ commands:
     proof: parsed
   rollback stack:
   - title: 'Return a stack to its former definition, with the images it ran'
-    call: 'aoex vcft rollback stack --stack ''<stack>'''
+    call: 'aoex vcft rollback stack --stack podman+node://node01/system/stack/shop'
     shows: 'the shortest call'
-    result: 'Return a stack to its former definition, with the images it ran'
-    proof: parsed
+    result: 'The text `db unchanged, web updated`'
+    proof: run
+    scenario: stacks
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft rollback stack --stack ''<stack>'' --dry-run true'
+    call: 'aoex vcft rollback stack --stack podman+node://node01/system/stack/shop --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: parsed
   rollback workload:
   - title: 'Return a workload to a former revision'
-    call: 'aoex vcft rollback workload --workload /srv/demo/web'
+    call: 'aoex vcft rollback workload --workload swarm://m1/service/shop_web'
     shows: 'the shortest call'
     result: 'The text `(revision 4)`'
     proof: run
@@ -1263,18 +1352,18 @@ commands:
     proof: parsed
   run container:
   - title: 'Create a container from an image and start it'
-    call: 'aoex vcft run container --container /srv/demo/c2 --image registry.example.com/demo/web:1.4'
+    call: 'aoex vcft run container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4'
     shows: 'the shortest call'
     result: 'The text `podman:///user/c2: created from docker.io/library/ubuntu:24.04; running`'
     proof: run
     scenario: container-lifecycle
   - title: 'The answer as JSON, for a script; the memory limit, with its unit'
-    call: 'aoex vcft run container --container /srv/demo/web2 --image debian/12 --memory 512MiB --label env=test --output json'
+    call: 'aoex vcft run container --container podman+node://node01/system/web --image debian/12 --memory 512MiB --label env=test --output json'
     shows: '`--memory`, `--label`, `--output json`'
     proof: run
     scenario: system-snapshots
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft run container --container /srv/demo/web2 --image debian/12 --memory 512MiB --label env=test --dry-run true'
+    call: 'aoex vcft run container --container podman+node://node01/system/web --image debian/12 --memory 512MiB --label env=test --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: run
@@ -1285,27 +1374,28 @@ commands:
     proof: run
     scenario: volumes
   - title: 'A network the container joins'
-    call: 'aoex vcft run container --container web --image registry.example.com/demo/web:1.4 --volume data01 --network demo-net --memory 256MiB --output json'
+    call: 'aoex vcft run container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --volume podman+node://node01/system/volume/data --network demo-net --memory 256MiB --output json'
     shows: '`--network`'
     proof: run
     scenario: podman-live
     live: true
   - title: 'The command the container runs, as a shell line'
-    call: 'aoex vcft run container --container web --image registry.example.com/demo/web:1.4 --command ''echo hello'''
+    call: 'aoex vcft run container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --command ''echo hello'''
     shows: '`--command`'
     proof: parsed
   - title: 'A terminal and stdin kept open'
-    call: 'aoex vcft run container --container web --image registry.example.com/demo/web:1.4 --tty ubuntu'
+    call: 'aoex vcft run container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --tty ubuntu'
     shows: '`--tty`'
     proof: parsed
   - title: 'Publish: a published port'
-    call: 'aoex vcft run container --container web --image registry.example.com/demo/web:1.4 --publish 8080:80'
+    call: 'aoex vcft run container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --publish 8080:80'
     shows: '`--publish`'
     proof: parsed
   save image:
   - title: 'Save an image to an archive'
     call: 'aoex vcft save image --image registry.example.com/demo/web:1.4'
     shows: 'the shortest call'
+    result: 'The archive with its format and size'
     proof: parsed
   - title: 'The archive written'
     call: 'aoex vcft save image --image localhost/built:1 --archive /srv/demo/built.tar'
@@ -1314,12 +1404,13 @@ commands:
     scenario: images
   scale workload:
   - title: 'Scale a Deployment, a StatefulSet, a Docker Swarm''s service or a Nomad job''s group to a number of replicas'
-    call: 'aoex vcft scale workload --workload /srv/demo/web --replicas 5'
+    call: 'aoex vcft scale workload --workload swarm://m1/service/shop_web --replicas 5'
     shows: 'the shortest call'
+    result: 'The workload with its new number of replicas'
     proof: run
     scenario: kubernetes
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft scale workload --workload /srv/demo/web --replicas 5 --dry-run true'
+    call: 'aoex vcft scale workload --workload swarm://m1/service/shop_web --replicas 5 --dry-run true'
     shows: '`--dry-run true`'
     result: 'The text `would be scaled from 2 to 5 replica(s); nothing was changed`'
     proof: run
@@ -1348,11 +1439,11 @@ commands:
     proof: parsed
   show container:
   - title: 'One container'
-    call: 'aoex vcft show container --container web'
+    call: 'aoex vcft show container --container podman+node://node01/system/web'
     shows: 'the shortest call'
-    result: 'The text `workload: deployment/web`'
+    result: 'The text `state: running`'
     proof: run
-    scenario: kubernetes
+    scenario: container-power
   - title: 'The answer as JSON, for a script'
     call: 'aoex vcft show container --container docker://lab/web --output json'
     shows: '`--output json`'
@@ -1373,13 +1464,13 @@ commands:
     scenario: engines
   show file:
   - title: 'Show one file of a container, read only'
-    call: 'aoex vcft show file --container /srv/demo/web --path /etc/mtab'
+    call: 'aoex vcft show file --container podman+node://node01/system/web --path /etc/mtab'
     shows: 'the shortest call'
     result: 'The text `is a link to ../proc/mounts`'
     proof: run
     scenario: files
   - title: 'Take the definition from a file'
-    call: 'aoex vcft show file --container /srv/demo/web --path /bin/tool --file /srv/demo/tool.dry'
+    call: 'aoex vcft show file --container podman+node://node01/system/web --path /bin/tool --file /srv/demo/tool.dry'
     shows: '`--file`'
     proof: run
     scenario: files
@@ -1387,6 +1478,7 @@ commands:
   - title: 'One image: its digest, size, layers, labels, history, the containers made from it'
     call: 'aoex vcft show image --image registry.example.com/demo/web:1.4'
     shows: 'the shortest call'
+    result: 'Digest, size, layers, labels, history and the containers made from it'
     proof: run
     scenario: images
   - title: 'The answer as JSON, for a script'
@@ -1418,27 +1510,33 @@ commands:
     proof: parsed
   show registry:
   - title: 'One registry: its address, its connection, its kind (Harbor, Quay, else the distribution API)'
-    call: 'aoex vcft show registry --registry ''<registry>'''
+    call: 'aoex vcft show registry --registry oci://registry.example.com'
     shows: 'the shortest call'
     result: 'Exit 1 where it is not reached'
-    proof: parsed
+    proof: run
+    scenario: registries-live
+    live: true
   - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft show registry --registry ''<registry>'' --output json'
+    call: 'aoex vcft show registry --registry oci://registry.example.com --output json'
     shows: '`--output json`'
-    proof: parsed
+    proof: run
+    scenario: registries
   show runtime:
   - title: 'One runtime class'
     call: 'aoex vcft show runtime --name demo'
     shows: 'the shortest call'
+    result: 'Its binary, its isolation, and the checks: the binary is there, may be run, answers'
     proof: parsed
-  - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft show runtime --name demo --output json'
-    shows: '`--output json`'
-    proof: parsed
+  - title: 'The answer as JSON, for a script; the engine — its endpoint URI (podman:///user, podman:///system'
+    call: 'aoex vcft show runtime --engine podman://h1 --name sandbox --output json'
+    shows: '`--engine`, `--output json`'
+    proof: run
+    scenario: runtimes
   show sbom:
   - title: 'The packages of an image'
     call: 'aoex vcft show sbom --image registry.example.com/demo/web:1.4'
     shows: 'the shortest call'
+    result: 'The packages of the image with their versions, as a CycloneDX bill of materials'
     proof: parsed
   - title: 'The answer as JSON, for a script'
     call: 'aoex vcft show sbom --image registry.example.com/demo/web:1.4 --output json'
@@ -1448,6 +1546,7 @@ commands:
   - title: 'The last scan of an image'
     call: 'aoex vcft show scan --image registry.example.com/demo/web:1.4'
     shows: 'the shortest call'
+    result: 'The known vulnerabilities by severity, and the date of the database'
     proof: parsed
   - title: 'The answer as JSON, for a script'
     call: 'aoex vcft show scan --image registry.example.com/demo/web:1.4 --output json'
@@ -1455,59 +1554,63 @@ commands:
     proof: parsed
   show snapshot:
   - title: 'One snapshot: its kind, when, what it holds, its owner and retention'
-    call: 'aoex vcft show snapshot --container web --name before'
+    call: 'aoex vcft show snapshot --container podman+node://node01/system/web --name before'
     shows: 'the shortest call'
     result: 'The text `kept by its engine`'
     proof: run
     scenario: system-snapshots
   - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft show snapshot --container web --name demo --output json'
+    call: 'aoex vcft show snapshot --container podman+node://node01/system/web --name demo --output json'
     shows: '`--output json`'
     proof: parsed
   show stack:
   - title: 'One stack: its file, its containers, their state, the former definition it can return to'
-    call: 'aoex vcft show stack --stack ''<stack>'''
+    call: 'aoex vcft show stack --stack podman+node://node01/system/stack/shop'
     shows: 'the shortest call'
+    result: 'Its file, its containers with their state, and the definition it can return to'
     proof: parsed
   - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft show stack --stack ''<stack>'' --output json'
+    call: 'aoex vcft show stack --stack podman+node://node01/system/stack/shop --output json'
     shows: '`--output json`'
-    proof: parsed
+    proof: run
+    scenario: stacks
   show volume:
   - title: 'One volume: its driver, its mount point, the containers that mount it'
     call: 'aoex vcft show volume --volume data1'
     shows: 'the shortest call'
+    result: 'Its driver, its mount point and the containers that use it'
     proof: run
     scenario: volumes
   - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft show volume --volume data01 --output json'
+    call: 'aoex vcft show volume --volume podman+node://node01/system/volume/data --output json'
     shows: '`--output json`'
     proof: parsed
   sign image:
   - title: 'Sign an image in its registry'
-    call: 'aoex vcft sign image --image registry.example.com/demo/web:1.4 --key region'
+    call: 'aoex vcft sign image --image registry.example.com/demo/web:1.4 --key file:/etc/aoex/keys/cosign.key'
     shows: 'the shortest call'
+    result: 'The digest that was signed; `verify image` finds the signature beside the image'
     proof: parsed
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft sign image --image registry.example.com/demo/web:1.4 --key region --dry-run true'
+    call: 'aoex vcft sign image --image registry.example.com/demo/web:1.4 --key file:/etc/aoex/keys/cosign.key --dry-run true'
     shows: '`--dry-run true`'
     result: 'The text `would be signed`'
     proof: parsed
   start container:
   - title: 'Start a container'
-    call: 'aoex vcft start container --container web'
+    call: 'aoex vcft start container --container docker://lab/job'
     shows: 'the shortest call'
     result: 'The text `exited → running`'
     proof: run
-    scenario: parallel-operations
+    scenario: platforms
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft start container --container /srv/demo/db --dry-run true'
+    call: 'aoex vcft start container --container podman+node://node01/system/web --dry-run true'
     shows: '`--dry-run true`'
     result: 'The text `DRY RUN: nothing changed`'
     proof: run
     scenario: container-power
   - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft start container --container web --output json'
+    call: 'aoex vcft start container --container podman+node://node01/system/web --output json'
     shows: '`--output json`'
     proof: run
     scenario: windows-containers-live
@@ -1526,19 +1629,20 @@ commands:
     proof: parsed
   stats container:
   - title: 'A container''s CPU, memory, I/O and network use'
-    call: 'aoex vcft stats container --container /srv/demo/web'
+    call: 'aoex vcft stats container --container podman+node://node01/system/web'
     shows: 'the shortest call'
     result: 'The text `podman:///user/web: CPU 1%, memory 1MB / 1GB`'
     proof: run
     scenario: container-power
   - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft stats container --container web --output json'
+    call: 'aoex vcft stats container --container podman+node://node01/system/web --output json'
     shows: '`--output json`'
     proof: parsed
   stats engine:
   - title: 'The CPU, memory, I/O and network use of an engine''s running containers'
     call: 'aoex vcft stats engine'
     shows: 'the shortest call'
+    result: 'One row per running container: CPU, memory, I/O and network'
     proof: parsed
   - title: 'The answer as JSON, for a script'
     call: 'aoex vcft stats engine --output json'
@@ -1546,7 +1650,7 @@ commands:
     proof: parsed
   status container:
   - title: 'A container''s state, its exit code and its health check'
-    call: 'aoex vcft status container --container /srv/demo/db'
+    call: 'aoex vcft status container --container podman+node://node01/system/web'
     shows: 'the shortest call'
     result: 'The text `podman:///user/db: exited`'
     proof: run
@@ -1561,6 +1665,7 @@ commands:
   - title: 'The hosts of container failover, their container watches, and the orchestrators that reschedule by themselves'
     call: 'aoex vcft status failover'
     shows: 'the shortest call'
+    result: 'One row per host: its state (in, fencing, fenced), whether its watch runs, and its containers'
     proof: parsed
   - title: 'The answer as JSON, for a script'
     call: 'aoex vcft status failover --output json'
@@ -1569,16 +1674,17 @@ commands:
     scenario: container-failover
   stop container:
   - title: 'Stop a container'
-    call: 'aoex vcft stop container --container web'
+    call: 'aoex vcft stop container --container podman+node://node01/system/web'
     shows: 'the shortest call'
+    result: 'The container and its state, stopped'
     proof: run
-    scenario: estate
+    scenario: container-power
   - title: 'Wait no longer than this'
-    call: 'aoex vcft stop container --container web --timeout 1'
+    call: 'aoex vcft stop container --container docker://lab/job --timeout 3'
     shows: '`--timeout`'
-    result: 'The text `snapshot s1 taken` and `running → exited`'
+    result: 'The text `running → exited`'
     proof: run
-    scenario: parallel-operations
+    scenario: platforms
   stop pod:
   - title: 'Stop a pod''s containers'
     call: 'aoex vcft stop pod --pod pod1'
@@ -1593,11 +1699,13 @@ commands:
     proof: parsed
   stop stack:
   - title: 'Stop a stack: its containers stopped and removed, its volumes and its definition kept'
-    call: 'aoex vcft stop stack --stack ''<stack>'''
+    call: 'aoex vcft stop stack --stack podman+node://node01/system/stack/shop'
     shows: 'the shortest call'
-    proof: parsed
+    result: 'Its containers are stopped and removed; its volumes and its definition stay'
+    proof: run
+    scenario: stacks
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft stop stack --stack ''<stack>'' --dry-run true'
+    call: 'aoex vcft stop stack --stack podman+node://node01/system/stack/shop --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: parsed
@@ -1615,45 +1723,47 @@ commands:
     proof: parsed
   top container:
   - title: 'The processes inside a container'
-    call: 'aoex vcft top container --container /srv/demo/web'
+    call: 'aoex vcft top container --container podman+node://node01/system/web'
     shows: 'the shortest call'
+    result: 'One row per process'
     proof: run
     scenario: container-power
   - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft top container --container web --output json'
+    call: 'aoex vcft top container --container podman+node://node01/system/web --output json'
     shows: '`--output json`'
     proof: parsed
   update container:
   - title: 'Change a container'
-    call: 'aoex vcft update container --container /srv/demo/web'
+    call: 'aoex vcft update container --container podman+node://node01/system/web'
     shows: 'the shortest call'
     result: 'The text `nothing to change`'
     proof: run
     scenario: container-power
   - title: 'The memory limit, with its unit'
-    call: 'aoex vcft update container --container /srv/demo/web --memory 2GiB'
+    call: 'aoex vcft update container --container podman+node://node01/system/web --memory 2GiB'
     shows: '`--memory`'
     result: 'The text `1 GiB → 2GiB memory`'
     proof: run
     scenario: container-power
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft update container --container web --image docker.io/library/nginx:1.28 --dry-run true'
+    call: 'aoex vcft update container --container podman+node://node01/system/web --image docker.io/library/nginx:1.28 --dry-run true'
     shows: '`--image`, `--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: run
     scenario: updates
   - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft update container --container web --output json'
+    call: 'aoex vcft update container --container podman+node://node01/system/web --output json'
     shows: '`--output json`'
     proof: parsed
   - title: 'The mounts instead of the ones it has'
-    call: 'aoex vcft update container --container web --volume data01'
+    call: 'aoex vcft update container --container podman+node://node01/system/web --volume podman+node://node01/system/volume/data'
     shows: '`--volume`'
     proof: parsed
   update node:
   - title: 'Set the availability of a Docker Swarm''s or a Nomad cluster''s node'
     call: 'aoex vcft update node --node swarm://m1/node/node2 --availability drain'
     shows: 'the shortest call'
+    result: 'The node with its availability; `drain` moves its tasks to other nodes'
     proof: run
     scenario: swarm
   - title: 'See what would happen, and change nothing'
@@ -1665,6 +1775,7 @@ commands:
   - title: 'Give a pod''s containers a newer image'
     call: 'aoex vcft update pod --pod pod1'
     shows: 'the shortest call'
+    result: 'Each container with its former and its new image; one that does not become healthy gets its former image back'
     proof: parsed
   - title: 'See what would happen, and change nothing'
     call: 'aoex vcft update pod --pod pod1 --dry-run true'
@@ -1677,36 +1788,42 @@ commands:
     proof: parsed
   update registry:
   - title: 'Change a registry''s connection'
-    call: 'aoex vcft update registry --registry ''<registry>'''
+    call: 'aoex vcft update registry --registry oci://registry.example.com'
     shows: 'the shortest call'
+    result: 'The registry''s row with its new name or login'
     proof: parsed
+  - title: 'Give it another name'
+    call: 'aoex vcft update registry --registry oci://registry.example.com --name first'
+    shows: '`--name`'
+    result: 'The text `changed: its name first`'
+    proof: run
+    scenario: registries
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft update registry --registry ''<registry>'' --dry-run true'
+    call: 'aoex vcft update registry --registry oci://registry.example.com --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: parsed
-  - title: 'The answer as JSON, for a script'
-    call: 'aoex vcft update registry --registry ''<registry>'' --output json'
-    shows: '`--output json`'
-    proof: parsed
   update stack:
   - title: 'Pull the newer images of a stack and make what changed again'
-    call: 'aoex vcft update stack --stack ''<stack>'''
+    call: 'aoex vcft update stack --stack podman+node://node01/system/stack/shop'
     shows: 'the shortest call'
-    proof: parsed
+    result: 'The text `db unchanged`'
+    proof: run
+    scenario: stacks
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft update stack --stack ''<stack>'' --dry-run true'
+    call: 'aoex vcft update stack --stack podman+node://node01/system/stack/shop --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: parsed
   update workload:
   - title: 'Give a workload another image'
-    call: 'aoex vcft update workload --workload /srv/demo/web --image app=docker.io/library/nginx:1.29'
+    call: 'aoex vcft update workload --workload swarm://m1/service/shop_web --image app=docker.io/library/nginx:1.29'
     shows: '`--image`'
+    result: 'The former and the new image once the update is done'
     proof: run
     scenario: kubernetes
   - title: 'See what would happen, and change nothing'
-    call: 'aoex vcft update workload --workload /srv/demo/web --image app=docker.io/library/nginx:1.29 --dry-run true'
+    call: 'aoex vcft update workload --workload swarm://m1/service/shop_web --image app=docker.io/library/nginx:1.29 --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
     proof: run
@@ -1754,6 +1871,7 @@ commands:
   - title: 'Test a platform''s connection'
     call: 'aoex vcft verify platform --platform docker://lab'
     shows: 'the shortest call'
+    result: 'The version, the nodes and how many containers and images it has; nothing is changed'
     proof: run
     scenario: kubernetes
   - title: 'The answer as JSON, for a script'
@@ -1768,7 +1886,7 @@ commands:
     result: 'Exit 1 when it may not, with the reason'
     proof: parsed
   - title: 'The answer as JSON, for a script; the container'
-    call: 'aoex vcft verify start --container web --output json'
+    call: 'aoex vcft verify start --container podman+node://node01/system/web --output json'
     shows: '`--container`, `--output json`'
     proof: run
     scenario: container-failover
@@ -1776,6 +1894,7 @@ commands:
   - title: 'Follow an engine''s own events and record them'
     call: 'aoex vcft watch events'
     shows: 'the shortest call'
+    result: 'One line per event as it happens; it runs until it is stopped'
     proof: parsed
   - title: 'The answer as JSON, for a script; the engine — its endpoint URI (podman:///user, podman:///system'
     call: 'aoex vcft watch events --engine docker://h1 --duration 8s --output json'

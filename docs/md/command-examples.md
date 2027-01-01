@@ -5,7 +5,7 @@ title: VCFT — examples of every command
 
 # VCFT: examples of every command
 
-136 commands, 332 examples. Find the task in the list, copy the call, change the names.
+136 commands, 333 examples. Find the task in the list, copy the call, change the names.
 
 Names, paths and addresses are examples (`example.com`, `192.0.2.x`, `/srv/demo`). A secret is always a reference (`safe://…`, `file:…`, `env:…`), never a value.
 
@@ -219,7 +219,7 @@ Every parameter of a command: `aoex vcft <command> --help`. The tests: [`tests.m
 aoex vcft list backups
 ```
 
-Checked against the command's parameters.
+Result: One row per backup: the container, volume or pod, its chain and its package. Checked against the command's parameters.
 
 **The answer as JSON, for a script**
 
@@ -255,7 +255,7 @@ Shows: `--output json`. Tested in [`family`](../../specs/test/cli/family.sh).
 aoex vcft list configs
 ```
 
-Tested in [`swarm`](../../specs/test/cli/swarm.sh).
+Result: One row per config: its name, its stack and when it was made, never its content. Tested in [`swarm`](../../specs/test/cli/swarm.sh).
 
 **The answer as JSON, for a script; the Docker Swarm**
 
@@ -291,31 +291,31 @@ aoex vcft list containers --class none --output json
 
 Shows: `--class`. Tested in [`estate`](../../specs/test/cli/estate.sh).
 
-**A label k=v (env=prod, owner=team-a); repeatable**
+**For one node**
 
 ```sh
-aoex vcft list containers --label ao.owner=wlen --output json
+aoex vcft list containers --node node02 --output json
 ```
 
-Shows: `--label`. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
+Shows: `--node`. Tested in [`estate`](../../specs/test/cli/estate.sh).
 
-**The platform — its endpoint URI (podman:///user, podman:///system, podman://h1**
+**Keep the containers of this engine**
 
 ```sh
-aoex vcft list containers --platform docker://lab --output json
+aoex vcft list containers --engine podman://h1 --output json
 ```
 
-Shows: `--platform`. Tested in [`platforms`](../../specs/test/cli/platforms.sh).
+Shows: `--engine`. Tested in [`system-snapshots`](../../specs/test/cli/system-snapshots.sh).
 
 ### vcft show container
 
 **One container**
 
 ```sh
-aoex vcft show container --container web
+aoex vcft show container --container podman+node://node01/system/web
 ```
 
-Result: The text `workload: deployment/web`. Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
+Result: The text `state: running`. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
 
 **The answer as JSON, for a script**
 
@@ -330,7 +330,7 @@ Shows: `--output json`. Tested in [`platforms`](../../specs/test/cli/platforms.s
 **A container's state, its exit code and its health check**
 
 ```sh
-aoex vcft status container --container /srv/demo/db
+aoex vcft status container --container podman+node://node01/system/web
 ```
 
 Result: The text `podman:///user/db: exited`. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
@@ -348,15 +348,15 @@ Shows: `--output json`. Result: JSON; its fields include `running`. Tested in [`
 **A container's log**
 
 ```sh
-aoex vcft logs container --container /srv/demo/web --tail 5
+aoex vcft logs container --container docker://lab/web --tail 5
 ```
 
-Shows: `--container`, `--tail`. Result: The text `line two`. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
+Shows: `--container`, `--tail`. Result: The text `a warning`. Tested in [`platforms`](../../specs/test/cli/platforms.sh).
 
 **The answer as JSON, for a script**
 
 ```sh
-aoex vcft logs container --container web --output json
+aoex vcft logs container --container podman+node://node01/system/web --output json
 ```
 
 Shows: `--output json`. Checked against the command's parameters.
@@ -366,7 +366,7 @@ Shows: `--output json`. Checked against the command's parameters.
 **A container's CPU, memory, I/O and network use**
 
 ```sh
-aoex vcft stats container --container /srv/demo/web
+aoex vcft stats container --container podman+node://node01/system/web
 ```
 
 Result: The text `podman:///user/web: CPU 1%, memory 1MB / 1GB`. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
@@ -374,7 +374,7 @@ Result: The text `podman:///user/web: CPU 1%, memory 1MB / 1GB`. Tested in [`con
 **The answer as JSON, for a script**
 
 ```sh
-aoex vcft stats container --container web --output json
+aoex vcft stats container --container podman+node://node01/system/web --output json
 ```
 
 Shows: `--output json`. Checked against the command's parameters.
@@ -384,15 +384,15 @@ Shows: `--output json`. Checked against the command's parameters.
 **The processes inside a container**
 
 ```sh
-aoex vcft top container --container /srv/demo/web
+aoex vcft top container --container podman+node://node01/system/web
 ```
 
-Tested in [`container-power`](../../specs/test/cli/container-power.sh).
+Result: One row per process. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
 
 **The answer as JSON, for a script**
 
 ```sh
-aoex vcft top container --container web --output json
+aoex vcft top container --container podman+node://node01/system/web --output json
 ```
 
 Shows: `--output json`. Checked against the command's parameters.
@@ -405,7 +405,7 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vcft list engines
 ```
 
-Tested in [`engines`](../../specs/test/cli/engines.sh).
+Result: One row per engine with its provider, its state and which one is the default. Tested in [`engines`](../../specs/test/cli/engines.sh).
 
 **The answer as JSON, for a script**
 
@@ -441,7 +441,7 @@ Shows: `--engine`. Result: The text `Podman 5.8.2 (rootless), linux amd64 on stu
 aoex vcft stats engine
 ```
 
-Checked against the command's parameters.
+Result: One row per running container: CPU, memory, I/O and network. Checked against the command's parameters.
 
 **The answer as JSON, for a script**
 
@@ -459,7 +459,7 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vcft list events
 ```
 
-Result: The text ` engine +watch events +podman:///user/web +unexpected ` and ` vcft +stop container +podman:///user/db +ok`. Tested in [`engine-events`](../../specs/test/cli/engine-events.sh).
+Tested in [`engine-events`](../../specs/test/cli/engine-events.sh).
 
 **Only the first rows**
 
@@ -480,7 +480,7 @@ Shows: `--output json`. Result: The text `migrate container`. Tested in [`migrat
 **Dedup: repeated events; a container — its endpoint URI; empty = every event; or --pod or --stack or --engine**
 
 ```sh
-aoex vcft list events --container /srv/demo/db --dedup true
+aoex vcft list events --container podman+node://node01/system/web --dedup true
 ```
 
 Shows: `--container`, `--dedup true`. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
@@ -501,7 +501,7 @@ Shows: `--correlated true`. Tested in [`engine-events`](../../specs/test/cli/eng
 aoex vcft watch events
 ```
 
-Checked against the command's parameters.
+Result: One line per event as it happens; it runs until it is stopped. Checked against the command's parameters.
 
 **The answer as JSON, for a script; the engine — its endpoint URI (podman:///user, podman:///system**
 
@@ -519,7 +519,7 @@ Shows: `--engine`, `--duration`, `--output json`. Result: The text `following th
 aoex vcft list failovers
 ```
 
-Tested in [`container-failover`](../../specs/test/cli/container-failover.sh).
+Result: One row per container, pod or stack: host, state (running, off, starting, recovering, pending, unfenced), priority. Tested in [`container-failover`](../../specs/test/cli/container-failover.sh).
 
 **The answer as JSON, for a script**
 
@@ -537,7 +537,7 @@ Shows: `--output json`. Tested in [`container-failover`](../../specs/test/cli/co
 aoex vcft status failover
 ```
 
-Checked against the command's parameters.
+Result: One row per host: its state (in, fencing, fenced), whether its watch runs, and its containers. Checked against the command's parameters.
 
 **The answer as JSON, for a script**
 
@@ -570,15 +570,15 @@ Shows: `--output json`. Checked against the command's parameters.
 **List a directory of a container, read only**
 
 ```sh
-aoex vcft list files --container web
+aoex vcft list files --container podman+node://node01/system/web
 ```
 
-Checked against the command's parameters.
+Result: One row per entry: name, kind, size, mode, owner and time. Checked against the command's parameters.
 
 **The directory in the container, absolute**
 
 ```sh
-aoex vcft list files --container /srv/demo/web --path /etc
+aoex vcft list files --container podman+node://node01/system/web --path /etc
 ```
 
 Shows: `--path`. Result: The text `os-release`. Tested in [`viewer-access`](../../specs/test/cli/viewer-access.sh).
@@ -586,7 +586,7 @@ Shows: `--path`. Result: The text `os-release`. Tested in [`viewer-access`](../.
 **The answer as JSON, for a script**
 
 ```sh
-aoex vcft list files --container /srv/demo/web --output json
+aoex vcft list files --container podman+node://node01/system/web --output json
 ```
 
 Shows: `--output json`. Tested in [`files`](../../specs/test/cli/files.sh).
@@ -596,7 +596,7 @@ Shows: `--output json`. Tested in [`files`](../../specs/test/cli/files.sh).
 **Show one file of a container, read only**
 
 ```sh
-aoex vcft show file --container /srv/demo/web --path /etc/mtab
+aoex vcft show file --container podman+node://node01/system/web --path /etc/mtab
 ```
 
 Result: The text `is a link to ../proc/mounts`. Tested in [`files`](../../specs/test/cli/files.sh).
@@ -604,7 +604,10 @@ Result: The text `is a link to ../proc/mounts`. Tested in [`files`](../../specs/
 **Take the definition from a file**
 
 ```sh
-aoex vcft show file --container /srv/demo/web --path /bin/tool --file /srv/demo/tool.dry
+aoex vcft show file \
+  --container podman+node://node01/system/web \
+  --path /bin/tool \
+  --file /srv/demo/tool.dry
 ```
 
 Shows: `--file`. Tested in [`files`](../../specs/test/cli/files.sh).
@@ -617,7 +620,7 @@ Shows: `--file`. Tested in [`files`](../../specs/test/cli/files.sh).
 aoex vcft list images
 ```
 
-Tested in [`container-lifecycle`](../../specs/test/cli/container-lifecycle.sh).
+Result: One row per image, then the engines that were not reached. Tested in [`container-lifecycle`](../../specs/test/cli/container-lifecycle.sh).
 
 **The answer as JSON, for a script**
 
@@ -643,7 +646,7 @@ Shows: `--engine`. Tested in [`platforms`](../../specs/test/cli/platforms.sh).
 aoex vcft show image --image registry.example.com/demo/web:1.4
 ```
 
-Tested in [`images`](../../specs/test/cli/images.sh).
+Result: Digest, size, layers, labels, history and the containers made from it. Tested in [`images`](../../specs/test/cli/images.sh).
 
 **The answer as JSON, for a script**
 
@@ -661,7 +664,7 @@ Shows: `--output json`. Tested in [`images`](../../specs/test/cli/images.sh).
 aoex vcft list image-rules
 ```
 
-Checked against the command's parameters.
+Result: One row per rule with what it asks for; without a rule every image starts. Checked against the command's parameters.
 
 **The answer as JSON, for a script**
 
@@ -679,7 +682,7 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vcft list networks
 ```
 
-Tested in [`networks`](../../specs/test/cli/networks.sh).
+Result: One row per network: engine, driver, subnets, whether it is internal. Tested in [`networks`](../../specs/test/cli/networks.sh).
 
 **The answer as JSON, for a script**
 
@@ -715,7 +718,7 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vcft list nodes
 ```
 
-Tested in [`swarm`](../../specs/test/cli/swarm.sh).
+Result: One row per node: role, availability, state and the containers on it. Tested in [`swarm`](../../specs/test/cli/swarm.sh).
 
 **The platform — a Docker Swarm (swarm://<manager>) or a Nomad cluster (nomad://<server>);**
 
@@ -733,7 +736,7 @@ Shows: `--platform`. Checked against the command's parameters.
 aoex vcft list platforms
 ```
 
-Tested in [`platforms`](../../specs/test/cli/platforms.sh).
+Result: One row per platform with its provider, its transport and whether credentials are stored. Tested in [`platforms`](../../specs/test/cli/platforms.sh).
 
 **The answer as JSON, for a script**
 
@@ -751,15 +754,15 @@ Shows: `--output json`. Tested in [`platforms`](../../specs/test/cli/platforms.s
 aoex vcft list pods
 ```
 
-Tested in [`pods`](../../specs/test/cli/pods.sh).
+Result: One row per pod with its state and its containers. Tested in [`pods`](../../specs/test/cli/pods.sh).
 
-**The answer as JSON, for a script**
+**The answer as JSON, for a script; the engine — its endpoint URI (podman:///user, podman:///system**
 
 ```sh
-aoex vcft list pods --output json
+aoex vcft list pods --engine podman://h1 --output json
 ```
 
-Shows: `--output json`. Tested in [`pods`](../../specs/test/cli/pods.sh).
+Shows: `--engine`, `--output json`. Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
 
 ### vcft show pod
 
@@ -787,7 +790,7 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vcft list registries
 ```
 
-Tested in [`registries`](../../specs/test/cli/registries.sh).
+Result: One row per registry: address, short name and where its login is kept. Tested in [`registries`](../../specs/test/cli/registries.sh).
 
 **The answer as JSON, for a script**
 
@@ -802,36 +805,36 @@ Shows: `--output json`. Tested in [`registries`](../../specs/test/cli/registries
 **One registry: its address, its connection, its kind (Harbor, Quay, else the distribution API)**
 
 ```sh
-aoex vcft show registry --registry '<registry>'
+aoex vcft show registry --registry oci://registry.example.com
 ```
 
-Result: Exit 1 where it is not reached. Checked against the command's parameters.
+Result: Exit 1 where it is not reached. Tested in [`registries-live`](../../specs/test/cli/registries-live.sh) (needs the real system).
 
 **The answer as JSON, for a script**
 
 ```sh
-aoex vcft show registry --registry '<registry>' --output json
+aoex vcft show registry --registry oci://registry.example.com --output json
 ```
 
-Shows: `--output json`. Checked against the command's parameters.
+Shows: `--output json`. Tested in [`registries`](../../specs/test/cli/registries.sh).
 
 ### vcft list repositories
 
 **The repositories a registry holds**
 
 ```sh
-aoex vcft list repositories --registry '<registry>'
+aoex vcft list repositories --registry oci://registry.example.com
 ```
 
-Checked against the command's parameters.
+Result: One row per repository, then how many there are and whether more follow. Checked against the command's parameters.
 
-**The answer as JSON, for a script**
+**The answer as JSON, for a script; only the first rows**
 
 ```sh
-aoex vcft list repositories --registry '<registry>' --output json
+aoex vcft list repositories --registry oci://registry.example.com --limit 2 --output json
 ```
 
-Shows: `--output json`. Checked against the command's parameters.
+Shows: `--limit`, `--output json`. Tested in [`registries`](../../specs/test/cli/registries.sh).
 
 ### vcft list runtimes
 
@@ -841,7 +844,7 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vcft list runtimes
 ```
 
-Checked against the command's parameters.
+Result: One row per runtime class with its binary. Checked against the command's parameters.
 
 **The answer as JSON, for a script; the engine — its endpoint URI (podman:///user, podman:///system**
 
@@ -859,15 +862,15 @@ Shows: `--engine`, `--output json`. Tested in [`runtimes`](../../specs/test/cli/
 aoex vcft show runtime --name demo
 ```
 
-Checked against the command's parameters.
+Result: Its binary, its isolation, and the checks: the binary is there, may be run, answers. Checked against the command's parameters.
 
-**The answer as JSON, for a script**
+**The answer as JSON, for a script; the engine — its endpoint URI (podman:///user, podman:///system**
 
 ```sh
-aoex vcft show runtime --name demo --output json
+aoex vcft show runtime --engine podman://h1 --name sandbox --output json
 ```
 
-Shows: `--output json`. Checked against the command's parameters.
+Shows: `--engine`, `--output json`. Tested in [`runtimes`](../../specs/test/cli/runtimes.sh).
 
 ### vcft show sbom
 
@@ -877,7 +880,7 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vcft show sbom --image registry.example.com/demo/web:1.4
 ```
 
-Checked against the command's parameters.
+Result: The packages of the image with their versions, as a CycloneDX bill of materials. Checked against the command's parameters.
 
 **The answer as JSON, for a script**
 
@@ -895,7 +898,7 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vcft list scans
 ```
 
-Checked against the command's parameters.
+Result: One row per image: the known vulnerabilities by severity and the date of the database. Checked against the command's parameters.
 
 **The answer as JSON, for a script**
 
@@ -913,7 +916,7 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vcft show scan --image registry.example.com/demo/web:1.4
 ```
 
-Checked against the command's parameters.
+Result: The known vulnerabilities by severity, and the date of the database. Checked against the command's parameters.
 
 **The answer as JSON, for a script**
 
@@ -931,7 +934,7 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vcft list secrets
 ```
 
-Checked against the command's parameters.
+Result: One row per secret: its name, its stack and when it was made, never its content. Checked against the command's parameters.
 
 **The answer as JSON, for a script**
 
@@ -954,7 +957,7 @@ Result: The text `no snapshot`. Tested in [`snapshots`](../../specs/test/cli/sna
 **The container whose snapshots**
 
 ```sh
-aoex vcft list snapshots --container /srv/demo/web
+aoex vcft list snapshots --container podman+node://node01/system/web
 ```
 
 Shows: `--container`. Result: The text `no snapshot`. Tested in [`engine-failures`](../../specs/test/cli/engine-failures.sh).
@@ -972,7 +975,7 @@ Shows: `--output json`. Tested in [`parallel-operations`](../../specs/test/cli/p
 **One snapshot: its kind, when, what it holds, its owner and retention**
 
 ```sh
-aoex vcft show snapshot --container web --name before
+aoex vcft show snapshot --container podman+node://node01/system/web --name before
 ```
 
 Result: The text `kept by its engine`. Tested in [`system-snapshots`](../../specs/test/cli/system-snapshots.sh).
@@ -980,7 +983,7 @@ Result: The text `kept by its engine`. Tested in [`system-snapshots`](../../spec
 **The answer as JSON, for a script**
 
 ```sh
-aoex vcft show snapshot --container web --name demo --output json
+aoex vcft show snapshot --container podman+node://node01/system/web --name demo --output json
 ```
 
 Shows: `--output json`. Checked against the command's parameters.
@@ -993,12 +996,12 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vcft list software
 ```
 
-Checked against the command's parameters.
+Result: One row per operating system, application and package with its version and where the version was read. Checked against the command's parameters.
 
 **The answer as JSON, for a script; the container**
 
 ```sh
-aoex vcft list software --container web --output json
+aoex vcft list software --container podman+node://node01/system/web --output json
 ```
 
 Shows: `--container`, `--output json`. Tested in [`updates`](../../specs/test/cli/updates.sh).
@@ -1011,33 +1014,33 @@ Shows: `--container`, `--output json`. Tested in [`updates`](../../specs/test/cl
 aoex vcft list stacks
 ```
 
-Checked against the command's parameters.
+Result: One row per stack: who made it, its state and its containers. Checked against the command's parameters.
 
-**The answer as JSON, for a script**
+**The answer as JSON, for a script; the engine — its endpoint URI (podman:///user, podman:///system**
 
 ```sh
-aoex vcft list stacks --output json
+aoex vcft list stacks --engine podman://h1 --output json
 ```
 
-Shows: `--output json`. Checked against the command's parameters.
+Shows: `--engine`, `--output json`. Tested in [`stacks`](../../specs/test/cli/stacks.sh).
 
 ### vcft show stack
 
 **One stack: its file, its containers, their state, the former definition it can return to**
 
 ```sh
-aoex vcft show stack --stack '<stack>'
+aoex vcft show stack --stack podman+node://node01/system/stack/shop
 ```
 
-Checked against the command's parameters.
+Result: Its file, its containers with their state, and the definition it can return to. Checked against the command's parameters.
 
 **The answer as JSON, for a script**
 
 ```sh
-aoex vcft show stack --stack '<stack>' --output json
+aoex vcft show stack --stack podman+node://node01/system/stack/shop --output json
 ```
 
-Shows: `--output json`. Checked against the command's parameters.
+Shows: `--output json`. Tested in [`stacks`](../../specs/test/cli/stacks.sh).
 
 ### vcft list tags
 
@@ -1047,7 +1050,7 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vcft list tags --repository /srv/demo/web
 ```
 
-Tested in [`registries`](../../specs/test/cli/registries.sh).
+Result: One row per tag, then how many there are and whether more follow. Tested in [`registries`](../../specs/test/cli/registries.sh).
 
 **The answer as JSON, for a script**
 
@@ -1065,7 +1068,7 @@ Shows: `--output json`. Tested in [`registries`](../../specs/test/cli/registries
 aoex vcft list volumes
 ```
 
-Tested in [`volumes`](../../specs/test/cli/volumes.sh).
+Result: One row per volume: engine, driver, mount point, when it was made. Tested in [`volumes`](../../specs/test/cli/volumes.sh).
 
 **The answer as JSON, for a script**
 
@@ -1083,12 +1086,12 @@ Shows: `--output json`. Tested in [`volumes`](../../specs/test/cli/volumes.sh).
 aoex vcft show volume --volume data1
 ```
 
-Tested in [`volumes`](../../specs/test/cli/volumes.sh).
+Result: Its driver, its mount point and the containers that use it. Tested in [`volumes`](../../specs/test/cli/volumes.sh).
 
 **The answer as JSON, for a script**
 
 ```sh
-aoex vcft show volume --volume data01 --output json
+aoex vcft show volume --volume podman+node://node01/system/volume/data --output json
 ```
 
 Shows: `--output json`. Checked against the command's parameters.
@@ -1183,7 +1186,7 @@ Shows: `--engine`, `--output json`. Tested in [`kubernetes`](../../specs/test/cl
 aoex vcft probe engine
 ```
 
-Tested in [`engines`](../../specs/test/cli/engines.sh).
+Result: The state: running, stopped, not installed or unknown. Tested in [`engines`](../../specs/test/cli/engines.sh).
 
 **The answer as JSON, for a script; the engine — its endpoint URI (podman:///user, podman:///system**
 
@@ -1255,7 +1258,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft verify platform --platform docker://lab
 ```
 
-Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
+Result: The version, the nodes and how many containers and images it has; nothing is changed. Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
 
 **The answer as JSON, for a script**
 
@@ -1273,12 +1276,12 @@ Shows: `--output json`. Tested in [`platforms`](../../specs/test/cli/platforms.s
 aoex vcft detect software
 ```
 
-Checked against the command's parameters.
+Result: The operating system, the application and the number of packages, each with its exact version. Checked against the command's parameters.
 
 **The answer as JSON, for a script; the container**
 
 ```sh
-aoex vcft detect software --container web --output json
+aoex vcft detect software --container podman+node://node01/system/web --output json
 ```
 
 Shows: `--container`, `--output json`. Tested in [`updates`](../../specs/test/cli/updates.sh).
@@ -1286,7 +1289,7 @@ Shows: `--container`, `--output json`. Tested in [`updates`](../../specs/test/cl
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft detect software --container web --dry-run true
+aoex vcft detect software --container podman+node://node01/system/web --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Tested in [`updates`](../../specs/test/cli/updates.sh).
@@ -1304,7 +1307,7 @@ Result: Exit 1 when it may not, with the reason. Checked against the command's p
 **The answer as JSON, for a script; the container**
 
 ```sh
-aoex vcft verify start --container web --output json
+aoex vcft verify start --container podman+node://node01/system/web --output json
 ```
 
 Shows: `--container`, `--output json`. Tested in [`container-failover`](../../specs/test/cli/container-failover.sh).
@@ -1317,7 +1320,7 @@ Shows: `--container`, `--output json`. Tested in [`container-failover`](../../sp
 aoex vcft check
 ```
 
-Tested in [`family`](../../specs/test/cli/family.sh).
+Result: One row per container that breaks a rule of its class, and the engines that were not reached. Tested in [`family`](../../specs/test/cli/family.sh).
 
 **The answer as JSON, for a script**
 
@@ -1334,7 +1337,9 @@ Shows: `--output json`. Tested in [`estate`](../../specs/test/cli/estate.sh).
 **Create a container from an image and start it**
 
 ```sh
-aoex vcft run container --container /srv/demo/c2 --image registry.example.com/demo/web:1.4
+aoex vcft run container \
+  --container podman+node://node01/system/web \
+  --image registry.example.com/demo/web:1.4
 ```
 
 Result: The text `podman:///user/c2: created from docker.io/library/ubuntu:24.04; running`. Tested in [`container-lifecycle`](../../specs/test/cli/container-lifecycle.sh).
@@ -1343,7 +1348,7 @@ Result: The text `podman:///user/c2: created from docker.io/library/ubuntu:24.04
 
 ```sh
 aoex vcft run container \
-  --container /srv/demo/web2 \
+  --container podman+node://node01/system/web \
   --image debian/12 \
   --memory 512MiB \
   --label env=test \
@@ -1356,7 +1361,7 @@ Shows: `--memory`, `--label`, `--output json`. Tested in [`system-snapshots`](..
 
 ```sh
 aoex vcft run container \
-  --container /srv/demo/web2 \
+  --container podman+node://node01/system/web \
   --image debian/12 \
   --memory 512MiB \
   --label env=test \
@@ -1377,9 +1382,9 @@ Shows: `--volume`. Tested in [`volumes`](../../specs/test/cli/volumes.sh).
 
 ```sh
 aoex vcft run container \
-  --container web \
+  --container podman+node://node01/system/web \
   --image registry.example.com/demo/web:1.4 \
-  --volume data01 \
+  --volume podman+node://node01/system/volume/data \
   --network demo-net \
   --memory 256MiB \
   --output json
@@ -1391,7 +1396,7 @@ Shows: `--network`. Tested in [`podman-live`](../../specs/test/cli/podman-live.s
 
 ```sh
 aoex vcft run container \
-  --container web \
+  --container podman+node://node01/system/web \
   --image registry.example.com/demo/web:1.4 \
   --command 'echo hello'
 ```
@@ -1401,7 +1406,10 @@ Shows: `--command`. Checked against the command's parameters.
 **A terminal and stdin kept open**
 
 ```sh
-aoex vcft run container --container web --image registry.example.com/demo/web:1.4 --tty ubuntu
+aoex vcft run container \
+  --container podman+node://node01/system/web \
+  --image registry.example.com/demo/web:1.4 \
+  --tty ubuntu
 ```
 
 Shows: `--tty`. Checked against the command's parameters.
@@ -1409,7 +1417,10 @@ Shows: `--tty`. Checked against the command's parameters.
 **Publish: a published port**
 
 ```sh
-aoex vcft run container --container web --image registry.example.com/demo/web:1.4 --publish 8080:80
+aoex vcft run container \
+  --container podman+node://node01/system/web \
+  --image registry.example.com/demo/web:1.4 \
+  --publish 8080:80
 ```
 
 Shows: `--publish`. Checked against the command's parameters.
@@ -1419,15 +1430,15 @@ Shows: `--publish`. Checked against the command's parameters.
 **Start a container**
 
 ```sh
-aoex vcft start container --container web
+aoex vcft start container --container docker://lab/job
 ```
 
-Result: The text `exited → running`. Tested in [`parallel-operations`](../../specs/test/cli/parallel-operations.sh).
+Result: The text `exited → running`. Tested in [`platforms`](../../specs/test/cli/platforms.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft start container --container /srv/demo/db --dry-run true
+aoex vcft start container --container podman+node://node01/system/web --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: The text `DRY RUN: nothing changed`. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
@@ -1435,7 +1446,7 @@ Shows: `--dry-run true`. Result: The text `DRY RUN: nothing changed`. Tested in 
 **The answer as JSON, for a script**
 
 ```sh
-aoex vcft start container --container web --output json
+aoex vcft start container --container podman+node://node01/system/web --output json
 ```
 
 Shows: `--output json`. Tested in [`windows-containers-live`](../../specs/test/cli/windows-containers-live.sh) (needs the real system).
@@ -1445,25 +1456,25 @@ Shows: `--output json`. Tested in [`windows-containers-live`](../../specs/test/c
 **Stop a container**
 
 ```sh
-aoex vcft stop container --container web
+aoex vcft stop container --container podman+node://node01/system/web
 ```
 
-Tested in [`estate`](../../specs/test/cli/estate.sh).
+Result: The container and its state, stopped. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
 
 **Wait no longer than this**
 
 ```sh
-aoex vcft stop container --container web --timeout 1
+aoex vcft stop container --container docker://lab/job --timeout 3
 ```
 
-Shows: `--timeout`. Result: The text `snapshot s1 taken` and `running → exited`. Tested in [`parallel-operations`](../../specs/test/cli/parallel-operations.sh).
+Shows: `--timeout`. Result: The text `running → exited`. Tested in [`platforms`](../../specs/test/cli/platforms.sh).
 
 ### vcft pause container
 
 **Pause a container's processes**
 
 ```sh
-aoex vcft pause container --container /srv/demo/db
+aoex vcft pause container --container podman+node://node01/system/web
 ```
 
 Result: The text `running → paused`. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
@@ -1471,7 +1482,7 @@ Result: The text `running → paused`. Tested in [`container-power`](../../specs
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft pause container --container web --dry-run true
+aoex vcft pause container --container podman+node://node01/system/web --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
@@ -1481,7 +1492,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 **Resume a paused container**
 
 ```sh
-aoex vcft resume container --container /srv/demo/db
+aoex vcft resume container --container podman+node://node01/system/web
 ```
 
 Result: The text `paused → running`. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
@@ -1489,7 +1500,7 @@ Result: The text `paused → running`. Tested in [`container-power`](../../specs
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft resume container --container web --dry-run true
+aoex vcft resume container --container podman+node://node01/system/web --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
@@ -1499,15 +1510,15 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 **Restart a container**
 
 ```sh
-aoex vcft restart container --container web
+aoex vcft restart container --container podman+node://node01/system/web
 ```
 
-Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
+Result: The container and its state. Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
 
 **Wait no longer than this**
 
 ```sh
-aoex vcft restart container --container /srv/demo/db --timeout 2
+aoex vcft restart container --container podman+node://node01/system/web --timeout 2
 ```
 
 Shows: `--timeout`. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
@@ -1517,25 +1528,25 @@ Shows: `--timeout`. Tested in [`container-power`](../../specs/test/cli/container
 **Send a signal to a container's processes**
 
 ```sh
-aoex vcft kill container --container web
+aoex vcft kill container --container podman+node://node01/system/web
 ```
 
-Checked against the command's parameters.
+Result: The container and its state after the signal. Checked against the command's parameters.
 
-**See what would happen, and change nothing**
+**The signal sent**
 
 ```sh
-aoex vcft kill container --container web --dry-run true
+aoex vcft kill container --container podman+node://node01/system/web --signal TERM
 ```
 
-Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
+Shows: `--signal`. Result: The text `running → exited — SIGTERM`. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
 
 ### vcft exec container
 
 **Run a command inside a container**
 
 ```sh
-aoex vcft exec container --container /srv/demo/web --command id
+aoex vcft exec container --container podman+node://node01/system/web --command id
 ```
 
 Shows: `--container`, `--command`. Result: The text `exec-output`. Tested in [`viewer-access`](../../specs/test/cli/viewer-access.sh).
@@ -1543,7 +1554,10 @@ Shows: `--container`, `--command`. Result: The text `exec-output`. Tested in [`v
 **An interactive terminal**
 
 ```sh
-aoex vcft exec container --container web --command 'hostname; freebsd-version -u' --tty false
+aoex vcft exec container \
+  --container podman+node://node01/system/web \
+  --command 'hostname; freebsd-version -u' \
+  --tty false
 ```
 
 Shows: `--tty`. Tested in [`jail-live`](../../specs/test/cli/jail-live.sh) (needs the real system).
@@ -1592,7 +1606,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft restart pod --pod pod1
 ```
 
-Tested in [`pods`](../../specs/test/cli/pods.sh).
+Result: The pod's containers, each with its state. Tested in [`pods`](../../specs/test/cli/pods.sh).
 
 **See what would happen, and change nothing**
 
@@ -1607,15 +1621,15 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 **Stop a stack: its containers stopped and removed, its volumes and its definition kept**
 
 ```sh
-aoex vcft stop stack --stack '<stack>'
+aoex vcft stop stack --stack podman+node://node01/system/stack/shop
 ```
 
-Checked against the command's parameters.
+Result: Its containers are stopped and removed; its volumes and its definition stay. Tested in [`stacks`](../../specs/test/cli/stacks.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft stop stack --stack '<stack>' --dry-run true
+aoex vcft stop stack --stack podman+node://node01/system/stack/shop --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
@@ -1625,18 +1639,18 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 **Bring a stack up, or change it, from its compose file, quadlet directory or kube YAML**
 
 ```sh
-aoex vcft apply stack --source /srv/demo/source
+aoex vcft apply stack --source shop --engine podman://h1
 ```
 
-Checked against the command's parameters.
+Shows: `--source`, `--engine`. Result: The text `down → up — db started, web started`. Tested in [`stacks`](../../specs/test/cli/stacks.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft apply stack --source /srv/demo/source --dry-run true
+aoex vcft apply stack --source shop --engine podman://h1 --dry-run true
 ```
 
-Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
+Shows: `--dry-run true`. Result: What it would do; nothing is changed. Tested in [`stacks`](../../specs/test/cli/stacks.sh).
 
 **The answer as JSON, for a script**
 
@@ -1651,15 +1665,15 @@ Shows: `--output json`. Checked against the command's parameters.
 **Restart a workload of an orchestrator**
 
 ```sh
-aoex vcft restart workload --workload /srv/demo/web
+aoex vcft restart workload --workload swarm://m1/service/shop_web
 ```
 
-Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
+Result: The rolling restart is done, one task after the other. Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft restart workload --workload /srv/demo/web --dry-run true
+aoex vcft restart workload --workload swarm://m1/service/shop_web --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: The text `nothing was changed`. Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
@@ -1667,7 +1681,7 @@ Shows: `--dry-run true`. Result: The text `nothing was changed`. Tested in [`kub
 **The answer as JSON, for a script**
 
 ```sh
-aoex vcft restart workload --workload /srv/demo/web --output json
+aoex vcft restart workload --workload swarm://m1/service/shop_web --output json
 ```
 
 Shows: `--output json`. Tested in [`kubernetes-live`](../../specs/test/cli/kubernetes-live.sh) (needs the real system).
@@ -1677,15 +1691,15 @@ Shows: `--output json`. Tested in [`kubernetes-live`](../../specs/test/cli/kuber
 **Scale a Deployment, a StatefulSet, a Docker Swarm's service or a Nomad job's group to a number of replicas**
 
 ```sh
-aoex vcft scale workload --workload /srv/demo/web --replicas 5
+aoex vcft scale workload --workload swarm://m1/service/shop_web --replicas 5
 ```
 
-Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
+Result: The workload with its new number of replicas. Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft scale workload --workload /srv/demo/web --replicas 5 --dry-run true
+aoex vcft scale workload --workload swarm://m1/service/shop_web --replicas 5 --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: The text `would be scaled from 2 to 5 replica(s); nothing was changed`. Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
@@ -1697,16 +1711,18 @@ Shows: `--dry-run true`. Result: The text `would be scaled from 2 to 5 replica(s
 **Create a container from an image, without starting it**
 
 ```sh
-aoex vcft create container --container /srv/demo/db --image registry.example.com/demo/web:1.4
+aoex vcft create container \
+  --container podman+node://node01/system/web \
+  --image registry.example.com/demo/web:1.4
 ```
 
-Tested in [`migrate-container`](../../specs/test/cli/migrate-container.sh).
+Result: The container, its image by digest, and its state: it is made, not started. Tested in [`migrate-container`](../../specs/test/cli/migrate-container.sh).
 
 **The answer as JSON, for a script; the memory limit, with its unit**
 
 ```sh
 aoex vcft create container \
-  --container /srv/demo/c1 \
+  --container podman+node://node01/system/web \
   --image registry.example.com/demo/web:1.4 \
   --memory 1GiB \
   --label env=test \
@@ -1719,7 +1735,7 @@ Shows: `--memory`, `--label`, `--output json`. Tested in [`container-lifecycle`]
 
 ```sh
 aoex vcft create container \
-  --container /srv/demo/c1 \
+  --container podman+node://node01/system/web \
   --image registry.example.com/demo/web:1.4 \
   --env A=1 \
   --publish 8081:80 \
@@ -1742,7 +1758,7 @@ Shows: `--pod`. Tested in [`backups`](../../specs/test/cli/backups.sh).
 
 ```sh
 aoex vcft create container \
-  --container /srv/demo/writer \
+  --container podman+node://node01/system/web \
   --image registry.example.com/demo/web:1.4 \
   --volume web-data:/in
 ```
@@ -1752,7 +1768,10 @@ Shows: `--volume`. Tested in [`migrate-container`](../../specs/test/cli/migrate-
 **A terminal and stdin kept open**
 
 ```sh
-aoex vcft create container --container web --image registry.example.com/demo/web:1.4 --tty ubuntu
+aoex vcft create container \
+  --container podman+node://node01/system/web \
+  --image registry.example.com/demo/web:1.4 \
+  --tty ubuntu
 ```
 
 Shows: `--tty`. Checked against the command's parameters.
@@ -1761,7 +1780,7 @@ Shows: `--tty`. Checked against the command's parameters.
 
 ```sh
 aoex vcft create container \
-  --container web \
+  --container podman+node://node01/system/web \
   --image registry.example.com/demo/web:1.4 \
   --network demo-net
 ```
@@ -1772,7 +1791,7 @@ Shows: `--network`. Checked against the command's parameters.
 
 ```sh
 aoex vcft create container \
-  --container web \
+  --container podman+node://node01/system/web \
   --image registry.example.com/demo/web:1.4 \
   --secret safe://demo/secret
 ```
@@ -1784,7 +1803,7 @@ Shows: `--secret`. Checked against the command's parameters.
 **Delete a container**
 
 ```sh
-aoex vcft delete container --container /srv/demo/c1
+aoex vcft delete container --container podman+node://node01/system/web
 ```
 
 Result: The text `container podman:///user/c1 deleted`. Tested in [`container-lifecycle`](../../specs/test/cli/container-lifecycle.sh).
@@ -1792,7 +1811,7 @@ Result: The text `container podman:///user/c1 deleted`. Tested in [`container-li
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft delete container --container /srv/demo/c2 --force true --dry-run true
+aoex vcft delete container --container podman+node://node01/system/web --force true --dry-run true
 ```
 
 Shows: `--force true`, `--dry-run true`. Result: The text `DRY RUN: nothing changed`. Tested in [`container-lifecycle`](../../specs/test/cli/container-lifecycle.sh).
@@ -1802,15 +1821,15 @@ Shows: `--force true`, `--dry-run true`. Result: The text `DRY RUN: nothing chan
 **Make an image of a container's filesystem**
 
 ```sh
-aoex vcft commit container --container web
+aoex vcft commit container --container podman+node://node01/system/web
 ```
 
-Checked against the command's parameters.
+Result: The container and the new image. Checked against the command's parameters.
 
-**By its name**
+**Under a name you choose**
 
 ```sh
-aoex vcft commit container --container /srv/demo/c2 --name localhost/c2-image:1
+aoex vcft commit container --container podman+node://node01/system/web --name localhost/c2-image:1
 ```
 
 Shows: `--name`. Result: The text `podman:///user/c2: committed as localhost/c2-image:1`. Tested in [`container-lifecycle`](../../specs/test/cli/container-lifecycle.sh).
@@ -1823,7 +1842,7 @@ Shows: `--name`. Result: The text `podman:///user/c2: committed as localhost/c2-
 aoex vcft create image --source docker.io/library/ubuntu:24.04
 ```
 
-Tested in [`images`](../../specs/test/cli/images.sh).
+Result: The image, verified by its digest. Tested in [`images`](../../specs/test/cli/images.sh).
 
 **The image made**
 
@@ -1867,7 +1886,15 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft copy image --source shop --target web
 ```
 
-Checked against the command's parameters.
+Result: The image and where it is now; every platform of it is copied. Tested in [`registries`](../../specs/test/cli/registries.sh).
+
+**The answer as JSON, for a script**
+
+```sh
+aoex vcft copy image --source shop --target web --output json
+```
+
+Shows: `--output json`. Tested in [`registries`](../../specs/test/cli/registries.sh).
 
 **See what would happen, and change nothing**
 
@@ -1875,7 +1902,7 @@ Checked against the command's parameters.
 aoex vcft copy image --source shop --target web --dry-run true
 ```
 
-Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
+Shows: `--dry-run true`. Result: What it would do; nothing is changed. Tested in [`registries`](../../specs/test/cli/registries.sh).
 
 ### vcft build image
 
@@ -1885,7 +1912,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft build image --source /srv/demo/source
 ```
 
-Checked against the command's parameters.
+Result: The image that was built and its size. Checked against the command's parameters.
 
 **The image built; a label k=v (env=prod, owner=team-a); repeatable**
 
@@ -1915,7 +1942,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft create image-rule --image registry.example.com/demo/web:1.4
 ```
 
-Checked against the command's parameters.
+Result: The rule is in force for every start through vcft; an older rule for the same source is replaced. Checked against the command's parameters.
 
 **What happens with an image that is not signed with a key of the rule**
 
@@ -1946,7 +1973,7 @@ Shows: `--key`. Checked against the command's parameters.
 aoex vcft delete image-rule --image registry.example.com/demo/web:1.4
 ```
 
-Checked against the command's parameters.
+Result: The rule is gone; images it held back can start. Checked against the command's parameters.
 
 **See what would happen, and change nothing**
 
@@ -1964,7 +1991,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft create network --network net2
 ```
 
-Tested in [`networks`](../../specs/test/cli/networks.sh).
+Result: `network <name> created` with its subnet. Tested in [`networks`](../../specs/test/cli/networks.sh).
 
 **A network with no route out of the host; the network's subnet in CIDR**
 
@@ -2016,7 +2043,7 @@ Shows: `--force true`. Tested in [`networks`](../../specs/test/cli/networks.sh).
 aoex vcft create pod --pod shop
 ```
 
-Tested in [`backups`](../../specs/test/cli/backups.sh).
+Result: `pod <name> created`. Tested in [`backups`](../../specs/test/cli/backups.sh).
 
 **Publish: a published port; a label k=v (env=prod, owner=team-a); repeatable**
 
@@ -2042,7 +2069,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft delete pod --pod pod1
 ```
 
-Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
+Result: The pod and the containers that went with it. Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
 
 **See what would happen, and change nothing**
 
@@ -2065,7 +2092,7 @@ Shows: `--force true`. Tested in [`pods`](../../specs/test/cli/pods.sh).
 **Take a snapshot of a container**
 
 ```sh
-aoex vcft create snapshot --container web --name s1
+aoex vcft create snapshot --container podman+node://node01/system/web --name s1
 ```
 
 Result: The text `snapshot s1 taken` and `running → exited`. Tested in [`parallel-operations`](../../specs/test/cli/parallel-operations.sh).
@@ -2073,7 +2100,11 @@ Result: The text `snapshot s1 taken` and `running → exited`. Tested in [`paral
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft create snapshot --container web --name before --retention 7d --dry-run true
+aoex vcft create snapshot \
+  --container podman+node://node01/system/web \
+  --name before \
+  --retention 7d \
+  --dry-run true
 ```
 
 Shows: `--retention`, `--dry-run true`. Result: The text `nothing was changed`. Tested in [`system-snapshots`](../../specs/test/cli/system-snapshots.sh).
@@ -2082,7 +2113,7 @@ Shows: `--retention`, `--dry-run true`. Result: The text `nothing was changed`. 
 
 ```sh
 aoex vcft create snapshot \
-  --container /srv/demo/web \
+  --container podman+node://node01/system/web \
   --name cp2 \
   --snapshot-kind checkpoint \
   --output json
@@ -2095,7 +2126,7 @@ Shows: `--snapshot-kind`, `--output json`. Tested in [`snapshots`](../../specs/t
 **Delete a snapshot**
 
 ```sh
-aoex vcft delete snapshot --container /srv/demo/web --name before-patch
+aoex vcft delete snapshot --container podman+node://node01/system/web --name before-patch
 ```
 
 Result: The text `snapshot before-patch deleted`. Tested in [`snapshots`](../../specs/test/cli/snapshots.sh).
@@ -2103,7 +2134,7 @@ Result: The text `snapshot before-patch deleted`. Tested in [`snapshots`](../../
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft delete snapshot --container web --name demo --dry-run true
+aoex vcft delete snapshot --container podman+node://node01/system/web --name demo --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
@@ -2113,18 +2144,18 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 **Delete a stack with its volumes**
 
 ```sh
-aoex vcft delete stack --stack '<stack>'
+aoex vcft delete stack --stack podman+node://node01/system/stack/shop
 ```
 
-Checked against the command's parameters.
+Result: The stack's containers and its volumes are gone. Tested in [`stacks`](../../specs/test/cli/stacks.sh).
 
-**See what would happen, and change nothing**
+**Do it although something speaks against it**
 
 ```sh
-aoex vcft delete stack --stack '<stack>' --dry-run true
+aoex vcft delete stack --stack podman+node://node01/system/stack/shop --force true
 ```
 
-Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
+Shows: `--force true`. Tested in [`stacks`](../../specs/test/cli/stacks.sh).
 
 ### vcft create volume
 
@@ -2134,12 +2165,12 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft create volume --volume data
 ```
 
-Tested in [`backups`](../../specs/test/cli/backups.sh).
+Result: `volume <name> created`. Tested in [`backups`](../../specs/test/cli/backups.sh).
 
 **A label k=v (env=prod, owner=team-a); repeatable**
 
 ```sh
-aoex vcft create volume --volume /srv/demo/data1 --label env=test
+aoex vcft create volume --volume podman+node://node01/system/volume/data --label env=test
 ```
 
 Shows: `--label`. Result: The text `volume podman:///user/volume/data1 created`. Tested in [`volumes`](../../specs/test/cli/volumes.sh).
@@ -2147,7 +2178,10 @@ Shows: `--label`. Result: The text `volume podman:///user/volume/data1 created`.
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft create volume --volume /srv/demo/data1 --label env=test --dry-run true
+aoex vcft create volume \
+  --volume podman+node://node01/system/volume/data \
+  --label env=test \
+  --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Tested in [`volumes`](../../specs/test/cli/volumes.sh).
@@ -2178,7 +2212,7 @@ Shows: `--force true`, `--dry-run true`. Result: The text `with it the container
 aoex vcft delete workload --workload swarm://m1/service/shop_web
 ```
 
-Tested in [`swarm`](../../specs/test/cli/swarm.sh).
+Result: The service or job and its tasks are gone; volumes, networks, secrets and configs stay. Tested in [`swarm`](../../specs/test/cli/swarm.sh).
 
 **See what would happen, and change nothing**
 
@@ -2195,7 +2229,7 @@ Shows: `--dry-run true`. Result: The text `would be deleted with its 2 task(s)`.
 **Attach to a container's console**
 
 ```sh
-aoex vcft attach container --container /srv/demo/web
+aoex vcft attach container --container podman+node://node01/system/web
 ```
 
 Result: The text `attached to web`. Tested in [`sessions`](../../specs/test/cli/sessions.sh).
@@ -2208,9 +2242,9 @@ Result: The text `attached to web`. Tested in [`sessions`](../../specs/test/cli/
 aoex vcft add engine --engine podman://h1
 ```
 
-Checked against the command's parameters.
+Result: The engine and the file it is registered in. Checked against the command's parameters.
 
-**By its name**
+**Under a name you choose**
 
 ```sh
 aoex vcft add engine --engine podman://h1.example.internal --name h1
@@ -2242,7 +2276,7 @@ Shows: `--label`. Tested in [`engines`](../../specs/test/cli/engines.sh).
 aoex vcft remove engine --engine podman://h1
 ```
 
-Tested in [`engines`](../../specs/test/cli/engines.sh).
+Result: The engine is off the registry; its containers keep running. Tested in [`engines`](../../specs/test/cli/engines.sh).
 
 **See what would happen, and change nothing**
 
@@ -2260,7 +2294,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft add failover
 ```
 
-Checked against the command's parameters.
+Result: The container's definition is in the estate store; `list failovers` shows it with its host and state. Checked against the command's parameters.
 
 **See what would happen, and change nothing**
 
@@ -2281,7 +2315,7 @@ Shows: `--output json`. Checked against the command's parameters.
 **The container**
 
 ```sh
-aoex vcft add failover --container web
+aoex vcft add failover --container podman+node://node01/system/web
 ```
 
 Shows: `--container`. Checked against the command's parameters.
@@ -2294,12 +2328,12 @@ Shows: `--container`. Checked against the command's parameters.
 aoex vcft remove failover
 ```
 
-Checked against the command's parameters.
+Result: `<container>: stays down when its host fails`. Checked against the command's parameters.
 
 **The answer as JSON, for a script; the container**
 
 ```sh
-aoex vcft remove failover --container web --output json
+aoex vcft remove failover --container podman+node://node01/system/web --output json
 ```
 
 Shows: `--container`, `--output json`. Tested in [`container-failover`](../../specs/test/cli/container-failover.sh).
@@ -2307,7 +2341,7 @@ Shows: `--container`, `--output json`. Tested in [`container-failover`](../../sp
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft remove failover --container web --dry-run true
+aoex vcft remove failover --container podman+node://node01/system/web --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Tested in [`container-failover`](../../specs/test/cli/container-failover.sh).
@@ -2338,9 +2372,9 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft add platform --platform docker://lab
 ```
 
-Checked against the command's parameters.
+Result: The platform is registered; its credentials are kept as a reference, never as a value. Checked against the command's parameters.
 
-**The answer as JSON, for a script; by its name**
+**The answer as JSON, for a script; under a name you choose**
 
 ```sh
 aoex vcft add platform \
@@ -2387,67 +2421,71 @@ Shows: `--output json`. Tested in [`platforms`](../../specs/test/cli/platforms.s
 **Add a registry with its connection**
 
 ```sh
-aoex vcft add registry --registry '<registry>'
+aoex vcft add registry --registry oci://registry.example.com
 ```
 
-Checked against the command's parameters.
+Result: The registry and the file of its row; the login stays a reference. Tested in [`registries`](../../specs/test/cli/registries.sh).
+
+**The answer as JSON, for a script; under a name you choose**
+
+```sh
+aoex vcft add registry --registry oci://registry.example.com --name rega --output json
+```
+
+Shows: `--name`, `--output json`. Tested in [`registries`](../../specs/test/cli/registries.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft add registry --registry '<registry>' --dry-run true
+aoex vcft add registry --registry oci://registry.example.com --name rega --dry-run true
 ```
 
-Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
-
-**The answer as JSON, for a script**
-
-```sh
-aoex vcft add registry --registry '<registry>' --output json
-```
-
-Shows: `--output json`. Checked against the command's parameters.
+Shows: `--dry-run true`. Result: What it would do; nothing is changed. Tested in [`registries`](../../specs/test/cli/registries.sh).
 
 ### vcft remove registry
 
 **Remove a registry**
 
 ```sh
-aoex vcft remove registry --registry oci://192.0.2.10:9
+aoex vcft remove registry --registry oci://registry.example.com
 ```
 
-Tested in `vift:events-members`.
+Result: The text `removed from`. Tested in [`registries`](../../specs/test/cli/registries.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft remove registry --registry '<registry>' --dry-run true
+aoex vcft remove registry --registry oci://registry.example.com --dry-run true
 ```
 
-Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
+Shows: `--dry-run true`. Result: What it would do; nothing is changed. Tested in [`registries`](../../specs/test/cli/registries.sh).
 
 ### vcft add runtime
 
 **Add a runtime class to an engine**
 
 ```sh
-aoex vcft add runtime --name demo --binary '<binary>'
+aoex vcft add runtime --engine podman://h1 --name sandbox --binary /usr/bin/kata-runtime
 ```
 
-Checked against the command's parameters.
+Shows: `--engine`, `--name`, `--binary`. Result: The class is written as a configuration file of its own; `create container --runtime <name>` can use it. Tested in [`runtimes`](../../specs/test/cli/runtimes.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft add runtime --name demo --binary '<binary>' --dry-run true
+aoex vcft add runtime \
+  --engine podman://h1 \
+  --name sandbox \
+  --binary /usr/bin/kata-runtime \
+  --dry-run true
 ```
 
-Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
+Shows: `--dry-run true`. Result: What it would do; nothing is changed. Tested in [`runtimes`](../../specs/test/cli/runtimes.sh).
 
 **The answer as JSON, for a script**
 
 ```sh
-aoex vcft add runtime --name demo --binary '<binary>' --output json
+aoex vcft add runtime --name demo --binary /usr/bin/kata-runtime --output json
 ```
 
 Shows: `--output json`. Checked against the command's parameters.
@@ -2457,18 +2495,18 @@ Shows: `--output json`. Checked against the command's parameters.
 **Remove a runtime class from an engine**
 
 ```sh
-aoex vcft remove runtime --name demo
+aoex vcft remove runtime --engine podman://h1 --name sandbox
 ```
 
-Checked against the command's parameters.
+Shows: `--engine`, `--name`. Result: The class is gone; one that vcft did not add is refused. Tested in [`runtimes`](../../specs/test/cli/runtimes.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft remove runtime --name demo --dry-run true
+aoex vcft remove runtime --engine podman://h1 --name sandbox --dry-run true
 ```
 
-Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
+Shows: `--dry-run true`. Result: What it would do; nothing is changed. Tested in [`runtimes`](../../specs/test/cli/runtimes.sh).
 
 ## Change
 
@@ -2477,7 +2515,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 **Change a container**
 
 ```sh
-aoex vcft update container --container /srv/demo/web
+aoex vcft update container --container podman+node://node01/system/web
 ```
 
 Result: The text `nothing to change`. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
@@ -2485,7 +2523,7 @@ Result: The text `nothing to change`. Tested in [`container-power`](../../specs/
 **The memory limit, with its unit**
 
 ```sh
-aoex vcft update container --container /srv/demo/web --memory 2GiB
+aoex vcft update container --container podman+node://node01/system/web --memory 2GiB
 ```
 
 Shows: `--memory`. Result: The text `1 GiB → 2GiB memory`. Tested in [`container-power`](../../specs/test/cli/container-power.sh).
@@ -2493,7 +2531,10 @@ Shows: `--memory`. Result: The text `1 GiB → 2GiB memory`. Tested in [`contain
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft update container --container web --image docker.io/library/nginx:1.28 --dry-run true
+aoex vcft update container \
+  --container podman+node://node01/system/web \
+  --image docker.io/library/nginx:1.28 \
+  --dry-run true
 ```
 
 Shows: `--image`, `--dry-run true`. Result: What it would do; nothing is changed. Tested in [`updates`](../../specs/test/cli/updates.sh).
@@ -2501,7 +2542,7 @@ Shows: `--image`, `--dry-run true`. Result: What it would do; nothing is changed
 **The answer as JSON, for a script**
 
 ```sh
-aoex vcft update container --container web --output json
+aoex vcft update container --container podman+node://node01/system/web --output json
 ```
 
 Shows: `--output json`. Checked against the command's parameters.
@@ -2509,7 +2550,9 @@ Shows: `--output json`. Checked against the command's parameters.
 **The mounts instead of the ones it has**
 
 ```sh
-aoex vcft update container --container web --volume data01
+aoex vcft update container \
+  --container podman+node://node01/system/web \
+  --volume podman+node://node01/system/volume/data
 ```
 
 Shows: `--volume`. Checked against the command's parameters.
@@ -2522,7 +2565,7 @@ Shows: `--volume`. Checked against the command's parameters.
 aoex vcft update node --node swarm://m1/node/node2 --availability drain
 ```
 
-Tested in [`swarm`](../../specs/test/cli/swarm.sh).
+Result: The node with its availability; `drain` moves its tasks to other nodes. Tested in [`swarm`](../../specs/test/cli/swarm.sh).
 
 **See what would happen, and change nothing**
 
@@ -2540,7 +2583,7 @@ Shows: `--dry-run true`. Result: The text `Availability=drain`. Checked against 
 aoex vcft update pod --pod pod1
 ```
 
-Checked against the command's parameters.
+Result: Each container with its former and its new image; one that does not become healthy gets its former image back. Checked against the command's parameters.
 
 **See what would happen, and change nothing**
 
@@ -2563,41 +2606,41 @@ Shows: `--output json`. Checked against the command's parameters.
 **Change a registry's connection**
 
 ```sh
-aoex vcft update registry --registry '<registry>'
+aoex vcft update registry --registry oci://registry.example.com
 ```
 
-Checked against the command's parameters.
+Result: The registry's row with its new name or login. Checked against the command's parameters.
+
+**Give it another name**
+
+```sh
+aoex vcft update registry --registry oci://registry.example.com --name first
+```
+
+Shows: `--name`. Result: The text `changed: its name first`. Tested in [`registries`](../../specs/test/cli/registries.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft update registry --registry '<registry>' --dry-run true
+aoex vcft update registry --registry oci://registry.example.com --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
-
-**The answer as JSON, for a script**
-
-```sh
-aoex vcft update registry --registry '<registry>' --output json
-```
-
-Shows: `--output json`. Checked against the command's parameters.
 
 ### vcft update stack
 
 **Pull the newer images of a stack and make what changed again**
 
 ```sh
-aoex vcft update stack --stack '<stack>'
+aoex vcft update stack --stack podman+node://node01/system/stack/shop
 ```
 
-Checked against the command's parameters.
+Result: The text `db unchanged`. Tested in [`stacks`](../../specs/test/cli/stacks.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft update stack --stack '<stack>' --dry-run true
+aoex vcft update stack --stack podman+node://node01/system/stack/shop --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
@@ -2607,16 +2650,18 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 **Give a workload another image**
 
 ```sh
-aoex vcft update workload --workload /srv/demo/web --image app=docker.io/library/nginx:1.29
+aoex vcft update workload \
+  --workload swarm://m1/service/shop_web \
+  --image app=docker.io/library/nginx:1.29
 ```
 
-Shows: `--image`. Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
+Shows: `--image`. Result: The former and the new image once the update is done. Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
 aoex vcft update workload \
-  --workload /srv/demo/web \
+  --workload swarm://m1/service/shop_web \
   --image app=docker.io/library/nginx:1.29 \
   --dry-run true
 ```
@@ -2633,7 +2678,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Tested in
 aoex vcft backup container --source web
 ```
 
-Checked against the command's parameters.
+Result: What went into the chain: the definition, the image by its digest, the volumes; host directories it uses are named, not saved. Checked against the command's parameters.
 
 **See what would happen, and change nothing**
 
@@ -2659,7 +2704,7 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vcft restore container --target web
 ```
 
-Checked against the command's parameters.
+Result: The container made from its backup; under its own name it runs again when it ran. Checked against the command's parameters.
 
 **The prot chain the restore reads**
 
@@ -2682,47 +2727,53 @@ Shows: `--dry-run true`. Result: The text `holds no backup 9`. Checked against t
 **Move a container to another host**
 
 ```sh
-aoex vcft migrate container --container web --host server01.example.com
+aoex vcft migrate container --container podman+node://node01/system/web --host host:node02
 ```
 
-Checked against the command's parameters.
+Result: The container runs on the other host; the one here is stopped and kept as the way back. Checked against the command's parameters.
 
 **See what would happen, and change nothing**
 
 ```sh
 aoex vcft migrate container \
-  --container podman+node://node1/system/web \
-  --host host:node2 \
-  --dry-run true
+  --container podman+node://node01/system/web \
+  --host host:node02 \
+  --copy-storage true \
+  --discard-changes true \
+  --dry-run true \
+  --output json
 ```
 
-Shows: `--dry-run true`. Result: The text `volume export`. Checked against the command's parameters.
+Shows: `--copy-storage true`, `--discard-changes true`, `--dry-run true`, `--output json`. Result: The text `volume export`. Tested in [`migrate-container`](../../specs/test/cli/migrate-container.sh).
 
-**Copy its volumes of this host's disk, and an image no registry has, with the move**
+**Wait no longer than this**
 
 ```sh
 aoex vcft migrate container \
-  --container podman+node://node1/system/web \
-  --host host:node2 \
-  --copy-storage true
+  --container podman+node://node01/system/web \
+  --host host:node02 \
+  --copy-storage true \
+  --discard-changes true \
+  --timeout 10s \
+  --output json
 ```
 
-Shows: `--copy-storage true`. Checked against the command's parameters.
+Shows: `--timeout`. Tested in [`migrate-container`](../../specs/test/cli/migrate-container.sh).
 
 ### vcft receive container
 
 **One step of a move to this node, asked by the node the container or pod comes from**
 
 ```sh
-aoex vcft receive container --move '<move>' --step '<step>'
+aoex vcft receive container --move web-20270101 --step check
 ```
 
-Checked against the command's parameters.
+Result: What the step found or did; `check` changes nothing. Checked against the command's parameters.
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft receive container --move '<move>' --step '<step>' --dry-run true
+aoex vcft receive container --move web-20270101 --step check --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
@@ -2730,7 +2781,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 **The answer as JSON, for a script**
 
 ```sh
-aoex vcft receive container --move '<move>' --step '<step>' --output json
+aoex vcft receive container --move web-20270101 --step check --output json
 ```
 
 Shows: `--output json`. Checked against the command's parameters.
@@ -2761,7 +2812,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft save image --image registry.example.com/demo/web:1.4
 ```
 
-Checked against the command's parameters.
+Result: The archive with its format and size. Checked against the command's parameters.
 
 **The archive written**
 
@@ -2779,9 +2830,9 @@ Shows: `--archive`. Tested in [`images`](../../specs/test/cli/images.sh).
 aoex vcft push image --image registry.example.com/demo/web:1.4
 ```
 
-Checked against the command's parameters.
+Result: The image and where it was pushed. Checked against the command's parameters.
 
-**By its name**
+**Under another name**
 
 ```sh
 aoex vcft push image --image localhost/built:1 --name registry.example.org/team/built:1
@@ -2797,7 +2848,7 @@ Shows: `--name`. Result: The text `localhost/built:1 pushed to registry.example.
 aoex vcft pull image --source docker.io/library/alpine:3
 ```
 
-Tested in [`container-lifecycle`](../../specs/test/cli/container-lifecycle.sh).
+Result: The image and the digest it was verified with. Tested in [`container-lifecycle`](../../specs/test/cli/container-lifecycle.sh).
 
 **The answer as JSON, for a script**
 
@@ -2807,13 +2858,13 @@ aoex vcft pull image --source docker.io/library/alpine:3 --output json
 
 Shows: `--output json`. Tested in [`container-lifecycle`](../../specs/test/cli/container-lifecycle.sh).
 
-**See what would happen, and change nothing**
+**The engine — its endpoint URI (podman:///user, podman:///system**
 
 ```sh
-aoex vcft pull image --source docker.io/library/alpine:3 --dry-run true
+aoex vcft pull image --engine podman://h1 --source docker.io/library/alpine:3
 ```
 
-Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
+Shows: `--engine`. Tested in [`migrate-container`](../../specs/test/cli/migrate-container.sh).
 
 ### vcft convert image
 
@@ -2823,7 +2874,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft convert image --image registry.example.com/demo/web:1.4 --archive /srv/demo/u.sqsh
 ```
 
-Shows: `--image`, `--archive`. Tested in [`image-convert`](../../specs/test/cli/image-convert.sh).
+Shows: `--image`, `--archive`. Result: `image <name> converted to <format>` with the archive and its size. Tested in [`image-convert`](../../specs/test/cli/image-convert.sh).
 
 **The answer as JSON, for a script**
 
@@ -2873,7 +2924,7 @@ Shows: `--dry-run true`, `--output json`. Result: What it would do; nothing is c
 aoex vcft backup pod --source shop
 ```
 
-Checked against the command's parameters.
+Result: What went into the chain for the pod, each of its containers and their volumes. Checked against the command's parameters.
 
 **See what would happen, and change nothing**
 
@@ -2899,7 +2950,7 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vcft restore pod --target shop2
 ```
 
-Checked against the command's parameters.
+Result: The pod, its containers and volumes made from their backup. Checked against the command's parameters.
 
 **See what would happen, and change nothing**
 
@@ -2922,10 +2973,18 @@ Shows: `--output json`. Checked against the command's parameters.
 **Move a pod with its containers to another host**
 
 ```sh
-aoex vcft migrate pod --pod pod1 --host server01.example.com
+aoex vcft migrate pod --pod pod1 --host host:node02
 ```
 
-Checked against the command's parameters.
+Result: The pod runs on the other host; the one here is stopped and kept as the way back. Checked against the command's parameters.
+
+**The answer as JSON, for a script**
+
+```sh
+aoex vcft migrate pod --pod /srv/demo/app --host host:node02 --output json
+```
+
+Shows: `--output json`. Tested in [`migrate-container`](../../specs/test/cli/migrate-container.sh).
 
 **Wait no longer than this**
 
@@ -2935,20 +2994,12 @@ aoex vcft migrate pod --pod podman://kvm1/pod/shop --host podman://kvm2 --timeou
 
 Shows: `--timeout`. Checked against the command's parameters.
 
-**See what would happen, and change nothing**
-
-```sh
-aoex vcft migrate pod --pod pod1 --host server01.example.com --dry-run true
-```
-
-Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
-
 ### vcft revert snapshot
 
 **Revert a container to a snapshot**
 
 ```sh
-aoex vcft revert snapshot --container /srv/demo/web --name before-patch
+aoex vcft revert snapshot --container podman+node://node01/system/web --name before-patch
 ```
 
 Result: The text `reverted to snapshot before-patch (commit)`. Tested in [`snapshots`](../../specs/test/cli/snapshots.sh).
@@ -2956,7 +3007,7 @@ Result: The text `reverted to snapshot before-patch (commit)`. Tested in [`snaps
 **The answer as JSON, for a script**
 
 ```sh
-aoex vcft revert snapshot --container web --name s1 --output json
+aoex vcft revert snapshot --container podman+node://node01/system/web --name s1 --output json
 ```
 
 Shows: `--output json`. Tested in [`podman-live`](../../specs/test/cli/podman-live.sh) (needs the real system).
@@ -2966,29 +3017,35 @@ Shows: `--output json`. Tested in [`podman-live`](../../specs/test/cli/podman-li
 **Move a compose stack to another host**
 
 ```sh
-aoex vcft migrate stack --stack '<stack>' --host server01.example.com
+aoex vcft migrate stack --stack podman+node://node01/system/stack/shop --host host:node02
 ```
 
-Checked against the command's parameters.
+Result: The stack runs on the other host; the containers here are stopped and kept as the way back. Checked against the command's parameters.
 
 **Copy its volumes of this host's disk, and an image no registry has, with the move**
 
 ```sh
 aoex vcft migrate stack \
-  --stack podman+node://node1/system/stack/shop \
-  --host host:node2 \
-  --copy-storage true
+  --stack podman+node://node01/system/stack/shop \
+  --host host:node02 \
+  --copy-storage true \
+  --timeout 10s \
+  --output json
 ```
 
-Shows: `--copy-storage true`. Checked against the command's parameters.
+Shows: `--copy-storage true`, `--timeout`, `--output json`. Tested in [`migrate-container`](../../specs/test/cli/migrate-container.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft migrate stack --stack '<stack>' --host server01.example.com --dry-run true
+aoex vcft migrate stack \
+  --stack podman+node://node01/system/stack/shop \
+  --host host:node02 \
+  --copy-storage true \
+  --dry-run true
 ```
 
-Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
+Shows: `--dry-run true`. Result: What it would do; nothing is changed. Tested in [`migrate-container`](../../specs/test/cli/migrate-container.sh).
 
 ### vcft backup volume
 
@@ -2998,7 +3055,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft backup volume --source late
 ```
 
-Tested in [`backups`](../../specs/test/cli/backups.sh).
+Result: The volume and the package it is in. Tested in [`backups`](../../specs/test/cli/backups.sh).
 
 **The answer as JSON, for a script**
 
@@ -3024,7 +3081,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft restore volume --target data3
 ```
 
-Checked against the command's parameters.
+Result: The volume made from its backup; one that is there already is refused. Checked against the command's parameters.
 
 **See what would happen, and change nothing**
 
@@ -3047,10 +3104,10 @@ Shows: `--output json`. Checked against the command's parameters.
 **Export a volume's content to an archive**
 
 ```sh
-aoex vcft export volume --volume data01
+aoex vcft export volume --volume podman+node://node01/system/volume/data
 ```
 
-Checked against the command's parameters.
+Result: `volume <name> exported to <archive>` with its size. Checked against the command's parameters.
 
 **The archive written**
 
@@ -3073,7 +3130,10 @@ Result: The text `volume podman:///user/volume/data1 imported from`. Tested in [
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft import volume --volume data01 --source /srv/demo/source --dry-run true
+aoex vcft import volume \
+  --volume podman+node://node01/system/volume/data \
+  --source /srv/demo/source \
+  --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
@@ -3085,15 +3145,18 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 **Sign an image in its registry**
 
 ```sh
-aoex vcft sign image --image registry.example.com/demo/web:1.4 --key region
+aoex vcft sign image --image registry.example.com/demo/web:1.4 --key file:/etc/aoex/keys/cosign.key
 ```
 
-Checked against the command's parameters.
+Result: The digest that was signed; `verify image` finds the signature beside the image. Checked against the command's parameters.
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft sign image --image registry.example.com/demo/web:1.4 --key region --dry-run true
+aoex vcft sign image \
+  --image registry.example.com/demo/web:1.4 \
+  --key file:/etc/aoex/keys/cosign.key \
+  --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: The text `would be signed`. Checked against the command's parameters.
@@ -3133,15 +3196,15 @@ Shows: `--dry-run true`. Result: The text `rmi docker.io/library/old:1`. Tested 
 **Put the former container back**
 
 ```sh
-aoex vcft rollback container --container web
+aoex vcft rollback container --container podman+node://node01/system/web
 ```
 
-Tested in [`updates`](../../specs/test/cli/updates.sh).
+Result: The former container runs again; the one of now is kept, so a second rollback goes forward. Tested in [`updates`](../../specs/test/cli/updates.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft rollback container --container web --dry-run true
+aoex vcft rollback container --container podman+node://node01/system/web --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
@@ -3154,7 +3217,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vcft rollback pod --pod pod1
 ```
 
-Checked against the command's parameters.
+Result: The pod's containers, each with the image it had before. Checked against the command's parameters.
 
 **See what would happen, and change nothing**
 
@@ -3169,15 +3232,15 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 **Return a stack to its former definition, with the images it ran**
 
 ```sh
-aoex vcft rollback stack --stack '<stack>'
+aoex vcft rollback stack --stack podman+node://node01/system/stack/shop
 ```
 
-Result: Return a stack to its former definition, with the images it ran. Checked against the command's parameters.
+Result: The text `db unchanged, web updated`. Tested in [`stacks`](../../specs/test/cli/stacks.sh).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vcft rollback stack --stack '<stack>' --dry-run true
+aoex vcft rollback stack --stack podman+node://node01/system/stack/shop --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
@@ -3187,7 +3250,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 **Return a workload to a former revision**
 
 ```sh
-aoex vcft rollback workload --workload /srv/demo/web
+aoex vcft rollback workload --workload swarm://m1/service/shop_web
 ```
 
 Result: The text `(revision 4)`. Tested in [`kubernetes`](../../specs/test/cli/kubernetes.sh).
@@ -3228,7 +3291,7 @@ Shows: `--output json`. Tested in [`family`](../../specs/test/cli/family.sh).
 aoex vcft docs
 ```
 
-Checked against the command's parameters.
+Result: The list of the documents; with a name the document itself. Checked against the command's parameters.
 
 **The answer as JSON, for a script**
 

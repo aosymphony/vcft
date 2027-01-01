@@ -91,18 +91,18 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `add platform` | integration | `aoex-vcft` `credentials_are_refused_by_their_keys_and_never_said` | test | credentials are refused by their keys and never said |
 | `add platform` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
 | `add platform` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
-| `add registry` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `add registry` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… ([example](command-examples.md#vcft-add-registry)) |
 | `add registry` | unit | `aoex-vcft` `an_address_is_its_registry_its_repository_and_its_tag_or_digest` | test | an address is its registry its repository and its tag or digest |
 | `add registry` | unit | `aoex-vcft` `a_registry_without_a_name_is_named_after_its_host` | test | a registry without a name is named after its host |
 | `add registry` | unit | `aoex-vcft` `a_login_is_named_by_reference_never_given` | test | a login is named by reference never given |
 | `add registry` | unit | `aoex-vcft` `an_update_changes_only_what_it_names_of_a_known_registry` | test | an update changes only what it names of a known registry |
 | `add registry` | integration | `aoex-vcft` `an_update_renames_a_known_registry_after_asking_it_again` | test | an update renames a known registry after asking it again |
 | `add registry` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
-| `add runtime` | cli | `runtimes` | asserted | The runtime classes of this host's Podman engine: a class is added as a drop-in of vcft's own, listed, shown with its checks and removed |
+| `add runtime` | cli | `runtimes` | asserted | The runtime classes of this host's Podman engine: a class is added as a drop-in of vcft's own, listed, shown with its checks and removed ([example](command-examples.md#vcft-add-runtime)) |
 | `add runtime` | unit | `aoex-vcft` `the_classes_are_podmans_installed_ones_and_the_files_a_later_file_first` | test | the classes are podmans installed ones and the files a later file first |
 | `add runtime` | unit | `aoex-vcft` `a_class_says_how_it_isolates_and_a_name_is_a_file_name` | test | a class says how it isolates and a name is a file name |
 | `apply stack` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
-| `apply stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed |
+| `apply stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed ([example](command-examples.md#vcft-apply-stack)) |
 | `apply stack` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `apply stack` | unit | `aoex-vcft` `a_file_is_read_whole` | test | a file is read whole |
 | `apply stack` | unit | `aoex-vcft` `the_pods_a_kubernetes_yaml_makes_are_known_by_name` | test | the pods a kubernetes yaml makes are known by name |
@@ -147,7 +147,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `convert image` | unit | `aoex-vcft` `each_format_has_its_program_and_its_call` | test | each format has its program and its call |
 | `convert image` | integration | `aoex-vcft` `enroot_lists_what_runs_and_deletes_what_rests` | test | enroot lists what runs and deletes what rests |
 | `convert image` | integration | `aoex-vcft` `an_image_becomes_a_sif_that_starts` | test | an image becomes a sif that starts |
-| `copy image` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `copy image` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… ([example](command-examples.md#vcft-copy-image)) |
 | `copy image` | unit | `aoex-vcft` `an_address_is_its_registry_its_repository_and_its_tag_or_digest` | test | an address is its registry its repository and its tag or digest |
 | `copy image` | unit | `aoex-vcft` `a_copy_is_skopeos_with_every_platform_and_plain_http_only_where_the_registry_speaks_it` | test | a copy is skopeos with every platform and plain http only where the registry speaks it |
 | `copy image` | unit | `aoex-vcft` `the_logins_of_a_copy_are_a_file_of_their_own_only_its_owner_reads` | test | the logins of a copy are a file of their own only its owner reads |
@@ -271,7 +271,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `delete snapshot` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
 | `delete snapshot` | failure | `engine-failures` | exit | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `delete snapshot` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
-| `delete stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed |
+| `delete stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed ([example](command-examples.md#vcft-delete-stack)) |
 | `delete stack` | unit | `vcft-podman` `the_pod_calls` | test | the pod calls |
 | `delete stack` | integration | `aoex-vcft` `a_stack_is_brought_up_changed_taken_back_and_deleted` | test | a stack is brought up changed taken back and deleted |
 | `delete volume` | cli | `backups` | exit | THE BACKUPS of containers, volumes and pods, written and read by prot (a stand-in, fixtures/prot-stand-in.sh): the containers that use the volumes are paused while they are read and go on afterwards, also when prot fails |
@@ -332,7 +332,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `info` | cli | `family` | asserted | The family's own commands answer without an engine: info names the commands built and not built, config the settings, check that commands, messages and settings agree, docs the documents and one of them ([example](command-examples.md#vcft-info)) |
 | `info` | unit | `vcft-lib-core` `an_unbuilt_command_is_found_by_its_words` | test | an unbuilt command is found by its words |
 | `info` | integration | `aoex-vcft` `info_lists_every_command_with_its_phase` | test | info lists every command with its phase |
-| `kill container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
+| `kill container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said ([example](command-examples.md#vcft-kill-container)) |
 | `kill container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
 | `kill container` | unit | `aoex-vcft` `four_eyes_are_the_editions_rule_and_the_other_order_is_the_command` | test | four eyes are the editions rule and the other order is the command |
 | `kill container` | unit | `vcft-podman` `the_power_calls_carry_their_time_limit_and_signal` | test | the power calls carry their time limit and signal |
@@ -348,9 +348,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list configs` | unit | `vcft-docker` `a_secret_and_a_config_are_names_only` | test | a secret and a config are names only |
 | `list configs` | integration | `aoex-vcft` `a_swarm_is_read_through_its_manager` | test | a swarm is read through its manager |
 | `list containers` | cli | `engines` | asserted | The engine registry and what an engine answers: with none registered the default engine is listed |
-| `list containers` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase ([example](command-examples.md#vcft-list-containers)) |
-| `list containers` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said ([example](command-examples.md#vcft-list-containers)) |
-| `list containers` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… |
+| `list containers` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
+| `list containers` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
+| `list containers` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… ([example](command-examples.md#vcft-list-containers)) |
 | `list containers` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… ([example](command-examples.md#vcft-list-containers)) |
 | `list containers` | cli | `estate` | asserted | THE ESTATE: one container table over the nodes (docs/md/estate.md). ([example](command-examples.md#vcft-list-containers)) |
 | `list containers` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
@@ -470,7 +470,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list platforms` | integration | `aoex-vcft` `the_zones_of_a_host_are_listed_powered_and_entered` | test | the zones of a host are listed powered and entered |
 | `list platforms` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `list pods` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted ([example](command-examples.md#vcft-list-pods)) |
-| `list pods` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
+| `list pods` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… ([example](command-examples.md#vcft-list-pods)) |
 | `list pods` | unit | `aoex-vcft` `a_pods_container_keeps_its_way_in_its_name_and_its_exit_code` | test | a pods container keeps its way in its name and its exit code |
 | `list pods` | unit | `vcft-kube` `a_container_without_a_status_is_not_ready` | test | a container without a status is not ready |
 | `list pods` | unit | `vcft-podman` `images_volumes_networks_pods` | test | images volumes networks pods |
@@ -482,7 +482,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list registries` | unit | `aoex-vcft` `the_list_of_registries_names_each_with_where_its_login_is` | test | the list of registries names each with where its login is |
 | `list registries` | integration | `aoex-vcft` `an_update_renames_a_known_registry_after_asking_it_again` | test | an update renames a known registry after asking it again |
 | `list registries` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
-| `list repositories` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `list repositories` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… ([example](command-examples.md#vcft-list-repositories)) |
 | `list repositories` | unit | `vcft-images` `the_catalogue_and_the_tags_are_read_page_by_page_up_to_the_limit` | test | the catalogue and the tags are read page by page up to the limit |
 | `list repositories` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
 | `list runtimes` | cli | `runtimes` | asserted | The runtime classes of this host's Podman engine: a class is added as a drop-in of vcft's own, listed, shown with its checks and removed ([example](command-examples.md#vcft-list-runtimes)) |
@@ -511,7 +511,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list software` | cli | `updates` | asserted | A container gets another image: previewed, made again with everything it was made with, the former one kept ([example](command-examples.md#vcft-list-software)) |
 | `list software` | unit | `aoex-vcft` `the_databases_are_read_as_they_are` | test | the databases are read as they are |
 | `list software` | integration | `aoex-vcft` `a_container_gets_another_image_and_its_former_one_back` | test | a container gets another image and its former one back |
-| `list stacks` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed |
+| `list stacks` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed ([example](command-examples.md#vcft-list-stacks)) |
 | `list stacks` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `list stacks` | unit | `aoex-vcft` `a_stack_others_made_is_its_containers_and_how_many_run` | test | a stack others made is its containers and how many run |
 | `list stacks` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
@@ -539,8 +539,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `load image` | unit | `aoex-vcft` `the_five_sources` | test | the five sources |
 | `load image` | unit | `vcft-podman` `the_image_calls_name_their_archive_tag_and_context` | test | the image calls name their archive tag and context |
 | `load image` | integration | `aoex-vcft` `an_image_is_built_committed_named_saved_loaded_pushed_and_deleted` | test | an image is built committed named saved loaded pushed and deleted |
-| `logs container` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
-| `logs container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said ([example](command-examples.md#vcft-logs-container)) |
+| `logs container` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase ([example](command-examples.md#vcft-logs-container)) |
+| `logs container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
 | `logs container` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `logs container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `logs container` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
@@ -557,7 +557,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `logs container` | cli, integration | `windows-containers-live` | live-unverified | kinds: integration needs: the Windows lab (op/disc specs/test/cli/fixtures/live/windows-lab/make.sh: Windows Server 2025 with Containers, Hyper-V and the Docker Engine, the image nanoserver:ltsc2025 loaded) named by AO_… |
 | `logs container` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
 | `logs container` | cli, integration | `jail-live` | live-unverified | kinds: integration needs: a FreeBSD host reached by ssh with a configured jail — AO_VCFT_JAIL_LIVE=1, AO_VCFT_JAIL_TARGET (jail://<[user@]host>), AO_VCFT_JAIL_SSH_CONFIG, AO_VCFT_JAIL_NAME (fixtures/live/bsd-lab.sh up)… |
-| `migrate container` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `migrate container` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine ([example](command-examples.md#vcft-migrate-container)) |
 | `migrate container` | cli | `migrate-docker` | asserted | kinds: integration tests: migrate container A container moved between two Docker engines, over their APIs, against two stand-in engines: refused with every reason named and nothing changed (its volume without --copy-sto… |
 | `migrate container` | unit | `aoex-vcft` `a_container_is_made_again_from_what_its_engine_says_of_it` | test | a container is made again from what its engine says of it |
 | `migrate container` | unit | `aoex-vcft` `what_cannot_go_along_is_named` | test | what cannot go along is named |
@@ -566,17 +566,17 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `migrate container` | unit | `aoex-vcft` `a_restart_policy_is_read_as_it_is_set_again` | test | a restart policy is read as it is set again |
 | `migrate container` | unit | `aoex-vcft` `a_published_port_is_taken_by_the_row_that_has_it` | test | a published port is taken by the row that has it |
 | `migrate container` | unit | 3 more in `aoex-vcft`, `vcft-docker` | test | |
-| `migrate container` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `migrate container` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine ([example](command-examples.md#vcft-migrate-container)) |
 | `migrate container` | integration | `migrate-docker` | asserted | kinds: integration tests: migrate container A container moved between two Docker engines, over their APIs, against two stand-in engines: refused with every reason named and nothing changed (its volume without --copy-sto… |
-| `migrate pod` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `migrate pod` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine ([example](command-examples.md#vcft-migrate-pod)) |
 | `migrate pod` | unit | `aoex-vcft` `what_a_container_wrote_into_its_layer_is_named_and_what_passes_is_not` | test | what a container wrote into its layer is named and what passes is not |
 | `migrate pod` | unit | `aoex-vcft` `a_restart_policy_is_read_as_it_is_set_again` | test | a restart policy is read as it is set again |
 | `migrate pod` | unit | `aoex-vcft` `a_published_port_is_taken_by_the_row_that_has_it` | test | a published port is taken by the row that has it |
 | `migrate pod` | unit | `aoex-vcft` `the_host_is_a_registered_engines_or_a_uri` | test | the host is a registered engines or a uri |
-| `migrate pod` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
-| `migrate stack` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `migrate pod` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine ([example](command-examples.md#vcft-migrate-pod)) |
+| `migrate stack` | cli | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine ([example](command-examples.md#vcft-migrate-stack)) |
 | `migrate stack` | unit | `aoex-vcft` `a_stack_moves_only_whole_and_only_when_it_is_a_compose_file_s_and_up` | test | a stack moves only whole and only when it is a compose file s and up |
-| `migrate stack` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `migrate stack` | integration | `migrate-container` | asserted | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine ([example](command-examples.md#vcft-migrate-stack)) |
 | `pause container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said ([example](command-examples.md#vcft-pause-container)) |
 | `pause container` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `pause container` | unit | `aoex-vcft` `an_act_from_each_state` | test | an act from each state |
@@ -605,10 +605,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `pull image` | cli | `image-convert` | exit | An image becomes a file an HPC runtime starts: convert image saves it from the engine and has apptainer build the SIF, or has enroot import it through the account's own Podman |
 | `pull image` | cli | `updates` | exit | A container gets another image: previewed, made again with everything it was made with, the former one kept |
 | `pull image` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
-| `pull image` | cli | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `pull image` | cli | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine ([example](command-examples.md#vcft-pull-image)) |
 | `pull image` | unit | `aoex-vcft` `digests_and_what_an_image_carries` | test | digests and what an image carries |
 | `pull image` | unit | `vcft-podman` `the_image_calls_name_their_archive_tag_and_context` | test | the image calls name their archive tag and context |
-| `pull image` | integration | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `pull image` | integration | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine ([example](command-examples.md#vcft-pull-image)) |
 | `pull image` | integration | `aoex-vcft` `a_container_from_an_image_the_engine_lacks_pulls_it_verified` | test | a container from an image the engine lacks pulls it verified |
 | `pull image` | integration | `aoex-vcft` `a_registry_whose_content_differs_is_refused` | test | a registry whose content differs is refused |
 | `pull image` | integration | `aoex-vcft` `a_container_through_its_whole_life` | test | a container through its whole life |
@@ -640,12 +640,12 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `remove platform` | integration | `aoex-vcft` `a_cluster_is_a_platform_with_its_credentials_in_the_platforms_store` | test | a cluster is a platform with its credentials in the platforms store |
 | `remove platform` | integration | `aoex-vcft` `a_platform_is_added_with_its_credentials_listed_edited_and_removed` | test | a platform is added with its credentials listed edited and removed |
 | `remove platform` | cli, integration | `kubernetes-live` | live-unverified | kinds: integration needs: a Kubernetes cluster — AO_VCFT_KUBE_LIVE=1, AO_VCFT_KUBE_TARGET (the platform's URI) and AO_VCFT_KUBE_CREDENTIALS (its credentials file, mode 0600) |
-| `remove registry` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
-| `remove registry` | cli | `vift:events-members` (events-members) | asserted | vift events against the real members vvft and vcft — their own event records of the case's estate merged in order of time, and an event that comes while the stream is followed. ([example](command-examples.md#vcft-remove-registry)) |
+| `remove registry` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… ([example](command-examples.md#vcft-remove-registry)) |
+| `remove registry` | cli | `vift:events-members` (events-members) | asserted | vift events against the real members vvft and vcft — their own event records of the case's estate merged in order of time, and an event that comes while the stream is followed. |
 | `remove registry` | unit | `aoex-vcft` `only_a_known_registry_is_removed` | test | only a known registry is removed |
-| `remove registry` | integration | `vift:events-members` (events-members) | asserted | vift events against the real members vvft and vcft — their own event records of the case's estate merged in order of time, and an event that comes while the stream is followed. ([example](command-examples.md#vcft-remove-registry)) |
+| `remove registry` | integration | `vift:events-members` (events-members) | asserted | vift events against the real members vvft and vcft — their own event records of the case's estate merged in order of time, and an event that comes while the stream is followed. |
 | `remove registry` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
-| `remove runtime` | cli | `runtimes` | asserted | The runtime classes of this host's Podman engine: a class is added as a drop-in of vcft's own, listed, shown with its checks and removed |
+| `remove runtime` | cli | `runtimes` | asserted | The runtime classes of this host's Podman engine: a class is added as a drop-in of vcft's own, listed, shown with its checks and removed ([example](command-examples.md#vcft-remove-runtime)) |
 | `remove runtime` | unit | `aoex-vcft` `the_classes_are_podmans_installed_ones_and_the_files_a_later_file_first` | test | the classes are podmans installed ones and the files a later file first |
 | `restart container` | cli | `platforms` | exit | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
 | `restart container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said ([example](command-examples.md#vcft-restart-container)) |
@@ -716,7 +716,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `rollback pod` | cli | `updates` | asserted | A container gets another image: previewed, made again with everything it was made with, the former one kept |
 | `rollback pod` | unit | `aoex-vcft` `the_changeover_and_its_way_back` | test | the changeover and its way back |
 | `rollback pod` | integration | `aoex-vcft` `a_pods_container_gets_another_image_and_its_former_one_back` | test | a pods container gets another image and its former one back |
-| `rollback stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed |
+| `rollback stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed ([example](command-examples.md#vcft-rollback-stack)) |
 | `rollback stack` | unit | `aoex-vcft` `what_a_way_back_needs_is_never_pruned` | test | what a way back needs is never pruned |
 | `rollback stack` | unit | `aoex-vcft` `a_containers_mark_changes_with_its_definition_and_holds_no_value` | test | a containers mark changes with its definition and holds no value |
 | `rollback stack` | integration | `aoex-vcft` `a_stack_is_brought_up_changed_taken_back_and_deleted` | test | a stack is brought up changed taken back and deleted |
@@ -768,9 +768,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `scan images` | integration | `aoex-vcft` `an_image_is_scanned_with_the_date_of_its_data_or_is_not_scanned` | test | an image is scanned with the date of its data or is not scanned |
 | `set policy` | — | — | — | excluded by the test plan |
 | `show container` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase ([example](command-examples.md#vcft-show-container)) |
-| `show container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
+| `show container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said ([example](command-examples.md#vcft-show-container)) |
 | `show container` | cli | `updates` | asserted | A container gets another image: previewed, made again with everything it was made with, the former one kept |
-| `show container` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… ([example](command-examples.md#vcft-show-container)) |
+| `show container` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… |
 | `show container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
 | `show container` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
 | `show container` | unit | `aoex-vcft` `a_target_lies_on_its_engine_with_what_follows_the_name` | test | a target lies on its engine with what follows the name |
@@ -806,10 +806,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `show pod` | unit | `vcft-podman` `images_volumes_networks_pods` | test | images volumes networks pods |
 | `show pod` | integration | `aoex-vcft` `a_container_is_shown_and_its_log_read` | test | a container is shown and its log read |
 | `show pod` | integration | `aoex-vcft` `a_pod_is_started_stopped_restarted_and_deleted_only_stopped_or_forced` | test | a pod is started stopped restarted and deleted only stopped or forced |
-| `show registry` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `show registry` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… ([example](command-examples.md#vcft-show-registry)) |
 | `show registry` | unit | `vcft-images` `a_registry_says_how_it_wants_to_be_asked_and_what_it_is` | test | a registry says how it wants to be asked and what it is |
-| `show registry` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… |
-| `show runtime` | cli | `runtimes` | asserted | The runtime classes of this host's Podman engine: a class is added as a drop-in of vcft's own, listed, shown with its checks and removed |
+| `show registry` | cli, integration | `registries-live` | live-unverified | kinds: integration tests: add registry, show registry, list repositories, list tags, copy image, remove registry needs: podman with the image docker.io/library/registry:2, skopeo, quay.io reachable, and AO_VCFT_LIVE=1 L… ([example](command-examples.md#vcft-show-registry)) |
+| `show runtime` | cli | `runtimes` | asserted | The runtime classes of this host's Podman engine: a class is added as a drop-in of vcft's own, listed, shown with its checks and removed ([example](command-examples.md#vcft-show-runtime)) |
 | `show runtime` | unit | `aoex-vcft` `the_runtimes_table_of_a_containers_conf_is_read` | test | the runtimes table of a containers conf is read |
 | `show runtime` | unit | `aoex-vcft` `a_class_whose_binary_is_not_there_is_listed_and_not_usable` | test | a class whose binary is not there is listed and not usable |
 | `show runtime` | unit | `aoex-vcft` `a_class_says_how_it_isolates_and_a_name_is_a_file_name` | test | a class says how it isolates and a name is a file name |
@@ -824,7 +824,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `show snapshot` | unit | `aoex-vcft` `names_and_retentions` | test | names and retentions |
 | `show snapshot` | unit | `aoex-vcft` `proxmoxs_description_says_whose_it_is_and_how_long` | test | proxmoxs description says whose it is and how long |
 | `show snapshot` | integration | `aoex-vcft` `a_snapshot_is_shown_with_its_image_and_who_took_it` | test | a snapshot is shown with its image and who took it |
-| `show stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed |
+| `show stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed ([example](command-examples.md#vcft-show-stack)) |
 | `show stack` | unit | `aoex-vcft` `a_stack_others_made_is_its_containers_and_how_many_run` | test | a stack others made is its containers and how many run |
 | `show stack` | integration | `aoex-vcft` `a_stack_is_brought_up_changed_taken_back_and_deleted` | test | a stack is brought up changed taken back and deleted |
 | `show volume` | cli | `volumes` | asserted | A volume is created, listed, shown, exported to an archive, imported from one (the bytes that come back are the bytes that went in) and deleted ([example](command-examples.md#vcft-show-volume)) |
@@ -837,11 +837,11 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `sign image` | unit | `vcft-images` `a_signature_is_of_one_digest_by_one_key` | test | a signature is of one digest by one key |
 | `sign image` | unit | `vcft-images` `keys_are_read_or_refused_with_the_reason` | test | keys are read or refused with the reason |
 | `sign image` | integration | `aoex-vcft` `an_image_that_must_be_signed_starts_once_it_is` | test | an image that must be signed starts once it is |
-| `start container` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
+| `start container` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase ([example](command-examples.md#vcft-start-container)) |
 | `start container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said ([example](command-examples.md#vcft-start-container)) |
 | `start container` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
 | `start container` | cli | `snapshots` | exit | A snapshot of a container is a commit: taken, listed, shown with who took it, reverted to (clone, delete, rename, start) and deleted |
-| `start container` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… ([example](command-examples.md#vcft-start-container)) |
+| `start container` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `start container` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `start container` | cli | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
 | `start container` | unit | `aoex-vcft` `an_image_made_here_has_no_signature_anywhere` | test | an image made here has no signature anywhere |
@@ -859,7 +859,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `start container` | integration | `aoex-vcft` `systemd_nspawn_through_machinectl` | test | systemd nspawn through machinectl |
 | `start container` | integration | `aoex-vcft` `declared_and_absent_engines_answer_what_they_are` | test | declared and absent engines answer what they are |
 | `start container` | integration | 14 more in `aoex-vcft` | test | |
-| `start container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… ([example](command-examples.md#vcft-start-container)) |
+| `start container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `start container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `start container` | failure | policy refused-by-engine (failure) | policy | the engine refuses the start — exit 1 with its reason, the container stays exited, the event says failed |
 | `start container` | cli, integration | `windows-containers-live` | live-unverified | kinds: integration needs: the Windows lab (op/disc specs/test/cli/fixtures/live/windows-lab/make.sh: Windows Server 2025 with Containers, Hyper-V and the Docker Engine, the image nanoserver:ltsc2025 loaded) named by AO_… ([example](command-examples.md#vcft-start-container)) |
@@ -902,11 +902,11 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `status failover` | integration | `aoex-vcft` `list_status_and_the_gate_read_the_one_state_of_vms_and_containers` | test | list status and the gate read the one state of vms and containers |
 | `status failover` | integration | `aoex-vcft` `a_container_starts_on_the_next_host_only_after_its_host_is_fenced_and_never_twice` | test | a container starts on the next host only after its host is fenced and never twice |
 | `status failover` | stress | `container-failover` | asserted | kinds: functional, stress tests: add failover, remove failover, list failovers, status failover, verify start, watch failovers CONTAINER FAILOVER THROUGH THE COMMAND (docs/md/failover.md) — three simulated nodes (AO_NOD… ([example](command-examples.md#vcft-status-failover)) |
-| `stop container` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase |
-| `stop container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said |
+| `stop container` | cli | `platforms` | asserted | The platforms — the container engines under management: list platforms offers every provider with its type, built or with its phase ([example](command-examples.md#vcft-stop-container)) |
+| `stop container` | cli | `container-power` | asserted | The containers of an engine are listed, shown and their state said ([example](command-examples.md#vcft-stop-container)) |
 | `stop container` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
-| `stop container` | cli | `estate` | asserted | THE ESTATE: one container table over the nodes (docs/md/estate.md). ([example](command-examples.md#vcft-stop-container)) |
-| `stop container` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… ([example](command-examples.md#vcft-stop-container)) |
+| `stop container` | cli | `estate` | asserted | THE ESTATE: one container table over the nodes (docs/md/estate.md). |
+| `stop container` | cli | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `stop container` | cli | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `stop container` | cli | `engine-events` | exit | tests: watch events, list events AN ENGINE'S OWN EVENTS, FOLLOWED AND RECORDED — against the stand-in engine, whose event stream is a file the case appends to. |
 | `stop container` | cli | `docker-events` | exit | kinds: integration tests: watch events, list events A DOCKER ENGINE'S OWN EVENTS, FOLLOWED AS THEY HAPPEN — against the stand-in Docker engine, whose stream is a file the case appends to. |
@@ -928,7 +928,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `stop container` | integration | `aoex-vcft` `enroot_lists_what_runs_and_deletes_what_rests` | test | enroot lists what runs and deletes what rests |
 | `stop container` | integration | `aoex-vcft` `podman_hpc_s_containers_are_powered_read_and_deleted` | test | podman hpc s containers are powered read and deleted |
 | `stop container` | integration | 14 more in `aoex-vcft` | test | |
-| `stop container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… ([example](command-examples.md#vcft-stop-container)) |
+| `stop container` | stress | `parallel-operations` | asserted | kinds: stress Many operations at once against one estate: 24 containers started in parallel, then snapshotted and stopped in parallel, while 8 engines are added to the registry at the same time — every container ends in… |
 | `stop container` | failure | `engine-failures` | asserted | kinds: failure The engine fails: a start Podman refuses leaves the container as it was, exits 1 with the engine's reason and is recorded as failed |
 | `stop container` | cli, integration | `podman-live` | live-unverified | kinds: integration needs: podman — a rootless engine with a store of the case's own (CONTAINERS_STORAGE_CONF, CONTAINERS_CONF) and a registry it reaches, and AO_VCFT_LIVE=1 LIVE, against the real podman: an image pulled… |
 | `stop container` | cli, integration | `windows-containers-live` | live-unverified | kinds: integration needs: the Windows lab (op/disc specs/test/cli/fixtures/live/windows-lab/make.sh: Windows Server 2025 with Containers, Hyper-V and the Docker Engine, the image nanoserver:ltsc2025 loaded) named by AO_… |
@@ -937,7 +937,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `stop pod` | cli | `pods` | asserted | A pod is created, listed, shown, started, stopped, restarted and deleted ([example](command-examples.md#vcft-stop-pod)) |
 | `stop pod` | unit | `vcft-podman` `the_pod_calls` | test | the pod calls |
 | `stop pod` | integration | `aoex-vcft` `a_pod_is_started_stopped_restarted_and_deleted_only_stopped_or_forced` | test | a pod is started stopped restarted and deleted only stopped or forced |
-| `stop stack` | cli | `stacks` | exit | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed |
+| `stop stack` | cli | `stacks` | exit | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed ([example](command-examples.md#vcft-stop-stack)) |
 | `stop stack` | unit | `vcft-podman` `the_pod_calls` | test | the pod calls |
 | `stop stack` | integration | `aoex-vcft` `a_stack_is_brought_up_changed_taken_back_and_deleted` | test | a stack is brought up changed taken back and deleted |
 | `tag image` | cli | `images` | asserted | The images of an engine: built from a Containerfile (build image, and create image from a directory, a reference and a container), listed, shown, given a second name, saved to an archive and loaded back, pushed under an… ([example](command-examples.md#vcft-tag-image)) |
@@ -968,10 +968,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `update pod` | unit | `aoex-vcft` `the_changeover_and_its_way_back` | test | the changeover and its way back |
 | `update pod` | unit | `vcft-podman` `the_next_container_is_the_same_but_for_what_changes` | test | the next container is the same but for what changes |
 | `update pod` | integration | `aoex-vcft` `a_pods_container_gets_another_image_and_its_former_one_back` | test | a pods container gets another image and its former one back |
-| `update registry` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… |
+| `update registry` | cli | `registries` | asserted | tests: add registry, update registry, remove registry, list registries, show registry, list repositories, list tags, copy image REGISTRIES AS CONNECTIONS, against two stand-in registries (fixtures/registry-stand-in.py):… ([example](command-examples.md#vcft-update-registry)) |
 | `update registry` | unit | `aoex-vcft` `an_update_changes_only_what_it_names_of_a_known_registry` | test | an update changes only what it names of a known registry |
 | `update registry` | integration | `aoex-vcft` `an_update_renames_a_known_registry_after_asking_it_again` | test | an update renames a known registry after asking it again |
-| `update stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed |
+| `update stack` | cli | `stacks` | asserted | A stack from a compose file: previewed, brought up in the order of what waits for what, left alone when nothing changed ([example](command-examples.md#vcft-update-stack)) |
 | `update stack` | unit | `aoex-vcft` `a_containers_mark_changes_with_its_definition_and_holds_no_value` | test | a containers mark changes with its definition and holds no value |
 | `update stack` | integration | `aoex-vcft` `a_stack_is_brought_up_changed_taken_back_and_deleted` | test | a stack is brought up changed taken back and deleted |
 | `update workload` | cli | `kubernetes` | asserted | A Kubernetes cluster as a container platform, against a stand-in API that answers what a real cluster answered (fixtures/kubernetes-stand-in.py over lib/kube/tests/fixtures) and keeps every request: the cluster verified… ([example](command-examples.md#vcft-update-workload)) |
