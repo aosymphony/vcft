@@ -8,7 +8,7 @@ kind: reference
 
 *Consumers: operators coming from Docker, Podman or Proxmox VE, product management*
 
-*Companion documents: [commands.md](commands.md) · [container-types.md](container-types.md) · [gap-analysis.md](gap-analysis.md) · vvft's [vm-parameters.md](../../../vvft/docs/md/vm-parameters.md)*
+*Companion documents: [commands.md](commands.md) · [container-types.md](container-types.md) · gap-analysis.md · vvft's [vm-parameters.md](../../../vvft/docs/md/vm-parameters.md)*
 
 ## How to read it
 
