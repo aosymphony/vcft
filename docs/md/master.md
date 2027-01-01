@@ -68,8 +68,6 @@ kind: overview
 - [`schedules.md`](schedules.md) — when the commands run.
 - [`results.md`](results.md) — what a run leaves behind.
 - [`scripts.md`](scripts.md) — the shell entry point.
-- [`gap-analysis.md`](gap-analysis.md) — the comparison with the competitors.
-- [`why-we-win.md`](why-we-win.md) — the positioning.
 
 ## Diagrams
 
