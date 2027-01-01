@@ -2,6 +2,8 @@
 
 **The customer's containers — OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules — and the images and registries they come from.** A container here is never the archive container of a package (that is pkct).
 
+- Fault-tolerant (FT) means here: after a server failure the container starts again on another server; its memory is lost, data on the shared storage stays, and there is a short interruption. AO does not take over the running state — decided: not offered. ([failover.md](docs/md/failover.md), Enterprise edition).
+
 > **product · application · member of vift · container** · surfaces: **CLI** (`aoex vcft`) · **REST** (`aoex vcft serve`, `/api/v1/vcft`) · **GUI** (group Estate operations)
 
 - A member of the suite [vift](../vift/README.md), which holds the hosts under management and the combined estate view.
