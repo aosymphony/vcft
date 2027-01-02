@@ -50,6 +50,7 @@ kind: reference
 | Processes | `--pids-limit` | `--pids-limit` | none (to verify) | `--pids-limit` |
 | Shared memory | `--shm-size` | `--shm-size` | none | not built |
 | Limits of the processes | `--ulimit` | `--ulimit` | none | not built |
+| Share of a resource pool (quota of an organisation) | none | none | `pool` of the cluster (no limits) | `--label pool=<name>`: `create container`, `run container` take the container's CPUs (a part counts as a whole one) and memory from the suite's pool before anything is pulled or made and are refused above its limit, `delete container` gives the share back (`aoex vift create pool`; scenario `resource-pools`). Not built: `update container`, stacks, pods, system containers |
 
 ## Storage and network
 

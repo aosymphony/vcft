@@ -49,3 +49,4 @@ cluster-events           journey-fake  cluster-events.sh
 container-failover       journey-fake  container-failover.sh
 migrate-container        journey-fake  migrate-container.sh
 migrate-docker           journey-fake  migrate-docker.sh
+resource-pools           journey-fake  resource-pools.sh

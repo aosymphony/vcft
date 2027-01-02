@@ -4,7 +4,7 @@
 # A CONTAINER IN A RESOURCE POOL OF THE SUITE (its label pool=<name>; the
 # real `aoex vift` beside the stand-in engine): its share is taken before
 # anything is pulled or made and held when the container is there; one
-# without limits is refused (what has no limit cannot be counted); one above
+# without --cpus and --memory takes the command's defaults; one above
 # the pool's limit is refused by the suite's sentence, nothing pulled and
 # nothing made; a dry run holds nothing; another organisation's account
 # gets a pool that is not there; four creates at the same moment for a pool
@@ -27,10 +27,11 @@ AO_USER=operator "$vift" create pool --name web --organisation nokuma --cpus 4 -
 "$bin" create container --container "$e/p1" --image "$img" --cpus 1.5 --memory 512MiB --label pool=web --dry-run true > /dev/null 2>&1
 test "$(pool '.shares | length')" = 0
 
-# without limits: refused, nothing pulled
-rc=0; "$bin" create container --container "$e/p1" --image "$img" --label pool=web > "$work/nolimit.txt" 2>&1 || rc=$?
-test "$rc" != 0; grep -q 'needs --cpus and --memory' "$work/nolimit.txt"
-if grep -q '^pull|' <<<"$(calls)"; then echo 'a container without limits was pulled for' >&2; exit 1; fi
+# without --cpus and --memory: the command's defaults (1 CPU, 1GiB) are its share
+"$bin" create container --container "$e/p0" --image "$img" --label pool=web > "$work/default.txt" 2>&1
+test "$(pool '.shares[0] | "\(.workload)|\(.cpus)|\(.memory_mib)|\(.state)"')" = "$e/p0|1|1024|held"
+"$bin" delete container --container "$e/p0" > /dev/null 2>&1
+test "$(pool '.shares | length')" = 0
 
 # made: its share is held; a part of a CPU counts as a whole one
 "$bin" create container --container "$e/p1" --image "$img" --cpus 1.5 --memory 512MiB --label pool=web > "$work/p1.txt" 2>&1

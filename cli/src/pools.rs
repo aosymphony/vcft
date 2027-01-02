@@ -4,8 +4,9 @@
 //! before anything is pulled or made — refused above a limit, by the
 //! suite's own sentence —, held when the container is there and given back
 //! when it was not made or is deleted (`vvft_failover::pools`, `aoex vift
-//! reserve share`). A container that names a pool needs its own limits
-//! (`--cpus`, `--memory`): what has no limit cannot be counted. A part of a
+//! reserve share`). What is counted are its limits (`--cpus`, `--memory`, the
+//! command's defaults where they are left out); a container with no limit at
+//! all is refused: what has no limit cannot be counted. A part of a
 //! CPU counts as a whole one. A dry run asks nothing and holds nothing.
 
 use vvft_failover::pools::{self, Taken};
