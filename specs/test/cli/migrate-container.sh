@@ -60,6 +60,11 @@ rm "$stub2/c.web" "$stub2/img.web" "$stub2/l.web"
 no 'the volume web-data is written to by writer too' container --container "$a/web" --host host:ao02 --copy-storage true --discard-changes true
 "$bin" delete container --container "$a/writer" --force true > /dev/null 2>&1
 before="$(changed "$STUB_DIR")"
+# a must rule of the suite against the other host (a stand-in of `aoex vift list placement-rules`): refused by its name
+printf '#!/bin/sh\n[ "$1 $2" = "list placement-rules" ] || exit 9\necho '"'"'{"rules":[{"name":"keep-off","rule":"off","workloads":["web"],"hosts":["ao02"],"strength":"must"}]}'"'"'\n' > "$work/aoex-vift"; chmod +x "$work/aoex-vift"
+export AOEX_VIFT_BIN="$work/aoex-vift"
+no 'the rule keep-off: it keeps off ao02' container --container "$a/web" --host host:ao02 --copy-storage true --discard-changes true
+unset AOEX_VIFT_BIN
 
 # 2 the dry run
 "$bin" migrate container --container "$a/web" --host host:ao02 --copy-storage true --discard-changes true --dry-run true --output json > "$work/dry.json" 2> /dev/null

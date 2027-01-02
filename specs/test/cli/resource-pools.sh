@@ -8,7 +8,9 @@
 # the pool's limit is refused by the suite's sentence, nothing pulled and
 # nothing made; a dry run holds nothing; another organisation's account
 # gets a pool that is not there; four creates at the same moment for a pool
-# with room for two: two are made; a delete gives the share back. Skips
+# with room for two: two are made; a delete gives the share back; a suite
+# of an older release holds no pool: no pool named is made, one named is
+# refused. Skips
 # where no aoex-vift is built.
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 # no account plane of the machine is asked: the caller is AO_USER
@@ -56,4 +58,12 @@ test "$(grep -l 'gets no share' "$work"/q?.txt | wc -l)" = 2
 # deleted: the share is back
 "$bin" delete container --container "$e/p1" > /dev/null 2>&1
 test "$(pool '.shares | length')" = 2; test "$(pool '.held.cpus')" = 2
+
+# a suite of an older release (it does not know `reserve share`: a usage error): a container without a pool is made as before, one that names a pool is refused
+printf '#!/bin/sh\necho "error: unrecognized subcommand" >&2\nexit 2\n' > "$work/old-vift"; chmod +x "$work/old-vift"
+AOEX_VIFT_BIN="$work/old-vift" "$bin" create container --container "$e/old1" --image "$img" > "$work/old1.txt" 2>&1 || { cat "$work/old1.txt"; exit 1; }
+test "$(cstate old1)" = created
+rc=0; AOEX_VIFT_BIN="$work/old-vift" "$bin" create container --container "$e/old2" --image "$img" --label pool=web > "$work/old2.txt" 2>&1 || rc=$?
+test "$rc" = 1; grep -q 'the pool web cannot be asked' "$work/old2.txt"; test ! -e "$STUB_DIR/c.old2"
+AOEX_VIFT_BIN="$work/old-vift" "$bin" delete container --container "$e/old1" > "$work/old3.txt" 2>&1 || { cat "$work/old3.txt"; exit 1; }
 echo "resource-pools: ok"
