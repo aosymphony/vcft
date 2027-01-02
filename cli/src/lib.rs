@@ -53,6 +53,7 @@ mod msgs;
 pub mod ops;
 mod out;
 mod placement;
+pub mod history;
 pub mod pools;
 mod platform;
 mod engine_events;

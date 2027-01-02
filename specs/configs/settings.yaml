@@ -483,6 +483,49 @@ settings:
     examples:
       - { value: "30", gives: "a list every half minute" }
     applies: [next-command]
+  - key: vcft.stats.store
+    group: storage
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_STATS_STORE
+    label: where the figures of an engine's containers are kept
+    type: enum
+    values:
+      - { value: none, meaning: "no history of the containers' figures is kept" }
+      - { value: obsv, meaning: "the observability store (aoex obsv write ingest), with obsv's retention" }
+    default: "none"
+    help: >-
+      Whether `aoex vcft watch events` keeps what the containers of the
+      Podman engine it follows use — CPU, memory, processes — over time:
+      `obsv` writes them into the observability store (the measurement
+      vcft_container, charted there), every `vcft.stats.every` seconds;
+      `none` keeps nothing. A sample the store does not take is lost and
+      said once. Read from the environment (AO_VCFT_STATS_STORE), then from
+      $AO_HOME/config/vcft/vcft.env.
+    examples:
+      - { value: "obsv", gives: "the containers' history in the observability store" }
+    applies: [next-command]
+  - key: vcft.stats.every
+    group: storage
+    scope: estate
+    store: env-file
+    file: config/vcft/vcft.env
+    env: AO_VCFT_STATS_EVERY
+    label: seconds between two samples of a followed engine
+    type: int
+    min: 0
+    max: 3600
+    default: "300"
+    help: >-
+      How often `aoex vcft watch events` reads what the containers of the
+      Podman engine it follows use, where `vcft.stats.store` is obsv.
+      0 = none. Read from the environment (AO_VCFT_STATS_EVERY), then from
+      $AO_HOME/config/vcft/vcft.env.
+    examples:
+      - { value: "60", gives: "a sample every minute" }
+      - { value: "0", gives: "no history" }
+    applies: [next-command]
   - key: vcft.events.correlation
     group: storage
     scope: estate

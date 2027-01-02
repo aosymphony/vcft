@@ -461,6 +461,22 @@ pub fn watch(ctx: &Ctx, target: Option<&String>, duration: Option<&String>) -> D
         say(msgs::FAILED, &[("command", &ctx.command), ("target", &engine.uri), ("reason", &format!("{}: {err}", engine.tools.podman.display()))]);
         1u8
     })?;
+    // what the containers use, beside the events: read on a thread of its
+    // own, so a slow answer holds no event up (ends with this command)
+    let every = crate::history::every();
+    if every > 0 {
+        let e = engine.clone();
+        std::thread::spawn(move || {
+            let mut told = false;
+            loop {
+                if let (Err(why), false) = (crate::history::record(&e), told) {
+                    told = true;
+                    say(msgs::SUMMARY, &[("target", &e.uri), ("summary", &format!("the figures of its containers are not kept: {why}"))]);
+                }
+                std::thread::sleep(Duration::from_secs(every));
+            }
+        });
+    }
     let (tx, rx) = mpsc::channel::<Heard>();
     let out = child.stdout.take().expect("piped");
     std::thread::spawn(move || {

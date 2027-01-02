@@ -26,7 +26,7 @@ path = "src/main.rs"
 crlt-lib.workspace = true
 chrono.workspace = true
 # the fleet primitives (fndn_prim)
-fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.94" }
+fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.94", features = ["json"] }
 vcft-lib-core = { path = "../lib/core" }
 # the Podman provider (podman)
 vcft-podman   = { path = "../lib/podman" }
