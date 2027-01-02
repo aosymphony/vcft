@@ -46,9 +46,7 @@ pub fn settled(taken: &Option<Taken>, made: bool) {
 /// `delete container`: its share is given back.
 pub fn deleted(ctx: &Ctx, target: Option<&String>) {
     let Some(t) = uri(target).filter(|_| !ctx.dry) else { return };
-    if let Err(e) = pools::release(&t) {
-        say(crate::msgs::SUMMARY, &[("target", &t), ("summary", &format!("its share of a pool is not given back ({e}) — `aoex vift release share --workload {t}`"))]);
-    }
+    pools::not_given_back(&t).into_iter().for_each(|not| say(crate::msgs::SUMMARY, &[("target", &t), ("summary", &not)]));
 }
 
 #[cfg(test)]
