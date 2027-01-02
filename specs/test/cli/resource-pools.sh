@@ -18,6 +18,13 @@ export PATH="$here/fixtures:/usr/bin:/bin"
 vift="${AOEX_VIFT_BIN:-}"
 for c in "$(dirname "$bin")/aoex-vift" "$root/../vift/target/debug/aoex-vift"; do [ -n "$vift" ] || { [ -x "$c" ] && vift="$c"; }; done
 [ -n "$vift" ] || { echo "SKIP: no aoex-vift is built"; exit 77; }
+# … and none is found: the access check looks for aoex-usrm beside the
+# program too (the gate's directory holds every family), and the account it
+# names there — the machine's, in an estate without accounts — is the caller
+# before AO_USER. So both programs run as copies in a directory of the case.
+mkdir -p "$tmp/bin"; cp "$bin" "$vift" "$tmp/bin/"
+bin="$tmp/bin/$(basename "$bin")"; vift="$tmp/bin/$(basename "$vift")"
+unset AO_PLUGIN_DIR
 printf 'tester=nokuma\ncarl=brandt\n' > "$work/organisations.env"
 export AO_WF_STEP=1 WLEN_JOB_ID=1 USER=tester AO_USERS_FILE="$tmp/no-accounts.toml" AOEX_VIFT_BIN="$vift" AO_VIFT_POOLS_ORGANISATIONS="$work/organisations.env" AO_VIFT_POOLS_ESTATE_ACCOUNTS=operator AO_VIFT_AOEX=/bin/false AO_USER=tester
 pool() { AO_USER=operator "$vift" show pool --name web --output json 2> /dev/null | jq -r "$1"; }
