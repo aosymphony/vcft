@@ -53,6 +53,8 @@ mod msgs;
 pub mod ops;
 mod out;
 mod placement;
+pub mod history;
+pub mod pools;
 mod platform;
 mod engine_events;
 mod engine_lists;
@@ -442,7 +444,12 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "create container" | "run container" => {
             let mut o = options()?;
             o.extend(settings::options(&|k| one(sm, k).cloned(), &|k| many(sm, k))?);
-            container::create(&ctx, t, &spec(o), path == "run container")
+            // its share of its pool (label pool=<name>): taken before anything is pulled or made
+            let sp = spec(o);
+            let share = pools::new_one(&ctx, t, &sp)?;
+            let done = container::create(&ctx, t, &sp, path == "run container");
+            pools::settled(&share, done.is_ok());
+            done
         }
         "start container" => container::power(&ctx, t, Power::Start, None, None),
         "stop container" => container::power(&ctx, t, Power::Stop, one(sm, "timeout"), None),
@@ -450,7 +457,7 @@ fn run(m: &ArgMatches) -> Result<(), u8> {
         "kill container" => container::power(&ctx, t, Power::Kill, None, one(sm, "signal")),
         "pause container" => container::power(&ctx, t, Power::Pause, None, None),
         "resume container" => container::power(&ctx, t, Power::Unpause, None, None),
-        "delete container" => container::delete(&ctx, t, switch(sm, "force")),
+        "delete container" => container::delete(&ctx, t, switch(sm, "force")).inspect(|_| pools::deleted(&ctx, t)),
         "update container" => update::container(
             &ctx,
             t,
