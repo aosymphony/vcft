@@ -13,11 +13,11 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | suite | where | tests |
 |---|---|---|
-| CLI scenarios | `specs/test/cli/scenarios.tab` | 43 cases in 43 scenario files |
+| CLI scenarios | `specs/test/cli/scenarios.tab` | 45 cases in 45 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 7 |
-| CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 35 |
+| CLI scenarios, tier journey-fake | `specs/test/cli/scenarios.tab` | 37 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 1 |
-| unit tests | `#[test]` in the crates' `src/` | 301 |
+| unit tests | `#[test]` in the crates' `src/` | 303 |
 | integration tests | `#[test]` in the crates' `tests/` | 105 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 4 test policies |
 
@@ -25,7 +25,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vcft` | 122 | 86 | 0 |
+| `aoex-vcft` | 124 | 86 | 0 |
 | `aoex-vcft-enterprise` | 4 | 1 | 0 |
 | `vcft-docker` | 14 | 0 | 0 |
 | `vcft-engines` | 34 | 0 | 0 |
@@ -158,14 +158,18 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `create container` | cli | `backups` | exit | THE BACKUPS of containers, volumes and pods, written and read by prot (a stand-in, fixtures/prot-stand-in.sh): the containers that use the volumes are paused while they are read and go on afterwards, also when prot fails ([example](command-examples.md#vcft-create-container)) |
 | `create container` | cli | `image-rules` | asserted | THE IMAGE RULES: with none, every image starts and no registry is asked. |
 | `create container` | cli | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine ([example](command-examples.md#vcft-create-container)) |
+| `create container` | cli | `resource-pools` | asserted | kinds: integration tests: create container, run container, delete container A CONTAINER IN A RESOURCE POOL OF THE SUITE (its label pool=<name> |
+| `create container` | cli | `placement-rules` | asserted | kinds: integration tests: create container, run container THE SUITE'S PLACEMENT RULES WHERE A CONTAINER IS MADE — against the stand-in engine and a stand-in of the suite (its answer to `aoex vift list placement-rules`):… |
 | `create container` | unit | `aoex-vcft` `the_gate_reads_the_classes_of_a_container_a_pod_and_a_workload` | test | the gate reads the classes of a container a pod and a workload |
 | `create container` | unit | `aoex-vcft` `limits_are_numbers_and_sizes` | test | limits are numbers and sizes |
 | `create container` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
+| `create container` | unit | `aoex-vcft` `a_part_of_a_cpu_counts_as_a_whole_one_and_no_limit_is_no_amount` | test | a part of a cpu counts as a whole one and no limit is no amount |
 | `create container` | unit | `aoex-vcft` `a_containers_settings_are_podmans_options` | test | a containers settings are podmans options |
 | `create container` | unit | `aoex-vcft` `what_a_container_is_given` | test | what a container is given |
-| `create container` | unit | `vcft-lib-core` `a_must_has_no_default_and_create_container_needs_its_image` | test | a must has no default and create container needs its image |
-| `create container` | unit | 1 more in `vcft-podman` | test | |
+| `create container` | unit | 2 more in `vcft-lib-core`, `vcft-podman` | test | |
 | `create container` | integration | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine ([example](command-examples.md#vcft-create-container)) |
+| `create container` | integration | `resource-pools` | asserted | kinds: integration tests: create container, run container, delete container A CONTAINER IN A RESOURCE POOL OF THE SUITE (its label pool=<name> |
+| `create container` | integration | `placement-rules` | asserted | kinds: integration tests: create container, run container THE SUITE'S PLACEMENT RULES WHERE A CONTAINER IS MADE — against the stand-in engine and a stand-in of the suite (its answer to `aoex vift list placement-rules`):… |
 | `create container` | integration | `aoex-vcft` `an_engines_verb_a_cluster_has_none_of_is_refused_and_asks_nothing` | test | an engines verb a cluster has none of is refused and asks nothing |
 | `create container` | integration | `aoex-vcft` `a_container_a_must_rule_keeps_off_its_host_is_not_made` | test | a container a must rule keeps off its host is not made |
 | `create container` | integration | `aoex-vcft` `a_container_from_an_image_the_engine_lacks_pulls_it_verified` | test | a container from an image the engine lacks pulls it verified |
@@ -223,6 +227,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `delete container` | cli | `updates` | exit | A container gets another image: previewed, made again with everything it was made with, the former one kept |
 | `delete container` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… |
 | `delete container` | cli | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `delete container` | cli | `resource-pools` | asserted | kinds: integration tests: create container, run container, delete container A CONTAINER IN A RESOURCE POOL OF THE SUITE (its label pool=<name> |
 | `delete container` | unit | `aoex-vcft` `infrastructure_is_read_only_by_default_and_restart_allows_the_restart_only` | test | infrastructure is read only by default and restart allows the restart only |
 | `delete container` | unit | `aoex-vcft` `vcfts_own_operation_shortly_before_or_just_after_explains_an_end` | test | vcfts own operation shortly before or just after explains an end |
 | `delete container` | unit | `aoex-vcft` `four_eyes_are_the_editions_rule_and_the_other_order_is_the_command` | test | four eyes are the editions rule and the other order is the command |
@@ -230,6 +235,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `delete container` | unit | `aoex-vcft-enterprise` `four_eyes_only_for_destruction_on_prod` | test | four eyes only for destruction on prod |
 | `delete container` | unit | `aoex-vcft-enterprise` `the_access_card_asks_for_the_approval` | test | the access card asks for the approval |
 | `delete container` | integration | `migrate-container` | exit | kinds: integration tests: migrate container, migrate pod, migrate stack, receive container A CONTAINER MOVES TO ANOTHER HOST (docs/md/migration.md) — two nodes of one estate (AO_NODE), each a stand-in engine |
+| `delete container` | integration | `resource-pools` | asserted | kinds: integration tests: create container, run container, delete container A CONTAINER IN A RESOURCE POOL OF THE SUITE (its label pool=<name> |
 | `delete container` | integration | `prvd:delivery-provision` (delivery-provision) | exit | aoex prvd provision a container (the recipe run by aoex sdlc provider install through aoex vcft run container, a stand-in podman |
 | `delete container` | integration | `sdlc:provider-recipe` (provider-recipe) | exit | aoex sdlc provider install runs a container recipe through aoex vcft (a stand-in podman) — the dry run, the settings' precedence (recipe, settings.yaml, AO_PROVIDER_<P>_<S>, --set), a secret made once and mounted read-o… |
 | `delete container` | integration | `aoex-vcft` `enroot_lists_what_runs_and_deletes_what_rests` | test | enroot lists what runs and deletes what rests |
@@ -734,6 +740,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `run container` | cli | `volumes` | exit | A volume is created, listed, shown, exported to an archive, imported from one (the bytes that come back are the bytes that went in) and deleted ([example](command-examples.md#vcft-run-container)) |
 | `run container` | cli | `updates` | exit | A container gets another image: previewed, made again with everything it was made with, the former one kept |
 | `run container` | cli | `system-snapshots` | asserted | tests: create snapshot, list snapshots, show snapshot, revert snapshot, delete snapshot, run container, delete container The snapshots of a system container, kept by its own engine: on Incus and on Proxmox VE (stand-ins… ([example](command-examples.md#vcft-run-container)) |
+| `run container` | cli | `resource-pools` | asserted | kinds: integration tests: create container, run container, delete container A CONTAINER IN A RESOURCE POOL OF THE SUITE (its label pool=<name> |
+| `run container` | cli | `placement-rules` | asserted | kinds: integration tests: create container, run container THE SUITE'S PLACEMENT RULES WHERE A CONTAINER IS MADE — against the stand-in engine and a stand-in of the suite (its answer to `aoex vift list placement-rules`):… |
 | `run container` | cli | `sdlc:provider-recipe` (provider-recipe) | asserted | aoex sdlc provider install runs a container recipe through aoex vcft (a stand-in podman) — the dry run, the settings' precedence (recipe, settings.yaml, AO_PROVIDER_<P>_<S>, --set), a secret made once and mounted read-o… |
 | `run container` | unit | `aoex-vcft` `an_image_made_here_has_no_signature_anywhere` | test | an image made here has no signature anywhere |
 | `run container` | unit | `aoex-vcft` `the_commands_handed_to_a_peer_touch_no_file_of_the_caller` | test | the commands handed to a peer touch no file of the caller |
@@ -741,6 +749,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `run container` | unit | `aoex-vcft` `what_a_container_is_given` | test | what a container is given |
 | `run container` | unit | `vcft-podman` `a_container_to_create` | test | a container to create |
 | `run container` | unit | `vcft-types` `a_containers_own_isolation_is_the_one_it_runs_with` | test | a containers own isolation is the one it runs with |
+| `run container` | integration | `resource-pools` | asserted | kinds: integration tests: create container, run container, delete container A CONTAINER IN A RESOURCE POOL OF THE SUITE (its label pool=<name> |
+| `run container` | integration | `placement-rules` | asserted | kinds: integration tests: create container, run container THE SUITE'S PLACEMENT RULES WHERE A CONTAINER IS MADE — against the stand-in engine and a stand-in of the suite (its answer to `aoex vift list placement-rules`):… |
 | `run container` | integration | `prvd:delivery-provision` (delivery-provision) | exit | aoex prvd provision a container (the recipe run by aoex sdlc provider install through aoex vcft run container, a stand-in podman |
 | `run container` | integration | `sdlc:provider-recipe` (provider-recipe) | asserted | aoex sdlc provider install runs a container recipe through aoex vcft (a stand-in podman) — the dry run, the settings' precedence (recipe, settings.yaml, AO_PROVIDER_<P>_<S>, --set), a secret made once and mounted read-o… |
 | `run container` | integration | `aoex-vcft` `a_container_a_must_rule_keeps_off_its_host_is_not_made` | test | a container a must rule keeps off its host is not made |
@@ -1041,7 +1051,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `watch events` | unit | `aoex-vcft` `a_line_of_the_engines_stream_is_read_and_anything_else_passed_over` | test | a line of the engines stream is read and anything else passed over |
 | `watch events` | unit | `aoex-vcft` `a_line_of_a_docker_engines_stream_is_the_same_event` | test | a line of a docker engines stream is the same event |
 | `watch events` | unit | `aoex-vcft` `vcfts_own_operation_shortly_before_or_just_after_explains_an_end` | test | vcfts own operation shortly before or just after explains an end |
-| `watch events` | unit | 3 more in `aoex-vcft`, `vcft-nomad` | test | |
+| `watch events` | unit | 4 more in `aoex-vcft`, `vcft-nomad` | test | |
 | `watch events` | integration | `docker-events` | asserted | kinds: integration tests: watch events, list events A DOCKER ENGINE'S OWN EVENTS, FOLLOWED AS THEY HAPPEN — against the stand-in Docker engine, whose stream is a file the case appends to. ([example](command-examples.md#vcft-watch-events)) |
 | `watch events` | integration | `cluster-events` | asserted | kinds: integration tests: watch events, list events A CLUSTER THAT SAYS WHEN SOMETHING CHANGED — against the stand-in Kubernetes API: its containers are listed every ten minutes here, so what is recorded within seconds… |
 | `watch events` | integration | `aoex-vcft` `two_watches_under_a_burst_lose_no_event_and_tear_no_line` | test | two watches under a burst lose no event and tear no line |
