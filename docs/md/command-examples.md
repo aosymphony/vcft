@@ -1414,16 +1414,16 @@ aoex vcft run container \
 
 Shows: `--tty`. Checked against the command's parameters.
 
-**Publish: a published port**
+**The CPU limit**
 
 ```sh
 aoex vcft run container \
   --container podman+node://node01/system/web \
   --image registry.example.com/demo/web:1.4 \
-  --publish 8080:80
+  --cpus 3
 ```
 
-Shows: `--publish`. Checked against the command's parameters.
+Shows: `--cpus`. Checked against the command's parameters.
 
 ### vcft start container
 
@@ -1716,7 +1716,7 @@ aoex vcft create container \
   --image registry.example.com/demo/web:1.4
 ```
 
-Result: The container, its image by digest, and its state: it is made, not started. Tested in [`migrate-container`](../../specs/test/cli/migrate-container.sh).
+Result: The container, its image by digest, and its state: it is made, not started. Tested in [`placement-rules`](../../specs/test/cli/placement-rules.sh).
 
 **The answer as JSON, for a script; the memory limit, with its unit**
 
@@ -1765,6 +1765,19 @@ aoex vcft create container \
 
 Shows: `--volume`. Tested in [`migrate-container`](../../specs/test/cli/migrate-container.sh).
 
+**The CPU limit**
+
+```sh
+aoex vcft create container \
+  --container podman+node://node01/system/web \
+  --image registry.example.com/demo/web:1.4 \
+  --cpus 1.5 \
+  --memory 512MiB \
+  --label pool=web
+```
+
+Shows: `--cpus`. Tested in [`resource-pools`](../../specs/test/cli/resource-pools.sh).
+
 **A terminal and stdin kept open**
 
 ```sh
@@ -1786,17 +1799,6 @@ aoex vcft create container \
 ```
 
 Shows: `--network`. Checked against the command's parameters.
-
-**A secret of the engine**
-
-```sh
-aoex vcft create container \
-  --container podman+node://node01/system/web \
-  --image registry.example.com/demo/web:1.4 \
-  --secret safe://demo/secret
-```
-
-Shows: `--secret`. Checked against the command's parameters.
 
 ### vcft delete container
 
@@ -2547,15 +2549,13 @@ aoex vcft update container --container podman+node://node01/system/web --output 
 
 Shows: `--output json`. Checked against the command's parameters.
 
-**The mounts instead of the ones it has**
+**The CPU limit**
 
 ```sh
-aoex vcft update container \
-  --container podman+node://node01/system/web \
-  --volume podman+node://node01/system/volume/data
+aoex vcft update container --container podman+node://node01/system/web --cpus 1.5
 ```
 
-Shows: `--volume`. Checked against the command's parameters.
+Shows: `--cpus`. Checked against the command's parameters.
 
 ### vcft update node
 

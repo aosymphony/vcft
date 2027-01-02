@@ -263,7 +263,7 @@ commands:
     shows: 'the shortest call'
     result: 'The container, its image by digest, and its state: it is made, not started'
     proof: run
-    scenario: migrate-container
+    scenario: placement-rules
   - title: 'The answer as JSON, for a script; the memory limit, with its unit'
     call: 'aoex vcft create container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --memory 1GiB --label env=test --output json'
     shows: '`--memory`, `--label`, `--output json`'
@@ -285,6 +285,11 @@ commands:
     shows: '`--volume`'
     proof: run
     scenario: migrate-container
+  - title: 'The CPU limit'
+    call: 'aoex vcft create container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --cpus 1.5 --memory 512MiB --label pool=web'
+    shows: '`--cpus`'
+    proof: run
+    scenario: resource-pools
   - title: 'A terminal and stdin kept open'
     call: 'aoex vcft create container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --tty ubuntu'
     shows: '`--tty`'
@@ -292,10 +297,6 @@ commands:
   - title: 'A network the container joins'
     call: 'aoex vcft create container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --network demo-net'
     shows: '`--network`'
-    proof: parsed
-  - title: 'A secret of the engine'
-    call: 'aoex vcft create container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --secret safe://demo/secret'
-    shows: '`--secret`'
     proof: parsed
   create image:
   - title: 'Create an image'
@@ -1387,9 +1388,9 @@ commands:
     call: 'aoex vcft run container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --tty ubuntu'
     shows: '`--tty`'
     proof: parsed
-  - title: 'Publish: a published port'
-    call: 'aoex vcft run container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --publish 8080:80'
-    shows: '`--publish`'
+  - title: 'The CPU limit'
+    call: 'aoex vcft run container --container podman+node://node01/system/web --image registry.example.com/demo/web:1.4 --cpus 3'
+    shows: '`--cpus`'
     proof: parsed
   save image:
   - title: 'Save an image to an archive'
@@ -1755,9 +1756,9 @@ commands:
     call: 'aoex vcft update container --container podman+node://node01/system/web --output json'
     shows: '`--output json`'
     proof: parsed
-  - title: 'The mounts instead of the ones it has'
-    call: 'aoex vcft update container --container podman+node://node01/system/web --volume podman+node://node01/system/volume/data'
-    shows: '`--volume`'
+  - title: 'The CPU limit'
+    call: 'aoex vcft update container --container podman+node://node01/system/web --cpus 1.5'
+    shows: '`--cpus`'
     proof: parsed
   update node:
   - title: 'Set the availability of a Docker Swarm''s or a Nomad cluster''s node'
